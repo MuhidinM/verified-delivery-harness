@@ -75,7 +75,7 @@ def deliver(rid, kind, payload, vnow="2026-12-14T10:00:00Z"):
 
 def main():
     tmp = tempfile.mkdtemp()
-    env = os.environ | {"SIMHOURS_SIGNING_SECRET": SECRET, "ALLOW_HTTP_WORLD": "1", "PUBLIC_URL": "http://127.0.0.1:8791", "STORE_PATH": str(Path(tmp) / "h.db"), "REPO_URL": "https://example.test/repo", "DATA_ROOT": tmp}
+    env = os.environ | {"SIMHOURS_SIGNING_SECRET": SECRET, "ALLOW_HTTP_WORLD": "1", "RECORDS_TOKEN_SHA256": hashlib.sha256(b"rec-tok").hexdigest(), "PUBLIC_URL": "http://127.0.0.1:8791", "STORE_PATH": str(Path(tmp) / "h.db"), "REPO_URL": "https://example.test/repo", "DATA_ROOT": tmp}
     py = sys.executable
     world = subprocess.Popen([py, "-m", "uvicorn", "tests.fakeworld:app", "--port", "8790", "--log-level", "warning"], cwd=ROOT)
     harn = subprocess.Popen([py, "-m", "uvicorn", "harness.frontdoor:app", "--port", "8791", "--log-level", "warning"], cwd=ROOT, env=env)
@@ -163,6 +163,14 @@ def main():
         check(st["statuses"].get("T6") == "waiting_on_customer", "E6 waiting_on_customer")
         check(len(st["replies"].get("T1", [])) == 1, "one reply on T1 despite 503 outage")
         check(all("Halden Trail Support" in b for v in st["replies"].values() for b in v), "every reply signed")
+        import io, zipfile
+        bad = httpx.get("http://127.0.0.1:8791/records.zip", headers={"x-records-token": "nope"})
+        rz = httpx.get("http://127.0.0.1:8791/records.zip", headers={"x-records-token": "rec-tok"})
+        names = zipfile.ZipFile(io.BytesIO(rz.content)).namelist() if rz.status_code == 200 else []
+        dump = zipfile.ZipFile(io.BytesIO(rz.content)).read("store_dump.json").decode() if names else ""
+        check(bad.status_code == 401 and "store_dump.json" in names and any(n.startswith("deliveries/") for n in names),
+              f"records.zip needs the token and holds the run records ({len(names)} files)")
+        check(HOOK_SECRET not in dump and '"at"' not in dump.split('"factory_token"')[-1][:3], "records dump has no secrets")
         h = httpx.get("http://127.0.0.1:8791/health").json()
         print("   router:", h["router"]["live"], h["router"]["switches"])
     finally:

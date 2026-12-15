@@ -409,6 +409,60 @@ async def mcp_get():
     return Response(status_code=405)
 
 
+# ------------------------------------------------------------------ run records download
+# The token itself is in the operator's local .env (git-ignored); only its sha256 is here.
+RECORDS_TOKEN_SHA256 = os.environ.get("RECORDS_TOKEN_SHA256", "cc11dbb12d3912736aad15572fd32df39a16c16ea43e396a746341a81c07a242")
+_SECRET_WORDS = ("token", "secret", "authorization", "signature")
+
+
+def _redact(x):
+    if isinstance(x, dict):
+        return {k: ("[redacted]" if any(w in k.lower() for w in _SECRET_WORDS) else _redact(v)) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_redact(v) for v in x]
+    return x
+
+
+@app.get("/records.zip")
+async def records(req: Request):
+    """Run records for the repo: deliveries/, ledger/, conversations/, RELEASES.md and a redacted store dump."""
+    import io
+    import zipfile
+    tok = req.headers.get("x-records-token", "")
+    if not tok or not hmac.compare_digest(hashlib.sha256(tok.encode()).hexdigest(), RECORDS_TOKEN_SHA256):
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for sub in ("deliveries", "ledger", "conversations"):
+            d = DATA / sub
+            if d.exists():
+                for f in d.rglob("*"):
+                    if f.is_file():
+                        z.writestr(str(f.relative_to(DATA)).replace("\\", "/"), f.read_bytes())
+        if (DATA / "RELEASES.md").exists():
+            z.writestr("RELEASES.md", (DATA / "RELEASES.md").read_bytes())
+        dump = {}
+        for table in ("orders", "deliveries", "money", "approvals", "tickets", "events"):
+            with store.lock:
+                cur = store.db.execute(f"select * from {table}")
+                cols = [c[0] for c in cur.description]
+                rows = cur.fetchall()
+            out = []
+            for r in rows:
+                rec = dict(zip(cols, r))
+                for k, v in list(rec.items()):
+                    if isinstance(v, str) and v[:1] in "{[":
+                        try:
+                            rec[k] = json.loads(v)
+                        except json.JSONDecodeError:
+                            pass
+                out.append(_redact(rec))
+            dump[table] = out
+        dump["router"] = router.status()
+        z.writestr("store_dump.json", json.dumps(dump, indent=1, default=str))
+    return Response(buf.getvalue(), media_type="application/zip")
+
+
 @app.get("/health")
 async def health():
     return {"ok": True, "router": router.status(), "secrets_configured": len(SECRETS),

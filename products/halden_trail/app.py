@@ -17,7 +17,7 @@ from decimal import Decimal
 from harness.store import Store
 from harness.world import MONEY_UNIT, World, WorldError
 
-from .desk import Action, Decision, KitPart, Line, Order, Ticket, decide, fmt, idem_key
+from .desk import Action, Decision, KitPart, Line, Order, Ticket, _reply, decide, fmt, idem_key
 from .intent import find_order_ref
 from .policy import Policy
 
@@ -62,6 +62,18 @@ def _date(v) -> date | None:
     return date.fromisoformat(m.group(1)) if m else None
 
 
+def _fuzzy_date(d: dict, words: tuple[str, ...]) -> date | None:
+    """A date under any key containing one of `words` (e.g. delivered_at, delivery_date, deliveredOn)."""
+    if not isinstance(d, dict):
+        return None
+    for k, v in d.items():
+        if any(w in k.lower() for w in words) and not isinstance(v, (dict, list, bool)):
+            dt = _date(v)
+            if dt:
+                return dt
+    return None
+
+
 def _unwrap(x, *keys):
     """World replies may wrap the record: {"ticket": {...}} / {"order": {...}}."""
     if isinstance(x, dict):
@@ -86,7 +98,8 @@ def norm_ticket(raw: dict, virtual_now: str | None) -> Ticket:
                          ("agent", "support", "halden trail support", "staff"))]
         if parts:
             body = "\n".join([body] + [p for p in parts if p and p not in body]) if body else "\n".join(parts)
-    opened = _date(_g(t, "opened_at", "created_at", "created", "opened", "date")) or _date(virtual_now) or date.today()
+    opened = (_date(_g(t, "opened_at", "created_at", "created", "opened", "received_at", "date"))
+              or _fuzzy_date(t, ("created", "opened", "received", "submitted")) or _date(virtual_now) or date.today())
     return Ticket(
         ticket_id=str(_g(t, "ticket_id", "id", default="")),
         body=str(body or ""),
@@ -140,10 +153,12 @@ def norm_order(raw: dict) -> Order:
         disp = str(_g(disp, "status", "state", default="open")).lower() in ("open", "active", "pending")
     elif isinstance(disp, str):
         disp = disp.lower() in ("open", "active", "pending", "true", "yes")
-    return Order(
+    delivered = (_date(_g(o, "delivered_at", "delivery_date", "delivered_on", "delivered"))
+                 or _fuzzy_date(o, ("deliver",)))
+    order = Order(
         order_id=str(_g(o, "order_id", "id", "order_number", "number", default="")),
         email=str(_g(o, "email", "customer_email", default="") or ""),
-        delivered_on=_date(_g(o, "delivered_at", "delivery_date", "delivered_on", "delivered")) or date.today(),
+        delivered_on=delivered or date.today(),
         lines=lines,
         gift=bool(_g(o, "gift", "is_gift", "gift_order", default=False)),
         shipping_fee=ship_fee if ship_fee is not None else _amt(o, "shipping_fee", "shipping_paid", "shipping_cost", "shipping"),
@@ -152,6 +167,13 @@ def norm_order(raw: dict) -> Order:
         customer_id=str(_g(o, "customer_id", default="") or (o.get("customer") if isinstance(o.get("customer"), str) else "") or ""),
         shipping_line_id=ship_id,
     )
+    order.delivered_known = delivered is not None  # DEFAULT: unknown delivery date -> a person decides
+    return order
+
+
+def fetched_keys(order) -> list[str]:
+    return [f for f in ("order_id", "email", "delivered_on", "gift", "shipping_fee", "dispute_open", "customer_id")
+            if getattr(order, f, None) not in (None, "")]
 
 
 def _count(raw) -> int:
@@ -257,7 +279,18 @@ class DeskApp:
                 except WorldError as e:
                     if e.transient:
                         raise
-            d = decide(ticket, order, returns, self.policy)
+            if order is not None:
+                self.store.event("order.shape", order_id=order.order_id, keys=sorted(fetched_keys(order)),
+                                 delivered_known=getattr(order, "delivered_known", True))
+            if order is not None and not getattr(order, "delivered_known", True):
+                d = Decision(outcome="handoff", rules=["R11"], status="with_person",
+                             reply=_reply(ticket, "Thanks for your message. A member of our team will look at this order "
+                                                  "personally and get back to you soon."),
+                             internal_note="DEFAULT: the order record has no delivery date, so the return windows "
+                                           "(R1/R2) cannot be checked; no money moved, handed to a person.",
+                             policy_version=self.policy.version)
+            else:
+                d = decide(ticket, order, returns, self.policy)
             result = await self.execute(ticket, d, request_id)
             self.store.set_ticket(ticket.ticket_id, d.outcome, result["status"], result["summary"], self.version, request_id)
             return result
