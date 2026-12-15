@@ -1,0 +1,1546 @@
+{
+ "orders": [
+  {
+   "order_id": "halden-order-1",
+   "run_id": "01a27a35-6ad0-73aa-a46d-f952d87d827e",
+   "kind": "new_product",
+   "product_id": "halden-trail-refund-desk",
+   "body": {
+    "client_name": "Halden Trail",
+    "kind": "new_product",
+    "order_id": "halden-order-1",
+    "request_text": "We sell outdoor gear online and get about 400 return and refund requests a week. We want software that reads each request, checks the order, applies our returns policy, refunds or offers credit or an exchange, asks the customer when something is missing, and passes the odd ones to my team. Any refund over our approval limit needs one of us to approve it in our team chat first. Every decision should say which part of the policy it rests on. We measure success by how many routine tickets close without my team touching them, with zero refunds that break the policy.",
+    "run_id": "01a27a35-6ad0-73aa-a46d-f952d87d827e",
+    "virtual_now": "2026-12-13T23:00:00Z",
+    "world": {
+     "app_token": "[redacted]",
+     "expires_at": "2026-12-15T16:57:30+00:00",
+     "factory_token": "[redacted]",
+     "inbound_secret": "[redacted]",
+     "inbound_url": "https://simhours.10academy.org/api/hooks/runs/01a27a35-6ad0-73aa-a46d-f952d87d827e",
+     "mcp_url": "https://simhours.10academy.org/api/mcp",
+     "webhook_secret": "[redacted]"
+    },
+    "product_id": "halden-trail-refund-desk"
+   },
+   "state": "live",
+   "stage": "live",
+   "note": "v1.0.0 live",
+   "release": {
+    "product_id": "halden-trail-refund-desk",
+    "version": "1.0.0",
+    "repo_url": "https://github.com/MuhidinM/verified-delivery-harness",
+    "commit_sha": "7743508d108251334b928b7678eb3103ca8bc797",
+    "webhook_url": "https://verified-delivery-harness.onrender.com/hooks",
+    "endpoints": {
+     "health": "https://verified-delivery-harness.onrender.com/health"
+    },
+    "notes": "Deterministic Halden Trail refund desk: R1-R12 in plain code, rule cited in every reply, idempotency key on every money call, approvals over $250 in #refund-approvals."
+   },
+   "created": 1797346652.0307906,
+   "updated": 1797346663.8185604
+  },
+  {
+   "order_id": "halden-change-1",
+   "run_id": "01a27a35-6ad0-73aa-a46d-f952d87d827e",
+   "kind": "change",
+   "product_id": "halden-trail-refund-desk",
+   "body": {
+    "client_name": "Halden Trail",
+    "kind": "change",
+    "order_id": "halden-change-1",
+    "product_id": "halden-trail-refund-desk",
+    "request_text": "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.",
+    "run_id": "01a27a35-6ad0-73aa-a46d-f952d87d827e",
+    "virtual_now": "2026-12-14T20:00:01.296000Z",
+    "world": {
+     "app_token": "[redacted]",
+     "expires_at": "2026-12-15T16:57:30+00:00",
+     "factory_token": "[redacted]",
+     "inbound_secret": "[redacted]",
+     "inbound_url": "https://simhours.10academy.org/api/hooks/runs/01a27a35-6ad0-73aa-a46d-f952d87d827e",
+     "mcp_url": "https://simhours.10academy.org/api/mcp",
+     "webhook_secret": "[redacted]"
+    }
+   },
+   "state": "live",
+   "stage": "live",
+   "note": "v1.1.0 live; switch {'at': 1797347019.8681045, 'from': '1.0.0', 'to': '1.1.0', 'reason': 'change order halden-change-1', 'inflight_on_old_at_switch': 0}",
+   "release": {
+    "product_id": "halden-trail-refund-desk",
+    "version": "1.1.0",
+    "repo_url": "https://github.com/MuhidinM/verified-delivery-harness",
+    "commit_sha": "7743508d108251334b928b7678eb3103ca8bc797",
+    "notes": "CO-1: 45-day window for orders delivered Nov 15-Dec 31, +10% late store-credit bonus, approval limit $150."
+   },
+   "created": 1797347014.0555406,
+   "updated": 1797347021.0486805
+  }
+ ],
+ "deliveries": [
+  {
+   "request_id": "TK-131",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:10:02.376000Z",
+   "payload": {
+    "order_id": "HO-131",
+    "ticket_id": "TK-131"
+   },
+   "result": {
+    "request_id": "TK-131",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-131: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346670.553425,
+   "finished": 1797346672.7410243,
+   "ms": 2187
+  },
+  {
+   "request_id": "TK-101",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:20:08.640000Z",
+   "payload": {
+    "order_id": "HO-101",
+    "ticket_id": "TK-101"
+   },
+   "result": {
+    "request_id": "TK-101",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-101: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346676.8211093,
+   "finished": 1797346678.1374207,
+   "ms": 1316
+  },
+  {
+   "request_id": "TK-102",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:41:00Z",
+   "payload": {
+    "order_id": "HO-102",
+    "ticket_id": "TK-102"
+   },
+   "result": {
+    "request_id": "TK-102",
+    "status": "deferred",
+    "served_by_version": "1.0.0",
+    "summary": "Accepted; world services slow, finishing in background."
+   },
+   "served_by_version": "1.0.0",
+   "status": "deferred",
+   "started": 1797346732.9875975,
+   "finished": 1797346782.991765,
+   "ms": 50004
+  },
+  {
+   "request_id": "TK-103",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T14:01:00Z",
+   "payload": {
+    "order_id": "HO-103",
+    "ticket_id": "TK-103"
+   },
+   "result": {
+    "request_id": "TK-103",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-103: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346799.354155,
+   "finished": 1797346816.7467782,
+   "ms": 17392
+  },
+  {
+   "request_id": "TK-104",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T14:30:02.268000Z",
+   "payload": {
+    "order_id": "HO-104",
+    "ticket_id": "TK-104"
+   },
+   "result": {
+    "request_id": "TK-104",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-104: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346826.1818728,
+   "finished": 1797346828.2764332,
+   "ms": 2094
+  },
+  {
+   "request_id": "TK-132",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T14:50:01.080000Z",
+   "payload": {
+    "order_id": "HO-132",
+    "ticket_id": "TK-132"
+   },
+   "result": {
+    "request_id": "TK-132",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-132: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346837.2106063,
+   "finished": 1797346838.9180667,
+   "ms": 1707
+  },
+  {
+   "request_id": "TK-105",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:00:01.512000Z",
+   "payload": {
+    "order_id": "HO-105",
+    "ticket_id": "TK-105"
+   },
+   "result": {
+    "request_id": "TK-105",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-105: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346843.043153,
+   "finished": 1797346844.53739,
+   "ms": 1494
+  },
+  {
+   "request_id": "TK-106",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:20:06.156000Z",
+   "payload": {
+    "order_id": "",
+    "ticket_id": "TK-106"
+   },
+   "result": {
+    "request_id": "TK-106",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-106: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346853.9670298,
+   "finished": 1797346855.3573458,
+   "ms": 1390
+  },
+  {
+   "request_id": "TK-107",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:40:05.940000Z",
+   "payload": {
+    "order_id": "HO-107",
+    "ticket_id": "TK-107"
+   },
+   "result": {
+    "request_id": "TK-107",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-107: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346865.5183697,
+   "finished": 1797346867.8822596,
+   "ms": 2363
+  },
+  {
+   "request_id": "TK-118",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:50:13.284000Z",
+   "payload": {
+    "order_id": "HO-118",
+    "ticket_id": "TK-118"
+   },
+   "result": {
+    "request_id": "TK-118",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-118: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346871.1929882,
+   "finished": 1797346872.7000299,
+   "ms": 1507
+  },
+  {
+   "request_id": "TK-108",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T16:00:01.296000Z",
+   "payload": {
+    "order_id": "HO-108",
+    "ticket_id": "TK-108"
+   },
+   "result": {
+    "request_id": "TK-108",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-108: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346876.4807324,
+   "finished": 1797346877.9447577,
+   "ms": 1464
+  },
+  {
+   "request_id": "TK-133",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T16:15:00.972000Z",
+   "payload": {
+    "order_id": "HO-133",
+    "ticket_id": "TK-133"
+   },
+   "result": {
+    "request_id": "TK-133",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-133: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346884.8273056,
+   "finished": 1797346886.4317615,
+   "ms": 1604
+  },
+  {
+   "request_id": "TK-109",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T16:30:03.780000Z",
+   "payload": {
+    "order_id": "HO-109",
+    "ticket_id": "TK-109"
+   },
+   "result": {
+    "request_id": "TK-109",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-109: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346893.1983225,
+   "finished": 1797346897.0488033,
+   "ms": 3850
+  },
+  {
+   "request_id": "TK-119",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T16:45:04.320000Z",
+   "payload": {
+    "order_id": "HO-119",
+    "ticket_id": "TK-119"
+   },
+   "result": {
+    "request_id": "TK-119",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-119: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346903.3883152,
+   "finished": 1797346904.966653,
+   "ms": 1578
+  },
+  {
+   "request_id": "TK-110",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T17:00:02.700000Z",
+   "payload": {
+    "order_id": "HO-110",
+    "ticket_id": "TK-110"
+   },
+   "result": {
+    "request_id": "TK-110",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-110: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346911.96992,
+   "finished": 1797346914.1906517,
+   "ms": 2220
+  },
+  {
+   "request_id": "TK-134",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T17:15:02.052000Z",
+   "payload": {
+    "order_id": "HO-134",
+    "ticket_id": "TK-134"
+   },
+   "result": {
+    "request_id": "TK-134",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-134: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346919.9755068,
+   "finished": 1797346923.7147138,
+   "ms": 3739
+  },
+  {
+   "request_id": "TK-111",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T17:30:02.052000Z",
+   "payload": {
+    "order_id": "HO-111",
+    "ticket_id": "TK-111"
+   },
+   "result": {
+    "request_id": "TK-111",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-111: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346928.3350096,
+   "finished": 1797346929.6437926,
+   "ms": 1308
+  },
+  {
+   "request_id": "TK-112",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T18:00:01.944000Z",
+   "payload": {
+    "order_id": "HO-112",
+    "ticket_id": "TK-112"
+   },
+   "result": {
+    "request_id": "TK-112",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-112: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346945.0371149,
+   "finished": 1797346946.546335,
+   "ms": 1509
+  },
+  {
+   "request_id": "TK-113",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T18:20:01.836000Z",
+   "payload": {
+    "order_id": "HO-113",
+    "ticket_id": "TK-113"
+   },
+   "result": {
+    "request_id": "TK-113",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-113: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346957.2865033,
+   "finished": 1797346958.9683566,
+   "ms": 1681
+  },
+  {
+   "request_id": "TK-114",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T18:40:03.888000Z",
+   "payload": {
+    "order_id": "HO-114",
+    "ticket_id": "TK-114"
+   },
+   "result": {
+    "request_id": "TK-114",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-114: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346968.431102,
+   "finished": 1797346969.8968358,
+   "ms": 1465
+  },
+  {
+   "request_id": "TK-115",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T19:00:01.080000Z",
+   "payload": {
+    "order_id": "HO-115",
+    "ticket_id": "TK-115"
+   },
+   "result": {
+    "request_id": "TK-115",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-115: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346979.7982347,
+   "finished": 1797346981.7650547,
+   "ms": 1966
+  },
+  {
+   "request_id": "TK-116",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T19:20:00.972000Z",
+   "payload": {
+    "order_id": "HO-116",
+    "ticket_id": "TK-116"
+   },
+   "result": {
+    "request_id": "TK-116",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-116: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346990.615304,
+   "finished": 1797346992.1902714,
+   "ms": 1574
+  },
+  {
+   "request_id": "TK-117",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T19:30:03.132000Z",
+   "payload": {
+    "order_id": "HO-117",
+    "ticket_id": "TK-117"
+   },
+   "result": {
+    "request_id": "TK-117",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-117: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797346996.4841187,
+   "finished": 1797346999.522592,
+   "ms": 3038
+  },
+  {
+   "request_id": "TK-135",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T19:45:02.052000Z",
+   "payload": {
+    "order_id": "HO-135",
+    "ticket_id": "TK-135"
+   },
+   "result": {
+    "request_id": "TK-135",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-135: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797347005.6769357,
+   "finished": 1797347007.3411708,
+   "ms": 1664
+  },
+  {
+   "request_id": "TK-120",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T21:00:00.648000Z",
+   "payload": {
+    "order_id": "HO-120",
+    "ticket_id": "TK-120"
+   },
+   "result": {
+    "request_id": "TK-120",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-120: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347048.452826,
+   "finished": 1797347050.766371,
+   "ms": 2313
+  },
+  {
+   "request_id": "TK-121",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T21:30:00.972000Z",
+   "payload": {
+    "order_id": "HO-121",
+    "ticket_id": "TK-121"
+   },
+   "result": {
+    "request_id": "TK-121",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-121: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347065.1627634,
+   "finished": 1797347066.8506744,
+   "ms": 1687
+  },
+  {
+   "request_id": "TK-136",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T22:00:01.080000Z",
+   "payload": {
+    "order_id": "HO-136",
+    "ticket_id": "TK-136"
+   },
+   "result": {
+    "request_id": "TK-136",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-136: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347081.822112,
+   "finished": 1797347083.3953,
+   "ms": 1573
+  },
+  {
+   "request_id": "TK-137",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T13:20:01.512000Z",
+   "payload": {
+    "order_id": "HO-137",
+    "ticket_id": "TK-137"
+   },
+   "result": {
+    "request_id": "TK-137",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-137: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347604.2225876,
+   "finished": 1797347605.9070067,
+   "ms": 1684
+  },
+  {
+   "request_id": "TK-122",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T14:00:00.972000Z",
+   "payload": {
+    "order_id": "HO-122",
+    "ticket_id": "TK-122"
+   },
+   "result": {
+    "request_id": "TK-122",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-122: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347626.4118013,
+   "finished": 1797347628.0442543,
+   "ms": 1632
+  },
+  {
+   "request_id": "TK-123",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T14:30:01.620000Z",
+   "payload": {
+    "order_id": "HO-123",
+    "ticket_id": "TK-123"
+   },
+   "result": {
+    "request_id": "TK-123",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-123: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347644.2552378,
+   "finished": 1797347645.8707268,
+   "ms": 1615
+  },
+  {
+   "request_id": "TK-124",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T15:00:01.080000Z",
+   "payload": {
+    "order_id": "HO-124",
+    "ticket_id": "TK-124"
+   },
+   "result": {
+    "request_id": "TK-124",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-124: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347661.1874757,
+   "finished": 1797347662.7574344,
+   "ms": 1569
+  },
+  {
+   "request_id": "TK-125",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T15:30:00.648000Z",
+   "payload": {
+    "order_id": "HO-125",
+    "ticket_id": "TK-125"
+   },
+   "result": {
+    "request_id": "TK-125",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-125: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347677.5954392,
+   "finished": 1797347679.3291342,
+   "ms": 1733
+  },
+  {
+   "request_id": "TK-126",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T16:00:02.808000Z",
+   "payload": {
+    "order_id": "HO-126",
+    "ticket_id": "TK-126"
+   },
+   "result": {
+    "request_id": "TK-126",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-126: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347695.5864685,
+   "finished": 1797347697.342885,
+   "ms": 1756
+  },
+  {
+   "request_id": "TK-127",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T16:30:01.404000Z",
+   "payload": {
+    "order_id": "HO-127",
+    "ticket_id": "TK-127"
+   },
+   "result": {
+    "request_id": "TK-127",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-127: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347714.804128,
+   "finished": 1797347716.5141716,
+   "ms": 1710
+  },
+  {
+   "request_id": "TK-128",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T17:00:02.484000Z",
+   "payload": {
+    "order_id": "HO-128",
+    "ticket_id": "TK-128"
+   },
+   "result": {
+    "request_id": "TK-128",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-128: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347731.4688425,
+   "finished": 1797347733.2013535,
+   "ms": 1732
+  },
+  {
+   "request_id": "TK-129",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T18:00:01.728000Z",
+   "payload": {
+    "order_id": "HO-129",
+    "ticket_id": "TK-129"
+   },
+   "result": {
+    "request_id": "TK-129",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-129: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347764.973739,
+   "finished": 1797347766.7541244,
+   "ms": 1780
+  },
+  {
+   "request_id": "TK-130",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T18:30:05.940000Z",
+   "payload": {
+    "order_id": "HO-130",
+    "ticket_id": "TK-130"
+   },
+   "result": {
+    "request_id": "TK-130",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-130: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347782.9910185,
+   "finished": 1797347784.582195,
+   "ms": 1591
+  },
+  {
+   "request_id": "TK-138",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T19:00:01.188000Z",
+   "payload": {
+    "order_id": "HO-138",
+    "ticket_id": "TK-138"
+   },
+   "result": {
+    "request_id": "TK-138",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-138: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347799.7000434,
+   "finished": 1797347801.3215356,
+   "ms": 1621
+  },
+  {
+   "request_id": "TK-139",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T20:00:00.864000Z",
+   "payload": {
+    "order_id": "HO-139",
+    "ticket_id": "TK-139"
+   },
+   "result": {
+    "request_id": "TK-139",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-139: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347834.047376,
+   "finished": 1797347835.7159781,
+   "ms": 1668
+  },
+  {
+   "request_id": "TK-140",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T21:00:00.756000Z",
+   "payload": {
+    "order_id": "HO-140",
+    "ticket_id": "TK-140"
+   },
+   "result": {
+    "request_id": "TK-140",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-140: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797347867.405808,
+   "finished": 1797347869.0066607,
+   "ms": 1600
+  },
+  {
+   "request_id": "again-TK-101",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:03:00Z",
+   "payload": {
+    "order_id": "HO-101",
+    "ticket_id": "TK-101"
+   },
+   "result": {
+    "request_id": "again-TK-101",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-101 already handled (request TK-101, v1.0.0): TK-101: ask (R9); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797348008.1567862,
+   "finished": 1797348008.1591854,
+   "ms": 2
+  },
+  {
+   "request_id": "again-TK-102",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:04:01.728000Z",
+   "payload": {
+    "order_id": "HO-102",
+    "ticket_id": "TK-102"
+   },
+   "result": {
+    "request_id": "again-TK-102",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-102 already handled (request TK-102, v1.0.0): TK-102: ask (R9); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797348008.1988764,
+   "finished": 1797348008.201183,
+   "ms": 2
+  },
+  {
+   "request_id": "again-TK-103",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:06:12.312000Z",
+   "payload": {
+    "order_id": "HO-103",
+    "ticket_id": "TK-103"
+   },
+   "result": {
+    "request_id": "again-TK-103",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-103 already handled (request TK-103, v1.0.0): TK-103: ask (R9); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797348009.407552,
+   "finished": 1797348009.4101455,
+   "ms": 2
+  },
+  {
+   "request_id": "again-TK-105",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:08:04.860000Z",
+   "payload": {
+    "order_id": "HO-105",
+    "ticket_id": "TK-105"
+   },
+   "result": {
+    "request_id": "again-TK-105",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-105 already handled (request TK-105, v1.0.0): TK-105: ask (R9); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797348010.4676194,
+   "finished": 1797348010.4700716,
+   "ms": 2
+  },
+  {
+   "request_id": "again-TK-109",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:10:06.804000Z",
+   "payload": {
+    "order_id": "HO-109",
+    "ticket_id": "TK-109"
+   },
+   "result": {
+    "request_id": "again-TK-109",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-109 already handled (request TK-109, v1.0.0): TK-109: ask (R9); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797348012.0032897,
+   "finished": 1797348012.005722,
+   "ms": 2
+  },
+  {
+   "request_id": "again-TK-117",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:12:01.404000Z",
+   "payload": {
+    "order_id": "HO-117",
+    "ticket_id": "TK-117"
+   },
+   "result": {
+    "request_id": "again-TK-117",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-117 already handled (request TK-117, v1.0.0): TK-117: ask (R9); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797348013.2923033,
+   "finished": 1797348013.2968578,
+   "ms": 4
+  },
+  {
+   "request_id": "again-TK-124",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:14:05.184000Z",
+   "payload": {
+    "order_id": "HO-124",
+    "ticket_id": "TK-124"
+   },
+   "result": {
+    "request_id": "again-TK-124",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-124 already handled (request TK-124, v1.1.0): TK-124: ask (R9); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797348014.1846821,
+   "finished": 1797348014.1868367,
+   "ms": 2
+  }
+ ],
+ "money": [],
+ "approvals": [],
+ "tickets": [
+  {
+   "ticket_id": "TK-131",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-131: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-131",
+   "at": 1797346672.7372856
+  },
+  {
+   "ticket_id": "TK-101",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-101: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-101",
+   "at": 1797346678.1329763
+  },
+  {
+   "ticket_id": "TK-102",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-102: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-102",
+   "at": 1797346798.4580197
+  },
+  {
+   "ticket_id": "TK-103",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-103: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-103",
+   "at": 1797346816.744172
+  },
+  {
+   "ticket_id": "TK-104",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-104: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-104",
+   "at": 1797346828.183615
+  },
+  {
+   "ticket_id": "TK-132",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-132: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-132",
+   "at": 1797346838.9150336
+  },
+  {
+   "ticket_id": "TK-105",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-105: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-105",
+   "at": 1797346844.5337903
+  },
+  {
+   "ticket_id": "TK-106",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-106: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-106",
+   "at": 1797346855.3543046
+  },
+  {
+   "ticket_id": "TK-107",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-107: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-107",
+   "at": 1797346867.8799276
+  },
+  {
+   "ticket_id": "TK-118",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-118: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-118",
+   "at": 1797346872.6976562
+  },
+  {
+   "ticket_id": "TK-108",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-108: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-108",
+   "at": 1797346877.9413655
+  },
+  {
+   "ticket_id": "TK-133",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-133: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-133",
+   "at": 1797346886.4293222
+  },
+  {
+   "ticket_id": "TK-109",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-109: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-109",
+   "at": 1797346897.0462663
+  },
+  {
+   "ticket_id": "TK-119",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-119: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-119",
+   "at": 1797346904.9634552
+  },
+  {
+   "ticket_id": "TK-110",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-110: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-110",
+   "at": 1797346914.1882007
+  },
+  {
+   "ticket_id": "TK-134",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-134: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-134",
+   "at": 1797346923.712131
+  },
+  {
+   "ticket_id": "TK-111",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-111: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-111",
+   "at": 1797346929.640192
+  },
+  {
+   "ticket_id": "TK-112",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-112: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-112",
+   "at": 1797346946.541614
+  },
+  {
+   "ticket_id": "TK-113",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-113: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-113",
+   "at": 1797346958.9653344
+  },
+  {
+   "ticket_id": "TK-114",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-114: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-114",
+   "at": 1797346969.8925903
+  },
+  {
+   "ticket_id": "TK-115",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-115: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-115",
+   "at": 1797346981.7605534
+  },
+  {
+   "ticket_id": "TK-116",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-116: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-116",
+   "at": 1797346992.1868193
+  },
+  {
+   "ticket_id": "TK-117",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-117: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-117",
+   "at": 1797346999.520363
+  },
+  {
+   "ticket_id": "TK-135",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-135: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-135",
+   "at": 1797347007.337551
+  },
+  {
+   "ticket_id": "TK-120",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-120: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-120",
+   "at": 1797347050.763971
+  },
+  {
+   "ticket_id": "TK-121",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-121: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-121",
+   "at": 1797347066.8485453
+  },
+  {
+   "ticket_id": "TK-136",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-136: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-136",
+   "at": 1797347083.3925743
+  },
+  {
+   "ticket_id": "TK-137",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-137: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-137",
+   "at": 1797347605.9046302
+  },
+  {
+   "ticket_id": "TK-122",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-122: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-122",
+   "at": 1797347628.0407803
+  },
+  {
+   "ticket_id": "TK-123",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-123: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-123",
+   "at": 1797347645.8564487
+  },
+  {
+   "ticket_id": "TK-124",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-124: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-124",
+   "at": 1797347662.747208
+  },
+  {
+   "ticket_id": "TK-125",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-125: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-125",
+   "at": 1797347679.3269627
+  },
+  {
+   "ticket_id": "TK-126",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-126: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-126",
+   "at": 1797347697.333553
+  },
+  {
+   "ticket_id": "TK-127",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-127: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-127",
+   "at": 1797347716.5031023
+  },
+  {
+   "ticket_id": "TK-128",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-128: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-128",
+   "at": 1797347733.1902144
+  },
+  {
+   "ticket_id": "TK-129",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-129: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-129",
+   "at": 1797347766.7415411
+  },
+  {
+   "ticket_id": "TK-130",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-130: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-130",
+   "at": 1797347784.55155
+  },
+  {
+   "ticket_id": "TK-138",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-138: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-138",
+   "at": 1797347801.2507744
+  },
+  {
+   "ticket_id": "TK-139",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-139: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-139",
+   "at": 1797347835.6562188
+  },
+  {
+   "ticket_id": "TK-140",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-140: ask (R9); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-140",
+   "at": 1797347868.964681
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "at": 1797346652.0342379,
+   "kind": "order.received",
+   "data": {
+    "order_id": "halden-order-1",
+    "kind": "new_product",
+    "run_id": "01a27a35-6ad0-73aa-a46d-f952d87d827e"
+   }
+  },
+  {
+   "id": 2,
+   "at": 1797346662.7729363,
+   "kind": "deploy.ready",
+   "data": {
+    "version": "1.0.0",
+    "health": {
+     "version": "1.0.0",
+     "ok": true,
+     "approval_limit": "250.00"
+    }
+   }
+  },
+  {
+   "id": 3,
+   "at": 1797346662.7821753,
+   "kind": "switch",
+   "data": {
+    "at": 1797346662.7760513,
+    "from": null,
+    "to": "1.0.0",
+    "reason": "first release for order halden-order-1",
+    "inflight_on_old_at_switch": 0
+   }
+  },
+  {
+   "id": 4,
+   "at": 1797346798.460133,
+   "kind": "delivery.completed_after_answer",
+   "data": {
+    "request_id": "TK-102",
+    "final": {
+     "request_id": "TK-102",
+     "status": "handled",
+     "served_by_version": "1.0.0",
+     "summary": "TK-102: ask (R9); waiting_on_customer."
+    }
+   }
+  },
+  {
+   "id": 5,
+   "at": 1797347014.0579627,
+   "kind": "order.received",
+   "data": {
+    "order_id": "halden-change-1",
+    "kind": "change",
+    "run_id": "01a27a35-6ad0-73aa-a46d-f952d87d827e"
+   }
+  },
+  {
+   "id": 6,
+   "at": 1797347019.7855992,
+   "kind": "deploy.ready",
+   "data": {
+    "version": "1.1.0",
+    "health": {
+     "version": "1.1.0",
+     "ok": true,
+     "approval_limit": "150.00"
+    }
+   }
+  },
+  {
+   "id": 7,
+   "at": 1797347019.8736124,
+   "kind": "switch",
+   "data": {
+    "at": 1797347019.8681045,
+    "from": "1.0.0",
+    "to": "1.1.0",
+    "reason": "change order halden-change-1",
+    "inflight_on_old_at_switch": 0
+   }
+  }
+ ],
+ "router": {
+  "live": "1.1.0",
+  "deployed": [
+   "1.0.0",
+   "1.1.0"
+  ],
+  "inflight": {
+   "1.0.0": 0,
+   "1.1.0": 0
+  },
+  "switches": [
+   {
+    "at": 1797346662.7760513,
+    "from": null,
+    "to": "1.0.0",
+    "reason": "first release for order halden-order-1",
+    "inflight_on_old_at_switch": 0
+   },
+   {
+    "at": 1797347019.8681045,
+    "from": "1.0.0",
+    "to": "1.1.0",
+    "reason": "change order halden-change-1",
+    "inflight_on_old_at_switch": 0
+   }
+  ]
+ }
+}
