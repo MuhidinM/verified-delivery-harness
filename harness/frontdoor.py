@@ -47,7 +47,9 @@ DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "90"))
 
 store = Store(os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db")))
 router = Router(store)
-ctx: dict = {"repo_url": os.environ.get("REPO_URL", "https://github.com/"), "app_world": None,
+_DEFAULT_REPO = (f"https://huggingface.co/spaces/{os.environ['SPACE_ID']}" if os.environ.get("SPACE_ID")
+                 else "https://github.com/")
+ctx: dict = {"repo_url": os.environ.get("REPO_URL") or _DEFAULT_REPO, "app_world": None,
              "run_id": store.get("run_id")}
 worker = OrderWorker(store, router, ctx)
 inflight: dict[str, asyncio.Task] = {}
