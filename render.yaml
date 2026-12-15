@@ -5,6 +5,16 @@ services:
     plan: free
     healthCheckPath: /health
     autoDeploy: true
+    # Only code changes redeploy. A redeploy restarts the server and its state store, so commits of
+    # run records (evidence/, deliveries/, ledger/, docs) must not trigger one during a run.
+    buildFilter:
+      paths:
+        - harness/**
+        - products/**
+        - tests/**
+        - Dockerfile
+        - requirements.txt
+        - pytest.ini
     envVars:
       - key: SIMHOURS_SECRET
         sync: false
