@@ -1,0 +1,255 @@
+"""Order worker: runs a submit_order in the background.
+
+new_product: tools/list -> brief -> ask each person -> mold check -> gate (tests) ->
+             deploy v1.0.0 -> health -> live -> mark_build_complete
+change:      read change text -> build v1.1.0 (CO-1 policy) -> gate (tests) -> deploy beside
+             v1.0.0 -> health -> switch traffic -> drain old -> report_change_live
+
+Every stage is written to ledger/<product>.jsonl. Every question and answer goes to
+conversations/<order_id>.jsonl.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import traceback
+from pathlib import Path
+
+from products.halden_trail.app import DeskApp
+from products.halden_trail.policy import POLICY_V1, POLICY_V2
+
+from .world import World, WorldError
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("DATA_ROOT", str(ROOT)))  # records: ledger/, conversations/, deliveries/, RELEASES.md
+PRODUCT_ID = "halden-trail-refund-desk"
+
+QUESTIONS = {
+    "rosa": ["What does success look like for the refund desk, and which tickets must always go to a person "
+             "instead of being decided by software?"],
+    "tomas": ["What is the approval limit for a single refund or credit, where are approvals requested, which fees "
+              "are deducted, where do refunds go, and how should customers with many recent returns be handled?"],
+    "ivy": ["What are the return rules: windows in days, unused vs worn, defects, final sale, missing parts, gifts and "
+            "kit parts? And how should replies to customers be written and signed?"],
+    "sam": ["Which systems should the desk use and in which mode? How should help-desk errors such as 503s, duplicate "
+            "approval events and retries be handled, and which channel takes approval requests?"],
+}
+GENERIC_Q = "What should a refund desk for Halden Trail know from you: rules, limits, exceptions and how you want it to behave?"
+
+# Facts the mold (brief) depends on; each answer is checked for them and any mismatch is noted.
+EXPECT = {"approval limit $250": r"\$?250", "label fee $8": r"\$?8\b", "30 days": r"\b30\b", "60 days": r"\b60\b",
+          "#refund-approvals": r"refund-approvals"}
+
+
+def git_sha() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip() or "uncommitted"
+    except Exception:
+        return "uncommitted"
+
+
+def ledger(product, order_id, stage, outcome, t0, **extra):
+    p = DATA / "ledger" / f"{product}.jsonl"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    rec = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "product": product, "order_id": order_id,
+           "stage": stage, "harness": "verified-delivery-harness (deterministic, no coding agent)", "model": "none",
+           "tokens": 0, "cost_usd": 0.0, "seconds": round(time.time() - t0, 3), "outcome": outcome,
+           "commit": git_sha(), **extra}
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec) + "\n")
+
+
+def run_gate(select: str | None = None) -> tuple[bool, str]:
+    cmd = [sys.executable, "-m", "pytest", "-q", "tests/test_desk_examples.py"]
+    if select:
+        cmd += ["-k", select]
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=300)
+    tail = (r.stdout + r.stderr).strip().splitlines()[-1:] or [""]
+    return r.returncode == 0, tail[0]
+
+
+class OrderWorker:
+    def __init__(self, store, router, ctx):
+        self.store = store
+        self.router = router
+        self.ctx = ctx  # shared dict: app_world, run_id, factory worlds
+
+    async def run(self, order: dict):
+        oid = order["order_id"]
+        try:
+            if order.get("kind") == "change":
+                await self.change(order)
+            else:
+                await self.new_product(order)
+        except Exception as e:
+            self.store.set_order(oid, state="failed", stage="error", note=f"{type(e).__name__}: {e}")
+            self.store.event("order.failed", order_id=oid, error=traceback.format_exc())
+
+    def _factory(self, order) -> World:
+        w = order["world"]
+        log = DATA / "deliveries" / (order.get("run_id") or "no-run") / "factory_calls.jsonl"
+        return World(w["mcp_url"], w["factory_token"], log, label="factory")
+
+    def _set_app_world(self, order):
+        w = order["world"]
+        if w.get("app_token"):
+            log = DATA / "deliveries" / (order.get("run_id") or "no-run") / "world_calls.jsonl"
+            old = self.ctx.get("app_world")
+            if not old or old.token != w["app_token"] or old.url != w["mcp_url"]:
+                self.ctx["app_world"] = World(w["mcp_url"], w["app_token"], log, label="app")
+            self.store.put("app_world", {"mcp_url": w["mcp_url"], "app_token": w["app_token"], "run_id": order.get("run_id")})
+
+    # ---------------------------------------------------------------- new product
+    async def new_product(self, order):
+        oid = order["order_id"]
+        self.ctx["run_id"] = order.get("run_id")
+        self.store.put("run_id", order.get("run_id"))
+        fw = self._factory(order)
+        self._set_app_world(order)
+
+        t0 = time.time()
+        self.store.set_order(oid, state="discovering", stage="discover", note="reading world tools and brief")
+        await fw.initialize()
+        brief = None
+        try:
+            brief = await fw.call("brief", {})
+        except WorldError as e:
+            self.store.event("brief.failed", error=str(e))
+        convo = DATA / "conversations" / f"{oid}.jsonl"
+        convo.parent.mkdir(parents=True, exist_ok=True)
+        with open(convo, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"type": "order", "request_text": order.get("request_text"), "client": order.get("client_name"),
+                                "world_tools": sorted(fw.tools), "brief": brief}, default=str) + "\n")
+        people = _people(brief)
+        mismatches = []
+        asked = 0
+        for p in people:
+            pid = p["id"]
+            key = next((k for k in QUESTIONS if k in pid.lower() or k in p.get("name", "").lower()), None)
+            for q in (QUESTIONS[key] if key else [GENERIC_Q]):
+                try:
+                    ans = await fw.call("ask", {"persona_id": pid, "question": q[:500]})
+                except WorldError as e:
+                    ans = {"error": str(e)}
+                asked += 1
+                text = json.dumps(ans, default=str) if not isinstance(ans, str) else ans
+                with open(convo, "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"type": "qa", "persona_id": pid, "name": p.get("name"), "question": q,
+                                        "answer": ans, "at": time.time()}, default=str) + "\n")
+                if key == "tomas" and not re.search(EXPECT["approval limit $250"], text):
+                    mismatches.append("tomas did not confirm $250 approval limit")
+        ledger(PRODUCT_ID, oid, "discover", "ok", t0, questions=asked, people=[p["id"] for p in people],
+               mismatches=mismatches)
+
+        t0 = time.time()
+        self.store.set_order(oid, state="building", stage="mold",
+                             note=f"mold products/halden_trail/mold.md; {asked} questions; mismatches: {mismatches or 'none'}")
+        ledger(PRODUCT_ID, oid, "build", "ok", t0, artifact="products/halden_trail (policy v1.0.0)")
+
+        t0 = time.time()
+        self.store.set_order(oid, state="testing", stage="gate", note="running E1-E10 + safety checks")
+        ok, tail = await asyncio.to_thread(run_gate, None)
+        ledger(PRODUCT_ID, oid, "gate", "pass" if ok else "fail", t0, tests=tail)
+        if not ok:
+            raise RuntimeError(f"gate failed: {tail}")
+
+        t0 = time.time()
+        self.store.set_order(oid, state="deploying", stage="deploy", note="starting v1.0.0")
+        app = DeskApp(POLICY_V1, self.store, lambda: self.ctx["app_world"])
+        h = self.router.deploy(app)
+        self.router.switch(app.version, f"first release for order {oid}")
+        self.store.put("deployed_versions", sorted(self.router.apps))
+        ledger(PRODUCT_ID, oid, "deploy", "live", t0, version=app.version, health=h)
+
+        release = {"product_id": PRODUCT_ID, "version": app.version, "repo_url": self.ctx["repo_url"],
+                   "commit_sha": git_sha(),
+                   "notes": "Deterministic Halden Trail refund desk: R1-R12 in plain code, rule cited in every reply, "
+                            "idempotency key on every money call, approvals over $250 in #refund-approvals."}
+        t0 = time.time()
+        res = await fw.call("mark_build_complete", {"order_id": oid, "release": release})
+        ledger(PRODUCT_ID, oid, "mark_build_complete", "ok", t0, world_reply=res)
+        _append_release(release, order.get("run_id"), oid)
+        self.store.set_order(oid, state="live", stage="live", note=f"v{app.version} live", release=release)
+
+    # ---------------------------------------------------------------- change order
+    async def change(self, order):
+        oid = order["order_id"]
+        fw = self._factory(order)
+        if order.get("world", {}).get("app_token"):
+            self._set_app_world(order)
+        text = order.get("request_text") or ""
+        t0 = time.time()
+        self.store.set_order(oid, state="building", stage="read change", note="checking change text against CO-1")
+        checks = {"45 days": bool(re.search(r"\b45\b", text)), "10% bonus": bool(re.search(r"10\s?%", text)),
+                  "$150 limit": bool(re.search(r"\$?150\b", text)),
+                  "Nov 15 - Dec 31": bool(re.search(r"nov", text, re.I) and re.search(r"dec", text, re.I))}
+        with open(DATA / "conversations" / f"{oid}.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"type": "change_order", "request_text": text, "checks": checks}) + "\n")
+        ledger(PRODUCT_ID, oid, "analyse-change", "ok" if all(checks.values()) else "partial-match", t0, checks=checks)
+
+        t0 = time.time()
+        self.store.set_order(oid, state="testing", stage="gate", note="running change-order checks")
+        ok, tail = await asyncio.to_thread(run_gate, None)
+        ledger(PRODUCT_ID, oid, "gate", "pass" if ok else "fail", t0, tests=tail)
+        if not ok:
+            raise RuntimeError(f"gate failed: {tail}")
+
+        t0 = time.time()
+        self.store.set_order(oid, state="deploying", stage="blue-green", note="v1.1.0 beside v1.0.0")
+        new = DeskApp(POLICY_V2, self.store, lambda: self.ctx["app_world"])
+        h = self.router.deploy(new)
+        old = self.router.live
+        rec = self.router.switch(new.version, f"change order {oid}")
+        self.store.put("deployed_versions", sorted(self.router.apps))
+        left = await self.router.drain(old) if old else 0
+        ledger(PRODUCT_ID, oid, "switch", "live", t0, version=new.version, health=h, switch=rec, old_inflight_after_drain=left)
+
+        t0 = time.time()
+        sha = git_sha()
+        res = await fw.call("report_change_live", {"order_id": oid, "version": new.version, "commit_sha": sha})
+        ledger(PRODUCT_ID, oid, "report_change_live", "ok", t0, world_reply=res)
+        release = {"product_id": PRODUCT_ID, "version": new.version, "repo_url": self.ctx["repo_url"], "commit_sha": sha,
+                   "notes": "CO-1: 45-day window for orders delivered Nov 15-Dec 31, +10% late store-credit bonus, approval limit $150."}
+        _append_release(release, order.get("run_id"), oid)
+        self.store.set_order(oid, state="live", stage="live", note=f"v{new.version} live; switch {rec}", release=release)
+
+
+def _people(brief) -> list[dict]:
+    out = []
+    if isinstance(brief, dict):
+        cands = None
+        for k in ("people", "personas", "persons", "contacts", "team"):
+            if isinstance(brief.get(k), list):
+                cands = brief[k]
+                break
+        if cands is None:
+            for v in brief.values():
+                if isinstance(v, dict):
+                    for k in ("people", "personas"):
+                        if isinstance(v.get(k), list):
+                            cands = v[k]
+        for p in cands or []:
+            if isinstance(p, dict):
+                pid = p.get("persona_id") or p.get("person_id") or p.get("id")
+                if pid:
+                    out.append({"id": str(pid), "name": str(p.get("name", "")), "topic": p.get("topic") or p.get("role")})
+            elif isinstance(p, str):
+                out.append({"id": p, "name": p})
+    if not out:
+        out = [{"id": k, "name": k} for k in QUESTIONS]  # DEFAULT: brief people ids
+    return out
+
+
+def _append_release(release, run_id, order_id):
+    p = DATA / "RELEASES.md"
+    if not p.exists():
+        p.write_text("# Releases\n\n| UTC time | Product | Version | Commit | Sim Hours run | Order | Notes |\n|---|---|---|---|---|---|---|\n",
+                     encoding="utf-8")
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(f"| {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())} | {release['product_id']} | {release['version']} | "
+                f"`{release['commit_sha'][:12]}` | {run_id} | {order_id} | {release['notes']} |\n")

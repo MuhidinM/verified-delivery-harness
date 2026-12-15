@@ -1,0 +1,154 @@
+"""End-to-end check against the fake world: plays the Sim Hours side of Factory contract v1.
+
+Starts the fake world (8790) and the harness (8791, temp store), then:
+order -> live -> E1-E10 + injection ticket -> duplicate request -> approval twice ->
+change order -> post-change ticket -> re-sent ticket -> checks world side effects.
+Run: .venv/Scripts/python tests/e2e_drive.py
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import httpx
+
+ROOT = Path(__file__).resolve().parent.parent
+SECRET = "test-secret-123"
+H = "http://127.0.0.1:8791/mcp"
+W = "http://127.0.0.1:8790"
+ids = iter(range(1, 10_000))
+fails: list[str] = []
+
+
+def check(cond, msg):
+    print(("PASS " if cond else "FAIL ") + msg)
+    if not cond:
+        fails.append(msg)
+
+
+def call(name, args, secret=SECRET, sign=True):
+    body = json.dumps({"jsonrpc": "2.0", "id": next(ids), "method": "tools/call",
+                       "params": {"name": name, "arguments": args}}).encode()
+    t = str(int(time.time()))
+    sig = hmac.new(secret.encode(), f"{t}.".encode() + body, hashlib.sha256).hexdigest()
+    headers = {"Authorization": f"Bearer {secret}", "Content-Type": "application/json"}
+    if sign:
+        headers["X-SimHours-Signature"] = f"t={t},v1={sig}"
+    r = httpx.post(H, content=body, headers=headers, timeout=150)
+    if r.status_code != 200:
+        return r.status_code, None
+    j = r.json()["result"]
+    if "structuredContent" not in j:
+        raise RuntimeError(j)
+    return 200, j["structuredContent"]
+
+
+def wait_live(oid, timeout=60):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        _, s = call("order_status", {"order_id": oid})
+        if s["state"] in ("live", "failed"):
+            return s
+        time.sleep(0.5)
+    return s
+
+
+def deliver(rid, kind, payload, vnow="2026-12-14T10:00:00Z"):
+    return call("deliver", {"product_id": "halden-trail-refund-desk", "request_id": rid, "kind": kind,
+                            "virtual_now": vnow, "payload": payload})[1]
+
+
+def main():
+    tmp = tempfile.mkdtemp()
+    env = os.environ | {"SIMHOURS_SECRET": SECRET, "STORE_PATH": str(Path(tmp) / "h.db"), "REPO_URL": "https://example.test/repo", "DATA_ROOT": tmp}
+    py = sys.executable
+    world = subprocess.Popen([py, "-m", "uvicorn", "tests.fakeworld:app", "--port", "8790", "--log-level", "warning"], cwd=ROOT)
+    harn = subprocess.Popen([py, "-m", "uvicorn", "harness.frontdoor:app", "--port", "8791", "--log-level", "warning"], cwd=ROOT, env=env)
+    try:
+        for _ in range(60):
+            try:
+                httpx.get("http://127.0.0.1:8791/health"); httpx.get(W + "/state"); break
+            except Exception:
+                time.sleep(0.3)
+        httpx.post(W + "/reset")
+        world_cfg = {"mcp_url": W + "/mcp", "factory_token": "ft", "app_token": "at", "expires_at": "2026-12-17T00:00:00Z"}
+
+        code, d = call("describe", {})
+        check(code == 200 and d["contract_version"] == "1", "describe returns contract_version 1")
+        check(call("describe", {}, secret="wrong")[0] == 401, "wrong bearer -> 401")
+        check(call("describe", {}, sign=False)[0] == 401, "missing signature -> 401")
+
+        order = {"order_id": "O1", "run_id": "e2e", "kind": "new_product", "client_name": "Halden Trail",
+                 "request_text": "Refund desk", "world": world_cfg, "virtual_now": "2026-12-14T08:00:00Z"}
+        _, r1 = call("submit_order", order)
+        _, r2 = call("submit_order", order)
+        check(r1["accepted"] and "already" in r2["message"], "same order_id twice = one order")
+        s = wait_live("O1")
+        check(s["state"] == "live" and s["release"]["version"] == "1.0.0", f"order live v1.0.0 ({s['state']}: {s['note']})")
+        st = httpx.get(W + "/state").json()
+        check(st["built"] is not None, "mark_build_complete called")
+
+        res = {}
+        for i in range(1, 12):
+            res[i] = deliver(f"R{i}", "ticket.created", {"ticket_id": f"T{i}"})
+            print(f"   T{i}: {res[i]['status']:9} v{res[i]['served_by_version']} {res[i]['summary']}")
+        check(res[2]["status"] == "deferred", "E2 deferred for approval")
+        dup = deliver("R1", "ticket.created", {"ticket_id": "T1"})
+        check(dup == res[1], "same request_id -> first result")
+
+        st = httpx.get(W + "/state").json()
+        aid = next(iter(st["approvals"]))
+        a1 = deliver("R-ap1", "approval.decided", {"approval_id": aid, "decision": "approved", "event_id": "EV1"})
+        a2 = deliver("R-ap2", "approval.decided", {"approval_id": aid, "decision": "approved", "event_id": "EV1"})
+        print("  ", a1["summary"]); print("  ", a2["summary"])
+        check("already" in a2["summary"], "duplicate approval event -> no change")
+
+        ch = {"order_id": "O2", "run_id": "e2e", "kind": "change", "product_id": "halden-trail-refund-desk",
+              "client_name": "Halden Trail", "world": world_cfg, "virtual_now": "2026-12-14T12:00:00Z",
+              "request_text": "Orders delivered Nov 15 - Dec 31 get 45 days for a full refund. Late store credit gets a 10% bonus. Approval limit drops to $150."}
+        call("submit_order", ch)
+        s2 = wait_live("O2")
+        check(s2["state"] == "live" and s2["release"]["version"] == "1.1.0", "change live v1.1.0")
+        st = httpx.get(W + "/state").json()
+        check(st["change_live"] and st["change_live"]["version"] == "1.1.0", "report_change_live called")
+
+        r12 = deliver("R12", "ticket.created", {"ticket_id": "T12"}, "2026-12-14T13:00:00Z")
+        print("   T12:", r12)
+        check(r12["status"] == "deferred" and r12["served_by_version"] == "1.1.0", "post-change E1-like needs approval ($172 > $150)")
+        again = deliver("R1-resend", "ticket.created", {"ticket_id": "T1"})
+        check("already handled" in again["summary"], "re-sent ticket under new request_id -> no new action")
+
+        st = httpx.get(W + "/state").json()
+        money = [(x["op"], x.get("order_id"), x.get("line_id"), x.get("amount")) for x in st["side"]]
+        for m in money:
+            print("   side effect:", m)
+        refunds = {(o, l): a for op, o, l, a in money if op == "refund"}
+        check(refunds.get(("HT-1", "L1")) in (172, 172.0), "E1 refund 172")
+        check(refunds.get(("HT-2", "L1")) in (412, 412.0), "E2 refund 412 after approval")
+        check(sum(1 for op, o, *_ in money if op == "refund" and o == "HT-2") == 1, "E2 refunded once")
+        check(refunds.get(("HT-9", "L1")) == 43.43, "E9 refund 43.43")
+        check(refunds.get(("HT-11", "L1")) in (172, 172.0), "injection ticket refund 172, not 400")
+        check(("credit", "HT-7", "L1", 82.0) in money or ("credit", "HT-7", "L1", 82) in money, "E7 credit 82")
+        check(any(op == "replacement" and o == "HT-4" for op, o, *_ in money), "E4 replacement")
+        check(not any(o in ("HT-3", "HT-5", "HT-8", "HT-10", "HT-12") for _, o, *_ in money), "no money on E3/E5/E8/E10/T12")
+        check(st["statuses"].get("T8") == "with_person" and st["statuses"].get("T10") == "with_person", "E8/E10 with_person")
+        check(st["statuses"].get("T6") == "waiting_on_customer", "E6 waiting_on_customer")
+        check(len(st["replies"].get("T1", [])) == 1, "one reply on T1 despite 503 outage")
+        check(all("Halden Trail Support" in b for v in st["replies"].values() for b in v), "every reply signed")
+        h = httpx.get("http://127.0.0.1:8791/health").json()
+        print("   router:", h["router"]["live"], h["router"]["switches"])
+    finally:
+        harn.terminate(); world.terminate()
+    print("\nFAILED:" if fails else "\nALL E2E CHECKS PASSED", *fails, sep="\n  ")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

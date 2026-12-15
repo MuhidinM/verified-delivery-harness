@@ -1,0 +1,247 @@
+"""Client for the Sim Hours world MCP server (Streamable HTTP, JSON-RPC).
+
+- Tool names are read from tools/list at order time, never hard-coded: `resolve()`
+  maps a role ("ask", "brief", "mark_build_complete", "helpdesk_get_ticket", ...) to the
+  name the world actually offers.
+- Arguments are fitted to each tool's input schema (`fit()`), so `order_id` vs
+  `order_number`, `amount` vs `amount_cents` etc. are handled from the schema.
+- 503 / "unavailable" is retried with backoff (help-desk outage); every call is logged.
+"""
+from __future__ import annotations
+
+import asyncio
+import contextvars
+import itertools
+import json
+import time
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+CURRENT_REQUEST = contextvars.ContextVar("current_request", default=None)
+
+ROLE_NAMES = {
+    "brief": ["view", "world_brief", "brief", "world_view"],
+    "clock": ["world_clock", "clock", "view"],
+    "ask": ["ask_person", "world_ask", "ask"],
+    "mark_build_complete": ["mark_build_complete", "world_mark_build_complete"],
+    "report_change_live": ["report_change_live", "world_report_change_live"],
+    "practice_reset": ["practice_reset"],
+}
+
+SYNONYMS = {
+    "ticket_id": ["ticket_id", "ticket", "id"],
+    "order_id": ["order_id", "order_number", "order", "order_no", "id"],
+    "line_id": ["line_id", "line", "item_id", "sku", "order_line_id"],
+    "amount": ["amount", "amount_usd", "amount_dollars", "value", "amount_cents"],
+    "idempotency_key": ["idempotency_key", "idempotencyKey", "key"],
+    "email": ["email", "customer_email", "customer"],
+    "days": ["days", "window_days", "last_days", "since_days"],
+    "status": ["status", "state"],
+    "body": ["body", "text", "message", "reply", "content", "note", "comment"],
+    "channel": ["channel", "channel_id"],
+    "summary": ["summary", "reason", "note", "description", "details"],
+    "free": ["free", "prepaid", "waive_fee", "no_charge"],
+    "persona_id": ["persona_id", "person_id", "persona", "person", "id"],
+    "question": ["question", "q", "text", "message"],
+    "version": ["version"],
+    "commit_sha": ["commit_sha", "commit", "sha"],
+    "release": ["release"],
+    "part": ["part", "part_name", "kit_part", "component"],
+    "reason": ["reason", "note"],
+}
+
+
+class WorldError(Exception):
+    def __init__(self, msg, transient=False, data=None):
+        super().__init__(msg)
+        self.transient = transient
+        self.data = data
+
+
+def _jsonable(v):
+    if isinstance(v, Decimal):
+        return float(v)
+    return v
+
+
+class World:
+    def __init__(self, mcp_url: str, token: str, log_path: Path | None = None, label: str = "factory"):
+        self.url = mcp_url
+        self.token = token
+        self.label = label
+        self.session_id: str | None = None
+        self.tools: dict[str, dict] = {}
+        self._ids = itertools.count(1)
+        self.log_path = log_path
+        self.client = httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0))
+        self._init_lock = asyncio.Lock()
+
+    # ------------------------------------------------------------ transport
+    def _log(self, rec: dict):
+        if not self.log_path:
+            return
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        rec = {"t": time.time(), "token": self.label, "request_id": CURRENT_REQUEST.get(), **rec}
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, default=str) + "\n")
+
+    async def _rpc(self, method: str, params: dict | None = None, notify=False) -> Any:
+        msg = {"jsonrpc": "2.0", "method": method}
+        if params is not None:
+            msg["params"] = params
+        if not notify:
+            msg["id"] = next(self._ids)
+        headers = {"Authorization": f"Bearer {self.token}", "Accept": "application/json, text/event-stream",
+                   "Content-Type": "application/json", "MCP-Protocol-Version": "2025-06-18"}
+        if self.session_id:
+            headers["Mcp-Session-Id"] = self.session_id
+        r = await self.client.post(self.url, json=msg, headers=headers)
+        if r.status_code in (502, 503, 504, 429):
+            raise WorldError(f"HTTP {r.status_code}", transient=True)
+        if r.status_code == 404 and self.session_id and method != "initialize":
+            self.session_id = None  # session expired: re-initialize once
+            await self.initialize()
+            return await self._rpc(method, params, notify)
+        if r.status_code >= 400:
+            raise WorldError(f"HTTP {r.status_code}: {r.text[:300]}")
+        if "mcp-session-id" in r.headers:
+            self.session_id = r.headers["mcp-session-id"]
+        if notify or not r.content:
+            return None
+        ctype = r.headers.get("content-type", "")
+        if "text/event-stream" in ctype:
+            data = None
+            for line in r.text.splitlines():
+                if line.startswith("data:"):
+                    try:
+                        m = json.loads(line[5:].strip())
+                    except json.JSONDecodeError:
+                        continue
+                    if m.get("id") == msg.get("id"):
+                        data = m
+            if data is None:
+                raise WorldError("no JSON-RPC reply in event stream")
+        else:
+            data = r.json()
+        if "error" in data:
+            err = data["error"]
+            text = json.dumps(err)
+            raise WorldError(f"rpc error: {text[:300]}", transient=_is_transient(text))
+        return data.get("result")
+
+    async def initialize(self):
+        async with self._init_lock:
+            if self.tools:
+                return
+            res = await self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                                 "clientInfo": {"name": "verified-delivery-harness", "version": "1.0"}})
+            self._log({"op": "initialize", "result": res})
+            try:
+                await self._rpc("notifications/initialized", notify=True)
+            except WorldError:
+                pass
+            tools = []
+            cursor = None
+            while True:
+                res = await self._rpc("tools/list", {"cursor": cursor} if cursor else {})
+                tools += res.get("tools", [])
+                cursor = res.get("nextCursor")
+                if not cursor:
+                    break
+            self.tools = {t["name"]: t for t in tools}
+            self._log({"op": "tools/list", "names": sorted(self.tools)})
+
+    # ------------------------------------------------------------ tools
+    def resolve(self, role: str) -> str | None:
+        for n in ROLE_NAMES.get(role, [role]):
+            if n in self.tools:
+                return n
+        # suffix / contains match, e.g. "halden_helpdesk_get_ticket"
+        for n in self.tools:
+            if n.endswith(role) or role in n:
+                return n
+        return None
+
+    def props(self, name: str) -> dict:
+        return (self.tools.get(name, {}).get("inputSchema") or {}).get("properties") or {}
+
+    def fit(self, name: str, want: dict) -> dict:
+        """Map canonical argument names onto the tool's schema names."""
+        props = self.props(name)
+        if not props:
+            return {k: _jsonable(v) for k, v in want.items() if v is not None}
+        out, used = {}, set()
+        for k, v in want.items():
+            if v is None:
+                continue
+            if k in props:
+                out[k] = _jsonable(v)
+                used.add(k)
+                continue
+            for alt in SYNONYMS.get(k, []):
+                if alt in props and alt not in used and alt not in out:
+                    if alt.endswith("_cents") and v is not None:
+                        v = int((Decimal(str(v)) * 100).quantize(Decimal("1")))
+                    out[alt] = _jsonable(v)
+                    used.add(alt)
+                    break
+        return out
+
+    async def call(self, role_or_name: str, args: dict, *, retries: int = 7, fit: bool = True) -> Any:
+        if not self.tools:
+            await self.initialize()
+        name = role_or_name if role_or_name in self.tools else self.resolve(role_or_name)
+        if not name:
+            raise WorldError(f"world offers no tool for {role_or_name!r}; has {sorted(self.tools)}")
+        a = self.fit(name, args) if fit else args
+        delay = 0.5
+        for attempt in range(retries + 1):
+            t0 = time.time()
+            try:
+                res = await self._rpc("tools/call", {"name": name, "arguments": a})
+                out = _parse_result(res)
+                self._log({"op": "call", "tool": name, "args": a, "attempt": attempt, "ms": int((time.time() - t0) * 1000),
+                           "result": out})
+                return out
+            except WorldError as e:
+                self._log({"op": "call", "tool": name, "args": a, "attempt": attempt, "error": str(e), "transient": e.transient})
+                if not e.transient or attempt == retries:
+                    raise
+            except (httpx.TransportError, httpx.TimeoutException) as e:
+                self._log({"op": "call", "tool": name, "args": a, "attempt": attempt, "error": repr(e), "transient": True})
+                if attempt == retries:
+                    raise WorldError(repr(e), transient=True)
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 8)
+
+    async def close(self):
+        await self.client.aclose()
+
+
+def _is_transient(text: str) -> bool:
+    t = text.lower()
+    return any(s in t for s in ("503", "unavailable", "temporarily", "try again", "timeout", "overloaded", "retry"))
+
+
+def _parse_result(res: Any) -> Any:
+    if not isinstance(res, dict):
+        return res
+    is_err = res.get("isError")
+    body = res.get("structuredContent")
+    if body is None:
+        texts = [c.get("text", "") for c in res.get("content", []) if c.get("type") == "text"]
+        joined = "\n".join(texts)
+        try:
+            body = json.loads(joined) if joined else None
+        except json.JSONDecodeError:
+            body = joined
+    if is_err:
+        text = json.dumps(body, default=str) if not isinstance(body, str) else body
+        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body)
+    if isinstance(body, dict) and body.get("error") and len(body) <= 3:
+        text = json.dumps(body)
+        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body)
+    return body

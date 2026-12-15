@@ -1,0 +1,397 @@
+"""Halden Trail refund desk, the running app: one instance per released version.
+
+Takes a delivery (ticket.created, approval.decided, ...), reads the world through
+the app token, asks desk.decide() for a decision, and executes it. Every money,
+label, replacement, reply, note and status call carries an idempotency key, and
+the local store is checked first, so a duplicate event, a re-sent ticket or a
+delivery that lands during a version switch never moves money twice.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from datetime import date, datetime
+from decimal import Decimal
+
+from harness.store import Store
+from harness.world import World, WorldError
+
+from .desk import Action, Decision, KitPart, Line, Order, Ticket, decide, fmt, idem_key
+from .intent import find_order_ref
+from .policy import Policy
+
+APPROVAL_CHANNEL = "#refund-approvals"
+_ticket_locks: dict[str, asyncio.Lock] = {}
+
+
+# ------------------------------------------------------------------ normalisers
+def _g(d: dict, *keys, default=None):
+    if not isinstance(d, dict):
+        return default
+    for k in keys:
+        if k in d and d[k] is not None:
+            return d[k]
+    return default
+
+
+def _amt(d: dict, *keys, default="0") -> Decimal:
+    for k in keys:
+        if isinstance(d, dict) and d.get(k) is not None:
+            return Decimal(str(d[k]))
+        ck = f"{k}_cents"
+        if isinstance(d, dict) and d.get(ck) is not None:
+            return Decimal(str(d[ck])) / 100
+    return Decimal(default)
+
+
+def _date(v) -> date | None:
+    if v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return datetime.utcfromtimestamp(v).date()
+    s = str(v)
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", s)
+    return date.fromisoformat(m.group(1)) if m else None
+
+
+def _unwrap(x, *keys):
+    """World replies may wrap the record: {"ticket": {...}} / {"order": {...}}."""
+    if isinstance(x, dict):
+        for k in keys:
+            if isinstance(x.get(k), dict):
+                return x[k]
+    return x
+
+
+def norm_ticket(raw: dict, virtual_now: str | None) -> Ticket:
+    t = _unwrap(raw, "ticket", "data")
+    cust = t.get("customer") if isinstance(t.get("customer"), dict) else {}
+    msgs = t.get("messages") or t.get("thread") or []
+    body = _g(t, "body", "message", "text", "description", "content", default="")
+    if msgs and isinstance(msgs, list):
+        parts = [(_g(m, "body", "text", "message", default="") if isinstance(m, dict) else str(m)) for m in msgs
+                 if not (isinstance(m, dict) and str(_g(m, "author", "from", "role", default="")).lower() in
+                         ("agent", "support", "halden trail support", "staff"))]
+        if parts:
+            body = "\n".join([body] + [p for p in parts if p and p not in body]) if body else "\n".join(parts)
+    opened = _date(_g(t, "opened_at", "created_at", "created", "opened", "date")) or _date(virtual_now) or date.today()
+    return Ticket(
+        ticket_id=str(_g(t, "ticket_id", "id", default="")),
+        body=str(body or ""),
+        subject=str(_g(t, "subject", "title", default="") or ""),
+        opened_on=opened,
+        customer_email=str(_g(t, "customer_email", "email", "from_email", default="") or _g(cust, "email", default="") or ""),
+        customer_name=str(_g(t, "customer_name", "name", default="") or _g(cust, "name", default="") or ""),
+        order_ref=_g(t, "order_number", "order_id", "order", "order_ref"),
+    )
+
+
+def norm_order(raw: dict) -> Order:
+    o = _unwrap(raw, "order", "data")
+    lines = []
+    for i, ln in enumerate(_g(o, "lines", "items", "line_items", default=[]) or []):
+        kit = []
+        for p in _g(ln, "kit_parts", "parts", "components", default=[]) or []:
+            kit.append(KitPart(name=str(_g(p, "name", "title", "part", default="")),
+                               list_price=_amt(p, "list_price", "price", "list")))
+        lines.append(Line(
+            line_id=str(_g(ln, "line_id", "id", "sku", default=str(i))),
+            name=str(_g(ln, "name", "title", "product", "product_name", "description", default="")),
+            price_paid=_amt(ln, "price_paid", "paid", "amount_paid", "price", "total"),
+            final_sale=bool(_g(ln, "final_sale", "is_final_sale", default=False)),
+            kit_parts=kit,
+            refunded=_amt(ln, "already_refunded", "refunded", "refunded_amount", "amount_refunded"),
+            qty=int(_g(ln, "qty", "quantity", default=1) or 1),
+        ))
+    disp = _g(o, "open_dispute", "dispute_open", "has_open_dispute", "dispute", default=False)
+    if isinstance(disp, dict):
+        disp = str(_g(disp, "status", "state", default="open")).lower() in ("open", "active", "pending")
+    elif isinstance(disp, str):
+        disp = disp.lower() in ("open", "active", "pending", "true", "yes")
+    return Order(
+        order_id=str(_g(o, "order_id", "id", "order_number", "number", default="")),
+        email=str(_g(o, "email", "customer_email", default="") or ""),
+        delivered_on=_date(_g(o, "delivered_at", "delivery_date", "delivered_on", "delivered")) or date.today(),
+        lines=lines,
+        gift=bool(_g(o, "gift", "is_gift", "gift_order", default=False)),
+        shipping_fee=_amt(o, "shipping_fee", "shipping", "shipping_paid", "shipping_cost"),
+        dispute_open=bool(disp),
+        shipping_refunded=_amt(o, "shipping_refunded", default="0"),
+    )
+
+
+def _count(raw) -> int:
+    if isinstance(raw, list):
+        return len(raw)
+    if isinstance(raw, dict):
+        for k in ("count", "total", "returns_count", "n"):
+            if isinstance(raw.get(k), int):
+                return raw[k]
+        for k in ("returns", "items", "results", "tickets"):
+            if isinstance(raw.get(k), list):
+                return len(raw[k])
+    return 0
+
+
+def _orders_list(raw) -> list[dict]:
+    if isinstance(raw, list):
+        return raw
+    if isinstance(raw, dict):
+        for k in ("orders", "results", "items", "data"):
+            if isinstance(raw.get(k), list):
+                return raw[k]
+        if raw.get("order_id") or raw.get("id"):
+            return [raw]
+    return []
+
+
+def _out_of_stock(res) -> bool:
+    s = json.dumps(res, default=str).lower()
+    return ("out_of_stock" in s and "false" not in s.split("out_of_stock", 1)[1][:12]) or "out of stock" in s \
+        or '"in_stock": false' in s or '"available": false' in s
+
+
+# ------------------------------------------------------------------ the app
+class DeskApp:
+    def __init__(self, policy: Policy, store: Store, world_ref):
+        self.policy = policy
+        self.version = policy.version
+        self.store = store
+        self._world_ref = world_ref  # callable -> World (app token); swapped if a change order brings new tokens
+
+    @property
+    def world(self) -> World:
+        return self._world_ref()
+
+    def health(self) -> dict:
+        """Readiness: the decision function gives the expected E1/E2 answers under this version."""
+        from .desk import Line as L, Order as O, Ticket as T
+        d0 = date(2026, 11, 28)
+        o = O("H1", "h@example.com", d0, [L("L1", "Rain jacket", Decimal("180"))])
+        d = decide(T("health", "tags still on, want my money back", date(2026, 12, 11)), o, 0, self.policy)
+        ok = d.money_total == "172.00" and d.needs_approval == (Decimal("172") > self.policy.approval_limit)
+        return {"version": self.version, "ok": ok, "approval_limit": str(self.policy.approval_limit)}
+
+    # -------------------------------------------------------------- entry
+    async def handle(self, kind: str, payload: dict, request_id: str, virtual_now: str | None) -> dict:
+        k = (kind or "").lower()
+        if k.startswith("approval"):
+            return await self.on_approval(payload, request_id)
+        if k.startswith("ticket") or "ticket" in payload or "ticket_id" in payload:
+            return await self.on_ticket(k, payload, request_id, virtual_now)
+        self.store.event("delivery.unhandled_kind", kind=kind, request_id=request_id, payload=payload)
+        return {"status": "handled", "summary": f"No action for delivery kind {kind!r} (logged)."}
+
+    # -------------------------------------------------------------- tickets
+    async def on_ticket(self, kind, payload, request_id, virtual_now):
+        raw_t = payload.get("ticket") if isinstance(payload.get("ticket"), dict) else payload
+        tid = str(_g(raw_t, "ticket_id", "id", default="") or payload.get("ticket_id") or "")
+        lock = _ticket_locks.setdefault(tid, asyncio.Lock())
+        async with lock:
+            prior = self.store.ticket(tid) if tid else None
+            followup = kind not in ("ticket.created", "ticket", "ticket.new", "")
+            if prior and not followup:
+                return {"status": "handled" if prior["status"] != "deferred" else "deferred",
+                        "summary": f"Ticket {tid} already handled (request {prior['request_id']}, v{prior['version']}): "
+                                   f"{prior['summary']} No new action."}
+            fetched = None
+            if tid:
+                try:
+                    fetched = await self.world.call("helpdesk_get_ticket", {"ticket_id": tid})
+                except WorldError as e:
+                    if e.transient:
+                        raise
+            ticket = norm_ticket(fetched or raw_t, virtual_now)
+            if not ticket.ticket_id:
+                ticket.ticket_id = tid
+            if not ticket.body and isinstance(raw_t, dict):
+                ticket.body = str(_g(raw_t, "body", "message", "text", default=""))
+            order = await self.find_order(ticket)
+            returns = 0
+            email = ticket.customer_email or (order.email if order else "")
+            if email:
+                try:
+                    returns = _count(await self.world.call("helpdesk_customer_returns", {"email": email, "days": 90}))
+                except WorldError as e:
+                    if e.transient:
+                        raise
+            d = decide(ticket, order, returns, self.policy)
+            result = await self.execute(ticket, d, request_id)
+            self.store.set_ticket(ticket.ticket_id, d.outcome, result["status"], result["summary"], self.version, request_id)
+            return result
+
+    async def find_order(self, t: Ticket) -> Order | None:
+        """R9: order number, else orders matching the customer's email."""
+        ref = t.order_ref or find_order_ref(t.text)
+        if ref:
+            try:
+                o = norm_order(await self.world.call("payments_get_order", {"order_id": ref}))
+                if o.lines:
+                    return o
+            except WorldError as e:
+                if e.transient:
+                    raise
+        if not t.customer_email:
+            return None
+        try:
+            found = _orders_list(await self.world.call("payments_find_orders", {"email": t.customer_email}))
+        except WorldError as e:
+            if e.transient:
+                raise
+            return None
+        if not found:
+            return None
+        cands = []
+        for f in found:
+            oid = _g(f, "order_id", "id", "order_number")
+            full = f
+            if not (_g(f, "lines", "items")):
+                try:
+                    full = await self.world.call("payments_get_order", {"order_id": oid})
+                except WorldError as e:
+                    if e.transient:
+                        raise
+                    continue
+            cands.append(norm_order(full))
+        if len(cands) == 1:
+            return cands[0]
+        from .desk import select_items
+        named = [o for o in cands if select_items(o, t.text) and not (len(o.lines) == 1 and not
+                 any(w in t.text.lower() for w in o.lines[0].name.lower().split() if len(w) > 3))]
+        return named[0] if len(named) == 1 else None  # DEFAULT: ambiguous -> ask (R9)
+
+    # -------------------------------------------------------------- execution
+    async def execute(self, t: Ticket, d: Decision, request_id: str) -> dict:
+        tid = t.ticket_id
+        note = f"[v{self.version}] {d.internal_note} Rules: {', '.join(d.rules)}. Trace: {json.dumps(d.trace, default=str)[:1500]}"
+        if d.outcome in ("handoff", "ask", "offer", "decline"):
+            await self._note(tid, note, "decision")
+            await self._reply(tid, d.reply, "decision")
+            await self._status(tid, d.status, "decision")
+            return {"status": "handled", "summary": f"{tid}: {d.outcome} ({', '.join(d.rules)}); {d.status}."}
+
+        if d.outcome == "replacement":
+            rep_actions = [a for a in d.actions if a.op == "replacement"]
+            oos = False
+            for a in rep_actions:
+                res = await self._money(a, tid)
+                oos = oos or _out_of_stock(res)
+            if oos and d.fallback is not None:
+                fb = d.fallback
+                fb.internal_note = "R3: replacement out of stock -> full refund. " + fb.internal_note
+                return await self.execute(t, fb, request_id)
+            for a in d.actions:
+                if a.op == "label":
+                    await self._money(a, tid)
+            await self._note(tid, note, "decision")
+            await self._reply(tid, d.reply, "decision")
+            await self._status(tid, d.status, "decision")
+            return {"status": "handled", "summary": f"{tid}: replacement + free label ({', '.join(d.rules)}); solved."}
+
+        if d.needs_approval:
+            akey = idem_key(tid, None, "approval")
+            summary = (f"Ticket {tid}: {d.outcome} {fmt(Decimal(d.money_total))} on order "
+                       f"{d.actions[0].order_id if d.actions else '?'} ({', '.join(d.rules)}). Over {fmt(self.policy.approval_limit)} limit (R10).")
+            res = await self.world.call("teamchat_request_approval", {
+                "channel": APPROVAL_CHANNEL, "amount": Decimal(d.money_total), "summary": summary,
+                "ticket_id": tid, "idempotency_key": akey, "order_id": d.actions[0].order_id if d.actions else None})
+            aid = str(_g(res, "approval_id", "id", default=akey) if isinstance(res, dict) else res or akey)
+            self.store.add_approval(aid, tid, {"decision": d.to_dict(), "ticket": t.__dict__ | {"opened_on": str(t.opened_on)}},
+                                    self.version)
+            await self._note(tid, note + f" Approval requested: {aid}.", "approval")
+            return {"status": "deferred",
+                    "summary": f"{tid}: {d.outcome} {fmt(Decimal(d.money_total))} waits for approval {aid} in {APPROVAL_CHANNEL} (R10)."}
+
+        for a in d.actions:
+            await self._money(a, tid)
+        await self._note(tid, note, "decision")
+        await self._reply(tid, d.reply, "decision")
+        await self._status(tid, d.status, "decision")
+        return {"status": "handled", "summary": f"{tid}: {d.outcome} {fmt(Decimal(d.money_total))} ({', '.join(d.rules)}); {d.status}."}
+
+    # -------------------------------------------------------------- approvals
+    async def on_approval(self, payload: dict, request_id: str) -> dict:
+        p = payload.get("approval") if isinstance(payload.get("approval"), dict) else payload
+        aid = str(_g(p, "approval_id", "id", default=""))
+        event_id = _g(payload, "event_id", default=_g(p, "event_id"))
+        ap = self.store.approval(aid) if aid else None
+        if ap is None and _g(p, "ticket_id"):
+            ap = self.store.approval_for_ticket(str(_g(p, "ticket_id")))
+        if ap is None:
+            self.store.event("approval.unknown", approval_id=aid, payload=payload)
+            return {"status": "handled", "summary": f"Approval {aid} not known to this desk; no action."}
+        tid = ap["ticket_id"]
+        lock = _ticket_locks.setdefault(tid, asyncio.Lock())
+        async with lock:
+            ap = self.store.approval(ap["approval_id"])
+            if ap["state"] != "pending":
+                return {"status": "handled",
+                        "summary": f"Approval {ap['approval_id']} already {ap['state']} (event {ap['decided_event']}); "
+                                   f"duplicate event {event_id} ignored, no money moved."}
+            raw_dec = str(_g(p, "decision", "status", "outcome", "result", default="")).lower()
+            approved = _g(p, "approved")
+            ok = approved is True or raw_dec in ("approved", "approve", "yes", "accepted", "granted")
+            plan = ap["plan"]["decision"]
+            if ok:
+                for a in plan["actions"]:
+                    await self._money(Action(**a), tid)
+                body = plan["reply"]
+                await self._note(tid, f"[v{self.version}] Approval {ap['approval_id']} approved (event {event_id}). "
+                                      f"Executed plan decided under v{ap['version']}: {plan['internal_note']}", "approved")
+                await self._reply(tid, body, "final")
+                await self._status(tid, "solved", "final")
+                self.store.set_approval(ap["approval_id"], "approved", event_id)
+                summary = f"{tid}: approval {ap['approval_id']} approved; {plan['outcome']} ${plan['money_total']} done ({', '.join(plan['rules'])}); solved."
+                self.store.set_ticket(tid, plan["outcome"], "handled", summary, self.version, request_id)
+                return {"status": "handled", "summary": summary}
+            # DEFAULT: rejected -> no money; hand to a person with a short reply.
+            await self._note(tid, f"[v{self.version}] Approval {ap['approval_id']} rejected ({raw_dec}); no refund. Handed to a person.", "rejected")
+            await self._reply(tid, "Hello,\n\nOur team has reviewed your request and a member of staff will follow up with you directly "
+                                   "(policy R10).\n\nHalden Trail Support", "final")
+            await self._status(tid, "with_person", "final")
+            self.store.set_approval(ap["approval_id"], "rejected", event_id)
+            summary = f"{tid}: approval {ap['approval_id']} rejected; no money moved; with_person."
+            self.store.set_ticket(tid, "rejected", "handled", summary, self.version, request_id)
+            return {"status": "handled", "summary": summary}
+
+    # -------------------------------------------------------------- world calls
+    async def _money(self, a: Action, tid: str):
+        done = self.store.money_done(a.key)
+        if done is not None:
+            return done
+        args = {"order_id": a.order_id, "idempotency_key": a.key}
+        if a.op in ("refund", "credit"):
+            args["amount"] = Decimal(a.amount)
+        tool = {"refund": "payments_refund", "credit": "payments_credit", "exchange": "payments_exchange",
+                "replacement": "payments_replacement", "label": "payments_label"}[a.op]
+        if a.line_id and a.line_id != "shipping":
+            args["line_id"] = a.line_id
+        if a.line_id == "shipping":
+            props = self.world.props(self.world.resolve(tool) or tool)
+            ship_flag = next((p for p in props if "shipping" in p), None)
+            if ship_flag:
+                args[ship_flag] = True if props[ship_flag].get("type") == "boolean" else a.amount
+            else:
+                args["line_id"] = "shipping"
+        if a.op == "label":
+            args["free"] = a.free
+        if a.op in ("refund", "credit"):
+            args["reason"] = f"Ticket {tid} ({a.note or a.op})"
+        if a.part:
+            args["part"] = a.part
+        res = await self.world.call(tool, args)
+        self.store.money_record(a.key, a.op, tid, args, res, self.version)
+        return res
+
+    async def _reply(self, tid, body, stage):
+        await self.world.call("helpdesk_reply", {"ticket_id": tid, "body": body,
+                                                 "idempotency_key": idem_key(tid, None, f"reply-{stage}")})
+
+    async def _note(self, tid, body, stage):
+        await self.world.call("helpdesk_note", {"ticket_id": tid, "body": body[:4000],
+                                                "idempotency_key": idem_key(tid, None, f"note-{stage}")})
+
+    async def _status(self, tid, status, stage):
+        await self.world.call("helpdesk_set_status", {"ticket_id": tid, "status": status,
+                                                      "idempotency_key": idem_key(tid, None, f"status-{stage}-{status}")})
