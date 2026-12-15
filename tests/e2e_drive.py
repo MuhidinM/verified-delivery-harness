@@ -102,11 +102,12 @@ def main():
         _, r1b = call("submit_order", order, wid="msg_order1")
         check(r1b == r1, "same webhook-id twice -> identical first answer")
         _, r2 = call("submit_order", order)
-        check(r1["accepted"] and "already" in r2["message"], "same order_id twice = one order")
+        check(r1["accepted"] and r2 == r1, "same order_id in a new message -> identical first answer")
         s = wait_live("O1")
         check(s["state"] == "live" and s["release"] == "1.0.0", f"order live, release '1.0.0' as a string ({s['state']}: {s['note']})")
         st = httpx.get(W + "/state").json()
         check(st["built"] is not None, "mark_build_complete called")
+        check(sum(1 for _ in [st["built"]]) == 1 and st["calls"] > 0, "order ran once")
         check(st["built"]["release"].get("webhook_url") == "http://127.0.0.1:8791/hooks", "release carries webhook_url")
 
         res = {}

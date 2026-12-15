@@ -174,14 +174,20 @@ async def t_submit_order(args):
     body = {k: v for k, v in args.items()}
     body["product_id"] = pid
     new = store.add_order(oid, args.get("run_id"), kind, pid, body)
-    if not new:
+    if not new:  # same order_id again: the identical first answer; the order is not started twice
+        store.event("order.duplicate", order_id=oid)
+        first = store.get(f"order_answer:{oid}")
+        if first is not None:
+            return first
         o = store.order(oid)
-        return {"accepted": True, "product_id": o["product_id"], "message": f"order {oid} already received ({o['state']}); not repeated"}
+        return {"accepted": True, "product_id": o["product_id"], "message": f"{o['kind']} order {oid} accepted; working in background"}
     store.event("order.received", order_id=oid, kind=kind, run_id=args.get("run_id"))
     task = asyncio.create_task(worker.run(body | {"order_id": oid}))
     bg.add(task)
     task.add_done_callback(bg.discard)
-    return {"accepted": True, "product_id": pid, "message": f"{kind} order {oid} accepted; working in background"}
+    answer = {"accepted": True, "product_id": pid, "message": f"{kind} order {oid} accepted; working in background"}
+    store.put(f"order_answer:{oid}", answer)
+    return answer
 
 
 async def t_order_status(args):
