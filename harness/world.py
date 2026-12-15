@@ -22,9 +22,11 @@ import httpx
 
 CURRENT_REQUEST = contextvars.ContextVar("current_request", default=None)
 
+# Primary names per the organisers (2026-12-15): `view` and `ask_person`. Older docx names stay as
+# fallbacks; tools/list is still read at run time and resolve() picks the first name present.
 ROLE_NAMES = {
     "brief": ["view", "world_brief", "brief", "world_view"],
-    "clock": ["world_clock", "clock", "view"],
+    "clock": ["view", "world_clock", "clock"],
     "ask": ["ask_person", "world_ask", "ask"],
     "mark_build_complete": ["mark_build_complete", "world_mark_build_complete"],
     "report_change_live": ["report_change_live", "world_report_change_live"],

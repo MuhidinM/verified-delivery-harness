@@ -45,7 +45,7 @@ def load_env():
 load_env()
 SECRETS = [s for s in os.environ.get("SIMHOURS_SECRETS", os.environ.get("SIMHOURS_SECRET", "")).split(",") if s]
 SKEW = int(os.environ.get("SIG_SKEW_SECONDS", "300"))
-DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "90"))
+DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "50"))  # brief: default scenario deadline 60 s
 
 store = Store(os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db")))
 router = Router(store)

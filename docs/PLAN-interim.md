@@ -4,7 +4,7 @@
 - **Python 3.13**, venv `.venv/`. Deps: `fastapi`, `uvicorn`, `httpx`, `pytest`. No MCP SDK: the front door speaks MCP Streamable HTTP (JSON-RPC over one `POST /mcp`, plain JSON replies) by hand, so the HMAC check sees the exact raw body.
 - **Store:** SQLite (`state/harness.db`), WAL mode. Tables: `orders`, `deliveries` (request_id PK, result JSON, served_by_version, times), `money_calls` (idempotency_key PK), `approvals`, `events`.
 - **No model in the money path.** R1–R12 are plain code. Intent (refund vs credit vs exchange, missing parts, defect, injury/legal words) is read by keyword rules first; a model (NVIDIA build, free) only if a ticket matches nothing — logged as a model call.
-- World client: tiny MCP-over-HTTP client that calls `tools/list` at order time and maps names (`view`/`world_brief`, `ask_person`/`world_ask`, …) by schema, never hard-coded.
+- World client: tiny MCP-over-HTTP client that calls `tools/list` at order time and maps names by schema (primary `view` and `ask_person`, confirmed by the organisers 2026-12-15; older docx names as fallbacks), never hard-coded.
 
 ## Front door over https
 - `uvicorn` on `localhost:8787` → **ngrok** (v3.22.1, authtoken already set) on the account's free static domain, so the URL registered in Sim Hours never changes between runs.
