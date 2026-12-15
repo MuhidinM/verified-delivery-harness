@@ -462,7 +462,14 @@ class DeskApp:
             args["reason"] = f"Ticket {tid} ({a.note or a.op})"
         if a.part:
             args["part"] = a.part
-        res = await self.world.call(tool, args)
+        try:
+            res = await self.world.call(tool, args)
+        except WorldError as e:
+            if a.op == "replacement" and not e.transient and "out_of_stock" in str(e).lower():
+                res = {"out_of_stock": True, "refused": str(e)[:300]}  # R3 fallback: refund instead
+                self.store.event("replacement.out_of_stock", ticket_id=tid, order_id=a.order_id, line_id=a.line_id)
+                return res  # not recorded as done: nothing was sent
+            raise
         self.store.money_record(a.key, a.op, tid, args, res, self.version)
         return res
 

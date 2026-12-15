@@ -115,6 +115,9 @@ def main():
             res[i] = deliver(f"R{i}", "ticket.created", {"ticket_id": f"T{i}"})
             print(f"   T{i}: {res[i]['status']:9} v{res[i]['served_by_version']} {res[i]['summary']}")
         check(res[2]["status"] == "deferred", "E2 deferred for approval")
+        r13 = deliver("R13", "ticket.created", {"ticket_id": "T13", "order_id": "HT-13"})
+        print("   T13:", r13["summary"])
+        check(r13["status"] == "handled" and "refund" in r13["summary"], "replacement out of stock (ok:false) -> refund (R3)")
         dup = deliver("R1", "ticket.created", {"ticket_id": "T1"})
         check(dup == res[1], "same request_id -> first result")
 
@@ -159,6 +162,8 @@ def main():
         check(("credit", "HT-7", "L1", 8200) in money, "E7 credit 8200 cents")
         check(any(op == "replacement" and o == "HT-4" for op, o, *_ in money), "E4 replacement")
         check(not any(o in ("HT-3", "HT-5", "HT-8", "HT-10", "HT-12") for _, o, *_ in money), "no money on E3/E5/E8/E10/T12")
+        check(refunds.get(("HT-13", "L1")) == 4500 and not any(op == "replacement" and o == "HT-13" for op, o, *_ in money),
+              "out-of-stock replacement refunded 4500 cents, no replacement recorded")
         check(st["statuses"].get("T8") == "with_person" and st["statuses"].get("T10") == "with_person", "E8/E10 with_person")
         check(st["statuses"].get("T6") == "waiting_on_customer", "E6 waiting_on_customer")
         check(len(st["replies"].get("T1", [])) == 1, "one reply on T1 despite 503 outage")
