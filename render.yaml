@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: verified-delivery-harness
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: SIMHOURS_SECRET
+        sync: false

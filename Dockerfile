@@ -1,4 +1,4 @@
-# Hugging Face Space (Docker SDK). The front door listens on 7860, the Space's app_port.
+# Front door container. Render passes the port in $PORT; 7860 locally.
 FROM python:3.13-slim
 
 RUN useradd -m -u 1000 user
@@ -14,4 +14,4 @@ COPY --chown=user . .
 RUN mkdir -p state
 
 EXPOSE 7860
-CMD ["uvicorn", "harness.frontdoor:app", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["sh", "-c", "uvicorn harness.frontdoor:app --host 0.0.0.0 --port ${PORT:-7860}"]

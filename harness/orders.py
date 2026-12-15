@@ -47,24 +47,16 @@ EXPECT = {"approval limit $250": r"\$?250", "label fee $8": r"\$?8\b", "30 days"
 
 
 def git_sha() -> str:
-    """Commit being served: env COMMIT_SHA, else local git, else the Space's HEAD from the Hugging Face API."""
-    if os.environ.get("COMMIT_SHA"):
-        return os.environ["COMMIT_SHA"]
+    """Commit being served: env COMMIT_SHA / RENDER_GIT_COMMIT, else local git, else "uncommitted"."""
+    for var in ("COMMIT_SHA", "RENDER_GIT_COMMIT"):
+        if os.environ.get(var):
+            return os.environ[var]
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
         if sha:
             return sha
     except Exception:
         pass
-    space = os.environ.get("SPACE_ID")
-    if space:
-        try:
-            import httpx
-            sha = httpx.get(f"https://huggingface.co/api/spaces/{space}", timeout=10).json().get("sha", "")
-            if sha:
-                return sha
-        except Exception:
-            pass
     return "uncommitted"
 
 

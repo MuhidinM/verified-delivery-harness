@@ -8,6 +8,7 @@ Tools: describe, submit_order, order_status, deliver.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import hmac
 import json
@@ -15,6 +16,7 @@ import os
 import time
 from pathlib import Path
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
@@ -47,7 +49,7 @@ DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "90"))
 
 store = Store(os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db")))
 router = Router(store)
-_DEFAULT_REPO = (f"https://huggingface.co/spaces/{os.environ['SPACE_ID']}" if os.environ.get("SPACE_ID")
+_DEFAULT_REPO = (f"https://github.com/{os.environ['RENDER_GIT_REPO_SLUG']}" if os.environ.get("RENDER_GIT_REPO_SLUG")
                  else "https://github.com/")
 ctx: dict = {"repo_url": os.environ.get("REPO_URL") or _DEFAULT_REPO, "app_world": None,
              "run_id": store.get("run_id")}
@@ -70,6 +72,23 @@ def _rehydrate():
 
 
 _rehydrate()
+
+
+# Render's free plan sleeps after 15 min with no inbound traffic, which would drop the in-memory
+# router and in-flight work. While hosted there, ping our own public URL every 10 min.
+@app.on_event("startup")
+async def _keep_awake():
+    url = os.environ.get("RENDER_EXTERNAL_URL")
+    if not url:
+        return
+
+    async def loop():
+        async with httpx.AsyncClient(timeout=20) as c:
+            while True:
+                await asyncio.sleep(600)
+                with contextlib.suppress(Exception):
+                    await c.get(f"{url}/health")
+    asyncio.create_task(loop())
 
 
 # ------------------------------------------------------------------ auth
