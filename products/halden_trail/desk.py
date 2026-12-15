@@ -62,6 +62,8 @@ class Order:
     shipping_fee: Decimal = Decimal("0")
     dispute_open: bool = False
     shipping_refunded: Decimal = Decimal("0")
+    customer_id: str = ""
+    shipping_line_id: str = "shipping"
 
 
 @dataclass
@@ -73,6 +75,7 @@ class Ticket:
     customer_name: str = ""
     subject: str = ""
     order_ref: str | None = None
+    customer_id: str = ""
 
     @property
     def text(self) -> str:

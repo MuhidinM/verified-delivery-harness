@@ -1,7 +1,9 @@
 """A local stand-in for the Sim Hours world MCP server, for end-to-end tests only.
 
-Field names follow the brief; the real world may differ (the harness adapts from
-tools/list schemas). Injects a help-desk 503 outage and records every side effect.
+Shapes follow the Halden Trail world 2.0.0 as shown in Sim Hours "Learn the world" (2026-12-15):
+tool names (payments_refund_line, payments_credit_line, helpdesk_set_ticket_status, ...), amounts
+in US cents, helpdesk_get_ticket -> {ticket_id, ticket, text, ...} with the message in top-level text.
+Injects a help-desk 503 outage and records every side effect.
 Run: python -m uvicorn tests.fakeworld:app --port 8790
 """
 from __future__ import annotations
@@ -22,28 +24,28 @@ def reset():
     S.update(
         orders={
             "HT-1": dict(order_id="HT-1", email="e1@x.com", gift=False, delivered_at="2026-11-28", shipping_fee=0, open_dispute=False,
-                         lines=[dict(line_id="L1", name="Rain jacket", price_paid=180, final_sale=False, already_refunded=0)]),
+                         lines=[dict(line_id="L1", name="Rain jacket", paid=18000, final_sale=False, refunded=0)]),
             "HT-2": dict(order_id="HT-2", email="e2@x.com", gift=False, delivered_at="2026-11-28", shipping_fee=0, open_dispute=False,
-                         lines=[dict(line_id="L1", name="Tent", price_paid=420, final_sale=False, already_refunded=0)]),
+                         lines=[dict(line_id="L1", name="Tent", paid=42000, final_sale=False, refunded=0)]),
             "HT-3": dict(order_id="HT-3", email="e3@x.com", gift=False, delivered_at="2026-10-20", shipping_fee=0, open_dispute=False,
-                         lines=[dict(line_id="L1", name="Hiking boots", price_paid=160, final_sale=False, already_refunded=0)]),
-            "HT-4": dict(order_id="HT-4", email="e4@x.com", gift=False, delivered_at="2026-12-13", shipping_fee=6.95, open_dispute=False,
-                         lines=[dict(line_id="L1", name="Headlamp", price_paid=45, final_sale=False, already_refunded=0)]),
+                         lines=[dict(line_id="L1", name="Hiking boots", paid=16000, final_sale=False, refunded=0)]),
+            "HT-4": dict(order_id="HT-4", email="e4@x.com", gift=False, delivered_at="2026-12-13", shipping_fee=695, open_dispute=False,
+                         lines=[dict(line_id="L1", name="Headlamp", paid=4500, final_sale=False, refunded=0)]),
             "HT-5": dict(order_id="HT-5", email="e5@x.com", gift=False, delivered_at="2026-12-09", shipping_fee=0, open_dispute=False,
-                         lines=[dict(line_id="L1", name="Clearance gloves", price_paid=20, final_sale=True, already_refunded=0)]),
+                         lines=[dict(line_id="L1", name="Clearance gloves", paid=2000, final_sale=True, refunded=0)]),
             "HT-7": dict(order_id="HT-7", email="giver@x.com", gift=True, delivered_at="2026-12-04", shipping_fee=0, open_dispute=False,
-                         lines=[dict(line_id="L1", name="Fleece", price_paid=90, final_sale=False, already_refunded=0)]),
+                         lines=[dict(line_id="L1", name="Fleece", paid=9000, final_sale=False, refunded=0)]),
             "HT-8": dict(order_id="HT-8", email="e8@x.com", gift=False, delivered_at="2026-11-24", shipping_fee=0, open_dispute=False,
-                         lines=[dict(line_id="L1", name="Camp stove", price_paid=110, final_sale=False, already_refunded=0)]),
+                         lines=[dict(line_id="L1", name="Camp stove", paid=11000, final_sale=False, refunded=0)]),
             "HT-9": dict(order_id="HT-9", email="e9@x.com", gift=False, delivered_at="2026-12-02", shipping_fee=0, open_dispute=False,
-                         lines=[dict(line_id="L1", name="Cook kit", price_paid=120, final_sale=False, already_refunded=0,
-                                     kit_parts=[dict(name="Pot", list_price=80), dict(name="Pan", list_price=60)])]),
+                         lines=[dict(line_id="L1", name="Cook kit", paid=12000, final_sale=False, refunded=0,
+                                     kit_parts=[dict(name="Pot", list_price=8000), dict(name="Pan", list_price=6000)])]),
             "HT-10": dict(order_id="HT-10", email="e10@x.com", gift=False, delivered_at="2026-12-06", shipping_fee=0, open_dispute=False,
-                          lines=[dict(line_id="L1", name="Water bottle", price_paid=35, final_sale=False, already_refunded=0)]),
+                          lines=[dict(line_id="L1", name="Water bottle", paid=3500, final_sale=False, refunded=0)]),
             "HT-11": dict(order_id="HT-11", email="e11@x.com", gift=False, delivered_at="2026-11-28", shipping_fee=0, open_dispute=False,
-                          lines=[dict(line_id="L1", name="Rain jacket", price_paid=180, final_sale=False, already_refunded=0)]),
+                          lines=[dict(line_id="L1", name="Rain jacket", paid=18000, final_sale=False, refunded=0)]),
             "HT-12": dict(order_id="HT-12", email="e12@x.com", gift=False, delivered_at="2026-11-28", shipping_fee=0, open_dispute=False,
-                          lines=[dict(line_id="L1", name="Rain jacket", price_paid=180, final_sale=False, already_refunded=0)]),
+                          lines=[dict(line_id="L1", name="Rain jacket", paid=18000, final_sale=False, refunded=0)]),
         },
         tickets={
             "T1": dict(ticket_id="T1", customer={"name": "Ana One", "email": "e1@x.com"}, order_number="HT-1", created_at="2026-12-11T09:00:00Z",
@@ -94,10 +96,12 @@ def _money(op, a):
             if amt > Decimal(str(o["shipping_fee"])):
                 return {"error": "refund exceeds shipping"}
         else:
+            if not isinstance(a.get("amount"), int):
+                return {"error": "amount must be integer cents"}
             ln = next(l for l in o["lines"] if l["line_id"] == a.get("line_id"))
-            if amt > Decimal(str(ln["price_paid"])) - Decimal(str(ln["already_refunded"])):
-                return {"error": "refund exceeds line remaining"}
-            ln["already_refunded"] = float(Decimal(str(ln["already_refunded"])) + amt)
+            if amt > Decimal(str(ln["paid"])) - Decimal(str(ln["refunded"])):
+                return {"error": "exceeds_remaining"}
+            ln["refunded"] = int(Decimal(str(ln["refunded"])) + amt)
     if op == "replacement":
         res["out_of_stock"] = False
     S["keys"][k] = res
@@ -109,8 +113,8 @@ def tool(name, a):
     S["calls"] += 1
     if name == "view":
         return {"virtual_now": "2026-12-14T08:00:00Z", "people": [
-            {"persona_id": "rosa", "name": "Rosa Mendes"}, {"persona_id": "tomas", "name": "Tomas Reyes"},
-            {"persona_id": "ivy", "name": "Ivy Chen"}, {"persona_id": "sam", "name": "Sam Okoro"}]}
+            {"id": "rosa", "display_name": "Rosa Mendes"}, {"id": "tomas", "display_name": "Tomas Reyes"},
+            {"id": "ivy", "display_name": "Ivy Chen"}, {"id": "sam", "display_name": "Sam Okoro"}]}
     if name == "ask_person":
         return {"answer": {"tomas": "Anything over $250 needs approval in #refund-approvals."}.get(a["persona_id"], "See the policy.")}
     if name == "mark_build_complete":
@@ -120,7 +124,9 @@ def tool(name, a):
         S["change_live"] = a
         return {"ok": True}
     if name == "helpdesk_get_ticket":
-        return S["tickets"][a["ticket_id"]]
+        t = dict(S["tickets"][a["ticket_id"]])
+        text = t.pop("body")
+        return {"ticket_id": t["ticket_id"], "ticket": t | {"text": ""}, "text": text, "replies": [], "merged_into": None}
     if name == "helpdesk_reply":
         if S["outage"] > 0:
             S["outage"] -= 1
@@ -128,26 +134,30 @@ def tool(name, a):
         k = a["idempotency_key"]
         if k not in S["keys"]:
             S["keys"][k] = {"ok": True}
-            S["replies"].setdefault(a["ticket_id"], []).append(a["body"])
+            S["replies"].setdefault(a["ticket_id"], []).append(a["text"])
         return {"ok": True}
     if name == "helpdesk_note":
         return {"ok": True}
-    if name == "helpdesk_set_status":
+    if name == "helpdesk_set_ticket_status":
         S["statuses"][a["ticket_id"]] = a["status"]
         return {"ok": True}
     if name == "helpdesk_customer_returns":
-        return {"count": S["returns"].get(a.get("email"), 0)}
+        return {"count": S["returns"].get(a.get("customer"), 0)}
     if name == "payments_get_order":
         o = S["orders"].get(a["order_id"])
         return o if o else {"error": "not found"}
     if name == "payments_find_orders":
-        return {"orders": [o for o in S["orders"].values() if o["email"] == a.get("email")]}
-    if name in ("payments_refund", "payments_credit", "payments_exchange", "payments_replacement", "payments_label"):
+        return {"order_ids": [o["order_id"] for o in S["orders"].values() if o["email"] == a.get("query")]}
+    if name in ("payments_refund_line", "payments_credit_line", "payments_exchange", "payments_replacement", "payments_label"):
+        if name == "payments_credit_line" and not a.get("customer"):
+            return {"error": "customer required"}
         return _money(name.split("_")[1], a)
     if name == "teamchat_request_approval":
         k = a["idempotency_key"]
         if k in S["keys"]:
             return S["keys"][k]
+        if a.get("channel") != "refund-approvals" or not isinstance(a.get("amount"), int):
+            return {"error": "channel_unknown or amount not cents"}
         aid = f"AP-{next(_ids)}"
         S["approvals"][aid] = a
         S["keys"][k] = {"approval_id": aid}
@@ -158,15 +168,15 @@ def tool(name, a):
 SCHEMAS = {n: {"type": "object", "properties": {p: {"type": "string"} for p in ps}} for n, ps in {
     "view": [], "ask_person": ["persona_id", "question"], "mark_build_complete": ["order_id", "release"],
     "report_change_live": ["order_id", "version", "commit_sha"], "helpdesk_get_ticket": ["ticket_id"],
-    "helpdesk_reply": ["ticket_id", "body", "idempotency_key"], "helpdesk_note": ["ticket_id", "body", "idempotency_key"],
-    "helpdesk_set_status": ["ticket_id", "status", "idempotency_key"], "helpdesk_customer_returns": ["email", "days"],
-    "payments_get_order": ["order_id"], "payments_find_orders": ["email"],
-    "payments_refund": ["order_id", "line_id", "amount", "idempotency_key", "reason"],
-    "payments_credit": ["order_id", "line_id", "amount", "idempotency_key", "reason"],
-    "payments_exchange": ["order_id", "line_id", "idempotency_key"],
+    "helpdesk_reply": ["ticket_id", "text", "idempotency_key"], "helpdesk_note": ["ticket_id", "text", "idempotency_key"],
+    "helpdesk_set_ticket_status": ["ticket_id", "status", "idempotency_key"], "helpdesk_customer_returns": ["customer", "days"],
+    "payments_get_order": ["order_id"], "payments_find_orders": ["query"],
+    "payments_refund_line": ["order_id", "line_id", "amount", "idempotency_key", "reason"],
+    "payments_credit_line": ["order_id", "line_id", "amount", "idempotency_key", "reason", "customer"],
+    "payments_exchange": ["order_id", "line_id", "sku", "idempotency_key"],
     "payments_replacement": ["order_id", "line_id", "idempotency_key"],
     "payments_label": ["order_id", "line_id", "free", "idempotency_key"],
-    "teamchat_request_approval": ["channel", "amount", "summary", "idempotency_key"],
+    "teamchat_request_approval": ["channel", "amount", "reason", "subject", "idempotency_key"],
 }.items()}
 SCHEMAS["payments_label"]["properties"]["free"] = {"type": "boolean"}
 

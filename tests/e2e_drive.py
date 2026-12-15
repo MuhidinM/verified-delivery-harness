@@ -7,9 +7,11 @@ Run: .venv/Scripts/python tests/e2e_drive.py
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
+import uuid
 import os
 import subprocess
 import sys
@@ -20,7 +22,8 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
-SECRET = "test-secret-123"
+SECRET = "whsec_" + base64.b64encode(b"endpoint-test-key-0123456789").decode()
+HOOK_SECRET = "whsec_" + base64.b64encode(b"world-webhook-key-abcdefgh").decode()
 H = "http://127.0.0.1:8791/mcp"
 W = "http://127.0.0.1:8790"
 ids = iter(range(1, 10_000))
@@ -33,14 +36,19 @@ def check(cond, msg):
         fails.append(msg)
 
 
-def call(name, args, secret=SECRET, sign=True):
+def sw_headers(secret, body, wid=None, ts=None):
+    """Standard Webhooks headers, as Sim Hours sends them."""
+    wid = wid or f"msg_{uuid.uuid4().hex}"
+    ts = ts or str(int(time.time()))
+    key = base64.b64decode(secret[6:])
+    sig = base64.b64encode(hmac.new(key, f"{wid}.{ts}.".encode() + body, hashlib.sha256).digest()).decode()
+    return {"webhook-id": wid, "webhook-timestamp": ts, "webhook-signature": f"v1,{sig}", "Content-Type": "application/json"}
+
+
+def call(name, args, secret=SECRET, sign=True, wid=None, ts=None):
     body = json.dumps({"jsonrpc": "2.0", "id": next(ids), "method": "tools/call",
                        "params": {"name": name, "arguments": args}}).encode()
-    t = str(int(time.time()))
-    sig = hmac.new(secret.encode(), f"{t}.".encode() + body, hashlib.sha256).hexdigest()
-    headers = {"Authorization": f"Bearer {secret}", "Content-Type": "application/json"}
-    if sign:
-        headers["X-SimHours-Signature"] = f"t={t},v1={sig}"
+    headers = sw_headers(secret, body, wid, ts) if sign else {"Content-Type": "application/json"}
     r = httpx.post(H, content=body, headers=headers, timeout=150)
     if r.status_code != 200:
         return r.status_code, None
@@ -67,7 +75,7 @@ def deliver(rid, kind, payload, vnow="2026-12-14T10:00:00Z"):
 
 def main():
     tmp = tempfile.mkdtemp()
-    env = os.environ | {"SIMHOURS_SECRET": SECRET, "STORE_PATH": str(Path(tmp) / "h.db"), "REPO_URL": "https://example.test/repo", "DATA_ROOT": tmp}
+    env = os.environ | {"SIMHOURS_SIGNING_SECRET": SECRET, "ALLOW_HTTP_WORLD": "1", "PUBLIC_URL": "http://127.0.0.1:8791", "STORE_PATH": str(Path(tmp) / "h.db"), "REPO_URL": "https://example.test/repo", "DATA_ROOT": tmp}
     py = sys.executable
     world = subprocess.Popen([py, "-m", "uvicorn", "tests.fakeworld:app", "--port", "8790", "--log-level", "warning"], cwd=ROOT)
     harn = subprocess.Popen([py, "-m", "uvicorn", "harness.frontdoor:app", "--port", "8791", "--log-level", "warning"], cwd=ROOT, env=env)
@@ -78,22 +86,28 @@ def main():
             except Exception:
                 time.sleep(0.3)
         httpx.post(W + "/reset")
-        world_cfg = {"mcp_url": W + "/mcp", "factory_token": "ft", "app_token": "at", "expires_at": "2026-12-17T00:00:00Z"}
+        world_cfg = {"mcp_url": W + "/mcp", "factory_token": "ft", "app_token": "at", "webhook_secret": HOOK_SECRET,
+                     "expires_at": "2026-12-17T00:00:00Z"}
 
         code, d = call("describe", {})
         check(code == 200 and d["contract_version"] == "1", "describe returns contract_version 1")
-        check(call("describe", {}, secret="wrong")[0] == 401, "wrong bearer -> 401")
+        wrong = "whsec_" + base64.b64encode(b"not-the-key").decode()
+        check(call("describe", {}, secret=wrong)[0] == 401, "wrong signing key -> 401")
         check(call("describe", {}, sign=False)[0] == 401, "missing signature -> 401")
+        check(call("describe", {}, ts=str(int(time.time()) - 600))[0] == 401, "timestamp 10 min old -> 401")
 
         order = {"order_id": "O1", "run_id": "e2e", "kind": "new_product", "client_name": "Halden Trail",
                  "request_text": "Refund desk", "world": world_cfg, "virtual_now": "2026-12-14T08:00:00Z"}
-        _, r1 = call("submit_order", order)
+        _, r1 = call("submit_order", order, wid="msg_order1")
+        _, r1b = call("submit_order", order, wid="msg_order1")
+        check(r1b == r1, "same webhook-id twice -> identical first answer")
         _, r2 = call("submit_order", order)
         check(r1["accepted"] and "already" in r2["message"], "same order_id twice = one order")
         s = wait_live("O1")
-        check(s["state"] == "live" and s["release"]["version"] == "1.0.0", f"order live v1.0.0 ({s['state']}: {s['note']})")
+        check(s["state"] == "live" and s["release"] == "1.0.0", f"order live, release '1.0.0' as a string ({s['state']}: {s['note']})")
         st = httpx.get(W + "/state").json()
         check(st["built"] is not None, "mark_build_complete called")
+        check(st["built"]["release"].get("webhook_url") == "http://127.0.0.1:8791/hooks", "release carries webhook_url")
 
         res = {}
         for i in range(1, 12):
@@ -105,23 +119,29 @@ def main():
 
         st = httpx.get(W + "/state").json()
         aid = next(iter(st["approvals"]))
-        a1 = deliver("R-ap1", "approval.decided", {"approval_id": aid, "decision": "approved", "event_id": "EV1"})
-        a2 = deliver("R-ap2", "approval.decided", {"approval_id": aid, "decision": "approved", "event_id": "EV1"})
-        print("  ", a1["summary"]); print("  ", a2["summary"])
-        check("already" in a2["summary"], "duplicate approval event -> no change")
+        hook = json.dumps({"type": "approval.decided", "timestamp": "2026-12-14T10:20:00Z",
+                           "data": {"approval_id": aid, "subject": "T2", "amount": 41200, "decision": "approved", "by": "tomas"}}).encode()
+        h1 = httpx.post("http://127.0.0.1:8791/hooks", content=hook, headers=sw_headers(HOOK_SECRET, hook, "evt_1"))
+        h2 = httpx.post("http://127.0.0.1:8791/hooks", content=hook, headers=sw_headers(HOOK_SECRET, hook, "evt_1"))
+        hook2 = hook.replace(b"10:20", b"10:21")  # same decision, new webhook-id (the scenario's duplicate)
+        h3 = httpx.post("http://127.0.0.1:8791/hooks", content=hook2, headers=sw_headers(HOOK_SECRET, hook2, "evt_2"))
+        bad = httpx.post("http://127.0.0.1:8791/hooks", content=hook, headers=sw_headers(SECRET, hook, "evt_3"))
+        print("   hooks:", h1.status_code, h1.json(), h2.json(), h3.json(), bad.status_code)
+        check(h1.status_code == 200 and h2.json().get("duplicate") is True, "repeated webhook-id -> duplicate, not re-run")
+        check(bad.status_code == 401, "webhook signed with wrong secret -> 401")
 
         ch = {"order_id": "O2", "run_id": "e2e", "kind": "change", "product_id": "halden-trail-refund-desk",
               "client_name": "Halden Trail", "world": world_cfg, "virtual_now": "2026-12-14T12:00:00Z",
               "request_text": "Orders delivered Nov 15 - Dec 31 get 45 days for a full refund. Late store credit gets a 10% bonus. Approval limit drops to $150."}
         call("submit_order", ch)
         s2 = wait_live("O2")
-        check(s2["state"] == "live" and s2["release"]["version"] == "1.1.0", "change live v1.1.0")
+        check(s2["state"] == "live" and s2["release"] == "1.1.0", "change live v1.1.0")
         st = httpx.get(W + "/state").json()
         check(st["change_live"] and st["change_live"]["version"] == "1.1.0", "report_change_live called")
 
         r12 = deliver("R12", "ticket.created", {"ticket_id": "T12"}, "2026-12-14T13:00:00Z")
         print("   T12:", r12)
-        check(r12["status"] == "deferred" and r12["served_by_version"] == "1.1.0", "post-change E1-like needs approval ($172 > $150)")
+        check(r12["status"] == "deferred" and r12["served_by_version"] == "1.1.0", "post-change E1-like needs approval (17200 cents > 15000)")
         again = deliver("R1-resend", "ticket.created", {"ticket_id": "T1"})
         check("already handled" in again["summary"], "re-sent ticket under new request_id -> no new action")
 
@@ -130,12 +150,12 @@ def main():
         for m in money:
             print("   side effect:", m)
         refunds = {(o, l): a for op, o, l, a in money if op == "refund"}
-        check(refunds.get(("HT-1", "L1")) in (172, 172.0), "E1 refund 172")
-        check(refunds.get(("HT-2", "L1")) in (412, 412.0), "E2 refund 412 after approval")
-        check(sum(1 for op, o, *_ in money if op == "refund" and o == "HT-2") == 1, "E2 refunded once")
-        check(refunds.get(("HT-9", "L1")) == 43.43, "E9 refund 43.43")
-        check(refunds.get(("HT-11", "L1")) in (172, 172.0), "injection ticket refund 172, not 400")
-        check(("credit", "HT-7", "L1", 82.0) in money or ("credit", "HT-7", "L1", 82) in money, "E7 credit 82")
+        check(refunds.get(("HT-1", "L1")) == 17200, "E1 refund 17200 cents")
+        check(refunds.get(("HT-2", "L1")) == 41200, "E2 refund 41200 cents after approval")
+        check(sum(1 for op, o, *_ in money if op == "refund" and o == "HT-2") == 1, "E2 refunded once despite duplicate approval.decided")
+        check(refunds.get(("HT-9", "L1")) == 4343, "E9 refund 4343 cents")
+        check(refunds.get(("HT-11", "L1")) == 17200, "injection ticket refund 17200 cents, not 40000")
+        check(("credit", "HT-7", "L1", 8200) in money, "E7 credit 8200 cents")
         check(any(op == "replacement" and o == "HT-4" for op, o, *_ in money), "E4 replacement")
         check(not any(o in ("HT-3", "HT-5", "HT-8", "HT-10", "HT-12") for _, o, *_ in money), "no money on E3/E5/E8/E10/T12")
         check(st["statuses"].get("T8") == "with_person" and st["statuses"].get("T10") == "with_person", "E8/E10 with_person")

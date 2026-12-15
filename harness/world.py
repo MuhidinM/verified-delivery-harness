@@ -13,6 +13,7 @@ import asyncio
 import contextvars
 import itertools
 import json
+import os
 import time
 from decimal import Decimal
 from pathlib import Path
@@ -31,7 +32,14 @@ ROLE_NAMES = {
     "mark_build_complete": ["mark_build_complete", "world_mark_build_complete"],
     "report_change_live": ["report_change_live", "world_report_change_live"],
     "practice_reset": ["practice_reset"],
+    # Halden Trail world 2.0.0 names (Learn the world, 2026-12-15) first, guide names as fallbacks.
+    "helpdesk_set_status": ["helpdesk_set_ticket_status", "helpdesk_set_status"],
+    "payments_refund": ["payments_refund_line", "payments_refund"],
+    "payments_credit": ["payments_credit_line", "payments_credit", "payments_issue_credit"],
 }
+
+# Halden Trail amounts are integers in US cents ("minor units"). Set WORLD_MONEY_UNIT=dollars for a world in dollars.
+MONEY_UNIT = os.environ.get("WORLD_MONEY_UNIT", "cents").lower()
 
 SYNONYMS = {
     "ticket_id": ["ticket_id", "ticket", "id"],
@@ -39,7 +47,9 @@ SYNONYMS = {
     "line_id": ["line_id", "line", "item_id", "sku", "order_line_id"],
     "amount": ["amount", "amount_usd", "amount_dollars", "value", "amount_cents"],
     "idempotency_key": ["idempotency_key", "idempotencyKey", "key"],
-    "email": ["email", "customer_email", "customer"],
+    "email": ["email", "customer_email", "customer", "query"],
+    "customer": ["customer", "customer_id", "email", "customer_email"],
+    "subject": ["subject", "ticket_id", "ref"],
     "days": ["days", "window_days", "last_days", "since_days"],
     "status": ["status", "state"],
     "body": ["body", "text", "message", "reply", "content", "note", "comment"],
@@ -185,7 +195,7 @@ class World:
                 continue
             for alt in SYNONYMS.get(k, []):
                 if alt in props and alt not in used and alt not in out:
-                    if alt.endswith("_cents") and v is not None:
+                    if alt.endswith("_cents") and v is not None and MONEY_UNIT == "dollars":
                         v = int((Decimal(str(v)) * 100).quantize(Decimal("1")))
                     out[alt] = _jsonable(v)
                     used.add(alt)

@@ -15,13 +15,20 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from harness.store import Store
-from harness.world import World, WorldError
+from harness.world import MONEY_UNIT, World, WorldError
 
 from .desk import Action, Decision, KitPart, Line, Order, Ticket, decide, fmt, idem_key
 from .intent import find_order_ref
 from .policy import Policy
 
-APPROVAL_CHANNEL = "#refund-approvals"
+APPROVAL_CHANNEL = "refund-approvals"  # the tools take the name without '#' ('#refund-approvals' -> channel_unknown)
+MINOR = Decimal(100) if MONEY_UNIT == "cents" else Decimal(1)  # world amounts are US cents
+
+
+def to_world(amount) -> int | Decimal:
+    """Dollars (desk) -> world units: integer cents for Halden Trail."""
+    d = Decimal(str(amount))
+    return int((d * 100).quantize(Decimal("1"))) if MONEY_UNIT == "cents" else d
 _ticket_locks: dict[str, asyncio.Lock] = {}
 
 
@@ -37,8 +44,8 @@ def _g(d: dict, *keys, default=None):
 
 def _amt(d: dict, *keys, default="0") -> Decimal:
     for k in keys:
-        if isinstance(d, dict) and d.get(k) is not None:
-            return Decimal(str(d[k]))
+        if isinstance(d, dict) and d.get(k) is not None and not isinstance(d[k], (dict, list, bool)):
+            return Decimal(str(d[k])) / MINOR
         ck = f"{k}_cents"
         if isinstance(d, dict) and d.get(ck) is not None:
             return Decimal(str(d[ck])) / 100
@@ -65,7 +72,11 @@ def _unwrap(x, *keys):
 
 
 def norm_ticket(raw: dict, virtual_now: str | None) -> Ticket:
-    t = _unwrap(raw, "ticket", "data")
+    top_text = _g(raw, "text", default="") if isinstance(raw, dict) else ""
+    t = dict(_unwrap(raw, "ticket", "data"))
+    if top_text and not _g(t, "text", "body", "message"):
+        t["text"] = top_text
+    cust_raw = _g(t, "customer", default=None) if not isinstance(_g(t, "customer"), dict) else None
     cust = t.get("customer") if isinstance(t.get("customer"), dict) else {}
     msgs = t.get("messages") or t.get("thread") or []
     body = _g(t, "body", "message", "text", "description", "content", default="")
@@ -81,27 +92,47 @@ def norm_ticket(raw: dict, virtual_now: str | None) -> Ticket:
         body=str(body or ""),
         subject=str(_g(t, "subject", "title", default="") or ""),
         opened_on=opened,
-        customer_email=str(_g(t, "customer_email", "email", "from_email", default="") or _g(cust, "email", default="") or ""),
+        customer_email=str(_g(t, "customer_email", "email", "from_email", default="") or _g(cust, "email", default="")
+                           or (cust_raw if isinstance(cust_raw, str) and "@" in cust_raw else "") or ""),
         customer_name=str(_g(t, "customer_name", "name", default="") or _g(cust, "name", default="") or ""),
-        order_ref=_g(t, "order_number", "order_id", "order", "order_ref"),
+        order_ref=(_g(t, "order_number", "order_id", "order", "order_ref") or None),
+        customer_id=str(_g(t, "customer_id", default="") or _g(cust, "id", "customer_id", default="")
+                        or (cust_raw if isinstance(cust_raw, str) and "@" not in cust_raw else "") or ""),
     )
 
 
 def norm_order(raw: dict) -> Order:
     o = _unwrap(raw, "order", "data")
     lines = []
+    ship_fee, ship_ref, ship_id = None, None, "shipping"
+    ship = o.get("shipping") if isinstance(o.get("shipping"), dict) else (o.get("shipping_line") if isinstance(o.get("shipping_line"), dict) else None)
+    if ship:
+        ship_fee = _amt(ship, "paid", "price_paid", "amount", "price")
+        ship_ref = _amt(ship, "refunded", default="0")
+        ship_id = str(_g(ship, "line_id", "id", default="shipping"))
     for i, ln in enumerate(_g(o, "lines", "items", "line_items", default=[]) or []):
+        kind = str(_g(ln, "kind", "type", default="")).lower()
+        if kind == "shipping" or str(_g(ln, "line_id", "id", default="")).lower() == "shipping":
+            ship_fee = _amt(ln, "paid", "price_paid", "amount", "price")
+            ship_ref = _amt(ln, "refunded", default="0")
+            ship_id = str(_g(ln, "line_id", "id", default="shipping"))
+            continue
         kit = []
         for p in _g(ln, "kit_parts", "parts", "components", default=[]) or []:
             kit.append(KitPart(name=str(_g(p, "name", "title", "part", default="")),
                                list_price=_amt(p, "list_price", "price", "list")))
+        paid = _amt(ln, "price_paid", "paid", "amount_paid", "price", "total")
+        if _g(ln, "remaining") is not None:  # remaining = paid - refunded - credited (the world's own number)
+            refunded = paid - _amt(ln, "remaining")
+        else:
+            refunded = _amt(ln, "already_refunded", "refunded", "refunded_amount", "amount_refunded") + _amt(ln, "credited", default="0")
         lines.append(Line(
             line_id=str(_g(ln, "line_id", "id", "sku", default=str(i))),
             name=str(_g(ln, "name", "title", "product", "product_name", "description", default="")),
-            price_paid=_amt(ln, "price_paid", "paid", "amount_paid", "price", "total"),
+            price_paid=paid,
             final_sale=bool(_g(ln, "final_sale", "is_final_sale", default=False)),
             kit_parts=kit,
-            refunded=_amt(ln, "already_refunded", "refunded", "refunded_amount", "amount_refunded"),
+            refunded=refunded,
             qty=int(_g(ln, "qty", "quantity", default=1) or 1),
         ))
     disp = _g(o, "open_dispute", "dispute_open", "has_open_dispute", "dispute", default=False)
@@ -115,9 +146,11 @@ def norm_order(raw: dict) -> Order:
         delivered_on=_date(_g(o, "delivered_at", "delivery_date", "delivered_on", "delivered")) or date.today(),
         lines=lines,
         gift=bool(_g(o, "gift", "is_gift", "gift_order", default=False)),
-        shipping_fee=_amt(o, "shipping_fee", "shipping", "shipping_paid", "shipping_cost"),
+        shipping_fee=ship_fee if ship_fee is not None else _amt(o, "shipping_fee", "shipping_paid", "shipping_cost", "shipping"),
         dispute_open=bool(disp),
-        shipping_refunded=_amt(o, "shipping_refunded", default="0"),
+        shipping_refunded=ship_ref if ship_ref is not None else _amt(o, "shipping_refunded", default="0"),
+        customer_id=str(_g(o, "customer_id", default="") or (o.get("customer") if isinstance(o.get("customer"), str) else "") or ""),
+        shipping_line_id=ship_id,
     )
 
 
@@ -139,6 +172,9 @@ def _orders_list(raw) -> list[dict]:
         return raw
     if isinstance(raw, dict):
         for k in ("orders", "results", "items", "data"):
+            if isinstance(raw.get(k), list):
+                return raw[k]
+        for k in ("order_ids", "ids"):
             if isinstance(raw.get(k), list):
                 return raw[k]
         if raw.get("order_id") or raw.get("id"):
@@ -207,12 +243,17 @@ class DeskApp:
                 ticket.ticket_id = tid
             if not ticket.body and isinstance(raw_t, dict):
                 ticket.body = str(_g(raw_t, "body", "message", "text", default=""))
+            if not ticket.order_ref and payload.get("order_id"):  # empty when the customer gave none
+                ticket.order_ref = str(payload["order_id"])
             order = await self.find_order(ticket)
+            if order:
+                self.store.put(f"customer:{order.order_id}", order.customer_id or ticket.customer_id or order.email or ticket.customer_email)
+                self.store.put(f"shipline:{order.order_id}", order.shipping_line_id)
             returns = 0
-            email = ticket.customer_email or (order.email if order else "")
-            if email:
+            who = ticket.customer_id or (order.customer_id if order else "") or ticket.customer_email or (order.email if order else "")
+            if who:
                 try:
-                    returns = _count(await self.world.call("helpdesk_customer_returns", {"email": email, "days": 90}))
+                    returns = _count(await self.world.call("helpdesk_customer_returns", {"customer": who, "days": 90}))
                 except WorldError as e:
                     if e.transient:
                         raise
@@ -232,10 +273,11 @@ class DeskApp:
             except WorldError as e:
                 if e.transient:
                     raise
-        if not t.customer_email:
+        who = t.customer_id or t.customer_email
+        if not who:
             return None
         try:
-            found = _orders_list(await self.world.call("payments_find_orders", {"email": t.customer_email}))
+            found = _orders_list(await self.world.call("payments_find_orders", {"email": who}))
         except WorldError as e:
             if e.transient:
                 raise
@@ -244,9 +286,9 @@ class DeskApp:
             return None
         cands = []
         for f in found:
-            oid = _g(f, "order_id", "id", "order_number")
+            oid = f if isinstance(f, str) else _g(f, "order_id", "id", "order_number")
             full = f
-            if not (_g(f, "lines", "items")):
+            if isinstance(f, str) or not (_g(f, "lines", "items")):
                 try:
                     full = await self.world.call("payments_get_order", {"order_id": oid})
                 except WorldError as e:
@@ -294,8 +336,8 @@ class DeskApp:
             summary = (f"Ticket {tid}: {d.outcome} {fmt(Decimal(d.money_total))} on order "
                        f"{d.actions[0].order_id if d.actions else '?'} ({', '.join(d.rules)}). Over {fmt(self.policy.approval_limit)} limit (R10).")
             res = await self.world.call("teamchat_request_approval", {
-                "channel": APPROVAL_CHANNEL, "amount": Decimal(d.money_total), "summary": summary,
-                "ticket_id": tid, "idempotency_key": akey, "order_id": d.actions[0].order_id if d.actions else None})
+                "channel": APPROVAL_CHANNEL, "amount": to_world(d.money_total), "reason": summary,
+                "subject": tid, "idempotency_key": akey})
             aid = str(_g(res, "approval_id", "id", default=akey) if isinstance(res, dict) else res or akey)
             self.store.add_approval(aid, tid, {"decision": d.to_dict(), "ticket": t.__dict__ | {"opened_on": str(t.opened_on)}},
                                     self.version)
@@ -313,11 +355,13 @@ class DeskApp:
     # -------------------------------------------------------------- approvals
     async def on_approval(self, payload: dict, request_id: str) -> dict:
         p = payload.get("approval") if isinstance(payload.get("approval"), dict) else payload
+        if isinstance(p.get("data"), dict):  # webhook envelope {"type", "timestamp", "data"}
+            p = p["data"]
         aid = str(_g(p, "approval_id", "id", default=""))
         event_id = _g(payload, "event_id", default=_g(p, "event_id"))
         ap = self.store.approval(aid) if aid else None
-        if ap is None and _g(p, "ticket_id"):
-            ap = self.store.approval_for_ticket(str(_g(p, "ticket_id")))
+        if ap is None and _g(p, "ticket_id", "subject"):
+            ap = self.store.approval_for_ticket(str(_g(p, "ticket_id", "subject")))
         if ap is None:
             self.store.event("approval.unknown", approval_id=aid, payload=payload)
             return {"status": "handled", "summary": f"Approval {aid} not known to this desk; no action."}
@@ -362,7 +406,9 @@ class DeskApp:
             return done
         args = {"order_id": a.order_id, "idempotency_key": a.key}
         if a.op in ("refund", "credit"):
-            args["amount"] = Decimal(a.amount)
+            args["amount"] = to_world(a.amount)
+        if a.op == "credit":
+            args["customer"] = self.store.get(f"customer:{a.order_id}") or ""
         tool = {"refund": "payments_refund", "credit": "payments_credit", "exchange": "payments_exchange",
                 "replacement": "payments_replacement", "label": "payments_label"}[a.op]
         if a.line_id and a.line_id != "shipping":
@@ -373,7 +419,7 @@ class DeskApp:
             if ship_flag:
                 args[ship_flag] = True if props[ship_flag].get("type") == "boolean" else a.amount
             else:
-                args["line_id"] = "shipping"
+                args["line_id"] = self.store.get(f"shipline:{a.order_id}") or "shipping"
         if a.op == "label":
             args["free"] = a.free
         if a.op in ("refund", "credit"):

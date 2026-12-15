@@ -1,13 +1,17 @@
 """Front door: MCP server (Streamable HTTP, JSON-RPC on POST /mcp) for Factory contract v1.
 
-Every request: Authorization: Bearer <registration secret> and
-X-SimHours-Signature: t=<unix s>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>.
+Every request is signed with Standard Webhooks headers: webhook-id, webhook-timestamp and
+webhook-signature: v1,<base64 HMAC-SHA256(key, "{id}.{timestamp}.{raw body}")>, the key being the
+base64 part of the endpoint's whsec_ secret. Timestamps > 5 min off are refused; a repeated
+webhook-id gets the first answer again and nothing runs twice.
 
 Tools: describe, submit_order, order_status, deliver.
+POST /hooks: the world's outbound webhooks (approval.decided, refund.settled), signed with world.webhook_secret.
 """
 from __future__ import annotations
 
 import asyncio
+import base64
 import contextlib
 import hashlib
 import hmac
@@ -29,7 +33,7 @@ from .store import Store
 from .world import CURRENT_REQUEST, World
 
 ROOT = Path(__file__).resolve().parent.parent
-HARNESS_VERSION = "0.2.0"
+HARNESS_VERSION = "0.3.0"
 
 
 def load_env():
@@ -43,7 +47,8 @@ def load_env():
 
 
 load_env()
-SECRETS = [s for s in os.environ.get("SIMHOURS_SECRETS", os.environ.get("SIMHOURS_SECRET", "")).split(",") if s]
+SECRETS = [s.strip() for s in (os.environ.get("SIMHOURS_SIGNING_SECRET") or os.environ.get("SIMHOURS_SECRETS")
+                               or os.environ.get("SIMHOURS_SECRET") or "").split(",") if s.strip()]
 SKEW = int(os.environ.get("SIG_SKEW_SECONDS", "300"))
 DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "50"))  # brief: default scenario deadline 60 s
 
@@ -91,31 +96,44 @@ async def _keep_awake():
     asyncio.create_task(loop())
 
 
-# ------------------------------------------------------------------ auth
-def check_auth(req: Request, raw: bytes) -> str | None:
-    if not SECRETS:
-        return "server has no registration secret configured"
-    auth = req.headers.get("authorization", "")
-    if not auth.lower().startswith("bearer "):
-        return "missing bearer token"
-    tok = auth[7:].strip()
-    secret = next((s for s in SECRETS if hmac.compare_digest(s.encode(), tok.encode())), None)
-    if not secret:
-        return "bad bearer token"
-    sig = req.headers.get("x-simhours-signature", "")
-    parts = dict(p.split("=", 1) for p in sig.split(",") if "=" in p)
-    t, v1 = parts.get("t"), parts.get("v1")
-    if not t or not v1:
-        return "missing signature"
+# ------------------------------------------------------------------ auth (Standard Webhooks)
+def _key(secret: str) -> bytes:
+    s = secret.strip()
+    if s.startswith("whsec_"):
+        s = s[6:]
     try:
-        if abs(time.time() - int(t)) > SKEW:
-            return "signature timestamp outside window"
+        return base64.b64decode(s + "=" * (-len(s) % 4), validate=False)
+    except Exception:
+        return s.encode()
+
+
+def sign(secret: str, wid: str, ts: str, raw: bytes) -> str:
+    mac = hmac.new(_key(secret), f"{wid}.{ts}.".encode() + raw, hashlib.sha256).digest()
+    return "v1," + base64.b64encode(mac).decode()
+
+
+def verify(secrets: list[str], headers, raw: bytes) -> str | None:
+    """None when valid, else the reason."""
+    if not secrets:
+        return "no signing secret configured"
+    wid, ts, sig = headers.get("webhook-id"), headers.get("webhook-timestamp"), headers.get("webhook-signature")
+    if not (wid and ts and sig):
+        return "missing webhook-id / webhook-timestamp / webhook-signature"
+    try:
+        if abs(time.time() - int(ts)) > SKEW:
+            return "timestamp outside 5 minute window"
     except ValueError:
-        return "bad signature timestamp"
-    want = hmac.new(secret.encode(), f"{t}.".encode() + raw, hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(want, v1.strip().lower()):
-        return "bad signature"
-    return None
+        return "bad webhook-timestamp"
+    given = [p for p in sig.split() if p.startswith("v1,")]
+    for secret in secrets:
+        want = sign(secret, wid, ts, raw)
+        if any(hmac.compare_digest(want, g) for g in given):
+            return None
+    return "bad signature"
+
+
+def check_auth(req: Request, raw: bytes) -> str | None:
+    return verify(SECRETS, req.headers, raw)
 
 
 # ------------------------------------------------------------------ tool schemas
@@ -170,7 +188,10 @@ async def t_order_status(args):
     o = store.order(str(args.get("order_id") or ""))
     if not o:
         return {"state": "failed", "stage": "unknown", "note": "no such order", "release": None}
-    return {"state": o["state"], "stage": o["stage"], "note": o["note"], "release": o["release"]}
+    rel = o["release"]
+    if isinstance(rel, dict):  # contract: release is a version string, e.g. "1.0.0"
+        rel = rel.get("version")
+    return {"state": o["state"], "stage": o["stage"], "note": o["note"], "release": rel}
 
 
 async def _run_delivery(rid, kind, payload, virtual_now, product_id):
@@ -315,17 +336,66 @@ async def mcp(req: Request):
     if problem:
         store.event("auth.rejected", reason=problem, ip=req.client.host if req.client else None)
         return JSONResponse({"error": "unauthorized", "reason": problem}, status_code=401)
+    wid = req.headers.get("webhook-id")
+    first = store.get(f"wh:{wid}")
+    if first is not None:  # same webhook-id again: the first answer, nothing runs twice
+        store.event("webhook_id.duplicate", webhook_id=wid)
+        return JSONResponse(first["body"]) if first["body"] is not None else Response(status_code=202)
+    lock = _wid_locks.setdefault(wid, asyncio.Lock())
+    async with lock:
+        first = store.get(f"wh:{wid}")
+        if first is not None:
+            return JSONResponse(first["body"]) if first["body"] is not None else Response(status_code=202)
+        try:
+            msg = json.loads(raw)
+        except json.JSONDecodeError:
+            return JSONResponse(_err(None, -32700, "parse error"), status_code=400)
+        if isinstance(msg, list):
+            out = [r for r in [await _dispatch(m) for m in msg] if r is not None] or None
+        else:
+            out = await _dispatch(msg)
+        store.put(f"wh:{wid}", {"body": out, "at": time.time()})
+    _wid_locks.pop(wid, None)
+    return JSONResponse(out) if out is not None else Response(status_code=202)
+
+
+_wid_locks: dict[str, asyncio.Lock] = {}
+
+
+@app.post("/hooks")
+async def hooks(req: Request):
+    """World -> app webhooks. approval.decided runs the stored plan once; duplicates are answered, not re-run."""
+    raw = await req.body()
+    secrets = [s for s in (store.get("webhook_secrets") or []) if s]
+    problem = verify(secrets, req.headers, raw)
+    if problem:
+        store.event("hook.rejected", reason=problem)
+        return JSONResponse({"error": "unauthorized", "reason": problem}, status_code=401)
+    wid = req.headers.get("webhook-id")
+    if store.get(f"hook:{wid}") is not None:
+        store.event("hook.duplicate", webhook_id=wid)
+        return {"received": True, "duplicate": True}
     try:
-        msg = json.loads(raw)
+        env = json.loads(raw)
     except json.JSONDecodeError:
-        return JSONResponse(_err(None, -32700, "parse error"), status_code=400)
-    if isinstance(msg, list):
-        out = [r for r in [await _dispatch(m) for m in msg] if r is not None]
-        return JSONResponse(out) if out else Response(status_code=202)
-    r = await _dispatch(msg)
-    if r is None:
-        return Response(status_code=202)
-    return JSONResponse(r)
+        return JSONResponse({"error": "bad json"}, status_code=400)
+    typ = str(env.get("type") or "")
+    data = env.get("data") or {}
+    store.event("hook.received", webhook_id=wid, type=typ, data=data)
+    result = {"status": "handled", "summary": f"{typ} logged"}
+    if typ.startswith("approval") and router.live:
+        token = CURRENT_REQUEST.set(f"hook-{wid}")
+        try:
+            async with router.acquire() as live_app:
+                result = await live_app.on_approval(data | {"event_id": wid}, f"hook-{wid}")
+        except Exception as e:  # not marked as seen: the world retries (+5 s, +30 s, +2 min)
+            store.event("hook.error", webhook_id=wid, error=f"{type(e).__name__}: {e}")
+            return JSONResponse({"error": "processing failed, retry"}, status_code=503)
+        finally:
+            CURRENT_REQUEST.reset(token)
+    store.put(f"hook:{wid}", result)
+    _log_delivery({"request_id": f"hook-{wid}", **result, "served_by_version": router.live}, typ, env.get("timestamp"), None)
+    return {"received": True, "duplicate": False}
 
 
 @app.get("/mcp")
@@ -335,4 +405,5 @@ async def mcp_get():
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "router": router.status(), "secrets_configured": len(SECRETS)}
+    return {"ok": True, "router": router.status(), "secrets_configured": len(SECRETS),
+            "webhook_secrets": len(store.get("webhook_secrets") or []), "version": HARNESS_VERSION}

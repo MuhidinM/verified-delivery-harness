@@ -80,6 +80,19 @@ def run_gate(select: str | None = None) -> tuple[bool, str]:
     return r.returncode == 0, tail[0]
 
 
+PUBLIC_URL = (os.environ.get("PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
+
+
+def real_world(order) -> bool:
+    """During Check contract world.mcp_url is synthetic: no background world calls then."""
+    url = str((order.get("world") or {}).get("mcp_url") or "")
+    return url.startswith("https://") or (os.environ.get("ALLOW_HTTP_WORLD") == "1" and url.startswith("http://"))
+
+
+def _endpoints() -> dict:
+    return {"webhook_url": f"{PUBLIC_URL}/hooks", "endpoints": {"health": f"{PUBLIC_URL}/health"}} if PUBLIC_URL else {}
+
+
 class OrderWorker:
     def __init__(self, store, router, ctx):
         self.store = store
@@ -102,6 +115,13 @@ class OrderWorker:
         log = DATA / "deliveries" / (order.get("run_id") or "no-run") / "factory_calls.jsonl"
         return World(w["mcp_url"], w["factory_token"], log, label="factory")
 
+    def _remember_webhook_secret(self, order):
+        sec = (order.get("world") or {}).get("webhook_secret")
+        if sec:
+            have = self.store.get("webhook_secrets") or []
+            if sec not in have:
+                self.store.put("webhook_secrets", (have + [sec])[-4:])
+
     def _set_app_world(self, order):
         w = order["world"]
         if w.get("app_token"):
@@ -116,6 +136,9 @@ class OrderWorker:
         oid = order["order_id"]
         self.ctx["run_id"] = order.get("run_id")
         self.store.put("run_id", order.get("run_id"))
+        self._remember_webhook_secret(order)
+        if not real_world(order):
+            return await self._synthetic(order, POLICY_V1)
         fw = self._factory(order)
         self._set_app_world(order)
 
@@ -174,7 +197,7 @@ class OrderWorker:
         ledger(PRODUCT_ID, oid, "deploy", "live", t0, version=app.version, health=h)
 
         release = {"product_id": PRODUCT_ID, "version": app.version, "repo_url": self.ctx["repo_url"],
-                   "commit_sha": git_sha(),
+                   "commit_sha": git_sha(), **_endpoints(),
                    "notes": "Deterministic Halden Trail refund desk: R1-R12 in plain code, rule cited in every reply, "
                             "idempotency key on every money call, approvals over $250 in #refund-approvals."}
         t0 = time.time()
@@ -186,6 +209,9 @@ class OrderWorker:
     # ---------------------------------------------------------------- change order
     async def change(self, order):
         oid = order["order_id"]
+        self._remember_webhook_secret(order)
+        if not real_world(order):
+            return await self._synthetic(order, POLICY_V2)
         fw = self._factory(order)
         if order.get("world", {}).get("app_token"):
             self._set_app_world(order)
@@ -218,12 +244,33 @@ class OrderWorker:
 
         t0 = time.time()
         sha = git_sha()
-        res = await fw.call("report_change_live", {"order_id": oid, "version": new.version, "commit_sha": sha})
+        res = await fw.call("report_change_live", {"order_id": oid, "version": new.version, "commit_sha": sha,
+                                                    **({"endpoints": _endpoints()["endpoints"]} if PUBLIC_URL else {})})
         ledger(PRODUCT_ID, oid, "report_change_live", "ok", t0, world_reply=res)
         release = {"product_id": PRODUCT_ID, "version": new.version, "repo_url": self.ctx["repo_url"], "commit_sha": sha,
                    "notes": "CO-1: 45-day window for orders delivered Nov 15-Dec 31, +10% late store-credit bonus, approval limit $150."}
         _append_release(release, order.get("run_id"), oid)
         self.store.set_order(oid, state="live", stage="live", note=f"v{new.version} live; switch {rec}", release=release)
+
+
+async def _synthetic_impl(self, order, policy):
+    """Check contract: deploy and switch locally, no world calls (its mcp_url is not a real world)."""
+    oid = order["order_id"]
+    self.store.set_order(oid, state="deploying", stage="deploy", note="synthetic world: local deploy only")
+    if policy.version not in self.router.apps:
+        self.router.deploy(DeskApp(policy, self.store, lambda: self.ctx["app_world"]))
+    if self.router.live != policy.version:
+        old = self.router.live
+        self.router.switch(policy.version, f"order {oid} (synthetic world)")
+        if old:
+            await self.router.drain(old)
+    self.store.put("deployed_versions", sorted(self.router.apps))
+    release = {"product_id": PRODUCT_ID, "version": policy.version, "repo_url": self.ctx["repo_url"], "commit_sha": git_sha(),
+               "notes": "synthetic world (contract check): no world calls"}
+    self.store.set_order(oid, state="live", stage="live", note=f"v{policy.version} live (synthetic world)", release=release)
+
+
+OrderWorker._synthetic = _synthetic_impl
 
 
 def _people(brief) -> list[dict]:
@@ -244,7 +291,8 @@ def _people(brief) -> list[dict]:
             if isinstance(p, dict):
                 pid = p.get("persona_id") or p.get("person_id") or p.get("id")
                 if pid:
-                    out.append({"id": str(pid), "name": str(p.get("name", "")), "topic": p.get("topic") or p.get("role")})
+                    out.append({"id": str(pid), "name": str(p.get("display_name") or p.get("name", "")),
+                                "topic": p.get("topic") or p.get("role")})
             elif isinstance(p, str):
                 out.append({"id": p, "name": p})
     if not out:
