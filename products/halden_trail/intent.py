@@ -32,13 +32,22 @@ DEFECT = _rx(r"\bdefect", r"\bfault(?:y)?\b", r"\bstopped working\b", r"\bdoes(?
              r"\bwon'?t (?:light|turn on|work|close|zip|inflate|seal)\b", r"\bbroke\b", r"\bbroken\b",
              r"\bleak(?:s|ed|ing)?\b", r"\bcrack(?:s|ed)?\b", r"\bseam (?:split|ripped|came apart)",
              r"\bzip(?:per)? (?:broke|failed|split)", r"\bmalfunction", r"\bfell apart\b", r"\bripped\b",
-             r"\bsnapped\b", r"\bfaulty\b")
-WRONG_ITEM = _rx(r"\bwrong (?:item|product|colou?r|size|model|one)\b", r"\bnot what i ordered\b",
-                 r"\bsent (?:me )?the wrong\b", r"\breceived the wrong\b", r"\bdifferent (?:item|product) than\b")
+             r"\bsnapped\b", r"\bfaulty\b",
+             r"\b(?:sole|soles|seam|seams|strap|straps|zip|zipper|buckle|handle|frame|stitching|lining|lens|hinge|valve|pole|poles)\b"
+             r"[^.]{0,30}\b(?:split|cracked|broke|came off|came apart|tore|torn|peeled|delaminat|failed|separated)",
+             r"\bafter (?:normal|light|regular|gentle) (?:use|hiking|wear|walking)\b",
+             r"\b(?:came|coming) apart\b", r"\bpeel(?:ed|ing)? off\b", r"\bdelaminat")
+# "wrong size" alone is the customer's choice (R1 + $8 fee); only a wrong item/size *sent* is Halden's error.
+WRONG_ITEM = _rx(r"\bwrong (?:item|product|model)\b", r"\bnot what i ordered\b",
+                 r"\b(?:sent|shipped|gave) (?:me |us )?(?:the |a )?wrong\b", r"\b(?:received|got|came in|arrived in|delivered) (?:the |a )?wrong\b",
+                 r"\bdifferent (?:item|product|colou?r|size|model) than (?:i |what i )?ordered\b",
+                 r"\bordered (?:a |the )?\w+(?: \w+)? but (?:got|received)\b")
 MISSING_PARTS = _rx(r"\bmissing (?:a |the |one |two |some )?(?:part|parts|piece|pieces|pole|poles|stake|stakes|"
                     r"lid|strap|straps|bag|case|cover|screw|screws|component|components|accessor)",
                     r"\b(?:part|parts|piece|pieces|pole|poles|stakes|lid|strap|case|cover)\b[^.]{0,30}\b(?:missing|lost)\b",
-                    r"\blost (?:the|a|one|some) (?:part|parts|piece|pieces|pole|poles|stakes|lid|strap|case|cover)")
+                    r"\blost (?:the|a|one|some|its|my) (?:[\w-]+ )?(?:part|parts|piece|pieces|pole|poles|stakes|lid|strap|straps|case|cover|bag|sack)\b",
+                    r"\b(?:without|no longer have|don'?t have|can'?t find) (?:the|its|a) (?:[\w-]+ )?(?:part|piece|pole|poles|stakes|lid|strap|straps|case|cover|bag|sack)\b",
+                    r"\bcame with\b[^.]{0,40}\b(?:lost|missing|threw)")
 UNUSED = _rx(r"\bunused\b", r"\bunworn\b", r"\bnever (?:been )?(?:used|worn|opened|taken out)\b", r"\btags? (?:still )?(?:on|attached)\b",
              r"\bwith (?:the )?tags\b", r"\bunopened\b", r"\bnot (?:been )?(?:used|worn)\b", r"\bhaven'?t (?:used|worn)\b",
              r"\bstill in (?:the )?(?:box|packaging|wrapper)\b", r"\boriginal (?:condition|packaging)\b",

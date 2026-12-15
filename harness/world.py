@@ -63,6 +63,7 @@ SYNONYMS = {
     "release": ["release"],
     "part": ["part", "part_name", "kit_part", "component"],
     "reason": ["reason", "note"],
+    "page_id": ["page_id", "page", "slug", "id", "name", "policy_id"],
 }
 
 
@@ -253,7 +254,25 @@ def _parse_result(res: Any) -> Any:
     if is_err:
         text = json.dumps(body, default=str) if not isinstance(body, str) else body
         raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body)
-    if isinstance(body, dict) and body.get("error") and len(body) <= 3:
+    if isinstance(body, dict) and body.get("error") and len(body) <= 3 and "data" not in body:
         text = json.dumps(body)
         raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body)
-    return body
+    return unwrap_envelope(body)
+
+
+def unwrap_envelope(body: Any) -> Any:
+    """Sim Hours wraps tool results: {"ok", "data": {"status", "replayed", "response": X, "tool"}, "error", "grade"}.
+    Returns X (or data when there is no response); a refused call ({"ok": false, "error": ...}) raises."""
+    if not (isinstance(body, dict) and "ok" in body and ("data" in body or "error" in body)):
+        return body
+    if body.get("ok") is False or (body.get("error") and not body.get("data")):
+        text = json.dumps(body.get("error") if body.get("error") is not None else body, default=str)
+        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body)
+    data = body.get("data")
+    if isinstance(data, dict) and "response" in data and ("tool" in data or "replayed" in data or "status" in data):
+        resp = data["response"]
+        if isinstance(resp, dict) and resp.get("ok") is False:
+            text = json.dumps(resp, default=str)
+            raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=resp)
+        return resp
+    return data

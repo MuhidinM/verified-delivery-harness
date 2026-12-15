@@ -29,15 +29,23 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("DATA_ROOT", str(ROOT)))  # records: ledger/, conversations/, deliveries/, RELEASES.md
 PRODUCT_ID = "halden-trail-refund-desk"
 
-QUESTIONS = {
-    "rosa": ["What does success look like for the refund desk, and which tickets must always go to a person "
-             "instead of being decided by software?"],
-    "tomas": ["What is the approval limit for a single refund or credit, where are approvals requested, which fees "
-              "are deducted, where do refunds go, and how should customers with many recent returns be handled?"],
-    "ivy": ["What are the return rules: windows in days, unused vs worn, defects, final sale, missing parts, gifts and "
-            "kit parts? And how should replies to customers be written and signed?"],
-    "sam": ["Which systems should the desk use and in which mode? How should help-desk errors such as 503s, duplicate "
-            "approval events and retries be handled, and which channel takes approval requests?"],
+QUESTIONS = {  # specific questions: the people answer the topic named, so one topic per question
+    "rosa": ["Which tickets must always go to a person on your team instead of being decided by software (R11)?",
+             "When a customer gives no order number, or we cannot tell which order or item they mean, what should we do (R9)?",
+             "How many returns in 90 days is too many, and what happens then?"],
+    "tomas": ["Which refunds need your approval, what is the approval limit, and in which channel do we ask (R10)?",
+              "When is the shipping fee refunded and when is the $8 label fee deducted (R5)?",
+              "How do we refund a kit when only some parts come back, and what is the cap on any refund (R6, R7, R12)?",
+              "What happens when a refund is rejected or an approval decision arrives twice?"],
+    "ivy": ["What exactly is the return window for a full refund, and how are days counted (R1)?",
+            "How do we handle late returns after 30 days, and is there a final cut-off (R2)?",
+            "How do we handle damaged, defective or wrong items (R3)?",
+            "Which items are final sale, and what about used or worn items (R4)?",
+            "How do we handle gifts and store credit versus refunds and exchanges (R8)?",
+            "How should replies to customers read and be signed?"],
+    "sam": ["What errors should we expect from the help desk, payments and team chat, and how should we retry them?",
+            "Are approval decisions and refund settlements sent to us, and can they arrive twice?",
+            "Is everything test mode, and are amounts in cents?"],
 }
 GENERIC_Q = "What should a refund desk for Halden Trail know from you: rules, limits, exceptions and how you want it to behave?"
 
@@ -161,7 +169,10 @@ class OrderWorker:
         for p in people:
             pid = p["id"]
             key = next((k for k in QUESTIONS if k in pid.lower() or k in p.get("name", "").lower()), None)
-            for q in (QUESTIONS[key] if key else [GENERIC_Q]):
+            extra = [q for q in (p.get("suggested") or []) if q not in (QUESTIONS.get(key) or [])]
+            for q in (QUESTIONS[key] if key else [GENERIC_Q]) + extra:
+                if asked >= 50:  # budget: 60 questions per order
+                    break
                 try:
                     ans = await fw.call("ask", {"persona_id": pid, "question": q[:500]})
                 except WorldError as e:
@@ -173,6 +184,18 @@ class OrderWorker:
                                         "answer": ans, "at": time.time()}, default=str) + "\n")
                 if key == "tomas" and not re.search(EXPECT["approval limit $250"], text):
                     mismatches.append("tomas did not confirm $250 approval limit")
+        policy_pages = {}
+        try:
+            listing = await fw.call("policy_list", {})
+            pages = listing.get("pages") if isinstance(listing, dict) else listing
+            for pg in (pages or [])[:5]:
+                pid_ = pg.get("id") or pg.get("page_id") or pg.get("slug") if isinstance(pg, dict) else pg
+                if pid_:
+                    policy_pages[str(pid_)] = await fw.call("policy_read", {"page_id": pid_})
+        except WorldError as e:
+            policy_pages["error"] = str(e)
+        with open(convo, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"type": "policy", "pages": policy_pages}, default=str) + "\n")
         ledger(PRODUCT_ID, oid, "discover", "ok", t0, questions=asked, people=[p["id"] for p in people],
                mismatches=mismatches)
 
@@ -292,7 +315,7 @@ def _people(brief) -> list[dict]:
                 pid = p.get("persona_id") or p.get("person_id") or p.get("id")
                 if pid:
                     out.append({"id": str(pid), "name": str(p.get("display_name") or p.get("name", "")),
-                                "topic": p.get("topic") or p.get("role")})
+                                "topic": p.get("topic") or p.get("role"), "suggested": p.get("suggested_questions") or []})
             elif isinstance(p, str):
                 out.append({"id": p, "name": p})
     if not out:

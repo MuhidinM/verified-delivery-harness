@@ -123,7 +123,10 @@ def norm_order(raw: dict) -> Order:
         ship_fee = _amt(ship, "paid", "price_paid", "amount", "price")
         ship_ref = _amt(ship, "refunded", default="0")
         ship_id = str(_g(ship, "line_id", "id", default="shipping"))
-    for i, ln in enumerate(_g(o, "lines", "items", "line_items", default=[]) or []):
+    raw_lines = _g(o, "lines", "items", "line_items", default=[]) or []
+    if isinstance(raw_lines, dict):  # world 2.0.0: {"L1": {...}, "L2": {...}}
+        raw_lines = [({"line_id": k} | v) if isinstance(v, dict) else v for k, v in raw_lines.items()]
+    for i, ln in enumerate(raw_lines):
         kind = str(_g(ln, "kind", "type", default="")).lower()
         if kind == "shipping" or str(_g(ln, "line_id", "id", default="")).lower() == "shipping":
             ship_fee = _amt(ln, "paid", "price_paid", "amount", "price")

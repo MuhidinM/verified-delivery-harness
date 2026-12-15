@@ -143,6 +143,12 @@ class Selection:
 def select_items(order: Order, text: str) -> list[Selection] | None:
     """Which lines (or kit parts) the customer is returning. None = cannot tell."""
     words = _tokens(text)
+    # Words the customer is keeping ("keeping the pot", "I'll keep the jacket") do not select an item.
+    import re as _re
+    kept = set()
+    for m in _re.finditer(r"\b(?:keep|keeping|kept|hold on to|holding on to)\b([^.,;!?]{0,40})", text, _re.I):
+        kept |= _tokens(m.group(1))
+    words = words - kept
     picks: list[Selection] = []
     for ln in order.lines:
         part_hits = [p for p in ln.kit_parts if _tokens(p.name) & words]
