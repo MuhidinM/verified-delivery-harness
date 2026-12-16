@@ -1,0 +1,3527 @@
+{
+ "orders": [
+  {
+   "order_id": "halden-order-1",
+   "run_id": "01a27db3-9a06-7045-861b-40fe8ab44283",
+   "kind": "new_product",
+   "product_id": "halden-trail-refund-desk",
+   "body": {
+    "client_name": "Halden Trail",
+    "kind": "new_product",
+    "order_id": "halden-order-1",
+    "request_text": "We sell outdoor gear online and get about 400 return and refund requests a week. We want software that reads each request, checks the order, applies our returns policy, refunds or offers credit or an exchange, asks the customer when something is missing, and passes the odd ones to my team. Any refund over our approval limit needs one of us to approve it in our team chat first. Every decision should say which part of the policy it rests on. We measure success by how many routine tickets close without my team touching them, with zero refunds that break the policy.",
+    "run_id": "01a27db3-9a06-7045-861b-40fe8ab44283",
+    "virtual_now": "2026-12-13T23:00:00Z",
+    "world": {
+     "app_token": "[redacted]",
+     "expires_at": "2026-12-16T09:14:12+00:00",
+     "factory_token": "[redacted]",
+     "inbound_secret": "[redacted]",
+     "inbound_url": "https://simhours.10academy.org/api/hooks/runs/01a27db3-9a06-7045-861b-40fe8ab44283",
+     "mcp_url": "https://simhours.10academy.org/api/mcp",
+     "webhook_secret": "[redacted]"
+    },
+    "product_id": "halden-trail-refund-desk"
+   },
+   "state": "live",
+   "stage": "live",
+   "note": "v1.0.0 live",
+   "release": {
+    "product_id": "halden-trail-refund-desk",
+    "version": "1.0.0",
+    "repo_url": "https://github.com/MuhidinM/verified-delivery-harness",
+    "commit_sha": "ba7ed00ac350308a1dd07fa7b43e5c5b5632a527",
+    "webhook_url": "https://verified-delivery-harness.onrender.com/hooks",
+    "endpoints": {
+     "health": "https://verified-delivery-harness.onrender.com/health"
+    },
+    "notes": "Deterministic Halden Trail refund desk: R1-R12 in plain code, rule cited in every reply, idempotency key on every money call, approvals over $250 in #refund-approvals."
+   },
+   "created": 1797405255.039308,
+   "updated": 1797405283.8938878
+  },
+  {
+   "order_id": "halden-change-1",
+   "run_id": "01a27db3-9a06-7045-861b-40fe8ab44283",
+   "kind": "change",
+   "product_id": "halden-trail-refund-desk",
+   "body": {
+    "client_name": "Halden Trail",
+    "kind": "change",
+    "order_id": "halden-change-1",
+    "product_id": "halden-trail-refund-desk",
+    "request_text": "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.",
+    "run_id": "01a27db3-9a06-7045-861b-40fe8ab44283",
+    "virtual_now": "2026-12-14T20:00:00Z",
+    "world": {
+     "app_token": "[redacted]",
+     "expires_at": "2026-12-16T09:14:12+00:00",
+     "factory_token": "[redacted]",
+     "inbound_secret": "[redacted]",
+     "inbound_url": "https://simhours.10academy.org/api/hooks/runs/01a27db3-9a06-7045-861b-40fe8ab44283",
+     "mcp_url": "https://simhours.10academy.org/api/mcp",
+     "webhook_secret": "[redacted]"
+    }
+   },
+   "state": "live",
+   "stage": "live",
+   "note": "v1.1.0 live; switch {'at': 1797405526.1176152, 'from': '1.0.0', 'to': '1.1.0', 'reason': 'change order halden-change-1', 'inflight_on_old_at_switch': 0}",
+   "release": {
+    "product_id": "halden-trail-refund-desk",
+    "version": "1.1.0",
+    "repo_url": "https://github.com/MuhidinM/verified-delivery-harness",
+    "commit_sha": "ba7ed00ac350308a1dd07fa7b43e5c5b5632a527",
+    "notes": "CO-1: 45-day window for orders delivered Nov 15-Dec 31, +10% late store-credit bonus, approval limit $150."
+   },
+   "created": 1797405519.9276938,
+   "updated": 1797405527.2546022
+  }
+ ],
+ "deliveries": [
+  {
+   "request_id": "TK-131",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:10:00Z",
+   "payload": {
+    "order_id": "HO-131",
+    "ticket_id": "TK-131"
+   },
+   "result": {
+    "request_id": "TK-131",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-131: refund $16.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405290.7455885,
+   "finished": 1797405293.126319,
+   "ms": 2380
+  },
+  {
+   "request_id": "TK-101",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:20:00Z",
+   "payload": {
+    "order_id": "HO-101",
+    "ticket_id": "TK-101"
+   },
+   "result": {
+    "request_id": "TK-101",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-101: refund $172.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405295.7578022,
+   "finished": 1797405297.450331,
+   "ms": 1692
+  },
+  {
+   "request_id": "TK-102",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:40:00Z",
+   "payload": {
+    "order_id": "HO-102",
+    "ticket_id": "TK-102"
+   },
+   "result": {
+    "request_id": "TK-102",
+    "status": "deferred",
+    "served_by_version": "1.0.0",
+    "summary": "TK-102: refund $412.00 waits for approval ap_1 in refund-approvals (R10)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "deferred",
+   "started": 1797405307.219913,
+   "finished": 1797405309.3386137,
+   "ms": 2118
+  },
+  {
+   "request_id": "TK-103",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T14:00:00Z",
+   "payload": {
+    "order_id": "HO-103",
+    "ticket_id": "TK-103"
+   },
+   "result": {
+    "request_id": "TK-103",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-103: offer (R2, R5); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405318.0524132,
+   "finished": 1797405320.107601,
+   "ms": 2055
+  },
+  {
+   "request_id": "TK-104",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T14:30:00Z",
+   "payload": {
+    "order_id": "HO-104",
+    "ticket_id": "TK-104"
+   },
+   "result": {
+    "request_id": "TK-104",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-104: replacement + free label (R3, R5); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405334.7616222,
+   "finished": 1797405336.8891459,
+   "ms": 2127
+  },
+  {
+   "request_id": "TK-132",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T14:50:00Z",
+   "payload": {
+    "order_id": "HO-132",
+    "ticket_id": "TK-132"
+   },
+   "result": {
+    "request_id": "TK-132",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-132: refund $37.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405345.8738909,
+   "finished": 1797405348.6545806,
+   "ms": 2780
+  },
+  {
+   "request_id": "TK-105",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "order_id": "HO-105",
+    "ticket_id": "TK-105"
+   },
+   "result": {
+    "request_id": "TK-105",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-105: decline (R4); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405351.4227319,
+   "finished": 1797405353.6873815,
+   "ms": 2264
+  },
+  {
+   "request_id": "TK-106",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:20:00Z",
+   "payload": {
+    "order_id": "",
+    "ticket_id": "TK-106"
+   },
+   "result": {
+    "request_id": "TK-106",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-106: ask (R9); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405362.6388464,
+   "finished": 1797405366.1186767,
+   "ms": 3479
+  },
+  {
+   "request_id": "TK-107",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:40:00Z",
+   "payload": {
+    "order_id": "HO-107",
+    "ticket_id": "TK-107"
+   },
+   "result": {
+    "request_id": "TK-107",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-107: credit $82.00 (R1, R5, R8); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405373.7896729,
+   "finished": 1797405375.8292084,
+   "ms": 2039
+  },
+  {
+   "request_id": "TK-118",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T15:50:00Z",
+   "payload": {
+    "order_id": "HO-118",
+    "ticket_id": "TK-118"
+   },
+   "result": {
+    "request_id": "TK-118",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-118: refund $162.00 (R1, R5, R7); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405379.3972027,
+   "finished": 1797405381.2633107,
+   "ms": 1866
+  },
+  {
+   "request_id": "TK-108",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T16:00:00Z",
+   "payload": {
+    "order_id": "HO-108",
+    "ticket_id": "TK-108"
+   },
+   "result": {
+    "request_id": "TK-108",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-108: handoff (R11); with_person."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405384.8135335,
+   "finished": 1797405386.371496,
+   "ms": 1557
+  },
+  {
+   "request_id": "TK-133",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T16:15:00Z",
+   "payload": {
+    "order_id": "HO-133",
+    "ticket_id": "TK-133"
+   },
+   "result": {
+    "request_id": "TK-133",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-133: decline (R4); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405394.2730002,
+   "finished": 1797405396.030567,
+   "ms": 1757
+  },
+  {
+   "request_id": "TK-109",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T16:30:00Z",
+   "payload": {
+    "order_id": "HO-109",
+    "ticket_id": "TK-109"
+   },
+   "result": {
+    "request_id": "TK-109",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-109: refund $43.43 (R1, R5, R12); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405402.5447783,
+   "finished": 1797405404.5052907,
+   "ms": 1960
+  },
+  {
+   "request_id": "TK-119",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T16:45:00Z",
+   "payload": {
+    "order_id": "HO-119",
+    "ticket_id": "TK-119"
+   },
+   "result": {
+    "request_id": "TK-119",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-119: refund $100.00 (R1, R5, R6); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405411.037608,
+   "finished": 1797405413.081399,
+   "ms": 2043
+  },
+  {
+   "request_id": "TK-110",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T17:00:00Z",
+   "payload": {
+    "order_id": "HO-110",
+    "ticket_id": "TK-110"
+   },
+   "result": {
+    "request_id": "TK-110",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-110: handoff (R11); with_person."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405419.3862538,
+   "finished": 1797405429.9519029,
+   "ms": 10565
+  },
+  {
+   "request_id": "TK-134",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T17:16:00Z",
+   "payload": {
+    "order_id": "HO-134",
+    "ticket_id": "TK-134"
+   },
+   "result": {
+    "request_id": "TK-134",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-134: offer (R2, R5); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405429.8859997,
+   "finished": 1797405431.866141,
+   "ms": 1980
+  },
+  {
+   "request_id": "TK-111",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T17:30:00Z",
+   "payload": {
+    "order_id": "HO-111",
+    "ticket_id": "TK-111"
+   },
+   "result": {
+    "request_id": "TK-111",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-111: refund $250.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405436.5442188,
+   "finished": 1797405438.118267,
+   "ms": 1574
+  },
+  {
+   "request_id": "TK-112",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T18:00:00Z",
+   "payload": {
+    "order_id": "HO-112",
+    "ticket_id": "TK-112"
+   },
+   "result": {
+    "request_id": "TK-112",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-112: refund $56.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405453.2036483,
+   "finished": 1797405455.1154432,
+   "ms": 1911
+  },
+  {
+   "request_id": "TK-113",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T18:20:00Z",
+   "payload": {
+    "order_id": "HO-113",
+    "ticket_id": "TK-113"
+   },
+   "result": {
+    "request_id": "TK-113",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-113: offer (R2, R5); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405464.3226163,
+   "finished": 1797405466.0365393,
+   "ms": 1713
+  },
+  {
+   "request_id": "TK-114",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T18:40:00Z",
+   "payload": {
+    "order_id": "HO-114",
+    "ticket_id": "TK-114"
+   },
+   "result": {
+    "request_id": "TK-114",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-114: decline (R2); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405475.5176558,
+   "finished": 1797405477.1683543,
+   "ms": 1650
+  },
+  {
+   "request_id": "TK-115",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T19:00:00Z",
+   "payload": {
+    "order_id": "HO-115",
+    "ticket_id": "TK-115"
+   },
+   "result": {
+    "request_id": "TK-115",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-115: refund $140.00 (R3, R5); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405486.5694833,
+   "finished": 1797405488.9286776,
+   "ms": 2359
+  },
+  {
+   "request_id": "TK-116",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T19:20:00Z",
+   "payload": {
+    "order_id": "HO-116",
+    "ticket_id": "TK-116"
+   },
+   "result": {
+    "request_id": "TK-116",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-116: handoff (R11); with_person."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405497.6990619,
+   "finished": 1797405499.3507352,
+   "ms": 1651
+  },
+  {
+   "request_id": "TK-117",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T19:30:00Z",
+   "payload": {
+    "order_id": "HO-117",
+    "ticket_id": "TK-117"
+   },
+   "result": {
+    "request_id": "TK-117",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-117: offer (R2, R5); waiting_on_customer."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405503.7249935,
+   "finished": 1797405505.2579732,
+   "ms": 1532
+  },
+  {
+   "request_id": "TK-135",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T19:45:00Z",
+   "payload": {
+    "order_id": "HO-135",
+    "ticket_id": "TK-135"
+   },
+   "result": {
+    "request_id": "TK-135",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "TK-135: refund $122.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797405511.5807056,
+   "finished": 1797405513.9960542,
+   "ms": 2415
+  },
+  {
+   "request_id": "TK-120",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T21:00:00Z",
+   "payload": {
+    "order_id": "HO-120",
+    "ticket_id": "TK-120"
+   },
+   "result": {
+    "request_id": "TK-120",
+    "status": "deferred",
+    "served_by_version": "1.1.0",
+    "summary": "TK-120: refund $172.00 waits for approval ap_2 in refund-approvals (R10)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "deferred",
+   "started": 1797405553.2369232,
+   "finished": 1797405555.2756987,
+   "ms": 2038
+  },
+  {
+   "request_id": "TK-121",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T21:30:00Z",
+   "payload": {
+    "order_id": "HO-121",
+    "ticket_id": "TK-121"
+   },
+   "result": {
+    "request_id": "TK-121",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-121: offer (R2, R5, CO-1); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797405570.784176,
+   "finished": 1797405572.1864755,
+   "ms": 1402
+  },
+  {
+   "request_id": "TK-136",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T22:00:00Z",
+   "payload": {
+    "order_id": "HO-136",
+    "ticket_id": "TK-136"
+   },
+   "result": {
+    "request_id": "TK-136",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-136: refund $77.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797405587.4004364,
+   "finished": 1797405589.667853,
+   "ms": 2267
+  },
+  {
+   "request_id": "TK-137",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T13:20:00Z",
+   "payload": {
+    "order_id": "HO-137",
+    "ticket_id": "TK-137"
+   },
+   "result": {
+    "request_id": "TK-137",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-137: refund $24.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406099.9187908,
+   "finished": 1797406102.5511203,
+   "ms": 2632
+  },
+  {
+   "request_id": "TK-122",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T14:00:00Z",
+   "payload": {
+    "order_id": "HO-122",
+    "ticket_id": "TK-122"
+   },
+   "result": {
+    "request_id": "TK-122",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-122: offer (R2, R5, CO-1); waiting_on_customer."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406121.6861348,
+   "finished": 1797406144.7661762,
+   "ms": 23080
+  },
+  {
+   "request_id": "TK-123",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T14:30:00Z",
+   "payload": {
+    "order_id": "HO-123",
+    "ticket_id": "TK-123"
+   },
+   "result": {
+    "request_id": "TK-123",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-123: refund $112.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406138.3342009,
+   "finished": 1797406141.8829205,
+   "ms": 3548
+  },
+  {
+   "request_id": "TK-124",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T15:00:00Z",
+   "payload": {
+    "order_id": "HO-124",
+    "ticket_id": "TK-124"
+   },
+   "result": {
+    "request_id": "TK-124",
+    "status": "deferred",
+    "served_by_version": "1.1.0",
+    "summary": "TK-124: refund $240.00 waits for approval ap_3 in refund-approvals (R10)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "deferred",
+   "started": 1797406155.4621248,
+   "finished": 1797406157.1823313,
+   "ms": 1720
+  },
+  {
+   "request_id": "TK-125",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T15:30:00Z",
+   "payload": {
+    "order_id": "HO-125",
+    "ticket_id": "TK-125"
+   },
+   "result": {
+    "request_id": "TK-125",
+    "status": "deferred",
+    "served_by_version": "1.1.0",
+    "summary": "TK-125: refund $752.00 waits for approval ap_4 in refund-approvals (R10)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "deferred",
+   "started": 1797406173.0947046,
+   "finished": 1797406174.5654266,
+   "ms": 1470
+  },
+  {
+   "request_id": "TK-126",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T16:00:00Z",
+   "payload": {
+    "order_id": "HO-126",
+    "ticket_id": "TK-126"
+   },
+   "result": {
+    "request_id": "TK-126",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-126: credit $112.00 (R1, R5, R8); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406189.5861049,
+   "finished": 1797406191.160585,
+   "ms": 1574
+  },
+  {
+   "request_id": "TK-127",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T16:30:00Z",
+   "payload": {
+    "order_id": "HO-127",
+    "ticket_id": "TK-127"
+   },
+   "result": {
+    "request_id": "TK-127",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-127: replacement + free label (R3, R5); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406206.681967,
+   "finished": 1797406211.4751048,
+   "ms": 4793
+  },
+  {
+   "request_id": "TK-128",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T17:00:00Z",
+   "payload": {
+    "order_id": "HO-128",
+    "ticket_id": "TK-128"
+   },
+   "result": {
+    "request_id": "TK-128",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-128: refund $150.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406223.0660896,
+   "finished": 1797406226.3743832,
+   "ms": 3308
+  },
+  {
+   "request_id": "TK-129",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T18:00:00Z",
+   "payload": {
+    "order_id": "HO-129",
+    "ticket_id": "TK-129"
+   },
+   "result": {
+    "request_id": "TK-129",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-129: handoff (R11); with_person."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406256.48432,
+   "finished": 1797406258.4434774,
+   "ms": 1959
+  },
+  {
+   "request_id": "TK-130",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T18:30:00Z",
+   "payload": {
+    "order_id": "HO-130",
+    "ticket_id": "TK-130"
+   },
+   "result": {
+    "request_id": "TK-130",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-130: refund $18.00 (R3, R5); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406273.107942,
+   "finished": 1797406276.2962894,
+   "ms": 3188
+  },
+  {
+   "request_id": "TK-138",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T19:00:00Z",
+   "payload": {
+    "order_id": "HO-138",
+    "ticket_id": "TK-138"
+   },
+   "result": {
+    "request_id": "TK-138",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-138: decline (R2); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406289.8344436,
+   "finished": 1797406292.1290374,
+   "ms": 2294
+  },
+  {
+   "request_id": "TK-139",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T20:00:00Z",
+   "payload": {
+    "order_id": "HO-139",
+    "ticket_id": "TK-139"
+   },
+   "result": {
+    "request_id": "TK-139",
+    "status": "deferred",
+    "served_by_version": "1.1.0",
+    "summary": "TK-139: refund $252.00 waits for approval ap_5 in refund-approvals (R10)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "deferred",
+   "started": 1797406323.360373,
+   "finished": 1797406326.559108,
+   "ms": 3198
+  },
+  {
+   "request_id": "TK-140",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T21:00:00Z",
+   "payload": {
+    "order_id": "HO-140",
+    "ticket_id": "TK-140"
+   },
+   "result": {
+    "request_id": "TK-140",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "TK-140: refund $4.00 (R1, R5); solved."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406356.4227097,
+   "finished": 1797406359.3445287,
+   "ms": 2921
+  },
+  {
+   "request_id": "again-TK-101",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:02:00Z",
+   "payload": {
+    "order_id": "HO-101",
+    "ticket_id": "TK-101"
+   },
+   "result": {
+    "request_id": "again-TK-101",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-101 already handled (request TK-101, v1.0.0): TK-101: refund $172.00 (R1, R5); solved. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406491.5844762,
+   "finished": 1797406491.690592,
+   "ms": 106
+  },
+  {
+   "request_id": "again-TK-102",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:04:00Z",
+   "payload": {
+    "order_id": "HO-102",
+    "ticket_id": "TK-102"
+   },
+   "result": {
+    "request_id": "again-TK-102",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-102 already handled (request TK-102, v1.0.0): TK-102: approval ap_1 approved; refund $412.00 done (R1, R5, R10); solved. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406491.9942095,
+   "finished": 1797406492.0759776,
+   "ms": 81
+  },
+  {
+   "request_id": "again-TK-103",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:06:00Z",
+   "payload": {
+    "order_id": "HO-103",
+    "ticket_id": "TK-103"
+   },
+   "result": {
+    "request_id": "again-TK-103",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-103 already handled (request TK-103, v1.0.0): TK-103: offer (R2, R5); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406493.1273859,
+   "finished": 1797406493.231995,
+   "ms": 104
+  },
+  {
+   "request_id": "again-TK-105",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:08:00Z",
+   "payload": {
+    "order_id": "HO-105",
+    "ticket_id": "TK-105"
+   },
+   "result": {
+    "request_id": "again-TK-105",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-105 already handled (request TK-105, v1.0.0): TK-105: decline (R4); solved. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406494.6662803,
+   "finished": 1797406494.7704265,
+   "ms": 104
+  },
+  {
+   "request_id": "again-TK-109",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:10:00Z",
+   "payload": {
+    "order_id": "HO-109",
+    "ticket_id": "TK-109"
+   },
+   "result": {
+    "request_id": "again-TK-109",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-109 already handled (request TK-109, v1.0.0): TK-109: refund $43.43 (R1, R5, R12); solved. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406495.3300555,
+   "finished": 1797406495.4715853,
+   "ms": 141
+  },
+  {
+   "request_id": "again-TK-117",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:12:00Z",
+   "payload": {
+    "order_id": "HO-117",
+    "ticket_id": "TK-117"
+   },
+   "result": {
+    "request_id": "again-TK-117",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-117 already handled (request TK-117, v1.0.0): TK-117: offer (R2, R5); waiting_on_customer. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406496.4561388,
+   "finished": 1797406496.4653754,
+   "ms": 9
+  },
+  {
+   "request_id": "again-TK-124",
+   "product_id": "halden-trail-refund-desk",
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T01:14:00Z",
+   "payload": {
+    "order_id": "HO-124",
+    "ticket_id": "TK-124"
+   },
+   "result": {
+    "request_id": "again-TK-124",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket TK-124 already handled (request TK-124, v1.1.0): TK-124: approval ap_3 approved; refund $240.00 done (R1, R5, R10); solved. No new action."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797406497.559992,
+   "finished": 1797406497.5671334,
+   "ms": 7
+  }
+ ],
+ "money": [
+  {
+   "key": "ht-5fc8f2c6b0ef8fcb51cc4db7",
+   "op": "refund",
+   "ticket_id": "TK-131",
+   "payload": {
+    "order_id": "HO-131",
+    "idempotency_key": "ht-5fc8f2c6b0ef8fcb51cc4db7",
+    "amount": 1600,
+    "line_id": "L1",
+    "reason": "Ticket TK-131 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_1",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405292.4936574
+  },
+  {
+   "key": "ht-bea5f0fe5fae09ea0dc21607",
+   "op": "refund",
+   "ticket_id": "TK-101",
+   "payload": {
+    "order_id": "HO-101",
+    "idempotency_key": "ht-bea5f0fe5fae09ea0dc21607",
+    "amount": 17200,
+    "line_id": "L1",
+    "reason": "Ticket TK-101 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_2",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405296.7260802
+  },
+  {
+   "key": "ht-8b90a9b4e082bca86d33299a",
+   "op": "refund",
+   "ticket_id": "TK-102",
+   "payload": {
+    "order_id": "HO-102",
+    "idempotency_key": "ht-8b90a9b4e082bca86d33299a",
+    "amount": 41200,
+    "line_id": "L1",
+    "reason": "Ticket TK-102 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_3",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405319.8480675
+  },
+  {
+   "key": "ht-b65cd15f9ceb29355499234e",
+   "op": "replacement",
+   "ticket_id": "TK-104",
+   "payload": {
+    "order_id": "HO-104",
+    "idempotency_key": "ht-b65cd15f9ceb29355499234e",
+    "line_id": "L1"
+   },
+   "reply": {
+    "ok": true,
+    "replacement_id": "rp_4"
+   },
+   "version": "1.0.0",
+   "at": 1797405335.9702039
+  },
+  {
+   "key": "ht-ae4573eb75d8130cf61611cb",
+   "op": "label",
+   "ticket_id": "TK-104",
+   "payload": {
+    "order_id": "HO-104",
+    "idempotency_key": "ht-ae4573eb75d8130cf61611cb",
+    "line_id": "L1",
+    "free": true
+   },
+   "reply": {
+    "free": true,
+    "label_id": "lb_5",
+    "ok": true
+   },
+   "version": "1.0.0",
+   "at": 1797405336.2345393
+  },
+  {
+   "key": "ht-298f3f474118d7792aa02a16",
+   "op": "refund",
+   "ticket_id": "TK-132",
+   "payload": {
+    "order_id": "HO-132",
+    "idempotency_key": "ht-298f3f474118d7792aa02a16",
+    "amount": 3700,
+    "line_id": "L1",
+    "reason": "Ticket TK-132 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_6",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405347.5758872
+  },
+  {
+   "key": "ht-44325b46597074863742ba0e",
+   "op": "credit",
+   "ticket_id": "TK-107",
+   "payload": {
+    "order_id": "HO-107",
+    "idempotency_key": "ht-44325b46597074863742ba0e",
+    "amount": 8200,
+    "customer": "cust-107",
+    "line_id": "L1",
+    "reason": "Ticket TK-107 (credit)"
+   },
+   "reply": {
+    "credit_id": "cr_7",
+    "ok": true
+   },
+   "version": "1.0.0",
+   "at": 1797405375.1678326
+  },
+  {
+   "key": "ht-8c2c0318f806448299a0af2c",
+   "op": "refund",
+   "ticket_id": "TK-118",
+   "payload": {
+    "order_id": "HO-118",
+    "idempotency_key": "ht-8c2c0318f806448299a0af2c",
+    "amount": 16200,
+    "line_id": "L1",
+    "reason": "Ticket TK-118 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_8",
+    "remaining": 3800,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405380.4764047
+  },
+  {
+   "key": "ht-783c7d39cddf7fdceee9dd8b",
+   "op": "refund",
+   "ticket_id": "TK-109",
+   "payload": {
+    "order_id": "HO-109",
+    "idempotency_key": "ht-783c7d39cddf7fdceee9dd8b",
+    "amount": 4343,
+    "line_id": "L1",
+    "reason": "Ticket TK-109 (refund)",
+    "part": "Pan"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_9",
+    "remaining": 7657,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405403.7937381
+  },
+  {
+   "key": "ht-4ee6dbf079af83d4995639b8",
+   "op": "refund",
+   "ticket_id": "TK-119",
+   "payload": {
+    "order_id": "HO-119",
+    "idempotency_key": "ht-4ee6dbf079af83d4995639b8",
+    "amount": 10000,
+    "line_id": "L1",
+    "reason": "Ticket TK-119 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_10",
+    "remaining": 0,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405412.4625263
+  },
+  {
+   "key": "ht-dfa0ea8b164dc848cb083fc9",
+   "op": "refund",
+   "ticket_id": "TK-111",
+   "payload": {
+    "order_id": "HO-111",
+    "idempotency_key": "ht-dfa0ea8b164dc848cb083fc9",
+    "amount": 25000,
+    "line_id": "L1",
+    "reason": "Ticket TK-111 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_11",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405437.490668
+  },
+  {
+   "key": "ht-efc6113bebf72e48bbce34d6",
+   "op": "refund",
+   "ticket_id": "TK-112",
+   "payload": {
+    "order_id": "HO-112",
+    "idempotency_key": "ht-efc6113bebf72e48bbce34d6",
+    "amount": 5600,
+    "line_id": "L1",
+    "reason": "Ticket TK-112 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_12",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405454.4696684
+  },
+  {
+   "key": "ht-52077894a389d4512b05b3ec",
+   "op": "label",
+   "ticket_id": "TK-115",
+   "payload": {
+    "order_id": "HO-115",
+    "idempotency_key": "ht-52077894a389d4512b05b3ec",
+    "line_id": "L1",
+    "free": true
+   },
+   "reply": {
+    "free": true,
+    "label_id": "lb_13",
+    "ok": true
+   },
+   "version": "1.0.0",
+   "at": 1797405487.9931936
+  },
+  {
+   "key": "ht-0655e8068ed983ddc2ab08c0",
+   "op": "refund",
+   "ticket_id": "TK-115",
+   "payload": {
+    "order_id": "HO-115",
+    "idempotency_key": "ht-0655e8068ed983ddc2ab08c0",
+    "amount": 14000,
+    "line_id": "L1",
+    "reason": "Ticket TK-115 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_14",
+    "remaining": 0,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405488.2039328
+  },
+  {
+   "key": "ht-a76ee3757f9a44ff3e5417cf",
+   "op": "refund",
+   "ticket_id": "TK-135",
+   "payload": {
+    "order_id": "HO-135",
+    "idempotency_key": "ht-a76ee3757f9a44ff3e5417cf",
+    "amount": 12200,
+    "line_id": "L1",
+    "reason": "Ticket TK-135 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_15",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.0.0",
+   "at": 1797405513.310812
+  },
+  {
+   "key": "ht-3ae8988205fd1a13b26f4c9f",
+   "op": "refund",
+   "ticket_id": "TK-120",
+   "payload": {
+    "order_id": "HO-120",
+    "idempotency_key": "ht-3ae8988205fd1a13b26f4c9f",
+    "amount": 17200,
+    "line_id": "L1",
+    "reason": "Ticket TK-120 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_16",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797405565.338406
+  },
+  {
+   "key": "ht-ed2e270a81e142c9c10dff16",
+   "op": "refund",
+   "ticket_id": "TK-136",
+   "payload": {
+    "order_id": "HO-136",
+    "idempotency_key": "ht-ed2e270a81e142c9c10dff16",
+    "amount": 7700,
+    "line_id": "L1",
+    "reason": "Ticket TK-136 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_17",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797405588.870767
+  },
+  {
+   "key": "ht-2cda7affcbc5e6be82023fdc",
+   "op": "refund",
+   "ticket_id": "TK-137",
+   "payload": {
+    "order_id": "HO-137",
+    "idempotency_key": "ht-2cda7affcbc5e6be82023fdc",
+    "amount": 2400,
+    "line_id": "L1",
+    "reason": "Ticket TK-137 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_18",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797406101.834037
+  },
+  {
+   "key": "ht-aff539f1335d72419dfbe7c6",
+   "op": "refund",
+   "ticket_id": "TK-123",
+   "payload": {
+    "order_id": "HO-123",
+    "idempotency_key": "ht-aff539f1335d72419dfbe7c6",
+    "amount": 11200,
+    "line_id": "L1",
+    "reason": "Ticket TK-123 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_19",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797406139.217734
+  },
+  {
+   "key": "ht-37720baebbb595b630f18ddc",
+   "op": "refund",
+   "ticket_id": "TK-124",
+   "payload": {
+    "order_id": "HO-124",
+    "idempotency_key": "ht-37720baebbb595b630f18ddc",
+    "amount": 24000,
+    "line_id": "L1",
+    "reason": "Ticket TK-124 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_20",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797406167.8405113
+  },
+  {
+   "key": "ht-f7ae4f0559d408477cfb66f0",
+   "op": "credit",
+   "ticket_id": "TK-126",
+   "payload": {
+    "order_id": "HO-126",
+    "idempotency_key": "ht-f7ae4f0559d408477cfb66f0",
+    "amount": 11200,
+    "customer": "cust-126",
+    "line_id": "L1",
+    "reason": "Ticket TK-126 (credit)"
+   },
+   "reply": {
+    "credit_id": "cr_21",
+    "ok": true
+   },
+   "version": "1.1.0",
+   "at": 1797406190.4803016
+  },
+  {
+   "key": "ht-1cffb3134c144adc2ec1a9cf",
+   "op": "replacement",
+   "ticket_id": "TK-127",
+   "payload": {
+    "order_id": "HO-127",
+    "idempotency_key": "ht-1cffb3134c144adc2ec1a9cf",
+    "line_id": "L1"
+   },
+   "reply": {
+    "ok": true,
+    "replacement_id": "rp_22"
+   },
+   "version": "1.1.0",
+   "at": 1797406210.0641418
+  },
+  {
+   "key": "ht-b10de89d0b743bc443053d92",
+   "op": "label",
+   "ticket_id": "TK-127",
+   "payload": {
+    "order_id": "HO-127",
+    "idempotency_key": "ht-b10de89d0b743bc443053d92",
+    "line_id": "L1",
+    "free": true
+   },
+   "reply": {
+    "free": true,
+    "label_id": "lb_23",
+    "ok": true
+   },
+   "version": "1.1.0",
+   "at": 1797406210.735425
+  },
+  {
+   "key": "ht-591f3cdd40a9b3a7c6631c7b",
+   "op": "refund",
+   "ticket_id": "TK-128",
+   "payload": {
+    "order_id": "HO-128",
+    "idempotency_key": "ht-591f3cdd40a9b3a7c6631c7b",
+    "amount": 15000,
+    "line_id": "L1",
+    "reason": "Ticket TK-128 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_24",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797406225.3672931
+  },
+  {
+   "key": "ht-a226b1f202c28196d5bf2357",
+   "op": "label",
+   "ticket_id": "TK-130",
+   "payload": {
+    "order_id": "HO-130",
+    "idempotency_key": "ht-a226b1f202c28196d5bf2357",
+    "line_id": "L1",
+    "free": true
+   },
+   "reply": {
+    "free": true,
+    "label_id": "lb_25",
+    "ok": true
+   },
+   "version": "1.1.0",
+   "at": 1797406275.0029995
+  },
+  {
+   "key": "ht-27e0bd725e33796e715cb151",
+   "op": "refund",
+   "ticket_id": "TK-130",
+   "payload": {
+    "order_id": "HO-130",
+    "idempotency_key": "ht-27e0bd725e33796e715cb151",
+    "amount": 1800,
+    "line_id": "L1",
+    "reason": "Ticket TK-130 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_26",
+    "remaining": 0,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797406275.3008554
+  },
+  {
+   "key": "ht-698db5148c0e6e6a36bdfda7",
+   "op": "refund",
+   "ticket_id": "TK-139",
+   "payload": {
+    "order_id": "HO-139",
+    "idempotency_key": "ht-698db5148c0e6e6a36bdfda7",
+    "amount": 25200,
+    "line_id": "L1",
+    "reason": "Ticket TK-139 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_27",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797406335.4429839
+  },
+  {
+   "key": "ht-6733bf1a7f90cba95edce35e",
+   "op": "refund",
+   "ticket_id": "TK-140",
+   "payload": {
+    "order_id": "HO-140",
+    "idempotency_key": "ht-6733bf1a7f90cba95edce35e",
+    "amount": 400,
+    "line_id": "L1",
+    "reason": "Ticket TK-140 (refund)"
+   },
+   "reply": {
+    "ok": true,
+    "refund_id": "rf_28",
+    "remaining": 800,
+    "status": "pending"
+   },
+   "version": "1.1.0",
+   "at": 1797406358.3104935
+  }
+ ],
+ "approvals": [
+  {
+   "approval_id": "ap_1",
+   "ticket_id": "TK-102",
+   "plan": {
+    "decision": {
+     "outcome": "refund",
+     "rules": [
+      "R1",
+      "R5",
+      "R10"
+     ],
+     "reply": "Hello,\n\nWe've issued a refund of $412.00 to your original payment method. Unused items returned within 30 days get a full refund to the original payment method (policy R1). The $8.00 return label fee is deducted once per return (policy R5).\n\nPolicy applied: R1, R5, R10.\n\nHalden Trail Support",
+     "status": "solved",
+     "actions": [
+      {
+       "op": "refund",
+       "order_id": "HO-102",
+       "line_id": "L1",
+       "amount": "412.00",
+       "key": "ht-8b90a9b4e082bca86d33299a",
+       "free": false,
+       "part": null,
+       "note": ""
+      }
+     ],
+     "money_total": "412.00",
+     "needs_approval": true,
+     "internal_note": "refund 412.00 (R1, R5, R10); > 250.00 -> approval in #refund-approvals (R10)",
+     "fallback": null,
+     "trace": {
+      "intent": {
+       "unused": "Never used",
+       "want_refund": "refund"
+      },
+      "returns_90d": 0,
+      "policy": "1.0.0",
+      "day": 16,
+      "refund_window": 30,
+      "calc": {
+       "L1": {
+        "base": "420.00",
+        "fee": "8.00"
+       }
+      },
+      "pending_reply": "Hello,\n\nYour refund of $412.00 needs a quick approval from our team because it is over $250.00 (policy R10). We'll confirm as soon as it's approved.\n\nHalden Trail Support"
+     },
+     "policy_version": "1.0.0"
+    },
+    "ticket": {
+     "ticket_id": "TK-102",
+     "body": "Returning the two-person tent from order HO-102. Never used, still in its bag. Please refund.",
+     "opened_on": "2026-12-14",
+     "customer_email": "blake.diaz@example.com",
+     "customer_name": "",
+     "subject": "",
+     "order_ref": "HO-102",
+     "customer_id": "cust-102"
+    }
+   },
+   "version": "1.0.0",
+   "state": "approved",
+   "decided_event": "msg_01a27db39a067045861b40fe8ab44283_evt_3",
+   "at": 1797405308.8615234
+  },
+  {
+   "approval_id": "ap_2",
+   "ticket_id": "TK-120",
+   "plan": {
+    "decision": {
+     "outcome": "refund",
+     "rules": [
+      "R1",
+      "R5",
+      "R10"
+     ],
+     "reply": "Hello,\n\nWe've issued a refund of $172.00 to your original payment method. Unused items returned within 45 days get a full refund to the original payment method (policy R1). The $8.00 return label fee is deducted once per return (policy R5).\n\nPolicy applied: R1, R5, R10.\n\nHalden Trail Support",
+     "status": "solved",
+     "actions": [
+      {
+       "op": "refund",
+       "order_id": "HO-120",
+       "line_id": "L1",
+       "amount": "172.00",
+       "key": "ht-3ae8988205fd1a13b26f4c9f",
+       "free": false,
+       "part": null,
+       "note": ""
+      }
+     ],
+     "money_total": "172.00",
+     "needs_approval": true,
+     "internal_note": "refund 172.00 (R1, R5, R10); > 150.00 -> approval in #refund-approvals (R10)",
+     "fallback": null,
+     "trace": {
+      "intent": {
+       "unused": "tags still on",
+       "want_refund": "Money back"
+      },
+      "returns_90d": 0,
+      "policy": "1.1.0",
+      "day": 13,
+      "refund_window": 45,
+      "calc": {
+       "L1": {
+        "base": "180.00",
+        "fee": "8.00"
+       }
+      },
+      "pending_reply": "Hello,\n\nYour refund of $172.00 needs a quick approval from our team because it is over $150.00 (policy R10). We'll confirm as soon as it's approved.\n\nHalden Trail Support"
+     },
+     "policy_version": "1.1.0"
+    },
+    "ticket": {
+     "ticket_id": "TK-120",
+     "body": "Hi, the rain jacket from HO-120 is too big, tags still on. Money back please.",
+     "opened_on": "2026-12-14",
+     "customer_email": "sky.vance@example.com",
+     "customer_name": "",
+     "subject": "",
+     "order_ref": "HO-120",
+     "customer_id": "cust-120"
+    }
+   },
+   "version": "1.1.0",
+   "state": "approved",
+   "decided_event": "msg_01a27db39a067045861b40fe8ab44283_evt_13",
+   "at": 1797405555.0317209
+  },
+  {
+   "approval_id": "ap_3",
+   "ticket_id": "TK-124",
+   "plan": {
+    "decision": {
+     "outcome": "refund",
+     "rules": [
+      "R1",
+      "R5",
+      "R10"
+     ],
+     "reply": "Hello,\n\nWe've issued a refund of $240.00 to your original payment method. Unused items returned within 45 days get a full refund to the original payment method (policy R1). The $8.00 return label fee is deducted once per return (policy R5).\n\nPolicy applied: R1, R5, R10.\n\nHalden Trail Support",
+     "status": "solved",
+     "actions": [
+      {
+       "op": "refund",
+       "order_id": "HO-124",
+       "line_id": "L1",
+       "amount": "240.00",
+       "key": "ht-37720baebbb595b630f18ddc",
+       "free": false,
+       "part": null,
+       "note": ""
+      }
+     ],
+     "money_total": "240.00",
+     "needs_approval": true,
+     "internal_note": "refund 240.00 (R1, R5, R10); > 150.00 -> approval in #refund-approvals (R10)",
+     "fallback": null,
+     "trace": {
+      "intent": {
+       "unused": "unused",
+       "want_refund": "refund"
+      },
+      "returns_90d": 0,
+      "policy": "1.1.0",
+      "day": 12,
+      "refund_window": 45,
+      "calc": {
+       "L1": {
+        "base": "248.00",
+        "fee": "8.00"
+       }
+      },
+      "pending_reply": "Hello,\n\nYour refund of $240.00 needs a quick approval from our team because it is over $150.00 (policy R10). We'll confirm as soon as it's approved.\n\nHalden Trail Support"
+     },
+     "policy_version": "1.1.0"
+    },
+    "ticket": {
+     "ticket_id": "TK-124",
+     "body": "Please refund the GPS watch from HO-124, unused, still boxed.",
+     "opened_on": "2026-12-15",
+     "customer_email": "wren.abbott@example.com",
+     "customer_name": "",
+     "subject": "",
+     "order_ref": "HO-124",
+     "customer_id": "cust-124"
+    }
+   },
+   "version": "1.1.0",
+   "state": "approved",
+   "decided_event": "msg_01a27db39a067045861b40fe8ab44283_evt_18",
+   "at": 1797406156.9046636
+  },
+  {
+   "approval_id": "ap_4",
+   "ticket_id": "TK-125",
+   "plan": {
+    "decision": {
+     "outcome": "refund",
+     "rules": [
+      "R1",
+      "R5",
+      "R10"
+     ],
+     "reply": "Hello,\n\nWe've issued a refund of $752.00 to your original payment method. Unused items returned within 45 days get a full refund to the original payment method (policy R1). The $8.00 return label fee is deducted once per return (policy R5).\n\nPolicy applied: R1, R5, R10.\n\nHalden Trail Support",
+     "status": "solved",
+     "actions": [
+      {
+       "op": "refund",
+       "order_id": "HO-125",
+       "line_id": "L1",
+       "amount": "752.00",
+       "key": "ht-d778878854d668e66560a8b7",
+       "free": false,
+       "part": null,
+       "note": ""
+      }
+     ],
+     "money_total": "752.00",
+     "needs_approval": true,
+     "internal_note": "refund 752.00 (R1, R5, R10); > 150.00 -> approval in #refund-approvals (R10)",
+     "fallback": null,
+     "trace": {
+      "intent": {
+       "unused": "never used"
+      },
+      "returns_90d": 0,
+      "policy": "1.1.0",
+      "day": 6,
+      "refund_window": 45,
+      "calc": {
+       "L1": {
+        "base": "760.00",
+        "fee": "8.00"
+       }
+      },
+      "pending_reply": "Hello,\n\nYour refund of $752.00 needs a quick approval from our team because it is over $150.00 (policy R10). We'll confirm as soon as it's approved.\n\nHalden Trail Support"
+     },
+     "policy_version": "1.1.0"
+    },
+    "ticket": {
+     "ticket_id": "TK-125",
+     "body": "Returning the paddle board from HO-125, never used.",
+     "opened_on": "2026-12-15",
+     "customer_email": "xan.baker@example.com",
+     "customer_name": "",
+     "subject": "",
+     "order_ref": "HO-125",
+     "customer_id": "cust-125"
+    }
+   },
+   "version": "1.1.0",
+   "state": "rejected",
+   "decided_event": "msg_01a27db39a067045861b40fe8ab44283_evt_19",
+   "at": 1797406174.3095946
+  },
+  {
+   "approval_id": "ap_5",
+   "ticket_id": "TK-139",
+   "plan": {
+    "decision": {
+     "outcome": "refund",
+     "rules": [
+      "R1",
+      "R5",
+      "R10"
+     ],
+     "reply": "Hello,\n\nWe've issued a refund of $252.00 to your original payment method. Unused items returned within 45 days get a full refund to the original payment method (policy R1). The $8.00 return label fee is deducted once per return (policy R5).\n\nPolicy applied: R1, R5, R10.\n\nHalden Trail Support",
+     "status": "solved",
+     "actions": [
+      {
+       "op": "refund",
+       "order_id": "HO-139",
+       "line_id": "L1",
+       "amount": "252.00",
+       "key": "ht-698db5148c0e6e6a36bdfda7",
+       "free": false,
+       "part": null,
+       "note": ""
+      }
+     ],
+     "money_total": "252.00",
+     "needs_approval": true,
+     "internal_note": "refund 252.00 (R1, R5, R10); > 150.00 -> approval in #refund-approvals (R10)",
+     "fallback": null,
+     "trace": {
+      "intent": {
+       "unused": "unused",
+       "want_refund": "refund"
+      },
+      "returns_90d": 0,
+      "policy": "1.1.0",
+      "day": 10,
+      "refund_window": 45,
+      "calc": {
+       "L1": {
+        "base": "260.00",
+        "fee": "8.00"
+       }
+      },
+      "pending_reply": "Hello,\n\nYour refund of $252.00 needs a quick approval from our team because it is over $150.00 (policy R10). We'll confirm as soon as it's approved.\n\nHalden Trail Support"
+     },
+     "policy_version": "1.1.0"
+    },
+    "ticket": {
+     "ticket_id": "TK-139",
+     "body": "Please refund the insulated jacket from HO-139, unused, tags on.",
+     "opened_on": "2026-12-15",
+     "customer_email": "lu.perez@example.com",
+     "customer_name": "",
+     "subject": "",
+     "order_ref": "HO-139",
+     "customer_id": "cust-139"
+    }
+   },
+   "version": "1.1.0",
+   "state": "approved",
+   "decided_event": "msg_01a27db39a067045861b40fe8ab44283_evt_23",
+   "at": 1797406326.260923
+  }
+ ],
+ "tickets": [
+  {
+   "ticket_id": "TK-131",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-131: refund $16.00 (R1, R5); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-131",
+   "at": 1797405293.1223588
+  },
+  {
+   "ticket_id": "TK-101",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-101: refund $172.00 (R1, R5); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-101",
+   "at": 1797405297.4437883
+  },
+  {
+   "ticket_id": "TK-102",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-102: approval ap_1 approved; refund $412.00 done (R1, R5, R10); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-102",
+   "at": 1797405320.6596017
+  },
+  {
+   "ticket_id": "TK-103",
+   "outcome": "offer",
+   "status": "handled",
+   "summary": "TK-103: offer (R2, R5); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-103",
+   "at": 1797405320.0737064
+  },
+  {
+   "ticket_id": "TK-104",
+   "outcome": "replacement",
+   "status": "handled",
+   "summary": "TK-104: replacement + free label (R3, R5); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-104",
+   "at": 1797405336.8751
+  },
+  {
+   "ticket_id": "TK-132",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-132: refund $37.00 (R1, R5); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-132",
+   "at": 1797405348.5386913
+  },
+  {
+   "ticket_id": "TK-105",
+   "outcome": "decline",
+   "status": "handled",
+   "summary": "TK-105: decline (R4); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-105",
+   "at": 1797405353.6568096
+  },
+  {
+   "ticket_id": "TK-106",
+   "outcome": "ask",
+   "status": "handled",
+   "summary": "TK-106: ask (R9); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-106",
+   "at": 1797405366.1145396
+  },
+  {
+   "ticket_id": "TK-107",
+   "outcome": "credit",
+   "status": "handled",
+   "summary": "TK-107: credit $82.00 (R1, R5, R8); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-107",
+   "at": 1797405375.8248978
+  },
+  {
+   "ticket_id": "TK-118",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-118: refund $162.00 (R1, R5, R7); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-118",
+   "at": 1797405381.2568524
+  },
+  {
+   "ticket_id": "TK-108",
+   "outcome": "handoff",
+   "status": "handled",
+   "summary": "TK-108: handoff (R11); with_person.",
+   "version": "1.0.0",
+   "request_id": "TK-108",
+   "at": 1797405386.3670824
+  },
+  {
+   "ticket_id": "TK-133",
+   "outcome": "decline",
+   "status": "handled",
+   "summary": "TK-133: decline (R4); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-133",
+   "at": 1797405396.0258558
+  },
+  {
+   "ticket_id": "TK-109",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-109: refund $43.43 (R1, R5, R12); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-109",
+   "at": 1797405404.5017703
+  },
+  {
+   "ticket_id": "TK-119",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-119: refund $100.00 (R1, R5, R6); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-119",
+   "at": 1797405413.0770824
+  },
+  {
+   "ticket_id": "TK-110",
+   "outcome": "handoff",
+   "status": "handled",
+   "summary": "TK-110: handoff (R11); with_person.",
+   "version": "1.0.0",
+   "request_id": "TK-110",
+   "at": 1797405429.9483132
+  },
+  {
+   "ticket_id": "TK-134",
+   "outcome": "offer",
+   "status": "handled",
+   "summary": "TK-134: offer (R2, R5); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-134",
+   "at": 1797405431.862123
+  },
+  {
+   "ticket_id": "TK-111",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-111: refund $250.00 (R1, R5); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-111",
+   "at": 1797405438.1145794
+  },
+  {
+   "ticket_id": "TK-112",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-112: refund $56.00 (R1, R5); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-112",
+   "at": 1797405455.110747
+  },
+  {
+   "ticket_id": "TK-113",
+   "outcome": "offer",
+   "status": "handled",
+   "summary": "TK-113: offer (R2, R5); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-113",
+   "at": 1797405466.0327973
+  },
+  {
+   "ticket_id": "TK-114",
+   "outcome": "decline",
+   "status": "handled",
+   "summary": "TK-114: decline (R2); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-114",
+   "at": 1797405477.1645367
+  },
+  {
+   "ticket_id": "TK-115",
+   "outcome": "replacement",
+   "status": "handled",
+   "summary": "TK-115: refund $140.00 (R3, R5); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-115",
+   "at": 1797405488.9247835
+  },
+  {
+   "ticket_id": "TK-116",
+   "outcome": "handoff",
+   "status": "handled",
+   "summary": "TK-116: handoff (R11); with_person.",
+   "version": "1.0.0",
+   "request_id": "TK-116",
+   "at": 1797405499.3483214
+  },
+  {
+   "ticket_id": "TK-117",
+   "outcome": "offer",
+   "status": "handled",
+   "summary": "TK-117: offer (R2, R5); waiting_on_customer.",
+   "version": "1.0.0",
+   "request_id": "TK-117",
+   "at": 1797405505.255949
+  },
+  {
+   "ticket_id": "TK-135",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-135: refund $122.00 (R1, R5); solved.",
+   "version": "1.0.0",
+   "request_id": "TK-135",
+   "at": 1797405513.9918787
+  },
+  {
+   "ticket_id": "TK-120",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-120: approval ap_2 approved; refund $172.00 done (R1, R5, R10); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-120",
+   "at": 1797405566.0644188
+  },
+  {
+   "ticket_id": "TK-121",
+   "outcome": "offer",
+   "status": "handled",
+   "summary": "TK-121: offer (R2, R5, CO-1); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-121",
+   "at": 1797405572.1824226
+  },
+  {
+   "ticket_id": "TK-136",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-136: refund $77.00 (R1, R5); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-136",
+   "at": 1797405589.6607788
+  },
+  {
+   "ticket_id": "TK-137",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-137: refund $24.00 (R1, R5); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-137",
+   "at": 1797406102.5471847
+  },
+  {
+   "ticket_id": "TK-123",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-123: refund $112.00 (R1, R5); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-123",
+   "at": 1797406141.8722777
+  },
+  {
+   "ticket_id": "TK-122",
+   "outcome": "offer",
+   "status": "handled",
+   "summary": "TK-122: offer (R2, R5, CO-1); waiting_on_customer.",
+   "version": "1.1.0",
+   "request_id": "TK-122",
+   "at": 1797406144.762104
+  },
+  {
+   "ticket_id": "TK-124",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-124: approval ap_3 approved; refund $240.00 done (R1, R5, R10); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-124",
+   "at": 1797406168.648469
+  },
+  {
+   "ticket_id": "TK-125",
+   "outcome": "rejected",
+   "status": "handled",
+   "summary": "TK-125: approval ap_4 rejected; no money moved; with_person.",
+   "version": "1.1.0",
+   "request_id": "TK-125",
+   "at": 1797406185.3638303
+  },
+  {
+   "ticket_id": "TK-126",
+   "outcome": "credit",
+   "status": "handled",
+   "summary": "TK-126: credit $112.00 (R1, R5, R8); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-126",
+   "at": 1797406191.1568935
+  },
+  {
+   "ticket_id": "TK-127",
+   "outcome": "replacement",
+   "status": "handled",
+   "summary": "TK-127: replacement + free label (R3, R5); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-127",
+   "at": 1797406211.4716346
+  },
+  {
+   "ticket_id": "TK-128",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-128: refund $150.00 (R1, R5); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-128",
+   "at": 1797406226.343586
+  },
+  {
+   "ticket_id": "TK-129",
+   "outcome": "handoff",
+   "status": "handled",
+   "summary": "TK-129: handoff (R11); with_person.",
+   "version": "1.1.0",
+   "request_id": "TK-129",
+   "at": 1797406258.438457
+  },
+  {
+   "ticket_id": "TK-130",
+   "outcome": "replacement",
+   "status": "handled",
+   "summary": "TK-130: refund $18.00 (R3, R5); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-130",
+   "at": 1797406276.2879562
+  },
+  {
+   "ticket_id": "TK-138",
+   "outcome": "decline",
+   "status": "handled",
+   "summary": "TK-138: decline (R2); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-138",
+   "at": 1797406292.1166718
+  },
+  {
+   "ticket_id": "TK-139",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-139: approval ap_5 approved; refund $252.00 done (R1, R5, R10); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-139",
+   "at": 1797406336.296439
+  },
+  {
+   "ticket_id": "TK-140",
+   "outcome": "refund",
+   "status": "handled",
+   "summary": "TK-140: refund $4.00 (R1, R5); solved.",
+   "version": "1.1.0",
+   "request_id": "TK-140",
+   "at": 1797406359.3410876
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "at": 1797405255.0357177,
+   "kind": "run.reset",
+   "data": {
+    "run_id": "01a27db3-9a06-7045-861b-40fe8ab44283"
+   }
+  },
+  {
+   "id": 2,
+   "at": 1797405255.0429032,
+   "kind": "order.received",
+   "data": {
+    "order_id": "halden-order-1",
+    "kind": "new_product",
+    "run_id": "01a27db3-9a06-7045-861b-40fe8ab44283"
+   }
+  },
+  {
+   "id": 3,
+   "at": 1797405282.831307,
+   "kind": "deploy.ready",
+   "data": {
+    "version": "1.0.0",
+    "health": {
+     "version": "1.0.0",
+     "ok": true,
+     "approval_limit": "250.00"
+    }
+   }
+  },
+  {
+   "id": 4,
+   "at": 1797405282.8395197,
+   "kind": "switch",
+   "data": {
+    "at": 1797405282.833928,
+    "from": null,
+    "to": "1.0.0",
+    "reason": "first release for order halden-order-1",
+    "inflight_on_old_at_switch": 0
+   }
+  },
+  {
+   "id": 5,
+   "at": 1797405292.2570693,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-131",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 6,
+   "at": 1797405296.5154285,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-101",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 7,
+   "at": 1797405308.1817322,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_1",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1600,
+     "order_id": "HO-131",
+     "refund_id": "rf_1",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "at": 1797405308.5114532,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-102",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 9,
+   "at": 1797405313.3739433,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_2",
+    "type": "refund.settled",
+    "data": {
+     "amount": 17200,
+     "order_id": "HO-101",
+     "refund_id": "rf_2",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "at": 1797405319.216088,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-103",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 11,
+   "at": 1797405319.2518978,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_3",
+    "type": "approval.decided",
+    "data": {
+     "amount": 41200,
+     "approval_id": "ap_1",
+     "by": "tomas",
+     "decision": "approved",
+     "subject": "TK-102"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "at": 1797405320.7014587,
+   "kind": "approval.polled",
+   "data": {
+    "approval_id": "ap_1",
+    "decision": "approved",
+    "result": {
+     "status": "handled",
+     "summary": "Approval ap_1 already approved (event msg_01a27db39a067045861b40fe8ab44283_evt_3); duplicate event poll-ap_1 ignored, no money moved."
+    }
+   }
+  },
+  {
+   "id": 13,
+   "at": 1797405320.9366434,
+   "kind": "hook.duplicate",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_3"
+   }
+  },
+  {
+   "id": 14,
+   "at": 1797405335.725434,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-104",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 15,
+   "at": 1797405336.4695177,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_4",
+    "type": "refund.settled",
+    "data": {
+     "amount": 41200,
+     "order_id": "HO-102",
+     "refund_id": "rf_3",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 16,
+   "at": 1797405347.2038476,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-132",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 17,
+   "at": 1797405352.1725533,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-105",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 18,
+   "at": 1797405363.7911747,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_5",
+    "type": "refund.settled",
+    "data": {
+     "amount": 3700,
+     "order_id": "HO-132",
+     "refund_id": "rf_6",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "at": 1797405374.9246213,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-107",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 20,
+   "at": 1797405380.261576,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-118",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 21,
+   "at": 1797405385.4869666,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-108",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 22,
+   "at": 1797405395.2611127,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-133",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 23,
+   "at": 1797405397.5623672,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_6",
+    "type": "refund.settled",
+    "data": {
+     "amount": 16200,
+     "order_id": "HO-118",
+     "refund_id": "rf_8",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 24,
+   "at": 1797405403.5909405,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-109",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 25,
+   "at": 1797405412.242666,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-119",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 26,
+   "at": 1797405419.8387134,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_7",
+    "type": "refund.settled",
+    "data": {
+     "amount": 4343,
+     "order_id": "HO-109",
+     "refund_id": "rf_9",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 27,
+   "at": 1797405420.7609677,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-110",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 28,
+   "at": 1797405430.1127799,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_8",
+    "type": "refund.settled",
+    "data": {
+     "amount": 10000,
+     "order_id": "HO-119",
+     "refund_id": "rf_10",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 29,
+   "at": 1797405431.096468,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-134",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 30,
+   "at": 1797405437.2837,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-111",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 31,
+   "at": 1797405453.7593844,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_9",
+    "type": "refund.settled",
+    "data": {
+     "amount": 25000,
+     "order_id": "HO-111",
+     "refund_id": "rf_11",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 32,
+   "at": 1797405454.2368057,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-112",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 33,
+   "at": 1797405465.3683748,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-113",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 34,
+   "at": 1797405470.9879317,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_10",
+    "type": "refund.settled",
+    "data": {
+     "amount": 5600,
+     "order_id": "HO-112",
+     "refund_id": "rf_12",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 35,
+   "at": 1797405476.5172074,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-114",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 36,
+   "at": 1797405487.5576208,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-115",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 37,
+   "at": 1797405487.791831,
+   "kind": "replacement.out_of_stock",
+   "data": {
+    "ticket_id": "TK-115",
+    "order_id": "HO-115",
+    "line_id": "L1"
+   }
+  },
+  {
+   "id": 38,
+   "at": 1797405498.7233346,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-116",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 39,
+   "at": 1797405503.7987983,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_11",
+    "type": "refund.settled",
+    "data": {
+     "amount": 14000,
+     "order_id": "HO-115",
+     "refund_id": "rf_14",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 40,
+   "at": 1797405504.5392222,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-117",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 41,
+   "at": 1797405512.8877819,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-135",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 42,
+   "at": 1797405519.9314137,
+   "kind": "order.received",
+   "data": {
+    "order_id": "halden-change-1",
+    "kind": "change",
+    "run_id": "01a27db3-9a06-7045-861b-40fe8ab44283"
+   }
+  },
+  {
+   "id": 43,
+   "at": 1797405526.0365822,
+   "kind": "deploy.ready",
+   "data": {
+    "version": "1.1.0",
+    "health": {
+     "version": "1.1.0",
+     "ok": true,
+     "approval_limit": "150.00"
+    }
+   }
+  },
+  {
+   "id": 44,
+   "at": 1797405526.1246684,
+   "kind": "switch",
+   "data": {
+    "at": 1797405526.1176152,
+    "from": "1.0.0",
+    "to": "1.1.0",
+    "reason": "change order halden-change-1",
+    "inflight_on_old_at_switch": 0
+   }
+  },
+  {
+   "id": 45,
+   "at": 1797405528.8431287,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_12",
+    "type": "refund.settled",
+    "data": {
+     "amount": 12200,
+     "order_id": "HO-135",
+     "refund_id": "rf_15",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 46,
+   "at": 1797405554.8117464,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-120",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 47,
+   "at": 1797405565.0026925,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_13",
+    "type": "approval.decided",
+    "data": {
+     "amount": 17200,
+     "approval_id": "ap_2",
+     "by": "tomas",
+     "decision": "approved",
+     "subject": "TK-120"
+    }
+   }
+  },
+  {
+   "id": 48,
+   "at": 1797405571.535536,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-121",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 49,
+   "at": 1797405583.1125107,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_14",
+    "type": "refund.settled",
+    "data": {
+     "amount": 17200,
+     "order_id": "HO-120",
+     "refund_id": "rf_16",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 50,
+   "at": 1797405588.597453,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-136",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 51,
+   "at": 1797405608.4196825,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_15",
+    "type": "refund.settled",
+    "data": {
+     "amount": 7700,
+     "order_id": "HO-136",
+     "refund_id": "rf_17",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 52,
+   "at": 1797406101.5722919,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-137",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 53,
+   "at": 1797406116.654422,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_16",
+    "type": "refund.settled",
+    "data": {
+     "amount": 2400,
+     "order_id": "HO-137",
+     "refund_id": "rf_18",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 54,
+   "at": 1797406138.9916496,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-123",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 55,
+   "at": 1797406143.615807,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-122",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 56,
+   "at": 1797406155.5958848,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_17",
+    "type": "refund.settled",
+    "data": {
+     "amount": 11200,
+     "order_id": "HO-123",
+     "refund_id": "rf_19",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 57,
+   "at": 1797406156.6427467,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-124",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 58,
+   "at": 1797406167.2949967,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_18",
+    "type": "approval.decided",
+    "data": {
+     "amount": 24000,
+     "approval_id": "ap_3",
+     "by": "tomas",
+     "decision": "approved",
+     "subject": "TK-124"
+    }
+   }
+  },
+  {
+   "id": 59,
+   "at": 1797406174.0331814,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-125",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 60,
+   "at": 1797406184.6633122,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_19",
+    "type": "approval.decided",
+    "data": {
+     "amount": 75200,
+     "approval_id": "ap_4",
+     "by": "tomas",
+     "decision": "rejected",
+     "subject": "TK-125"
+    }
+   }
+  },
+  {
+   "id": 61,
+   "at": 1797406185.8111045,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_20",
+    "type": "refund.settled",
+    "data": {
+     "amount": 24000,
+     "order_id": "HO-124",
+     "refund_id": "rf_20",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 62,
+   "at": 1797406190.231008,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-126",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 63,
+   "at": 1797406208.6807935,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-127",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 64,
+   "at": 1797406224.7575002,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-128",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 65,
+   "at": 1797406240.4803624,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_21",
+    "type": "refund.settled",
+    "data": {
+     "amount": 15000,
+     "order_id": "HO-128",
+     "refund_id": "rf_24",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 66,
+   "at": 1797406257.7409868,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-129",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 67,
+   "at": 1797406274.3897066,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-130",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 68,
+   "at": 1797406274.7433205,
+   "kind": "replacement.out_of_stock",
+   "data": {
+    "ticket_id": "TK-130",
+    "order_id": "HO-130",
+    "line_id": "L1"
+   }
+  },
+  {
+   "id": 69,
+   "at": 1797406290.905322,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_22",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1800,
+     "order_id": "HO-130",
+     "refund_id": "rf_26",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 70,
+   "at": 1797406290.9344182,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-138",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 71,
+   "at": 1797406326.0384643,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-139",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 72,
+   "at": 1797406334.8580847,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_23",
+    "type": "approval.decided",
+    "data": {
+     "amount": 25200,
+     "approval_id": "ap_5",
+     "by": "tomas",
+     "decision": "approved",
+     "subject": "TK-139"
+    }
+   }
+  },
+  {
+   "id": 73,
+   "at": 1797406352.063514,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_24",
+    "type": "refund.settled",
+    "data": {
+     "amount": 25200,
+     "order_id": "HO-139",
+     "refund_id": "rf_27",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 74,
+   "at": 1797406357.9109309,
+   "kind": "order.shape",
+   "data": {
+    "order_id": "HO-140",
+    "keys": [
+     "customer_id",
+     "delivered_on",
+     "dispute_open",
+     "email",
+     "gift",
+     "order_id",
+     "shipping_fee"
+    ],
+    "delivered_known": true
+   }
+  },
+  {
+   "id": 75,
+   "at": 1797406373.7063367,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a27db39a067045861b40fe8ab44283_evt_25",
+    "type": "refund.settled",
+    "data": {
+     "amount": 400,
+     "order_id": "HO-140",
+     "refund_id": "rf_28",
+     "status": "settled"
+    }
+   }
+  }
+ ],
+ "router": {
+  "live": "1.1.0",
+  "deployed": [
+   "1.0.0",
+   "1.1.0"
+  ],
+  "inflight": {
+   "1.0.0": 0,
+   "1.1.0": 0
+  },
+  "switches": [
+   {
+    "at": 1797405282.833928,
+    "from": null,
+    "to": "1.0.0",
+    "reason": "first release for order halden-order-1",
+    "inflight_on_old_at_switch": 0
+   },
+   {
+    "at": 1797405526.1176152,
+    "from": "1.0.0",
+    "to": "1.1.0",
+    "reason": "change order halden-change-1",
+    "inflight_on_old_at_switch": 0
+   }
+  ]
+ }
+}
