@@ -27,13 +27,13 @@ from fastapi.responses import JSONResponse, Response
 from products.halden_trail.app import DeskApp
 from products.halden_trail.policy import POLICIES
 
-from .orders import DATA, PRODUCT_ID, OrderWorker
+from .orders import DATA, PRODUCT_ID, OrderWorker, real_world
 from .router import Router
 from .store import Store
 from .world import CURRENT_REQUEST, World
 
 ROOT = Path(__file__).resolve().parent.parent
-HARNESS_VERSION = "0.4.0"
+HARNESS_VERSION = "0.4.1"
 
 
 def load_env():
@@ -196,7 +196,14 @@ async def t_submit_order(args):
     pid = args.get("product_id") or PRODUCT_ID
     body = {k: v for k, v in args.items()}
     body["product_id"] = pid
-    new = store.add_order(oid, args.get("run_id"), kind, pid, body)
+    rid = args.get("run_id")
+    if kind == "new_product" and rid and real_world(body) and store.get("run_id") != rid:
+        store.reset_for_run(rid)
+        router.reset()
+        ctx["app_world"], ctx["run_id"] = None, rid
+        for f in (DATA / "conversations").glob("*.jsonl"):  # same order ids again: keep each run's log apart
+            f.replace(f.with_suffix(f".before-{rid[:8]}.log"))
+    new = store.add_order(oid, rid, kind, pid, body)
     if not new:  # same order_id again: the identical first answer; the order is not started twice
         store.event("order.duplicate", order_id=oid)
         first = store.get(f"order_answer:{oid}")

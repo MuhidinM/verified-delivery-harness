@@ -176,6 +176,15 @@ def main():
         check(bad.status_code == 401 and "store_dump.json" in names and any(n.startswith("deliveries/") for n in names),
               f"records.zip needs the token and holds the run records ({len(names)} files)")
         check(HOOK_SECRET not in dump and '"at"' not in dump.split('"factory_token"')[-1][:3], "records dump has no secrets")
+        # A second run on the same server: same order id and ticket ids in a fresh world must be worked again.
+        httpx.post(W + "/reset")
+        call("submit_order", order | {"run_id": "e2e-2"})
+        s3 = wait_live("O1")
+        check(s3["state"] == "live" and s3["release"] == "1.0.0", "second run starts again at v1.0.0")
+        again2 = deliver("R1", "ticket.created", {"ticket_id": "T1"})
+        side2 = httpx.get(W + "/state").json()["side"]
+        check(again2["served_by_version"] == "1.0.0" and [(x["op"], x["amount"]) for x in side2] == [("refund", 17200)],
+              "second run refunds T1 once; nothing carried over from the first run")
         h = httpx.get("http://127.0.0.1:8791/health").json()
         print("   router:", h["router"]["live"], h["router"]["switches"])
     finally:

@@ -21,6 +21,10 @@ class Router:
         self.live: str | None = store.get("live_version")
         self.history: list[dict] = store.get("switch_history", [])
 
+    def reset(self):
+        """New run: nothing is live until that run's first release."""
+        self.apps, self.inflight, self.live, self.history = {}, {}, None, []
+
     def deploy(self, app) -> dict:
         h = app.health()
         if not h.get("ok"):

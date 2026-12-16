@@ -53,6 +53,16 @@ class Store:
     def event(self, event_kind: str, /, **data):
         self._exec("insert into events(at,kind,data) values(?,?,?)", time.time(), event_kind, json.dumps(data, default=str))
 
+    def reset_for_run(self, run_id):
+        """Every Sim Hours run reuses order ids (halden-order-1) and ticket ids (TK-101) in a fresh world.
+        Exactly-once state belongs to one run, so a new run starts empty. webhook-id answers (wh:) are kept."""
+        with self.lock:
+            for t in ("orders", "deliveries", "money", "approvals", "tickets"):
+                self.db.execute(f"delete from {t}")
+            self.db.execute("delete from kv where k not like 'wh:%'")
+        self.put("run_id", run_id)
+        self.event("run.reset", run_id=run_id)
+
     # kv
     def get(self, k, default=None):
         r = self._one("select v from kv where k=?", k)
