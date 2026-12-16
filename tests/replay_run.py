@@ -74,10 +74,17 @@ async def main(label, version="1.0.0", vnow="2026-12-14T12:00:00Z"):
     store = Store(str(Path(tempfile.mkdtemp()) / "replay.db"))
     app = DeskApp(POLICIES[version], store, lambda: world)
     for tid in tickets:
-        raw = unwrap_envelope(rec[("helpdesk_get_ticket", tid)])
+        try:
+            raw = unwrap_envelope(rec[("helpdesk_get_ticket", tid)])
+        except Exception:
+            raw = {}
         oid = ((raw.get("ticket") or {}).get("order_id") if isinstance(raw, dict) else "") or ""
         n0 = len(world.writes)
-        res = await app.handle("ticket.created", {"ticket_id": tid, "order_id": oid}, f"replay-{tid}", vnow)
+        try:
+            res = await app.handle("ticket.created", {"ticket_id": tid, "order_id": oid}, f"replay-{tid}", vnow)
+        except Exception as e:  # e.g. the recorded reply is an outage
+            print(f"{tid:7} retry     {e}"[:120])
+            continue
         money = [(w[0], w[1].get("order_id"), w[1].get("line_id"), w[1].get("amount")) for w in world.writes[n0:]
                  if w[0].startswith("payments_") or w[0] == "teamchat_request_approval"]
         text = (raw.get("text") or "")[:90].replace("\n", " ")

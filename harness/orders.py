@@ -29,23 +29,37 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("DATA_ROOT", str(ROOT)))  # records: ledger/, conversations/, deliveries/, RELEASES.md
 PRODUCT_ID = "halden-trail-refund-desk"
 
-QUESTIONS = {  # specific questions: the people answer the topic named, so one topic per question
-    "rosa": ["Which tickets must always go to a person on your team instead of being decided by software (R11)?",
-             "When a customer gives no order number, or we cannot tell which order or item they mean, what should we do (R9)?",
-             "How many returns in 90 days is too many, and what happens then?"],
-    "tomas": ["Which refunds need your approval, what is the approval limit, and in which channel do we ask (R10)?",
-              "When is the shipping fee refunded and when is the $8 label fee deducted (R5)?",
-              "How do we refund a kit when only some parts come back, and what is the cap on any refund (R6, R7, R12)?",
-              "What happens when a refund is rejected or an approval decision arrives twice?"],
-    "ivy": ["What exactly is the return window for a full refund, and how are days counted (R1)?",
-            "How do we handle late returns after 30 days, and is there a final cut-off (R2)?",
-            "How do we handle damaged, defective or wrong items (R3)?",
-            "Which items are final sale, and what about used or worn items (R4)?",
-            "How do we handle gifts and store credit versus refunds and exchanges (R8)?",
-            "How should replies to customers read and be signed?"],
-    "sam": ["What errors should we expect from the help desk, payments and team chat, and how should we retry them?",
-            "Are approval decisions and refund settlements sent to us, and can they arrive twice?",
-            "Is everything test mode, and are amounts in cents?"],
+QUESTIONS = {  # one topic per question: run 1 asked four broad questions and each answer covered one topic only
+    "rosa": ["How do you measure success?",
+             "Which tickets should come to your team?",
+             "What should happen when a ticket mentions an injury or a safety incident?",
+             "What should happen with a legal threat or an open payment dispute?",
+             "How many returns by the same customer in 90 days is too many?"],
+    "tomas": ["Which refunds need your approval?",
+              "What is the approval limit, and does a refund of exactly that amount need approval?",
+              "Who pays for shipping and the return label?",
+              "When is the label fee deducted?",
+              "Can a refund be more than the customer paid, and what if part was already refunded?",
+              "If an order was already partly refunded, is the label fee taken before or after the cap?",
+              "Which payment method does a refund go back to?",
+              "What happens with customers who return things often?"],
+    "ivy": ["What is the return window for a full refund?",
+            "How do you count the days since delivery?",
+            "How do we handle late returns?",
+            "Is there a point after which no return is possible?",
+            "What do we do when an item is defective?",
+            "Can final sale items be returned?",
+            "What if parts of the item are missing?",
+            "How do we handle a return of a gift?",
+            "What if the customer gives no order number?",
+            "How much do we refund for one part of a kit?",
+            "How should replies read?"],
+    "sam": ["What errors should we expect?",
+            "How should we retry when the help desk is unavailable?",
+            "How do we avoid paying the same refund twice?",
+            "Where do approval requests go?",
+            "Can an approval decision arrive twice?",
+            "Is this test mode or live money?"],
 }
 GENERIC_Q = "What should a refund desk for Halden Trail know from you: rules, limits, exceptions and how you want it to behave?"
 
@@ -164,14 +178,13 @@ class OrderWorker:
             f.write(json.dumps({"type": "order", "request_text": order.get("request_text"), "client": order.get("client_name"),
                                 "world_tools": sorted(fw.tools), "brief": brief}, default=str) + "\n")
         people = _people(brief)
-        mismatches = []
-        asked = 0
+        asked, said = 0, ""
         for p in people:
             pid = p["id"]
             key = next((k for k in QUESTIONS if k in pid.lower() or k in p.get("name", "").lower()), None)
             extra = [q for q in (p.get("suggested") or []) if q not in (QUESTIONS.get(key) or [])]
             for q in (QUESTIONS[key] if key else [GENERIC_Q]) + extra:
-                if asked >= 50:  # budget: 60 questions per order
+                if asked >= 55:  # budget: 60 questions per order
                     break
                 try:
                     ans = await fw.call("ask", {"persona_id": pid, "question": q[:500]})
@@ -182,8 +195,8 @@ class OrderWorker:
                 with open(convo, "a", encoding="utf-8") as f:
                     f.write(json.dumps({"type": "qa", "persona_id": pid, "name": p.get("name"), "question": q,
                                         "answer": ans, "at": time.time()}, default=str) + "\n")
-                if key == "tomas" and not re.search(EXPECT["approval limit $250"], text):
-                    mismatches.append("tomas did not confirm $250 approval limit")
+                said += "\n" + text
+        mismatches = [f"nobody confirmed: {fact}" for fact, rx in EXPECT.items() if not re.search(rx, said)]
         policy_pages = {}
         try:
             listing = await fw.call("policy_list", {})

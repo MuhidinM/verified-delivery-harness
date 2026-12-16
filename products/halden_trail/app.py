@@ -128,7 +128,8 @@ def norm_order(raw: dict) -> Order:
         raw_lines = [({"line_id": k} | v) if isinstance(v, dict) else v for k, v in raw_lines.items()]
     for i, ln in enumerate(raw_lines):
         kind = str(_g(ln, "kind", "type", default="")).lower()
-        if kind == "shipping" or str(_g(ln, "line_id", "id", default="")).lower() == "shipping":
+        if kind == "shipping" or str(_g(ln, "sku", default="")).lower() == "shipping" \
+                or str(_g(ln, "line_id", "id", default="")).lower() in ("shipping", "ship"):
             ship_fee = _amt(ln, "paid", "price_paid", "amount", "price")
             ship_ref = _amt(ln, "refunded", default="0")
             ship_id = str(_g(ln, "line_id", "id", default="shipping"))
@@ -179,17 +180,27 @@ def fetched_keys(order) -> list[str]:
             if getattr(order, f, None) not in (None, "")]
 
 
-def _count(raw) -> int:
+def _count(raw) -> int | None:
+    """Number of returns in a helpdesk_customer_returns reply. None = shape not recognised (never read as 0)."""
     if isinstance(raw, list):
         return len(raw)
+    if isinstance(raw, int) and not isinstance(raw, bool):
+        return raw
     if isinstance(raw, dict):
-        for k in ("count", "total", "returns_count", "n"):
-            if isinstance(raw.get(k), int):
-                return raw[k]
+        ints = {k: v for k, v in raw.items() if isinstance(v, int) and not isinstance(v, bool) and "day" not in k.lower()}
+        for k in ("count", "total", "returns_count", "n", "returns"):
+            if k in ints:
+                return ints[k]
+        for k in ints:
+            if "count" in k.lower() or "return" in k.lower() or "total" in k.lower():
+                return ints[k]
         for k in ("returns", "items", "results", "tickets"):
-            if isinstance(raw.get(k), list):
+            if isinstance(raw.get(k), (list, dict)):
                 return len(raw[k])
-    return 0
+        lists = [v for v in raw.values() if isinstance(v, list)]
+        if len(lists) == 1:
+            return len(lists[0])
+    return None
 
 
 def _orders_list(raw) -> list[dict]:
@@ -268,17 +279,24 @@ class DeskApp:
                 ticket.ticket_id = tid
             if not ticket.body and isinstance(raw_t, dict):
                 ticket.body = str(_g(raw_t, "body", "message", "text", default=""))
+            if tid and not ticket.text.strip():  # never decide on an unread ticket: retry instead
+                raise WorldError(f"ticket {tid} has no readable text", transient=True)
             if not ticket.order_ref and payload.get("order_id"):  # empty when the customer gave none
                 ticket.order_ref = str(payload["order_id"])
             order = await self.find_order(ticket)
             if order:
-                self.store.put(f"customer:{order.order_id}", order.customer_id or ticket.customer_id or order.email or ticket.customer_email)
+                # Credit goes to the person who wrote in: on a gift order that is the recipient, not the buyer (R8).
+                self.store.put(f"customer:{order.order_id}", ticket.customer_id or order.customer_id or ticket.customer_email or order.email)
                 self.store.put(f"shipline:{order.order_id}", order.shipping_line_id)
             returns = 0
             who = ticket.customer_id or (order.customer_id if order else "") or ticket.customer_email or (order.email if order else "")
             if who:
                 try:
-                    returns = _count(await self.world.call("helpdesk_customer_returns", {"customer": who, "days": 90}))
+                    raw_ret = await self.world.call("helpdesk_customer_returns", {"customer": who, "days": 90})
+                    n = _count(raw_ret)
+                    if n is None:
+                        self.store.event("returns.unknown_shape", ticket_id=ticket.ticket_id, reply=raw_ret)
+                    returns = n or 0
                 except WorldError as e:
                     if e.transient:
                         raise
@@ -412,6 +430,9 @@ class DeskApp:
             raw_dec = str(_g(p, "decision", "status", "outcome", "result", default="")).lower()
             approved = _g(p, "approved")
             ok = approved is True or raw_dec in ("approved", "approve", "yes", "accepted", "granted")
+            if not ok and approved is not False and raw_dec not in ("rejected", "reject", "denied", "declined", "no", "refused"):
+                self.store.event("approval.undecided", approval_id=ap["approval_id"], payload=payload)
+                return {"status": "deferred", "summary": f"Approval {ap['approval_id']} has no decision yet ({raw_dec!r}); no action."}
             plan = ap["plan"]["decision"]
             if ok:
                 for a in plan["actions"]:
@@ -434,6 +455,19 @@ class DeskApp:
             summary = f"{tid}: approval {ap['approval_id']} rejected; no money moved; with_person."
             self.store.set_ticket(tid, "rejected", "handled", summary, self.version, request_id)
             return {"status": "handled", "summary": summary}
+
+    async def poll_approvals(self) -> int:
+        """Backup for a lost approval webhook: read each pending approval; on_approval acts at most once."""
+        n = 0
+        for aid in self.store.pending_approvals():
+            res = await self.world.call("teamchat_get_approval", {"approval_id": aid}, retries=1)
+            p = _unwrap(res, "approval", "data")
+            dec = str(_g(p, "decision", "status", "state", "outcome", default="")).lower() if isinstance(p, dict) else ""
+            if dec in ("approved", "rejected", "denied", "declined"):
+                r = await self.on_approval({"approval_id": aid, "decision": dec, "event_id": f"poll-{aid}"}, f"poll-{aid}")
+                self.store.event("approval.polled", approval_id=aid, decision=dec, result=r)
+                n += 1
+        return n
 
     # -------------------------------------------------------------- world calls
     async def _money(self, a: Action, tid: str):

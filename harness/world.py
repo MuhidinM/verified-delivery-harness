@@ -260,6 +260,10 @@ def _parse_result(res: Any) -> Any:
     return unwrap_envelope(body)
 
 
+TRANSIENT_STATUSES = {"unavailable", "timeout", "timed_out", "rate_limited", "overloaded"}
+FAILED_STATUSES = TRANSIENT_STATUSES | {"error", "failed", "refused", "rejected", "invalid", "not_found", "denied"}
+
+
 def unwrap_envelope(body: Any) -> Any:
     """Sim Hours wraps tool results: {"ok", "data": {"status", "replayed", "response": X, "tool"}, "error", "grade"}.
     Returns X (or data when there is no response); a refused call ({"ok": false, "error": ...}) raises."""
@@ -271,8 +275,15 @@ def unwrap_envelope(body: Any) -> Any:
     data = body.get("data")
     if isinstance(data, dict) and "response" in data and ("tool" in data or "replayed" in data or "status" in data):
         resp = data["response"]
-        if isinstance(resp, dict) and resp.get("ok") is False:
-            text = json.dumps(resp, default=str)
-            raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=resp)
+        # A failing service answers ok:true with the failure inside (seen in run 1 during the help-desk outage):
+        # {"status": "unavailable", "response": {"error": "service_unavailable", "status": 503}}
+        status = str(data.get("status") or "").lower()
+        refused = isinstance(resp, dict) and (resp.get("ok") is False or bool(resp.get("error")))
+        if refused or status in FAILED_STATUSES:
+            code = str(resp.get("status") or "") if isinstance(resp, dict) else ""
+            err = str(resp.get("error") or "") if isinstance(resp, dict) else ""
+            transient = (status in TRANSIENT_STATUSES or code in ("429", "500", "502", "503", "504")
+                         or _is_transient(err)) and "stock" not in err.lower()
+            raise WorldError(f"tool error: {json.dumps(data, default=str)[:500]}", transient=transient, data=resp)
         return resp
     return data

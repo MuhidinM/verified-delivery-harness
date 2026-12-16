@@ -145,6 +145,10 @@ class Store:
         r = self._one("select approval_id from approvals where ticket_id=? order by at desc", ticket_id)
         return self.approval(r[0]) if r else None
 
+    def pending_approvals(self) -> list[str]:
+        with self.lock:
+            return [r[0] for r in self.db.execute("select approval_id from approvals where state='pending' order by at")]
+
     def set_approval(self, approval_id, state, event_id):
         self._exec("update approvals set state=?,decided_event=? where approval_id=?", state, event_id, approval_id)
 

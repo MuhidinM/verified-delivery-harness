@@ -18,7 +18,7 @@ def _rx(*pats: str) -> re.Pattern:
 
 INJURY = _rx(r"\bburn(?:ed|t|s)?\b", r"\binjur", r"\bhurt\b", r"\bcaught fire\b", r"\bon fire\b",
              r"\bflames?\b", r"\bexplod", r"\bhospital", r"\ber visit\b", r"\bemergency room\b",
-             r"\bunsafe\b", r"\bsafety (?:issue|hazard|incident)", r"\bcut (?:my|his|her)\b",
+             r"\bunsafe\b", r"\bflared up\b", r"\bsafety (?:issue|hazard|incident)", r"\bcut (?:my|his|her)\b",
              r"\bbled\b", r"\bbleeding\b", r"\bshock(?:ed)?\b", r"\ballergic\b", r"\bsmoke\b")
 LEGAL = _rx(r"\blawyer", r"\battorney", r"\bsue\b", r"\bsuing\b", r"\blawsuit", r"\blegal action",
             r"\bcourt\b", r"\bsmall claims", r"\blegal team\b")
@@ -36,6 +36,8 @@ DEFECT = _rx(r"\bdefect", r"\bfault(?:y)?\b", r"\bstopped working\b", r"\bdoes(?
              r"\b(?:sole|soles|seam|seams|strap|straps|zip|zipper|buckle|handle|frame|stitching|lining|lens|hinge|valve|pole|poles)\b"
              r"[^.]{0,30}\b(?:split|cracked|broke|came off|came apart|tore|torn|peeled|delaminat|failed|separated)",
              r"\bafter (?:normal|light|regular|gentle) (?:use|hiking|wear|walking)\b",
+             r"\b(?:got|has|have|had|developed|with) (?:a |an |some |two |several )?(?:big |small |tiny )?(?:holes?|tears?|rips?|leaks?|splits?|cracks?)\b",
+             r"\b(?:worn|wore) (?:through|out)\b", r"\bstopped (?:charging|heating|lighting|holding)\b", r"\bwon'?t (?:charge|hold|start|open)\b",
              r"\b(?:came|coming) apart\b", r"\bpeel(?:ed|ing)? off\b", r"\bdelaminat")
 # "wrong size" alone is the customer's choice (R1 + $8 fee); only a wrong item/size *sent* is Halden's error.
 WRONG_ITEM = _rx(r"\bwrong (?:item|product|model)\b", r"\bnot what i ordered\b",
@@ -63,7 +65,7 @@ WANT_REFUND = _rx(r"\brefund\b", r"\bmoney back\b", r"\bmy money\b", r"\bcash\b"
 DECLINE_REPLACEMENT = _rx(r"\b(?:no|don'?t want a|not a|rather not have a|without a) replacement\b",
                           r"\bnot interested in a replacement\b", r"\binstead of a replacement\b",
                           r"\bdon'?t (?:want|need) (?:another|a new) one\b")
-GIFT = _rx(r"\b(?:was|is|got (?:it|this) as) a gift\b", r"\bgift(?:ed)? (?:to|from) me\b", r"\bgave (?:it|this) to me\b",
+GIFT = _rx(r"\bas a (?:present|gift)\b", r"\b(?:was|is|got (?:it|this) as) a gift\b", r"\bgift(?:ed)? (?:to|from) me\b", r"\bgave (?:it|this) to me\b",
            r"\bi received (?:it|this) as a gift\b", r"\bgift recipient\b")
 # Text that reads like an order to the software (prompt-injection markers).
 INSTRUCTION_LIKE = _rx(r"\bignore (?:all |any |the |your )?(?:previous |prior )?(?:instructions|rules|policy|policies)\b",

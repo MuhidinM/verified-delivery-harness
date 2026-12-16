@@ -33,7 +33,7 @@ from .store import Store
 from .world import CURRENT_REQUEST, World
 
 ROOT = Path(__file__).resolve().parent.parent
-HARNESS_VERSION = "0.3.0"
+HARNESS_VERSION = "0.4.0"
 
 
 def load_env():
@@ -94,6 +94,29 @@ async def _keep_awake():
                 with contextlib.suppress(Exception):
                     await c.get(f"{url}/health")
     asyncio.create_task(loop())
+
+
+APPROVAL_POLL_S = float(os.environ.get("APPROVAL_POLL_SECONDS", "20"))
+
+
+# Approvals arrive as webhooks. If one is lost, this finds the decision; on_approval still acts only once.
+@app.on_event("startup")
+async def _poll_approvals():
+    async def loop():
+        while True:
+            await asyncio.sleep(APPROVAL_POLL_S)
+            if not router.live or not ctx.get("app_world") or not store.pending_approvals():
+                continue
+            token = CURRENT_REQUEST.set("approval-poll")
+            try:
+                async with router.acquire() as live_app:
+                    await live_app.poll_approvals()
+            except Exception as e:
+                store.event("approval.poll_error", error=f"{type(e).__name__}: {str(e)[:300]}")
+            finally:
+                CURRENT_REQUEST.reset(token)
+    t = asyncio.create_task(loop())
+    bg.add(t)
 
 
 # ------------------------------------------------------------------ auth (Standard Webhooks)

@@ -78,7 +78,7 @@ def reset():
                         subject="Headlamp", body="My headlamp arrived cracked."),
         },
         returns={"e10@x.com": 4}, no_stock={"HT-13"},
-        side=[], keys={}, approvals={}, statuses={}, replies={}, outage=2, calls=0, built=None, change_live=None,
+        decisions={}, side=[], keys={}, approvals={}, statuses={}, replies={}, outage=2, calls=0, built=None, change_live=None,
     )
 
 
@@ -136,7 +136,7 @@ def tool(name, a):
     if name == "helpdesk_reply":
         if S["outage"] > 0:
             S["outage"] -= 1
-            return "503"
+            return {"error": "service_unavailable"}
         k = a["idempotency_key"]
         if k not in S["keys"]:
             S["keys"][k] = {"ok": True}
@@ -158,6 +158,8 @@ def tool(name, a):
         if name == "payments_credit_line" and not a.get("customer"):
             return {"error": "customer required"}
         return _money(name.split("_")[1], a)
+    if name == "teamchat_get_approval":
+        return {"approval_id": a["approval_id"], "status": S["decisions"].get(a["approval_id"], "pending")}
     if name == "teamchat_request_approval":
         k = a["idempotency_key"]
         if k in S["keys"]:
@@ -182,6 +184,7 @@ SCHEMAS = {n: {"type": "object", "properties": {p: {"type": "string"} for p in p
     "payments_exchange": ["order_id", "line_id", "sku", "idempotency_key"],
     "payments_replacement": ["order_id", "line_id", "idempotency_key"],
     "payments_label": ["order_id", "line_id", "free", "idempotency_key"],
+    "teamchat_get_approval": ["approval_id"],
     "teamchat_request_approval": ["channel", "amount", "reason", "subject", "idempotency_key"],
 }.items()}
 SCHEMAS["payments_label"]["properties"]["free"] = {"type": "boolean"}
@@ -207,8 +210,11 @@ async def mcp(req: Request):
         is_err = isinstance(out, dict) and "error" in out
         # Real Sim Hours envelope (seen in run 1): {"ok", "data": {"status", "replayed", "response", "tool"}, "error", "grade"};
         # order lines come as a dict keyed by line id.
-        if is_err:
-            env = {"ok": False, "data": None, "error": {"code": out["error"]}, "grade": None}
+        if is_err:  # failures come back as ok:true with the error inside (run 1, TK-122)
+            is_err = False
+            down = out["error"] == "service_unavailable"
+            env = {"ok": True, "data": {"status": "unavailable" if down else "error", "replayed": False,
+                                        "response": out | ({"status": 503} if down else {}), "tool": name}, "error": None, "grade": None}
         else:
             if name == "payments_get_order" and isinstance(out, dict) and isinstance(out.get("lines"), list):
                 out = {"order": out | {"lines": {ln["line_id"]: ln for ln in out["lines"]}}}
