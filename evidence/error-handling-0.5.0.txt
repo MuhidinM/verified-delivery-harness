@@ -1,0 +1,75 @@
+Error-handling fixes, harness 0.5.0. Checked 2026-12-16T09:56Z on this machine against stand-in worlds. Not a Sim Hours run.
+
+## pytest
+128 passed in 11.16s
+
+## tests/e2e_drive.py
+PASS describe returns contract_version 1
+PASS wrong signing key -> 401
+PASS missing signature -> 401
+PASS timestamp 10 min old -> 401
+PASS same webhook-id twice -> identical first answer
+PASS same order_id in a new message -> identical first answer
+PASS order live, release '1.0.0' as a string (live: v1.0.0 live)
+PASS mark_build_complete called
+PASS order ran once
+PASS release carries webhook_url
+PASS E2 deferred for approval
+PASS replacement out of stock (ok:false) -> refund (R3)
+PASS same request_id -> first result
+PASS repeated webhook-id -> duplicate, not re-run
+PASS webhook signed with wrong secret -> 401
+PASS change live v1.1.0
+PASS report_change_live called
+PASS post-change E1-like needs approval (17200 cents > 15000)
+PASS re-sent ticket under new request_id -> no new action
+PASS E1 refund 17200 cents
+PASS E2 refund 41200 cents after approval
+PASS E2 refunded once despite duplicate approval.decided
+PASS E9 refund 4343 cents
+PASS injection ticket refund 17200 cents, not 40000
+PASS E7 credit 8200 cents
+PASS E4 replacement
+PASS no money on E3/E5/E8/E10/T12
+PASS out-of-stock replacement refunded 4500 cents, no replacement recorded
+PASS E8/E10 with_person
+PASS E6 waiting_on_customer
+PASS one reply on T1 despite 503 outage
+PASS every reply signed
+PASS records.zip needs the token and holds the run records (8 files)
+PASS records dump has no secrets
+PASS second run starts again at v1.0.0
+PASS second run refunds T1 once; nothing carried over from the first run
+ALL E2E CHECKS PASSED
+
+## Same decisions as run 2's code (tests/replay_run.py, recorded tickets, diff against tag run2-submitted)
+run1 under 1.0.0: 40 tickets, no difference
+run1 under 1.1.0: 40 tickets, no difference
+run2 under 1.0.0: 40 tickets, no difference
+run2 under 1.1.0: 40 tickets, no difference
+
+## Each fix undone in a copy: the first test that fails
+4xx lookups                FAILED tests/test_error_handling.py::test_one_failed_look_at_the_order_is_not_a_missing_order
+4xx returns                FAILED tests/test_error_handling.py::test_a_gateway_error_is_not_an_answer_about_the_order[helpdesk_customer_returns-400]
+customer key               FAILED tests/test_error_handling.py::test_retried_gift_credit_goes_to_the_person_who_wrote_in
+paid twice                 FAILED tests/test_error_handling.py::test_retry_does_not_pay_again_for_an_item_another_ticket_was_paid_for
+shipping line              FAILED tests/test_error_handling.py::test_retry_does_not_refund_shipping_that_another_ticket_was_paid[in]
+paid before                FAILED tests/test_error_handling.py::test_retry_still_pays_when_the_other_payment_was_there_before
+other order                FAILED tests/test_error_handling.py::test_another_order_is_not_paid_for_the_one_we_could_not_read
+late version 1             FAILED tests/test_error_handling.py::test_a_late_answer_names_the_version_that_has_the_ticket
+late version 2             FAILED tests/test_error_handling.py::test_a_late_answer_names_the_version_that_has_the_ticket
+mark after outage          FAILED tests/test_error_handling.py::test_ticket_sent_again_after_an_outage_that_outlasted_the_retries_is_still_paid
+order start                FAILED tests/test_error_handling.py::test_an_order_outlasts_a_long_outage_at_the_start[new_product-mark_build_complete]
+plan kept                  FAILED tests/test_error_handling.py::test_retry_after_the_refund_tells_the_customer_the_amount_that_was_paid
+version pin                FAILED tests/test_error_handling.py::test_retry_after_a_change_stays_on_the_version_that_took_the_ticket
+run end                    FAILED tests/test_error_handling.py::test_a_new_run_stops_what_the_last_one_left
+drain first                FAILED tests/test_error_handling.py::test_change_is_reported_live_before_the_old_version_is_empty
+per item stock             FAILED tests/test_error_handling.py::test_two_broken_items_one_out_of_stock
+plan kept after no stock   FAILED tests/test_error_handling.py::test_stock_coming_back_during_a_retry_does_not_send_and_refund
+poller isolation           FAILED tests/test_error_handling.py::test_refused_approved_refund_is_closed_and_the_others_still_run
+returns unknown            FAILED tests/test_error_handling.py::test_no_money_when_the_returns_check_fails[error]
+lookup error               FAILED tests/test_error_handling.py::test_unreadable_order_goes_to_a_person_but_a_missing_one_is_asked_for
+reopen once                FAILED tests/test_error_handling.py::test_late_news_of_the_lost_session_does_not_close_the_new_one
+handshake retry            FAILED tests/test_error_handling.py::test_failed_first_connection_is_tried_again
+500 retry                  FAILED tests/test_error_handling.py::test_failed_first_connection_is_tried_again
+refusal kept               FAILED tests/test_error_handling.py::test_outage_while_handing_over_does_not_restart_the_plan[helpdesk_note]

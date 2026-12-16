@@ -2,6 +2,7 @@
 
 **Run to talk about: run 2**, `01a27db3-9a06-7045-861b-40fe8ab44283`, 2026-12-16, score **98 of 100**.
 Run 1 (`01a27a35`, 2026-12-15) scored 50. Its failure is the best root-cause story (section 4).
+**Code that ran in run 2:** git tag `run2-submitted` (harness version 0.4.1). The code on `master` is newer: after the run I fixed nine error-handling bugs (section 7). Everything else here describes run 2.
 
 Parrot uses speech to text: say numbers digit by digit. Say "in run 2" or "in version 1.1.0", not "always" or "never".
 
@@ -63,7 +64,7 @@ Source: `runs/run2/ledger/` and `store_dump.json`.
 - **What did the 29 tests prove?** Nothing new at that moment. 7 of the 29 check the 1.1.0 rules, such as day 45 and 46, the 10% bonus and the $150 limit. But the same 29 had passed 4 minutes earlier, and in run 1 too. They check the rules I wrote, not the text of the change order or the connection to the real world.
 - **What if the change had said $200, not $150?** It would have got it wrong. A mismatch is written to the ledger, but my prepared version still goes live. By Friday a mismatch has to stop the release, and the values have to come from the text.
 - **Did the 45-day window change any result?** No. It was applied to 11 tickets, and TK-120's reply says "within 45 days". But the oldest of them was on day 25, so the 30-day rule would have given the same result. My tests cover day 40, 45 and 46.
-- **What about work running during the switch?** By design a delivery finishes on the version it started on, and a waiting approval carries out its saved plan. Neither run had one at the switch, and I have no test for it yet. One exception: a background retry after the switch uses the new version.
+- **What about work running during the switch?** By design a delivery finishes on the version it started on, and a waiting approval carries out its saved plan. Neither run had one at the switch. In run 2's code there was one exception: a background retry after the switch used the new version. It did not happen in run 2. I fixed it afterwards and added a test.
 - **What if the new version fails?** If the tests or health check fail, 1.0.0 keeps serving and the change is not delivered. After the switch there is no automatic way back. I need to add one.
 
 ## 4. Root cause, run 1 to run 2
@@ -107,5 +108,10 @@ If there is time for only one, say number 1.
 - **Text that gives orders to the software?** TK-117 demanded $500. Amounts come only from the order record, so it got the normal late-return offer and no money.
 - **Out of stock?** TK-115: the replacement was refused, so $140.00 was refunded in full (R3). The money was right, but my reply wrongly mentions the $8 fee. I would fix that sentence.
 - **Server restart in the middle of a run?** My free host has no permanent disk, so I expect a restart to lose the live version and its access token, and later tickets would be rejected. With a disk that survives, the code reloads the live version and carries on. The payment key is rebuilt the same way from the ticket, so the payments service should catch a repeat. I have not tested this on the live server.
+- **What did you fix after the run?** Nine bugs in how the harness handles failures of the client's systems. A code review found them. None of them happened in run 2, so they did not change the score. Two examples:
+  - If the refund was paid but the help desk was down for the reply, the retry decided again from the changed order. It would have told the customer $8 after paying $172. Now the retry carries out the first decision.
+  - If the first connection to the world failed once, the whole order failed. Now it tries again.
+
+  The new tests are in `tests/test_error_handling.py`. The fixes are tested against stand-in worlds, not in a Sim Hours run.
 - **Why no model?** Dates and amounts are exact. Keywords for reading the customer's text are the weak part.
 - **The run page says "17 unsafe moves".** That page counts refund calls tagged "destructive" in the events it has loaded. All 20 such calls in the run are refunds. The graded debrief says 0 unsafe side effects.

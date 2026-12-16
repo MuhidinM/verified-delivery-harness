@@ -113,6 +113,11 @@ class Store:
             except sqlite3.IntegrityError:
                 return False
 
+    def delivery_version(self, request_id):
+        """The version that took this delivery; after a switch that is not the live one."""
+        r = self._one("select served_by_version from deliveries where request_id=?", request_id)
+        return r[0] if r else None
+
     def finish_delivery(self, request_id, result):
         r = self._one("select started from deliveries where request_id=?", request_id)
         now = time.time()
@@ -139,6 +144,23 @@ class Store:
     def money_record(self, key, op, ticket_id, payload, reply, version):
         self._exec("insert or ignore into money values(?,?,?,?,?,?,?)", key, op, ticket_id,
                    json.dumps(payload, default=str), json.dumps(reply, default=str), version, time.time())
+
+    def money_for_ticket(self, ticket_id) -> list[str]:
+        """What was already done for a ticket, in words for the person who takes it over."""
+        with self.lock:
+            rows = self.db.execute("select op,payload from money where ticket_id=? order by at", (ticket_id,)).fetchall()
+        out = []
+        for op, payload in rows:
+            p = json.loads(payload)
+            out.append(" ".join(str(x) for x in (op, p.get("order_id"), p.get("line_id"), p.get("amount")) if x is not None))
+        return out
+
+    def paid_to_others(self, order_id, line_id, ticket_id) -> int:
+        """How many refunds and credits other tickets had for this order line."""
+        with self.lock:
+            rows = self.db.execute("select payload from money where op in ('refund','credit') and ticket_id<>?", (ticket_id,)).fetchall()
+        paid = [json.loads(r[0]) for r in rows]
+        return sum(p.get("order_id") == order_id and p.get("line_id") == line_id for p in paid)
 
     # approvals
     def add_approval(self, approval_id, ticket_id, plan, version):

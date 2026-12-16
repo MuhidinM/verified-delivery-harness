@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import contextvars
 import itertools
 import json
@@ -68,10 +69,14 @@ SYNONYMS = {
 
 
 class WorldError(Exception):
-    def __init__(self, msg, transient=False, data=None):
+    """transient: worth trying again. refused: the world itself answered no, so the same call will get the same answer
+    (as opposed to a dropped connection, a lost session or a bad token)."""
+
+    def __init__(self, msg, transient=False, data=None, refused=False):
         super().__init__(msg)
         self.transient = transient
         self.data = data
+        self.refused = refused and not transient
 
 
 def _jsonable(v):
@@ -91,6 +96,7 @@ class World:
         self.log_path = log_path
         self.client = httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0))
         self._init_lock = asyncio.Lock()
+        self._session_lost = False  # the server forgot our session: the next call opens a new one
 
     # ------------------------------------------------------------ transport
     def _log(self, rec: dict):
@@ -101,7 +107,7 @@ class World:
         with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, default=str) + "\n")
 
-    async def _rpc(self, method: str, params: dict | None = None, notify=False) -> Any:
+    async def _rpc(self, method: str, params: dict | None = None, notify=False, reopen=True) -> Any:
         msg = {"jsonrpc": "2.0", "method": method}
         if params is not None:
             msg["params"] = params
@@ -109,21 +115,28 @@ class World:
             msg["id"] = next(self._ids)
         headers = {"Authorization": f"Bearer {self.token}", "Accept": "application/json, text/event-stream",
                    "Content-Type": "application/json", "MCP-Protocol-Version": "2025-06-18"}
-        if self.session_id:
-            headers["Mcp-Session-Id"] = self.session_id
+        sid = self.session_id
+        if sid:
+            headers["Mcp-Session-Id"] = sid
         r = await self.client.post(self.url, json=msg, headers=headers)
-        if r.status_code in (502, 503, 504, 429):
+        if r.status_code >= 500 or r.status_code in (408, 429):
             raise WorldError(f"HTTP {r.status_code}", transient=True)
-        if r.status_code == 404 and self.session_id and method != "initialize":
-            self.session_id = None  # session expired: re-initialize once
+        if r.status_code == 404 and sid and method == "tools/call" and reopen:
+            # The server forgot this session. Open a new one, once per call. A parallel call may have done it already.
+            if self.session_id == sid:
+                self.session_id, self._session_lost = None, True
             await self.initialize()
-            return await self._rpc(method, params, notify)
+            return await self._rpc(method, params, notify, reopen=False)
         if r.status_code >= 400:
-            raise WorldError(f"HTTP {r.status_code}: {r.text[:300]}")
-        if "mcp-session-id" in r.headers:
-            self.session_id = r.headers["mcp-session-id"]
-        if notify or not r.content:
+            # A session lost while we are still opening it (404 on tools/list) is worth a fresh start.
+            raise WorldError(f"HTTP {r.status_code}: {r.text[:300]}",
+                             transient=r.status_code == 404 and bool(sid) and method != "tools/call")
+        if method == "initialize":  # only here: a late reply to an old call must not bring the old session back
+            self.session_id = r.headers.get("mcp-session-id")
+        if notify:
             return None
+        if not r.content:  # never read silence as "done"
+            raise WorldError(f"HTTP {r.status_code} with an empty body", transient=True)
         ctype = r.headers.get("content-type", "")
         if "text/event-stream" in ctype:
             data = None
@@ -136,36 +149,54 @@ class World:
                     if m.get("id") == msg.get("id"):
                         data = m
             if data is None:
-                raise WorldError("no JSON-RPC reply in event stream")
+                raise WorldError("no JSON-RPC reply in event stream", transient=True)  # cut connection
         else:
-            data = r.json()
+            try:
+                data = r.json()
+            except ValueError:
+                raise WorldError(f"reply is not JSON: {r.text[:200]!r}", transient=True)
         if "error" in data:
             err = data["error"]
             text = json.dumps(err)
-            raise WorldError(f"rpc error: {text[:300]}", transient=_is_transient(text))
+            raise WorldError(f"rpc error: {text[:300]}", transient=_is_transient(text), data=err, refused=True)
         return data.get("result")
 
-    async def initialize(self):
+    async def initialize(self, retries: int = 7):
+        """Open a session and read the tool list. One failed connection must not end an order, so it retries like call()."""
         async with self._init_lock:
-            if self.tools:
-                return
-            res = await self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                                 "clientInfo": {"name": "verified-delivery-harness", "version": "1.0"}})
-            self._log({"op": "initialize", "result": res})
-            try:
-                await self._rpc("notifications/initialized", notify=True)
-            except WorldError:
-                pass
-            tools = []
-            cursor = None
-            while True:
-                res = await self._rpc("tools/list", {"cursor": cursor} if cursor else {})
-                tools += res.get("tools", [])
-                cursor = res.get("nextCursor")
-                if not cursor:
-                    break
-            self.tools = {t["name"]: t for t in tools}
-            self._log({"op": "tools/list", "names": sorted(self.tools)})
+            delay = 0.5
+            for attempt in range(retries + 1):
+                if self.tools and not self._session_lost:
+                    return
+                self.session_id = None  # never offer a half-open session to a new initialize
+                try:
+                    await self._handshake()
+                    self._session_lost = False
+                    return
+                except (WorldError, httpx.TransportError) as e:
+                    transient = getattr(e, "transient", True)
+                    self._log({"op": "initialize", "attempt": attempt, "error": repr(e), "transient": transient})
+                    if not transient or attempt == retries:
+                        raise e if isinstance(e, WorldError) else WorldError(repr(e), transient=True)
+                await asyncio.sleep(delay)
+                delay = min(delay * 2, 8)
+
+    async def _handshake(self):
+        res = await self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                             "clientInfo": {"name": "verified-delivery-harness", "version": "1.0"}})
+        self._log({"op": "initialize", "result": res})
+        with contextlib.suppress(WorldError, httpx.TransportError):
+            await self._rpc("notifications/initialized", notify=True)
+        tools = []
+        cursor = None
+        while True:
+            res = await self._rpc("tools/list", {"cursor": cursor} if cursor else {}) or {}
+            tools += res.get("tools", [])
+            cursor = res.get("nextCursor")
+            if not cursor:
+                break
+        self.tools = {t["name"]: t for t in tools}
+        self._log({"op": "tools/list", "names": sorted(self.tools)})
 
     # ------------------------------------------------------------ tools
     def resolve(self, role: str) -> str | None:
@@ -204,11 +235,10 @@ class World:
         return out
 
     async def call(self, role_or_name: str, args: dict, *, retries: int = 7, fit: bool = True) -> Any:
-        if not self.tools:
-            await self.initialize()
+        await self.initialize(retries)  # returns at once when the session is open
         name = role_or_name if role_or_name in self.tools else self.resolve(role_or_name)
         if not name:
-            raise WorldError(f"world offers no tool for {role_or_name!r}; has {sorted(self.tools)}")
+            raise WorldError(f"world offers no tool for {role_or_name!r}; has {sorted(self.tools)}", refused=True)
         a = self.fit(name, args) if fit else args
         delay = 0.5
         for attempt in range(retries + 1):
@@ -229,6 +259,7 @@ class World:
                     raise WorldError(repr(e), transient=True)
             await asyncio.sleep(delay)
             delay = min(delay * 2, 8)
+            await self.initialize(retries)  # a failed re-open leaves no session: never call without one
 
     async def close(self):
         await self.client.aclose()
@@ -236,7 +267,9 @@ class World:
 
 def _is_transient(text: str) -> bool:
     t = text.lower()
-    return any(s in t for s in ("503", "unavailable", "temporarily", "try again", "timeout", "overloaded", "retry"))
+    return any(s in t for s in ("503", "unavailable", "temporarily", "try again", "timeout", "overloaded", "retry",
+                                "-32603", "internal error", "internal_error", "internal server error",
+                                "rate_limit", "rate limit", "too many requests"))
 
 
 def _parse_result(res: Any) -> Any:
@@ -253,10 +286,10 @@ def _parse_result(res: Any) -> Any:
             body = joined
     if is_err:
         text = json.dumps(body, default=str) if not isinstance(body, str) else body
-        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body)
+        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body, refused=True)
     if isinstance(body, dict) and body.get("error") and len(body) <= 3 and "data" not in body:
         text = json.dumps(body)
-        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body)
+        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body, refused=True)
     return unwrap_envelope(body)
 
 
@@ -271,7 +304,7 @@ def unwrap_envelope(body: Any) -> Any:
         return body
     if body.get("ok") is False or (body.get("error") and not body.get("data")):
         text = json.dumps(body.get("error") if body.get("error") is not None else body, default=str)
-        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body)
+        raise WorldError(f"tool error: {text[:500]}", transient=_is_transient(text), data=body, refused=True)
     data = body.get("data")
     if isinstance(data, dict) and "response" in data and ("tool" in data or "replayed" in data or "status" in data):
         resp = data["response"]
@@ -284,6 +317,6 @@ def unwrap_envelope(body: Any) -> Any:
             err = str(resp.get("error") or "") if isinstance(resp, dict) else ""
             transient = (status in TRANSIENT_STATUSES or code in ("429", "500", "502", "503", "504")
                          or _is_transient(err)) and "stock" not in err.lower()
-            raise WorldError(f"tool error: {json.dumps(data, default=str)[:500]}", transient=transient, data=resp)
+            raise WorldError(f"tool error: {json.dumps(data, default=str)[:500]}", transient=transient, data=resp, refused=True)
         return resp
     return data

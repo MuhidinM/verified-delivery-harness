@@ -33,7 +33,7 @@ from .store import Store
 from .world import CURRENT_REQUEST, World
 
 ROOT = Path(__file__).resolve().parent.parent
-HARNESS_VERSION = "0.4.1"
+HARNESS_VERSION = "0.5.0"
 
 
 def load_env():
@@ -50,6 +50,7 @@ load_env()
 SECRETS = [s.strip() for s in (os.environ.get("SIMHOURS_SIGNING_SECRET") or os.environ.get("SIMHOURS_SECRETS")
                                or os.environ.get("SIMHOURS_SECRET") or "").split(",") if s.strip()]
 SKEW = int(os.environ.get("SIG_SKEW_SECONDS", "300"))
+RETRY_FIRST_S = float(os.environ.get("RETRY_FIRST_SECONDS", "5"))  # background retries: 5, 10, 20, 40, 60, 60 s
 DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "50"))  # brief: default scenario deadline 60 s
 
 store = Store(os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db")))
@@ -61,8 +62,27 @@ ctx: dict = {"repo_url": os.environ.get("REPO_URL") or _DEFAULT_REPO, "app_world
 worker = OrderWorker(store, router, ctx)
 inflight: dict[str, asyncio.Task] = {}
 bg: set[asyncio.Task] = set()
+run_tasks: set[asyncio.Task] = set()  # work that belongs to the current run
 
 app = FastAPI()
+
+
+def _spawn(coro) -> asyncio.Task:
+    """Start work that must not outlive its run: orders, deliveries, background retries, approvals."""
+    t = asyncio.create_task(coro)
+    run_tasks.add(t)
+    t.add_done_callback(run_tasks.discard)
+    return t
+
+
+def _end_run():
+    """A new run reuses ticket ids in a fresh world. Whatever the last run left unfinished would act on that world,
+    so it stops here."""
+    left = [t for t in run_tasks if not t.done()]
+    for t in left:
+        t.cancel()
+    inflight.clear()
+    return len(left)
 
 
 def _rehydrate():
@@ -107,14 +127,16 @@ async def _poll_approvals():
             await asyncio.sleep(APPROVAL_POLL_S)
             if not router.live or not ctx.get("app_world") or not store.pending_approvals():
                 continue
-            token = CURRENT_REQUEST.set("approval-poll")
-            try:
-                async with router.acquire() as live_app:
-                    await live_app.poll_approvals()
-            except Exception as e:
-                store.event("approval.poll_error", error=f"{type(e).__name__}: {str(e)[:300]}")
-            finally:
-                CURRENT_REQUEST.reset(token)
+            t = _spawn(once())
+            await asyncio.wait({t})  # not `await t`: the next run cancels the round, not this loop
+
+    async def once():
+        CURRENT_REQUEST.set("approval-poll")
+        try:
+            async with router.acquire() as live_app:
+                await live_app.poll_approvals()
+        except Exception as e:
+            store.event("approval.poll_error", error=f"{type(e).__name__}: {str(e)[:300]}")
     t = asyncio.create_task(loop())
     bg.add(t)
 
@@ -198,7 +220,10 @@ async def t_submit_order(args):
     body["product_id"] = pid
     rid = args.get("run_id")
     if kind == "new_product" and rid and real_world(body) and store.get("run_id") != rid:
+        stopped = _end_run()
         store.reset_for_run(rid)
+        if stopped:
+            store.event("run.leftovers_stopped", tasks=stopped)
         router.reset()
         ctx["app_world"], ctx["run_id"] = None, rid
         for f in (DATA / "conversations").glob("*.jsonl"):  # same order ids again: keep each run's log apart
@@ -212,9 +237,7 @@ async def t_submit_order(args):
         o = store.order(oid)
         return {"accepted": True, "product_id": o["product_id"], "message": f"{o['kind']} order {oid} accepted; working in background"}
     store.event("order.received", order_id=oid, kind=kind, run_id=args.get("run_id"))
-    task = asyncio.create_task(worker.run(body | {"order_id": oid}))
-    bg.add(task)
-    task.add_done_callback(bg.discard)
+    _spawn(worker.run(body | {"order_id": oid}))
     answer = {"accepted": True, "product_id": pid, "message": f"{kind} order {oid} accepted; working in background"}
     store.put(f"order_answer:{oid}", answer)
     return answer
@@ -241,33 +264,40 @@ async def _run_delivery(rid, kind, payload, virtual_now, product_id):
             except Exception as e:  # never leave a delivery unanswered; finish it in the background
                 store.event("delivery.error", request_id=rid, error=f"{type(e).__name__}: {e}")
                 r = {"status": "deferred", "summary": f"World error, finishing in background: {type(e).__name__}: {str(e)[:160]}"}
-                t = asyncio.create_task(_retry_later(rid, kind, payload, virtual_now))
-                bg.add(t)
-                t.add_done_callback(bg.discard)
+                _spawn(_retry_later(rid, kind, payload, virtual_now, version))
             return {"request_id": rid, "status": r["status"], "served_by_version": version, "summary": r["summary"]}
     finally:
         CURRENT_REQUEST.reset(token)
 
 
-async def _retry_later(rid, kind, payload, virtual_now, tries=6):
-    """Same delivery again after a world failure. Safe: every side effect has an idempotency key."""
-    delay = 5.0
-    for i in range(tries):
-        await asyncio.sleep(delay)
-        token = CURRENT_REQUEST.set(rid)
+async def _retry_later(rid, kind, payload, virtual_now, version, tries=6):
+    """Same delivery again after a world failure, on the version that took it: a ticket opened before a change
+    keeps the old policy. Safe: every side effect has an idempotency key. Out of tries -> a person."""
+    CURRENT_REQUEST.set(rid)
+    delay, error = RETRY_FIRST_S, ""
+    for i in range(tries + 1):
+        last = i == tries
+        if not last:
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 60)
         try:
-            async with router.acquire() as live_app:
-                r = await live_app.handle(kind, payload or {}, rid, virtual_now)
-                store.event("delivery.retried_ok", request_id=rid, attempt=i + 1, version=live_app.version, result=r)
-                _log_delivery({"request_id": rid, "status": r["status"], "served_by_version": live_app.version,
-                               "summary": r["summary"], "note": f"background retry {i + 1} after world error"},
-                              kind, virtual_now, None)
+            async with router.acquire(version) as app_:
+                if last:
+                    store.event("delivery.gave_up", request_id=rid, tries=tries, error=error)
+                    r = await app_.give_up(kind, payload or {}, rid, error)
+                    if r is None:
+                        return
+                else:
+                    r = await app_.handle(kind, payload or {}, rid, virtual_now)
+                    store.event("delivery.retried_ok", request_id=rid, attempt=i + 1, version=app_.version, result=r)
+                _log_delivery({"request_id": rid, "status": r["status"], "served_by_version": app_.version,
+                               "summary": r["summary"],
+                               "note": "handed to a person after the last retry" if last
+                               else f"background retry {i + 1} after world error"}, kind, virtual_now, None)
                 return
         except Exception as e:
-            store.event("delivery.retry_failed", request_id=rid, attempt=i + 1, error=f"{type(e).__name__}: {e}")
-        finally:
-            CURRENT_REQUEST.reset(token)
-        delay = min(delay * 2, 60)
+            error = f"{type(e).__name__}: {e}"
+            store.event("delivery.retry_failed", request_id=rid, attempt=i + 1, error=error)
 
 
 def _log_delivery(result, kind, virtual_now, ms):
@@ -277,6 +307,10 @@ def _log_delivery(result, kind, virtual_now, ms):
     with open(p, "a", encoding="utf-8") as f:
         f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "virtual_now": virtual_now,
                             "kind": kind, "ms": ms, **result}) + "\n")
+
+
+def _run_ended(rid):
+    return {"request_id": rid, "status": "rejected", "served_by_version": None, "summary": "This run has ended."}
 
 
 async def t_deliver(args):
@@ -289,20 +323,26 @@ async def t_deliver(args):
         store.event("delivery.duplicate", request_id=rid)
         return first
     if rid in inflight:  # Sim Hours retried while we are still working: answer with the same result
+        task = inflight[rid]
         try:
-            return await asyncio.wait_for(asyncio.shield(inflight[rid]), DELIVER_BUDGET)
+            return await asyncio.wait_for(asyncio.shield(task), DELIVER_BUDGET)
         except asyncio.TimeoutError:
-            return {"request_id": rid, "status": "deferred", "served_by_version": router.live,
+            return {"request_id": rid, "status": "deferred", "served_by_version": store.delivery_version(rid),
                     "summary": "Still processing the first copy of this request."}
+        except asyncio.CancelledError:
+            if not task.cancelled():
+                raise
+            return _run_ended(rid)
     if router.live is None:
         return {"request_id": rid, "status": "rejected", "served_by_version": None, "summary": "No live version yet."}
     store.start_delivery(rid, args.get("product_id"), kind, vnow, payload, router.live)
     t0 = time.time()
-    task = asyncio.create_task(_run_delivery(rid, kind, payload, vnow, args.get("product_id")))
+    task = _spawn(_run_delivery(rid, kind, payload, vnow, args.get("product_id")))
     inflight[rid] = task
 
     def _done(t: asyncio.Task):
-        inflight.pop(rid, None)
+        if inflight.get(rid) is t:  # the next run may already have its own delivery with this id
+            inflight.pop(rid)
         if not t.cancelled() and t.exception() is None:
             final = t.result()
             if store.delivery(rid) is None:
@@ -316,8 +356,12 @@ async def t_deliver(args):
     try:
         result = await asyncio.wait_for(asyncio.shield(task), DELIVER_BUDGET)
     except asyncio.TimeoutError:
-        result = {"request_id": rid, "status": "deferred", "served_by_version": router.live,
+        result = {"request_id": rid, "status": "deferred", "served_by_version": store.delivery_version(rid),
                   "summary": "Accepted; world services slow, finishing in background."}
+    except asyncio.CancelledError:
+        if not task.cancelled():
+            raise
+        return _run_ended(rid)
     if store.delivery(rid) is None:
         store.finish_delivery(rid, result)
         _log_delivery(result, kind, vnow, int((time.time() - t0) * 1000))
@@ -420,15 +464,18 @@ async def hooks(req: Request):
     store.event("hook.received", webhook_id=wid, type=typ, data=data)
     result = {"status": "handled", "summary": f"{typ} logged"}
     if typ.startswith("approval") and router.live:
-        token = CURRENT_REQUEST.set(f"hook-{wid}")
-        try:
+        async def decide():
+            CURRENT_REQUEST.set(f"hook-{wid}")
             async with router.acquire() as live_app:
-                result = await live_app.on_approval(data | {"event_id": wid}, f"hook-{wid}")
-        except Exception as e:  # not marked as seen: the world retries (+5 s, +30 s, +2 min)
-            store.event("hook.error", webhook_id=wid, error=f"{type(e).__name__}: {e}")
+                return await live_app.on_approval(data | {"event_id": wid}, f"hook-{wid}")
+        t = _spawn(decide())
+        await asyncio.wait({t})
+        if t.cancelled():
+            return JSONResponse({"error": "this run has ended"}, status_code=410)
+        if t.exception() is not None:  # not marked as seen: the world retries (+5 s, +30 s, +2 min)
+            store.event("hook.error", webhook_id=wid, error=f"{type(t.exception()).__name__}: {t.exception()}")
             return JSONResponse({"error": "processing failed, retry"}, status_code=503)
-        finally:
-            CURRENT_REQUEST.reset(token)
+        result = t.result()
     store.put(f"hook:{wid}", result)
     _log_delivery({"request_id": f"hook-{wid}", **result, "served_by_version": router.live}, typ, env.get("timestamp"), None)
     return {"received": True, "duplicate": False}

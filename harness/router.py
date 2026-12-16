@@ -4,7 +4,8 @@ deploy(app)   -> start a version beside the others and health-check it (not live
 switch(ver)   -> atomic pointer swap; deliveries already running finish on the version
                  that took them; new deliveries go to the new one. Nothing is dropped:
                  there is no moment with no live version.
-acquire()     -> context manager giving the live app and counting it in flight.
+acquire(ver)  -> context manager giving the live app (or the named version, for work that already
+                 started on it) and counting it in flight.
 """
 from __future__ import annotations
 
@@ -49,15 +50,16 @@ class Router:
         return rec
 
     @contextlib.asynccontextmanager
-    async def acquire(self):
-        v = self.live
+    async def acquire(self, version: str | None = None):
+        v = version if version in self.apps else self.live
         if v is None or v not in self.apps:
             raise RuntimeError("no live version")
-        self.inflight[v] += 1
+        counts = self.inflight  # reset() starts a new dict: work of an ended run must not count in the next one
+        counts[v] += 1
         try:
             yield self.apps[v]
         finally:
-            self.inflight[v] -= 1
+            counts[v] -= 1
 
     async def drain(self, version: str, timeout: float = 150.0) -> int:
         t0 = time.time()

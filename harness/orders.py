@@ -102,6 +102,20 @@ def run_gate(select: str | None = None) -> tuple[bool, str]:
     return r.returncode == 0, tail[0]
 
 
+VITAL_RETRIES = 40  # about 5 minutes: 0.5 s doubling to 8 s between tries
+
+
+async def _must_report(fw: World, tool: str, args: dict):
+    """mark_build_complete starts the shift and report_change_live reports the change: without them the run is lost,
+    so a world outage is waited out. A retry can find that the first, broken-off call did arrive."""
+    try:
+        return await fw.call(tool, args, retries=VITAL_RETRIES)
+    except WorldError as e:
+        if e.refused and "already" in str(e).lower():
+            return {"already_reported": str(e)[:300]}
+        raise
+
+
 PUBLIC_URL = (os.environ.get("PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
 
 
@@ -166,7 +180,7 @@ class OrderWorker:
 
         t0 = time.time()
         self.store.set_order(oid, state="discovering", stage="discover", note="reading world tools and brief")
-        await fw.initialize()
+        await fw.initialize(VITAL_RETRIES)  # nothing starts without it
         brief = None
         try:
             brief = await fw.call("brief", {})
@@ -237,7 +251,7 @@ class OrderWorker:
                    "notes": "Deterministic Halden Trail refund desk: R1-R12 in plain code, rule cited in every reply, "
                             "idempotency key on every money call, approvals over $250 in #refund-approvals."}
         t0 = time.time()
-        res = await fw.call("mark_build_complete", {"order_id": oid, "release": release})
+        res = await _must_report(fw, "mark_build_complete", {"order_id": oid, "release": release})
         ledger(PRODUCT_ID, oid, "mark_build_complete", "ok", t0, world_reply=res)
         _append_release(release, order.get("run_id"), oid)
         self.store.set_order(oid, state="live", stage="live", note=f"v{app.version} live", release=release)
@@ -275,18 +289,23 @@ class OrderWorker:
         old = self.router.live
         rec = self.router.switch(new.version, f"change order {oid}")
         self.store.put("deployed_versions", sorted(self.router.apps))
-        left = await self.router.drain(old) if old else 0
-        ledger(PRODUCT_ID, oid, "switch", "live", t0, version=new.version, health=h, switch=rec, old_inflight_after_drain=left)
+        ledger(PRODUCT_ID, oid, "switch", "live", t0, version=new.version, health=h, switch=rec)
 
         t0 = time.time()
         sha = git_sha()
-        res = await fw.call("report_change_live", {"order_id": oid, "version": new.version, "commit_sha": sha,
-                                                    **({"endpoints": _endpoints()["endpoints"]} if PUBLIC_URL else {})})
+        res = await _must_report(fw, "report_change_live", {
+            "order_id": oid, "version": new.version, "commit_sha": sha,
+            **({"endpoints": _endpoints()["endpoints"]} if PUBLIC_URL else {})})
         ledger(PRODUCT_ID, oid, "report_change_live", "ok", t0, world_reply=res)
         release = {"product_id": PRODUCT_ID, "version": new.version, "repo_url": self.ctx["repo_url"], "commit_sha": sha,
                    "notes": "CO-1: 45-day window for orders delivered Nov 15-Dec 31, +10% late store-credit bonus, approval limit $150."}
         _append_release(release, order.get("run_id"), oid)
         self.store.set_order(oid, state="live", stage="live", note=f"v{new.version} live; switch {rec}", release=release)
+
+        # New traffic is on the new version already, so the report does not wait for the old one to finish.
+        t0 = time.time()
+        left = await self.router.drain(old) if old else 0
+        ledger(PRODUCT_ID, oid, "drain", "ok" if not left else "timeout", t0, version=old, inflight_left=left)
 
 
 async def _synthetic_impl(self, order, policy):
