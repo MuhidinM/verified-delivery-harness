@@ -74,11 +74,15 @@ def problems(case, tools, mold) -> str | None:
             for s in stubs:
                 if not set(s.get("when") or {}) <= set(known) or ("reply" not in s and "refuse" not in s):
                     return f"bad world entry for {n}"
+                if any(v == "" for v in (s.get("when") or {}).values()) and "refuse" not in s:
+                    return f"{n} answers to an empty id: no service holds such a record"
                 if _is_transient(str(s.get("refuse") or "")):
                     return "outages are tested elsewhere"
         for c in case["expect"]["calls"]:
             if c["tool"] not in svc or not is_changing(svc[c["tool"]]):
                 return f"{c.get('tool')} is not a changing service"
+            if any(v == "" for v in (c.get("args") or {}).values()):
+                return f"{c['tool']} cannot be expected with an empty value"
             p = bad_args(svc[c["tool"]], c.get("args") or {})
             if p and not p.startswith("missing"):
                 return f"{c['tool']}: {p}"

@@ -815,3 +815,17 @@ def test_the_rules_are_compared_with_the_answers_a_few_at_a_time():
     new = asyncio.run(d._reviewed(mold, "(none)", "..."))
     assert [r for r, _ in seen] == ["solver"] * 3 + ["analyst"] and new["rules"][0]["text"] == "Pay at once."
     assert "puts it on the list" in seen[-1][1] and "practise with 9" not in seen[-1][1] and "q4" not in seen[-1][1] and not any("I do not know" in u for _, u in seen[:3])
+
+
+def test_a_check_about_a_record_without_an_id_is_refused():
+    from harness.factory.examiner import problems
+    mold = {"rules": [{"id": "M1", "text": "x"}]}
+    tools = {"jobs_get": {"inputSchema": {"properties": {"job_id": {"type": "string"}}}, "annotations": {"readOnlyHint": True}},
+             "jobs_close": {"inputSchema": {"properties": {"job_id": {"type": "string"}, "idempotency_key": {"type": "string"}}, "required": ["job_id", "idempotency_key"]}}}
+
+    def case(i, args):
+        return {"rules": ["M1"], "event": {"kind": "job.done", "virtual_now": "2026-12-15T14:00:00Z", "payload": {"job_id": i}},
+                "world": {"jobs_get": [{"when": {"job_id": i}, "reply": {"job_id": i}}]}, "expect": {"calls": [{"tool": "jobs_close", "args": args}], "status": "handled"}}
+    assert problems(case("J-1", {"job_id": "J-1"}), tools, mold) is None
+    assert "empty id" in problems(case("", {"job_id": "J-1"}), tools, mold)
+    assert "empty value" in problems(case("J-1", {"job_id": ""}), tools, mold)

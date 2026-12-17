@@ -183,7 +183,7 @@ class Factory:
                 self._save_cases(product, "1.0.0", cases + more, oid, order.get("run_id"))
                 try:
                     code, cases, waived = await self._loop(order, product, home, issue, mold, tools, d.samples, examiner, code, cases + more,
-                                                           end, "1.0.0")
+                                                           end, "1.0.0", patience=6)  # it passed once already: no long fight over the last of them
                 except RuntimeError as e:
                     # the version that passed the first set is still good by that set; what the new checks found is told, not hidden
                     code, cases, waived = before
@@ -287,7 +287,7 @@ class Factory:
         return await self._release(order, product, home, issue, new, code, cases, waived, version, fw, "report_change_live")
 
     # ------------------------------------------------------------ build <-> gate
-    async def _loop(self, order, product, home, issue, mold, tools, samples, examiner, code, cases, deadline, version):
+    async def _loop(self, order, product, home, issue, mold, tools, samples, examiner, code, cases, deadline, version, patience=12):
         oid, classes, work = order["order_id"], mold["tool_class"], home.dir
         best, safe, judged, strike, rnd = None, None, set(), self._log(self._checks_dir(product) / "struck.jsonl"), 0
         mended: set = set()
@@ -354,7 +354,7 @@ class Factory:
             if best[2]["started"] and not best[2]["failed"] and cases and not gate["ok"]:  # all it failed on was struck since
                 home.write("app.py", best[1])
                 return best[1], cases, []
-            late = time.time() > deadline or rnd >= 24 or stale >= 12
+            late = time.time() > deadline or rnd >= 24 or stale >= patience
             if stale >= 6 or late:
                 gone = self._withdraw(mold, best[2])
                 if gone:
