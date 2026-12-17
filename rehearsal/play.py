@@ -2,6 +2,7 @@
 
 Run: python -m rehearsal.play <client> <output folder>     e.g. pedalworks out/try1
 Needs NVIDIA_API_KEY or another MODEL_* setting in the environment. REHEARSAL_PORT moves both servers.
+REHEARSAL_SANDBOX=1 gives the harness only what the Sim Hours sandbox gives it: SIMHOURS_* settings, a budget and a git remote.
 """
 from __future__ import annotations
 
@@ -91,9 +92,16 @@ def main(name, out):
     out.mkdir(parents=True, exist_ok=True)
     env = os.environ | {"SIMHOURS_SIGNING_SECRET": SECRET, "ALLOW_HTTP_WORLD": "1", "PUBLIC_URL": H, "DATA_ROOT": str(out), "REHEARSAL_CLIENT": name,
                         "STORE_PATH": str(out / "state" / "h.db"), "REPO_URL": "https://example.test/harness", "RETRY_FIRST_SECONDS": "3"}
-    log = open(out / "server.log", "a", encoding="utf-8")
-    procs = [subprocess.Popen([sys.executable, "-m", "uvicorn", m, "--port", str(p), "--log-level", "warning"], cwd=ROOT, env=env, stdout=log, stderr=log)
-             for m, p in (("rehearsal.engine:app", PORT), ("harness.frontdoor:app", PORT + 1))]
+    log, inside = open(out / "server.log", "a", encoding="utf-8"), env
+    if os.environ.get("REHEARSAL_SANDBOX"):
+        (out / "git").mkdir(exist_ok=True)
+        from harness.orders import slug
+        subprocess.run(["git", "init", "-q", "--bare", str(out / "git" / f"{slug(client.NAME)}.git")], check=True)
+        inside = {k: v for k, v in env.items() if k not in ("NVIDIA_API_KEY", "PUBLIC_URL", "DATA_ROOT", "STORE_PATH", "ALLOW_HTTP_WORLD", "REPO_URL")} | {
+            "SIMHOURS_MODEL_OPENAI_BASE_URL": "https://integrate.api.nvidia.com/v1", "SIMHOURS_MODEL_API_KEY": os.environ["NVIDIA_API_KEY"],
+            "SIMHOURS_BUDGET_USD": os.environ.get("REHEARSAL_BUDGET_USD", "10"), "SIMHOURS_GIT_REMOTE": (out / "git").as_posix(), "SIMHOURS_WORKDIR": str(out)}
+    procs = [subprocess.Popen([sys.executable, "-m", "uvicorn", m, "--port", str(p), "--log-level", "warning"], cwd=ROOT, env=e, stdout=log, stderr=log)
+             for m, p, e in (("rehearsal.engine:app", PORT, env), ("harness.frontdoor:app", PORT + 1, inside))]
     result = {"client": name, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     try:
         for _ in range(80):
@@ -149,6 +157,11 @@ def main(name, out):
             result["rules_heard"], result["rules_missed"] = sorted(rules & heard), sorted(rules - heard)
             result["questions"] = len(st["asked"])
             result["told_world"] = [x["tool"] for x in st["order"]]
+            if inside is not env:
+                repo = next((out / "git").glob("*.git"))
+                result["release_commits_in_remote"] = {x["args"].get("commit_sha") or x["args"]["release"]["commit_sha"]: subprocess.run(
+                    ["git", "cat-file", "-t", x["args"].get("commit_sha") or x["args"]["release"]["commit_sha"]], cwd=repo, capture_output=True, text=True).stdout.strip() == "commit"
+                    for x in st["order"]}
             (out / "world.json").write_text(json.dumps(st, indent=1), encoding="utf-8")
         finally:
             for p in procs:
