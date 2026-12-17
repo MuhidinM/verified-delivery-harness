@@ -40,13 +40,14 @@ Do not test retries, outages, 503 errors, idempotency keys or the same event twi
 
 SOLVE = """You work for a client who told us how things are done there. For each situation, decide by the client's own words what must be
 done. First find every sentence of theirs that bears on it, then follow it to the letter: to pay is not to put on a schedule, at once is not
-later, "more than" leaves out the limit itself. Where they said nothing, the gaps we filled in count. Work through each amount step by step. For each case return {"id", "calls": [{"tool", "args"}], "status"}: "calls" lists every
+later, "more than" leaves out the limit itself. People speak in whole money, services often count in cents: 12550 cents is
+125.50, so bring both to one unit before you compare. Where they said nothing, the gaps we filled in count. Work through each amount step by step. For each case return {"id", "calls": [{"tool", "args"}], "status"}: "calls" lists every
 changing call of class "act" or "case" over all events with its exact arguments, "status" is the answer to the first event ("deferred" when the
 work waits for a decision, otherwise "handled", or "rejected"). Return {"answers": [...]}."""
 
 JUDGE = """Two people worked out what an app must do in one situation and disagree. Decide by what the client's people said, step by
 step; where they said nothing, by the gaps we filled in. Hold every call of A and of B against their words: is it the action they named (to pay is
-not to put on a schedule), at the moment they named, with the right amount? When both do something their words do not allow, it is "neither".
+not to put on a schedule), at the moment they named, with the right amount (12550 cents is 125.50)? When both do something their words do not allow, it is "neither".
 Return {"right": "A" | "B" | "neither" | "unclear", "why": one sentence naming who said what}.
 Both answers list only the calls that move money or change a record, with the arguments that count. Messages, notes, keys and
 wording are left out of both on purpose: do not hold that against either. "status" is the answer to the first event.
