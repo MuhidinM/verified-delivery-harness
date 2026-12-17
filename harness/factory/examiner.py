@@ -154,6 +154,7 @@ class Examiner:
         self.llm, self.tools, self.samples, self.log = llm, tools, samples, log
         self.n = start
         self.until: float | None = None  # when checks must be ready
+        self.tried: dict[str, list] = {}  # check -> what it was asked to add
 
     def _spec(self, mold):
         return (f"Specification:\n{json.dumps({k: mold.get(k) for k in ('summary', 'rules', 'work', 'numbers', 'tool_class')}, indent=1)}\n\n"
@@ -298,6 +299,38 @@ class Examiner:
         except LLMError as e:
             self.log({"type": "mend_failed", "error": str(e)[:300]})
             return []
+
+    async def fill(self, mold, case, holes) -> bool:
+        """The replies a check lacks, in line with the rest of it. What is expected stays. True when the check has more to say now."""
+        tried = self.tried.setdefault(case["id"], [])
+        holes = [h for h in holes if tried.count(h) < 2][:8]
+        if not holes:
+            return False
+        tried += holes
+
+        def check(v):
+            v = v.get("replies") if isinstance(v, dict) else v
+            if not isinstance(v, list) or len(v) != len(holes) or not all(isinstance(x, dict) and ("reply" in x or x.get("not_found")) for x in v):
+                _bad(f'{{"replies": [...]}} with {len(holes)} entries in the order asked, each {{"reply": ...}} or {{"not_found": true}}')
+            return v
+        try:
+            got = await self.llm.json(
+                "examiner", "You complete a test case. The app under test looked something up that the case has no reply for. Write the reply that the "
+                "service would give in this very situation: shaped exactly like the examples, and in line with every record in the case (the same ids, "
+                "amounts, dates, owners; a list holds the records of the case that belong in it). Where the case leaves a field open, take the ordinary "
+                "value, one that makes no rule apply and leaves the expected result right. If the thing asked for does not exist in this "
+                "situation, or the app asks for something that makes no sense, it is not found.",
+                f"{self._spec(mold)}\n\nCase:\n{json.dumps({k: case.get(k) for k in ('title', 'event', 'later', 'world', 'expect') if case.get(k)}, indent=1)}\n\n"
+                f"Looked up, with no reply in the case:\n{json.dumps(holes, indent=1)}\n\n"
+                'Return {"replies": [{"reply": the full reply} or {"not_found": true}]}, one for each, in this order.', check, think=False, max_tokens=8000, hedge_after=30)
+        except LLMError as e:
+            self.log({"type": "fill_failed", "check": case["id"], "holes": holes, "error": str(e)[:300]})
+            return False
+        new = [(h, {"when": h["args"], **({"refuse": "not_found"} if x.get("not_found") else {"reply": x["reply"]})}) for h, x in zip(holes, got)]
+        for h, entry in new:
+            case.setdefault("world", {}).setdefault(h["tool"], []).append(entry)
+        self.log({"type": "filled", "check": case["id"], "added": [{"tool": h["tool"], **e} for h, e in new]})
+        return any("reply" in e for _, e in new)
 
     async def judge(self, mold, case, a, b):
         situation = {k: case.get(k) for k in ("event", "later", "world") if case.get(k)}

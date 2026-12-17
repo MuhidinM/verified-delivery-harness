@@ -128,6 +128,7 @@ class FakeTarget(Target):
         self.stubs, self.samples = stubs or {}, samples or {}
         self.state, self.seen, self.done = {}, {}, []
         self.problems: list[str] = []
+        self.holes: list[dict] = []  # reads that this check has no reply for
 
     def load(self, k):
         return copy.deepcopy(self.state.get(k))
@@ -158,6 +159,7 @@ class FakeTarget(Target):
                     raise Refused(str(s["refuse"]), data={"error": s["refuse"]})
                 return copy.deepcopy(s.get("reply"))
         if key is None:
+            self.holes.append({"tool": name, "args": args})
             raise Refused(f"{name}: not found", data={"error": "not_found"})
         ok = [r for _, r in self.samples.get(name, []) if isinstance(r, dict)]
         return {**(ok[0] if ok else {"ok": True}), **args}

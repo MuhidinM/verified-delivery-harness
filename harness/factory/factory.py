@@ -156,7 +156,7 @@ class Factory:
             cases = await checks  # inside the stage, so that the calls that wrote them are counted
         if not cases:
             raise RuntimeError("no usable checks: nothing can be released without them")
-        code = await self._best_draft(order, product, drafts, cases, tools, d.samples, mold)
+        code = await self._best_draft(order, product, drafts, cases, tools, d.samples, mold, examiner)
         home.write("app.py", code)
         await home.save(issue, "first build of 1.0.0", oid, order.get("run_id"))
         self._save_cases(product, "1.0.0", cases, oid, order.get("run_id"))
@@ -190,7 +190,7 @@ class Factory:
                     mold["known_gaps"] = [f"Later checks still failed and were not met: {e}"]
         return await self._release(order, product, home, issue, mold, code, cases, waived, "1.0.0", fw, "mark_build_complete")
 
-    async def _best_draft(self, order, product, drafts, cases, tools, samples, mold) -> str:
+    async def _best_draft(self, order, product, drafts, cases, tools, samples, mold, examiner=None) -> str:
         if len(drafts) == 1:
             return drafts[0]
         async with self._stage(order, product, "compare-drafts", "testing") as s:
@@ -199,7 +199,8 @@ class Factory:
                 d = self.data / "state" / "drafts" / product / str(i)
                 d.mkdir(parents=True, exist_ok=True)
                 (d / "app.py").write_text(code, encoding="utf-8", newline="\n")
-                gate = await run_gate(d, cases, tools, Reader(self.llm, self.cache), samples, mold["tool_class"])
+                gate = await run_gate(d, cases, tools, Reader(self.llm, self.cache), samples, mold["tool_class"],
+                                      fill=examiner and (lambda c, h: examiner.fill(mold, c, h)))
                 scores.append(_score(gate))
                 self._log(self._checks_dir(product) / "gate.jsonl")({"version": "1.0.0", "round": 0, "draft": i, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error")})
             best = scores.index(min(scores))
@@ -285,7 +286,7 @@ class Factory:
         while True:
             rnd += 1
             async with self._stage(order, product, "gate", "testing") as s:
-                gate = await run_gate(work, cases, tools, Reader(self.llm, self.cache), samples, classes)
+                gate = await run_gate(work, cases, tools, Reader(self.llm, self.cache), samples, classes, fill=lambda c, h: examiner.fill(mold, c, h))
                 if gate["ok"]:  # once more, reading every text afresh: a pass that depends on luck is not a pass
                     gate = await run_gate(work, cases, tools, Reader(self.llm), samples, classes)
                 # a check and the app disagree: is the check wrong? Each one is asked about once

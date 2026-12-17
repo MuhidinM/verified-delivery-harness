@@ -694,3 +694,22 @@ def test_the_best_draft_is_taken(tmp_path):
     wrong = GOOD.replace('amount=b["paid"]', "amount=9")
     best = asyncio.run(f._best_draft({"order_id": "o1"}, "shop", [wrong, GOOD, "x ="], cases, TOOLS, {}, {"tool_class": {"refund": "act", "ask_ok": "act", "note": "talk"}}))
     assert best == GOOD and lines[-1]["taken"] == 1 and lines[-1]["drafts"][0]["unsafe"] == 1 and not lines[-1]["drafts"][2]["started"]
+
+
+def test_a_check_that_lacks_a_record_is_completed_and_the_app_is_not_blamed(tmp_path):
+    (tmp_path / "app.py").write_text(GOOD, encoding="utf-8")
+    c = case("C1", 100, [refund(100)]) | {"world": {}}
+    said = []
+
+    class L:
+        async def json(self, role, system, user, check, **kw):
+            said.append(user)
+            return check({"replies": [{"reply": {"paid": 100}}]})
+    ex = examiner.Examiner(L(), TOOLS, {}, lambda r: None)
+    g = asyncio.run(gate.run_gate(tmp_path, [c], TOOLS, Reader(None), {}, MOLD["tool_class"], fill=lambda c, h: ex.fill(MOLD, c, h)))
+    assert g["ok"] and len(said) == 1 and c["world"]["get_booking"][0]["reply"] == {"paid": 100}
+    # one that truly does not exist stays missing, and is asked about once
+    c = case("C2", 100, [refund(100)]) | {"world": {}}
+    L.json = lambda self, role, system, user, check, **kw: asyncio.sleep(0, said.append(user) or check({"replies": [{"not_found": True}]}))
+    g = asyncio.run(gate.run_gate(tmp_path, [c], TOOLS, Reader(None), {}, MOLD["tool_class"], fill=lambda c, h: ex.fill(MOLD, c, h)))
+    assert not g["ok"] and len(said) == 2 and c["world"]["get_booking"][0]["refuse"] == "not_found"

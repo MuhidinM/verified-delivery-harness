@@ -105,7 +105,7 @@ async def drafts(llm, mold, tools, samples, checks) -> list[str]:
     One slow answer held up a whole build before, and the checks can tell which draft is the best."""
     ways = [(0, True), (0, False), (1, True)][:3 if llm.meter.budget is None else 2]  # (place in the route, thinking)
     tasks = [asyncio.ensure_future(llm.text("builder", SYSTEM, _given(mold, tools, samples) + "Write app.py. Reply with one python code block holding "
-                                            "the whole file.", check=extract, max_tokens=32000, start=s, think=t, hedge_after=None)) for s, t in ways]
+                                            "the whole file.", check=extract, max_tokens=32000, start=s, think=t, hedge_after=None, timeout=600)) for s, t in ways]
     def good():
         return [t.result() for t in tasks if t.done() and t.exception() is None]
     try:

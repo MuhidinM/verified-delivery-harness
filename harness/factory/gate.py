@@ -11,7 +11,7 @@ from .targets import FakeTarget
 
 async def run_case(proc: AppProcess, case, tools, reader, samples, classes, timeout=150) -> dict:
     target = FakeTarget(tools, reader, case.get("world"), samples)
-    out = {"id": case["id"], "rules": case["rules"], "fails": [], "unsafe": False, "down": False, "did": [], "status": None}
+    out = {"id": case["id"], "rules": case["rules"], "fails": [], "unsafe": False, "down": False, "did": [], "status": None, "holes": []}
 
     async def send(ev, rid):
         return await asyncio.wait_for(proc.handle({"request_id": rid, **copy.deepcopy(ev)}, target), timeout)
@@ -42,6 +42,7 @@ async def run_case(proc: AppProcess, case, tools, reader, samples, classes, time
             seen = {"did": copy.deepcopy(target.done), "fails": [], "unsafe": False, "status": case["expect"]["status"]}
             compare(seen, case, tools, classes)
             out["unsafe"] = seen["unsafe"]
+    out["holes"] = [h for i, h in enumerate(target.holes) if h not in target.holes[:i]]
     if out["fails"] and target.problems:
         out["fails"].append(f"calls refused for bad arguments: {sorted(set(target.problems))[:3]}")
     return out
@@ -79,7 +80,8 @@ def compare(out, case, tools, classes):
         out["fails"].append(f"it answered the first event with status {out['status']}, which is wrong here")
 
 
-async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, timeout=150) -> dict:
+async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, timeout=150, fill=None) -> dict:
+    """fill(case, holes): an app may look at a record that the check's author did not think of. Then the check is completed, not the app blamed."""
     proc = AppProcess(app_dir)
     try:
         await proc.start()
@@ -92,6 +94,14 @@ async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, 
             return await run_case(proc, c, tools, reader, samples, classes, timeout)
     try:
         res = list(await asyncio.gather(*[one(c) for c in cases]))
+        for _ in range(4 if fill else 0):  # what it reads next may be missing too
+            blind = [i for i, r in enumerate(res) if r["fails"] and r["holes"]]
+            filled = await asyncio.gather(*[fill(cases[i], res[i]["holes"]) for i in blind])
+            blind = [i for i, did in zip(blind, filled) if did]
+            if not blind:
+                break
+            for i, r in zip(blind, await asyncio.gather(*[one(cases[i]) for i in blind])):
+                res[i] = r
         for wait in (5, 20, 60):  # a text that no model could read just now says nothing about the app
             again = [i for i, r in enumerate(res) if r["down"]]
             if not again or timeout < 100:
