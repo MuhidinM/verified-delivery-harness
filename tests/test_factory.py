@@ -602,23 +602,26 @@ def test_an_app_cannot_read_files_or_reach_the_network(tmp_path, way):
 
 def test_a_change_order_wins_over_what_people_still_say():
     """Rehearsal 5: "anything above $150 now needs approval", and a person who had not heard of it repeated the old $200."""
-    from harness.factory.discovery import Discovery
-    change = "Members now get 80%, not 75%. Anything above $150 now needs approval. The grace goes from 2 hours down to one hour."
-    old = {"rules": [{"id": "M9", "text": "75 percent", "default": False}, {"id": "M14", "text": "above $200 needs approval", "default": False}],
-           "work": [{"kind": "cancel"}]}
-    answers = [{"rules": [{"id": "M9", "text": "80 percent; 1 hour"}]}, {"rules": [{"id": "M9", "text": "80 percent; 1 hour"}, {"id": "M14", "text": "above 15000 cents"}]}]
+    from harness.factory.discovery import Discovery, numbers_in
+    change = "Three things change. Members now get 80%, not 75%. Anything above $150 now needs approval. The grace goes from 2 hours down to one hour."
+    old = {"rules": [{"id": "M9", "text": "75 percent", "default": False}, {"id": "M14", "text": "above $200 needs approval", "default": False},
+                     {"id": "M20", "text": "paid at night without approval", "default": False}], "work": [{"kind": "cancel"}]}
+    both = [{"id": "M9", "text": "80 percent; 1 hour"}, {"id": "M14", "text": "above 15000 cents"}]
+    answers = {"analyst": [{"rules": both[:1]}, {"rules": both}, {"rules": both + [{"id": "M20", "text": "at night only with approval above 15000 cents"}]}],
+               "solver": [{"problems": ["M20 still pays without approval"]}]}
     said = []
 
     class L:
-        async def json(self, role, system, user, check):
+        async def json(self, role, system, user, check, **kw):
             while True:
                 try:
-                    return check(answers.pop(0))
+                    return check(answers[role].pop(0))
                 except ValueError as e:
                     said.append(str(e))
     d = Discovery(L(), type("FW", (), {"tools": TOOLS}), lambda r: None)
     m = asyncio.run(d.changed_mold(old, change))
-    assert len(said) == 1 and "['150']" in said[0] and m["changed_rules"] == ["M9", "M14"]
+    assert len(said) == 1 and "['150']" in said[0] and m["changed_rules"] == ["M9", "M14", "M20"]
+    assert numbers_in("three things; one hour; 24-hour; $1,500.00; INV-103; 10%") == {"1", "24", "1500", "10"}
 
 
 def test_a_release_that_crashes_on_live_traffic_is_pulled(tmp_path):
@@ -679,9 +682,23 @@ def test_drafts_are_written_side_by_side_and_a_slow_one_holds_nothing_up():
 
         async def checks(s):
             await asyncio.sleep(s)
-        return [await builder.drafts(x, {}, {}, {}, asyncio.ensure_future(checks(s)), patience=0.1) for s in (0.2, 0)]
-    both, first = asyncio.run(asyncio.wait_for(go(), 10))
-    assert len(both) == 2 and all("False" in c for c in both) and 1 <= len(first) <= 2
+        out = [await builder.drafts(x, {}, {}, {}, asyncio.ensure_future(checks(s)), patience=0.1) for s in (0.2, 0)]
+        calls = []
+
+        async def refused(role, model, *a, **k):
+            calls.append(model)
+            if len(calls) < 9:  # four drafts, each asking its one model twice: all refused
+                raise m.Unreachable(f"{model}: HTTP 429")
+            return app % "late"
+        x._once = refused
+        real, asyncio.sleep = asyncio.sleep, lambda s: real(min(s, 0.01))
+        try:
+            return *out, await builder.drafts(x, {}, {}, {}, asyncio.ensure_future(checks(0))), calls
+        finally:
+            asyncio.sleep = real
+    both, first, late, calls = asyncio.run(asyncio.wait_for(go(), 10))
+    assert len(both) == 3 and all("False" in c for c in both) and 1 <= len(first) <= 3
+    assert len(late) == 1 and "late" in late[0] and calls.count(m.QWEN) == 5 and calls.count(m.ULTRA) == 2
 
 
 def test_the_best_draft_is_taken(tmp_path):
@@ -721,3 +738,47 @@ def test_a_name_that_nobody_defines_is_found_before_the_gate():
         builder.extract("```python\ndef look(i):\n    return ctx.call('get', id=i)\ndef handle(event, ctx):\n    return look(1)\n```")
     ok = "X = 1\ndef look(ctx, i):\n    f = lambda q: q + i + X\n    return [f(y) for y in range(len(str(i)))]\n\ndef handle(event, ctx):\n    def inner():\n        return event\n    return look(ctx, inner())\n"
     assert builder.extract(ok) == ok
+
+
+def test_checks_are_solved_from_the_clients_words_and_a_wrong_rule_is_put_right():
+    """Second blind rehearsal: "we pay it at once" had become "schedule it" in our rules. Author, blind answers and app all read the rules and
+    agreed, so nobody noticed. Now the second reader gets what the people said and not our rules."""
+    wrong = "Put the refund on the list."
+    mold = {**MOLD, "rules": [{"id": "M1", "text": wrong, "default": False}, {"id": "D1", "text": "Ask when unsure.", "default": True}],
+            "said": "- ann: we refund at once"}
+    c = case("C1", 50, [])  # what the rules led the examiner to expect: nothing moves
+    c["rules"] = ["M1"]
+    paid = {"id": "C1", "calls": [refund(50)], "status": "handled"}
+    put_right = {"rules": [{"id": "M1", "text": "Refund at once."}], "work": [], "why": "at once is not later"}
+    llm = FakeLLM(solver=[{"answers": [paid]}], arbiter=[{"right": "B", "why": "ann"}, put_right])
+    seen = []
+    ex = examiner.Examiner(llm, TOOLS, {}, seen.append)
+    got = asyncio.run(ex.second_opinion(mold, [c]))
+    assert [x["tool"] for x in got[0]["expect"]["calls"]] == [refund(50)["tool"]]
+    for role, prompt in llm.asked:
+        assert "we refund at once" in prompt and "Ask when unsure" in prompt and wrong not in prompt, role
+    assert asyncio.run(ex.correct(mold, ex.disputes)) == {"rules": ["M1"], "work": []}
+    assert mold["rules"][0]["text"] == "Refund at once." and seen[-1]["before"] == {"M1": wrong}
+    # nothing to go by without the words, and nothing from a check may travel in a rule
+    assert asyncio.run(ex.correct({**mold, "said": ""}, ex.disputes)) == {}
+    llm.by["arbiter"] = [{"rules": [{"id": "M1", "text": "Refund 50 at once."}], "work": []}]
+    with pytest.raises(ValueError, match="general wording"):
+        asyncio.run(ex.correct(mold, ex.disputes))
+
+
+def test_calls_that_no_service_takes_are_found_before_the_gate():
+    """Two other models wrote whole apps around one wrong habit (services as functions, changes without a key) and failed 23 of 23 checks."""
+    def app(line):
+        return f"```python\ndef refund():\n    pass\n\ndef handle(event, ctx):\n    {line}\n    return {{}}\n```"
+    for line, what in (("ctx.call('refund', booking_id='B', amount=1)", "needs key="),
+                       ("ctx.call('refunds', key='k')", "no service refunds"), ("ctx.call('refund', key='k', booking='B', amount=1)", "not \\['booking'\\]"),
+                       ("ctx.call('refund', key='k', amount=1)", "needs \\['booking_id'\\]")):
+        with pytest.raises(ValueError, match=what):
+            builder.extract(app(line), CHANGING)
+    for line in ("ctx.call('refund', 'k', booking_id='B', amount=1)", "ctx.call('refund', **event)", "ctx.call(event['kind'], key='k')", "ctx.call('get_booking', booking_id='B')"):
+        assert builder.extract(app(line), CHANGING)
+    got = builder.extract(app("x = '\u20ac'; ctx.call(refund, key='k', booking_id='B', amount=1)"), CHANGING)
+    assert """x = '\u20ac'; ctx.call("refund", key='k'""" in got and "def refund" not in got and "def handle" in got
+
+
+CHANGING = TOOLS

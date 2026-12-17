@@ -36,6 +36,9 @@ def wait(oid, minutes):
     t0, last = time.time(), None
     while time.time() - t0 < minutes * 60:
         s = call("order_status", {"order_id": oid})[1]
+        if not s:  # the server is busy or the machine just woke up
+            time.sleep(5)
+            continue
         now = (s["state"], s["stage"], s["note"])
         if now != last:
             print(f"  {time.time() - t0:6.0f}s {oid}: {' | '.join(map(str, now))}", flush=True)

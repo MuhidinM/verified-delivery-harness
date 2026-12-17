@@ -8,7 +8,8 @@ import json
 import re
 import symtable
 
-from .discovery import describe_tools
+from .discovery import describe_tools, service_tools
+from .targets import is_changing
 
 SYSTEM = '''You write one Python file, app.py, for a small back-office app. Standard library only. No input/output of your own:
 no files, network, clock, threads or randomness. Everything outside goes through ctx.
@@ -18,7 +19,10 @@ def handle(event, ctx) -> dict     # event: {"request_id", "kind", "virtual_now"
   "handled": dealt with for now, also when the customer was asked something, a person took over, or there was nothing to do.
   "deferred": waits for a decision, such as an approval. "rejected": only an event kind the app does not know.
 
-ctx.call(tool, key=None, **args) -> the service's reply. A tool that changes something needs key: a stable name built from
+ctx.call(tool, key=None, **args) -> the service's reply. tool is the service's name in quotes, the rest are its arguments by name:
+    job = ctx.call("jobs_get", job_id=job_id)
+    ctx.call("jobs_close", key=f"close:{job_id}", job_id=job_id, reason="done")
+  There are no functions for the services. A tool that changes something needs key: a stable name built from
   the record and the action, e.g. f"refund:{booking_id}:{line_id}". The same key acts once, and later calls with it return the
   first reply. Build keys from the record's id, never from request_id, event_id, the clock or a counter: the same work can arrive
   again under another request_id and must not act twice. Work that comes back (a nightly or monthly charge, a new reading) needs the
@@ -60,7 +64,7 @@ ALLOWED = {"datetime", "decimal", "re", "json", "math", "zoneinfo", "collections
            "dataclasses", "fractions", "string", "calendar", "enum"}
 
 
-def extract(text: str) -> str:
+def extract(text: str, tools: dict | None = None) -> str:
     """The code in a model's answer, if it parses, has handle() and stays inside the allowed library."""
     blocks = re.findall(r"```(?:python|py)?[^\n]*\n(.*?)```", text, re.S)
     code = max(blocks, key=len) if blocks else text
@@ -68,6 +72,9 @@ def extract(text: str) -> str:
         tree = ast.parse(code)
     except SyntaxError as e:
         raise ValueError(f"app.py does not parse: {e}")
+    if tools:
+        code = quoted(code, tree, service_tools(tools))
+        tree = ast.parse(code)
     if not any(isinstance(n, ast.FunctionDef) and n.name == "handle" for n in tree.body):
         raise ValueError("app.py needs a top-level def handle(event, ctx)")
     defs = [n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
@@ -93,7 +100,52 @@ def extract(text: str) -> str:
     if lost:
         raise ValueError("used but never defined: " + ", ".join(f"{n} in {f}()" for f, n in lost[:8]) + ". A function knows only its arguments and the "
                          "top-level names: give ctx and everything else it needs as arguments, and pass them in every call")
+    wrong = misused(tree, tools) if tools else []
+    if wrong:
+        raise ValueError("calls that the services refuse: " + "; ".join(wrong[:10]))
     return code.strip() + "\n"
+
+
+def quoted(code, tree, svc) -> str:
+    """ctx.call(jobs_get, ...) means ctx.call("jobs_get", ...). One model writes it so every time, also after being told."""
+    own = {n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in svc}
+    lines = code.encode().split(b"\n")  # ast counts bytes
+    bare = [n.args[0] for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "call" and n.args
+            and isinstance(n.args[0], ast.Name) and n.args[0].id in svc]
+    for a in sorted(bare, key=lambda a: (a.lineno, a.col_offset), reverse=True):
+        line = lines[a.lineno - 1]
+        lines[a.lineno - 1] = line[:a.col_offset] + b'"' + a.id.encode() + b'"' + line[a.end_col_offset:]
+    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n not in bare}
+    for n in sorted((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in own - used), key=lambda n: n.lineno, reverse=True):
+        del lines[n.lineno - 1 - len(n.decorator_list):n.end_lineno]  # the empty stand-in it had defined for the service
+    return b"\n".join(lines).decode()
+
+
+def misused(tree, tools) -> list[str]:
+    """Calls to services that can't work, whatever the event. Two of three models wrote a whole app around one such habit and failed every check."""
+    defs, svc, out = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}, service_tools(tools), []
+    for n in ast.walk(tree):
+        if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "call" and getattr(n.func.value, "id", "ctx") == "ctx"):
+            continue
+        first = n.args[0] if n.args else next((k.value for k in n.keywords if k.arg == "tool"), None)
+        if isinstance(first, ast.Name) and first.id in defs:
+            out.append(f'line {n.lineno}: the first argument is the service\'s name as a string, ctx.call("{first.id}", ...), not a function; do not define functions for the services')
+        if not (isinstance(first, ast.Constant) and isinstance(first.value, str)):
+            continue  # a name worked out at run time: the gate will see
+        name, given = first.value, {k.arg for k in n.keywords}
+        if name not in svc:
+            out.append(f"line {n.lineno}: there is no service {name}")
+            continue
+        sch = svc[name].get("inputSchema") or {}
+        takes = set(sch.get("properties") or {}) - {"idempotency_key"}
+        if is_changing(svc[name]) and "key" not in given and len(n.args) < 2 and None not in given:
+            out.append(f"line {n.lineno}: {name} changes something and needs key=, a stable name for this action")
+        if given - takes - {"key", "tool", None}:
+            out.append(f"line {n.lineno}: {name} takes {sorted(takes)}, not {sorted(given - takes - {'key', 'tool', None})}")
+        lacks = {r for r in sch.get("required") or [] if r != "idempotency_key"} - given
+        if lacks and None not in given:
+            out.append(f"line {n.lineno}: {name} needs {sorted(lacks)}")
+    return list(dict.fromkeys(out))
 
 
 def undefined(code) -> list[tuple[str, str]]:
@@ -119,25 +171,27 @@ def _given(mold, tools, samples) -> str:
 
 async def write(llm, mold, tools, samples) -> str:
     return await llm.text("builder", SYSTEM, _given(mold, tools, samples) +
-                          "Write app.py. Reply with one python code block holding the whole file.", check=extract, max_tokens=32000)
+                          "Write app.py. Reply with one python code block holding the whole file.", check=lambda text: extract(text, tools), max_tokens=32000)
 
 
 async def drafts(llm, mold, tools, samples, checks, patience=240) -> list[str]:
     """Several apps written side by side while the checks are being written; whoever is done when the checks are gets measured.
     One slow answer held up a whole build before, and the checks can tell which draft is the best."""
-    # (place in the route, thinking). With thinking Qwen needs 4-6 minutes and is nearly right; without, one minute and half right
-    ways = [(0, True), (0, False), (0, True), (1, False)][:4 if llm.meter.budget is None else 2]
+    # (place in the route, thinking), measured on one client: Qwen with thinking 330 s and 9 of 10 checks, without 53 s and 6 of 10; Super
+    # and Ultra without 45-60 s a try, 20 and 17 of 23. Each is one model alone: on a busy evening Qwen refused for hours
+    ways = [(0, True), (1, False), (2, False), (0, False)][:4 if llm.meter.budget is None else 2]
     tasks = [asyncio.ensure_future(llm.text("builder", SYSTEM, _given(mold, tools, samples) + "Write app.py. Reply with one python code block holding "
-                                            "the whole file.", check=extract, max_tokens=32000, start=s, think=t, hedge_after=None, timeout=600)) for s, t in ways]
+                                            "the whole file.", check=lambda text: extract(text, tools), max_tokens=32000, start=s, only=True, think=t,
+                                            hedge_after=None, timeout=600)) for s, t in ways]
     def good():
         return [t.result() for t in tasks if t.done() and t.exception() is None]
     try:
         while not all(t.done() for t in tasks) and not (checks.done() and good()):
             await asyncio.wait([x for x in (*tasks, checks) if not x.done()], return_when=asyncio.FIRST_COMPLETED)
-        if not good():
-            raise tasks[0].exception()
-        slow = [t for t, (_, think) in zip(tasks, ways) if think]
-        if not any(t.done() for t in slow):  # the checks were quick: the careful drafts are worth a little more patience
+        if not good():  # nobody on their own: now along the whole route, and waiting for a service that is busy
+            return [await write(llm, mold, tools, samples)]
+        slow = [t for t, (_, think) in zip(tasks, ways) if think and not t.done()]
+        if slow and len(slow) == sum(think for _, think in ways):  # the checks were quick: a careful draft is worth a little more patience
             await asyncio.wait(slow, timeout=patience, return_when=asyncio.FIRST_COMPLETED)
         return list(dict.fromkeys(good()))
     finally:
@@ -154,19 +208,19 @@ the new lines (nothing here deletes the old ones)
 Keep each edit small. Edits apply from top to bottom. Change nothing that the list does not ask for."""
 
 
-def patched(code: str, text: str) -> str:
+def patched(code: str, text: str, tools: dict | None = None) -> str:
     """The code with a model's edits applied. A whole file in one code block is taken too."""
     edits = re.findall(r"^<{5,} ?OLD[^\n]*\n(.*?)^={5,}[^\n]*\n(.*?)^>{5,}", text, re.S | re.M)
     if not edits:
         if "def handle(" in text:
-            return extract(text)
+            return extract(text, tools)
         raise ValueError("no edit blocks found")
     for old, new in edits:
         n = code.count(old) if old.strip() else 0
         if n != 1:
             raise ValueError(f"this OLD text occurs {n} times in app.py, it must occur once:\n{old[:400]}")
         code = code.replace(old, new)
-    return extract("```python\n" + code + "```")
+    return extract("```python\n" + code + "```", tools)
 
 
 async def revise(llm, mold, tools, samples, code, verdicts, think=False) -> str:
@@ -174,5 +228,5 @@ async def revise(llm, mold, tools, samples, code, verdicts, think=False) -> str:
     return await llm.text("fixer", SYSTEM, _given(mold, tools, samples) +
                           f"Your app.py now:\n```python\n{code}```\n\nWhat has to change:\n{verdicts}\n\nFind the cause of each in the code by "
                           "rereading the rules named. If a point cannot be explained by the rules, leave it.\n\n" + EDITS,
-                          check=lambda text: patched(code, text), max_tokens=20000 if think else 8000, hedge_after=90 if think else 30,
+                          check=lambda text: patched(code, text, tools), max_tokens=20000 if think else 14000, hedge_after=90 if think else 30,
                           timeout=300, think=think)

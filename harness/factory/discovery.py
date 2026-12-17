@@ -423,10 +423,15 @@ class Discovery:
                 f"Documents read:\n{docs}\n\nServices:\n{describe_tools(self.fw.tools, self.samples, 900)}")
         m = await self.llm.json("analyst", MOLD_SYSTEM, user, self._check_mold)
         try:
-            return await self._reviewed(m, docs, user)
+            m = await self._reviewed(m, docs, user)
         except LLMError as e:  # a second look is worth having, not worth losing the order for
             self.log({"type": "mold_review_failed", "error": str(e)[:400]})
-            return m
+        # kept beside the rules: whoever checks the checks reads the client's words, not our account of them
+        m["said"] = f"The client's request:\n{request}\n\nWhat came with it:\n{brief[:6000]}\n\nWhat their people said:\n{self._heard()}\n\nTheir documents:\n{docs[:8000]}"
+        return m
+
+    def _heard(self):
+        return "\n".join(f'- {x["person"]}, asked "{x["question"]}": {x["answer"]}' for x in self.qa if not dunno(x["answer"])) or "(nothing)"
 
     async def _reviewed(self, m, docs, user):
         gaps = await self.llm.json(
@@ -461,6 +466,8 @@ class Discovery:
     async def changed_mold(self, previous, change):
         """The next mold."""
         asked_again = []
+        said = previous.get("said")
+        previous = {k: v for k, v in previous.items() if k != "said"}
 
         def check(v):
             if not isinstance(v, dict) or not isinstance(v.get("rules"), list) or not v["rules"]:
@@ -471,15 +478,15 @@ class Discovery:
             new = re.sub(r"\b(not|instead of|rather than|from|was|were|old|previous|no longer)\s+(the\s+)?[^\s\d]{0,2}\d\S*", " ", change, flags=re.I)
             have = numbers_in(" ".join(str(r["text"]) for r in v["rules"]))
             lost = sorted(n for n in numbers_in(new) if n not in have and f"{float(n) * 100:g}" not in have)  # an amount may be given in cents
-            if lost and len(asked_again) < 2:  # a number in the order that no altered rule holds: a demand was passed over, or it is an old value
+            if lost and not asked_again:  # a number in the order that no altered rule holds: a demand was passed over, or it is an old value
                 asked_again.append(lost)
                 _bad(f"every demand of the change in an altered rule. The change names {lost}, and no altered rule does. Go through the change sentence by "
                      "sentence and alter each rule it touches; if a number is only the old value, leave it out again")
             v["numbers"] = v["numbers"] if isinstance(v.get("numbers"), dict) else {}
             v["removed"] = v["removed"] if isinstance(v.get("removed"), list) else []
             return v
-        v = await self.llm.json(
-            "analyst", "You update the specification of a live app for a change the client ordered. Give only what is different.",
+        system = "You update the specification of a live app for a change the client ordered. Give only what is different."
+        task = (
             f"The live specification:\n{json.dumps(previous, indent=1)}\n\nThe change, in the client's words:\n{change}\n\n"
             f"Answers about the change:\n{self.talk() or '(none)'}\nThe change order is newer than anything people say. Where an answer repeats an old "
             "number or rule that the change alters, the person has not heard of the change yet: the change order wins.\n\n"
@@ -487,8 +494,28 @@ class Discovery:
             "own id, with all its unaltered parts, every number, boundary and order of calculation. Say from when it applies (unless the "
             "client says otherwise: work that arrives after the change; started work finishes under the old rules). Give new rules new ids. "
             'Return {"rules": [{"id", "text", "source": "change" | "q<n>" | "default", "default": bool, "why"}], "removed": [rule ids], '
-            '"work": [entries to replace or add, in full, only if their steps change], "numbers": {changed or new}, "changed_why": text}', check)
-        return self._merged(previous, v, "change", changed_rules=[str(r["id"]) for r in v["rules"]] + [str(x) for x in v["removed"]],
+            '"work": [entries to replace or add, in full, only if their steps change], "numbers": {changed or new}, "changed_why": text}')
+        # without long thinking: 15-55 s and right on both orders it was tried on, where thinking took 170-210 s and missed one
+        v = await self.llm.json("analyst", system, task, check, think=False)
+        try:
+            gaps = await self.llm.json(
+                "solver", "You check whether an updated specification carries out a client's change order, all of it and nothing else. Go through the order "
+                "sentence by sentence. List only real problems: a demand that no rule carries out; a rule or work step that still says the old thing; work "
+                "already begun or planned that the order also covers; a number or boundary that differs; a part of a rule that got lost though the order "
+                "does not touch it.",
+                f"The change order:\n{change}\n\nThe specification before:\n{json.dumps({k: previous.get(k) for k in ('rules', 'work')}, indent=1)}\n\n"
+                f"Altered or new:\n{json.dumps({k: v.get(k) for k in ('rules', 'removed', 'work')}, indent=1)}\n\nReturn {{\"problems\": [text]}}; an empty list when it is complete.",
+                lambda p: p["problems"] if isinstance(p, dict) and isinstance(p.get("problems"), list) else _bad('{"problems": [...]}'), think=False)
+            self.log({"type": "change_review", "problems": gaps})
+            if gaps:
+                v = await self.llm.json("analyst", system, f"{task}\n\nYour first answer:\n{json.dumps(v)}\n\nA reviewer found:\n{json.dumps(gaps, indent=1)}\n"
+                                        "The reviewer may be wrong. Correct what is right in this and return the whole answer again, with every altered rule.", check, think=False)
+        except LLMError as e:
+            self.log({"type": "change_review_failed", "error": str(e)[:400]})
+        if said:
+            said += ("\n\nLATER THE CLIENT ORDERED A CHANGE. It wins over everything above that it touches; the rest stays as it was:\n" + change +
+                     "\nAsked about it (who repeats an old number has not heard of the change yet):\n" + self._heard())
+        return self._merged(previous, v, "change", **({"said": said} if said else {}), changed_rules=[str(r["id"]) for r in v["rules"]] + [str(x) for x in v["removed"]],
                             changed_why=str(v.get("changed_why") or change))
 
 
@@ -498,7 +525,8 @@ WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven
 def numbers_in(text) -> set[str]:
     """The numbers a text names, as plain values: "$1,500.00", "one hour" and "10%" give 1500, 1 and 10. Cents count as the amount too."""
     out = set()
-    text = re.sub(r"\b(" + "|".join(WORDS) + r")\b", lambda m: WORDS[m.group().lower()], str(text), flags=re.I)
+    text = re.sub(r"\b(" + "|".join(WORDS) + r")(?=[\s-](hours?|days?|weeks?|months?|years?|minutes?|percent|cents?|dollars?|euros?|pounds?|pieces?|items?|times?)\b)",
+                  lambda m: WORDS[m.group().lower()], str(text), flags=re.I)  # "one hour", but not "three things change"
     for n in re.findall(r"(?<![\w.#-])\d[\d,]*(?:\.\d+)?(?![\w])|\d[\d,]*(?:\.\d+)?(?=%|\s?(?:h|hours?|days?|minutes?|cents?)\b)", text):
         out.add(f"{float(n.replace(',', '').rstrip('.') or 0):g}")
     return out

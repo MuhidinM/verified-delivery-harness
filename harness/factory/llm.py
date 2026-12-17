@@ -19,7 +19,7 @@ ROUTES = {
     "questioner": [SUPER, QWEN, ULTRA],
     "analyst": [ULTRA, QWEN, SUPER],  # Super finished one answer of seven here, and that took 260 s
     "examiner": [SUPER, ULTRA, MINIMAX],  # Ultra was first: 228 s a batch against 126 s
-    "builder": [QWEN, SUPER, MINIMAX],
+    "builder": [QWEN, SUPER, ULTRA],  # see builder.drafts for who writes how
     "solver": [QWEN, SUPER, MINIMAX],  # not the examiner. 10 s against 31 s for Super. MiniMax was second until the logs showed none of its 57 answers here came in time
     "fixer": [QWEN, SUPER, ULTRA, MINIMAX],
     "arbiter": [ULTRA, MINIMAX, SUPER],  # neither of the two it judges; MiniMax was first and needs 94-117 s
@@ -28,7 +28,7 @@ ROUTES = {
 }
 
 # A change order arrives while customers are waiting: quick models first, and a second one soon after.
-HURRY = {"questioner": [QWEN, SUPER], "analyst": [QWEN, SUPER, ULTRA], "examiner": [SUPER, MINIMAX, ULTRA], "solver": [QWEN, SUPER, MINIMAX],
+HURRY = {"questioner": [QWEN, SUPER], "analyst": [ULTRA, SUPER, QWEN], "examiner": [SUPER, MINIMAX, ULTRA], "solver": [QWEN, SUPER, MINIMAX],
          "arbiter": [ULTRA, MINIMAX, SUPER]}
 
 
@@ -213,10 +213,11 @@ class LLM:
             raise LLMError(f"{model}: the answer broke off")
         return "".join(text), reason, usage
 
-    async def text(self, role, system, user, *, max_tokens=24000, temperature=0.2, timeout=420, check=None, hedge_after=150, think=True, start=0):
+    async def text(self, role, system, user, *, max_tokens=24000, temperature=0.2, timeout=420, check=None, hedge_after=150, think=True, start=0, only=False):
         """The first usable answer along the role's route. check(text) returns the value to hand back, or raises ValueError: then
         that model is told what was wrong and tries once more. A model that is slow gets company from the next one, and one that
-        spent everything on thinking is asked again without it. start: begin further down the route."""
+        spent everything on thinking is asked again without it. start: begin further down the route. only: that one model and nobody
+        else, and no waiting for a service that refuses."""
         async def ask(model, wait, think):
             await asyncio.sleep(wait)
             messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -244,9 +245,9 @@ class LLM:
             try:
                 route = await self.route(role)
                 start %= len(route)
-                return await self._along(role, route[start:] + route[:start], ask, think, hedge_after)
+                return await self._along(role, route[start:start + 1] if only else route[start:] + route[:start], ask, think, hedge_after)
             except Unreachable as e:  # no model at all could be reached: that passes, so the order waits
-                if not rest or time.time() + rest > patience:
+                if only or not rest or time.time() + rest > patience:
                     raise
                 self.record({"role": role, "model": "none", "think": think, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "seconds": rest,
                              "error": f"nothing reachable, waiting {rest} s: {str(e)[:150]}"})

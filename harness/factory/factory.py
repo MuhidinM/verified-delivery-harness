@@ -157,6 +157,7 @@ class Factory:
         if not cases:
             raise RuntimeError("no usable checks: nothing can be released without them")
         code = await self._best_draft(order, product, drafts, cases, tools, d.samples, mold, examiner)
+        self._write_mold(home, product, mold, "1.0.0", oid)  # the checks may have corrected it
         home.write("app.py", code)
         await home.save(issue, "first build of 1.0.0", oid, order.get("run_id"))
         self._save_cases(product, "1.0.0", cases, oid, order.get("run_id"))
@@ -190,6 +191,11 @@ class Factory:
                     mold["known_gaps"] = [f"Later checks still failed and were not met: {e}"]
         return await self._release(order, product, home, issue, mold, code, cases, waived, "1.0.0", fw, "mark_build_complete")
 
+    @staticmethod
+    def _write_mold(home, product, mold, version, oid):
+        home.write("mold.json", json.dumps(mold, indent=1))
+        home.write("mold.md", mold_md(mold, version, oid))
+
     async def _best_draft(self, order, product, drafts, cases, tools, samples, mold, examiner=None) -> str:
         if len(drafts) == 1:
             return drafts[0]
@@ -210,6 +216,8 @@ class Factory:
     async def _checks(self, order, product, examiner, mold, only=None):
         t0 = time.time()
         cases = await examiner.cases(mold, only)
+        await examiner.correct(mold, examiner.disputes)  # where the client's words won over our rules, the rules are put right for the builder
+        examiner.disputes = []
         self.ledger(product, order["order_id"], "write-checks", f"{len(cases)} accepted of {examiner.n}", t0, harness="factory",
                     model="(counted in the build stage, which runs at the same time)", run_id=order.get("run_id"))
         return cases
@@ -272,6 +280,7 @@ class Factory:
             new["known_gaps"] = [f"No check covers the altered rule {r}" for r in bare]
             s.extra = {"checks_kept": len(kept), "checks_retired": len(touched), "checks_now": len(cases), "altered_rules_without_check": bare}
         self._save_cases(product, version, cases, oid, order.get("run_id"))
+        self._write_mold(home, product, new, version, oid)
         home.write("app.py", code)
         await home.save(issue, f"first build of {version}", oid, order.get("run_id"), push=False)
         code, cases, waived = await self._loop(order, product, home, issue, new, tools, samples, examiner, code, cases, deadline, version)
@@ -327,6 +336,12 @@ class Factory:
                 judged -= {r["id"] for r in best[2]["failed"]}
             if stale == 3:
                 cases, changed = await self._mend(mold, best[2], cases, examiner, strike, version, rnd, mended)
+                if not changed and "corrected" not in mended:  # not a default of ours: then perhaps our account of what the client said
+                    by = {c["id"]: c for c in cases}
+                    fixed = await examiner.correct(mold, [(by[r["id"]], {"calls": r["did"], "status": r["status"]}) for r in best[2]["failed"] if r["id"] in by and r["status"]])
+                    if fixed:
+                        self._write_mold(home, product, mold, version, oid)
+                        stale, mended = 1, mended | {"corrected"}  # the builder has something new to go by
                 if changed:
                     home.write("mold.json", json.dumps(mold, indent=1))
                     home.write("mold.md", mold_md(mold, version, oid))
