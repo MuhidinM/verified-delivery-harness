@@ -291,6 +291,7 @@ class Factory:
         oid, classes, work = order["order_id"], mold["tool_class"], home.dir
         best, safe, judged, strike, rnd = None, None, set(), self._log(self._checks_dir(product) / "struck.jsonl"), 0
         mended: set = set()
+        again: set = set()  # checks that failed before
         cleaned = 0  # rounds spent on taking word lists out of an app that passes
         stuck = stale = 0  # fix calls without a usable answer, and rounds without progress, in a row
         while True:
@@ -299,8 +300,11 @@ class Factory:
                 gate = await run_gate(work, cases, tools, Reader(self.llm, self.cache), samples, classes, fill=lambda c, h: examiner.fill(mold, c, h))
                 if gate["ok"]:  # once more, reading every text afresh: a pass that depends on luck is not a pass
                     gate = await run_gate(work, cases, tools, Reader(self.llm), samples, classes)
-                # a check and the app disagree: is the check wrong? Each one is asked about once
-                doubt = [r for r in gate["failed"] if r["id"] not in judged and r["status"] and not any("crashed" in f for f in r["fails"])]
+                # a check and the app disagree: is the check wrong? Each one is asked about once, and not while the app is plainly unfinished:
+                # 18 such questions took three minutes in a round in which the app was wrong every time
+                odd = [r for r in gate["failed"] if r["status"] and not any("crashed" in f for f in r["fails"])]
+                doubt = [r for r in odd if r["id"] not in judged and (r["id"] in again or len(gate["failed"]) <= 4)]
+                again |= {r["id"] for r in odd}
                 by = {c["id"]: c for c in cases}
                 said = await asyncio.gather(*[examiner.judge(mold, by[r["id"]], by[r["id"]]["expect"],
                                                              {"calls": r["did"], "status": r["status"]}) for r in doubt])

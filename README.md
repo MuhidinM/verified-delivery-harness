@@ -38,7 +38,7 @@ python -m tests.e2e_drive               # Halden Trail from order to change, aga
 python -m rehearsal.play tallow out     # a whole run for a made-up client with real models: 1 to 2 hours
 ```
 
-`rehearsal/` holds three made-up clients with people to interview, services, a shift and a change order. The harness never sees their rules; a score compares what it did with what should have happened. They are practice, not evidence about a real client.
+`rehearsal/` holds four made-up clients with people to interview, services, a shift and a change order. The harness never sees their rules; a score compares what it did with what should have happened. They are practice, not evidence about a real client.
 
 ## What is where
 
