@@ -659,12 +659,14 @@ def test_a_reviewed_mold_is_corrected_in_parts():
     from harness.factory.discovery import Discovery
     first = {"rules": [{"id": "M1", "text": "free above $50", "source": "q1"}, {"id": "M2", "text": "invented", "source": "default"}, {"id": "M3", "text": "kept"}],
              "work": [{"kind": "order"}], "numbers": {"free": 50}}
-    answers = {"analyst": [first, {"rules": [{"id": "M1", "text": "free from $50 up", "source": "q1"}], "removed": ["M2"]}], "solver": [{"problems": ["M1: exactly $50 is free too"]}]}
+    answers = {"analyst": [first, {"rules": [{"id": "M1", "text": "free from $50 up", "source": "q1"}], "removed": ["M2"]}], "solver": [{"answers": [{"q": 1, "client": "50 is free too", "specification": "above 50", "same": False, "rule": "M1", "fix": "free from $50 up"}]}]}
 
     class L:
         async def json(self, role, system, user, check, **kw):
             return check(answers[role].pop(0))
-    m = asyncio.run(Discovery(L(), type("FW", (), {"tools": TOOLS}), lambda r: None).mold("r", "b"))
+    d = Discovery(L(), type("FW", (), {"tools": TOOLS}), lambda r: None)
+    d.qa = [{"person": "ann", "question": "Free?", "answer": "Exactly $50 is free too."}]
+    m = asyncio.run(d.mold("r", "b"))
     assert [(r["id"], r["text"]) for r in m["rules"]] == [("M1", "free from $50 up"), ("M3", "kept")] and m["numbers"] == {"free": 50} and "changed_rules" not in m
 
 
@@ -782,3 +784,34 @@ def test_calls_that_no_service_takes_are_found_before_the_gate():
 
 
 CHANGING = TOOLS
+
+
+def test_a_number_nobody_said_is_noticed():
+    from harness.factory.discovery import unheard
+    m = {"rules": [{"id": "M1", "text": "Up to 2% above (x 1.02), so 500000 cents, within 72 hours."}, {"id": "M2", "text": "Wait 45 days."}, {"id": "M3", "text": "Wait 14 days.", "default": True}]}
+    assert unheard(m, "2% is fine. Above 5,000.00 euro ask us. Three days.") == ["M2 holds 45, and nobody said that. Take it out, or mark the rule as a default"]
+
+
+def test_the_rules_are_compared_with_the_answers_a_few_at_a_time():
+    from harness.factory.discovery import Discovery
+    seen = []
+
+    class L:
+        hurry = False
+
+        async def json(self, role, system, user, check, **kw):
+            seen.append((role, user))
+            if role == "analyst":
+                return check({"rules": [{"id": "M1", "text": "Pay at once."}]})
+            if "q1 " in user:
+                return check({"answers": [{"q": 1, "client": "pay at once", "specification": "puts it on the list", "same": False, "rule": "M1", "fix": "Pay at once."},
+                                          {"q": 2, "client": "x", "specification": "x", "same": True},
+                                          {"q": 3, "client": "practise with 9", "specification": "", "same": False, "rule": None, "fix": ""},
+                                          {"q": 4, "client": "list", "specification": "list", "same": False, "rule": "M1", "fix": "Put the invoice on the list."}]})
+            return check({"answers": []})
+    d = Discovery(L(), type("FW", (), {"tools": TOOLS}), lambda r: None)
+    d.qa = [{"person": "ann", "question": f"What about {i}?", "answer": f"We do {i}."} for i in range(19)] + [{"person": "bo", "question": "?", "answer": "I do not know."}]
+    mold = {"rules": [{"id": "M1", "text": "Put the invoice on the list.", "default": False}], "work": [{"kind": "a"}], "tool_class": {}}
+    new = asyncio.run(d._reviewed(mold, "(none)", "..."))
+    assert [r for r, _ in seen] == ["solver"] * 3 + ["analyst"] and new["rules"][0]["text"] == "Pay at once."
+    assert "puts it on the list" in seen[-1][1] and "practise with 9" not in seen[-1][1] and "q4" not in seen[-1][1] and not any("I do not know" in u for _, u in seen[:3])

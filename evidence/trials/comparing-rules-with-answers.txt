@@ -1,0 +1,29 @@
+   21:18:25 solver /qwen4-35b-a3b False error 0 1.22 qwen/qwen4-35b-a3b: HTTP 429 {"status":429,"title":"Too Many Requests"
+   21:18:25 solver /qwen4-35b-a3b False error 0 1.69 qwen/qwen4-35b-a3b: HTTP 429 {"status":429,"title":"Too Many Requests"
+   21:18:25 solver /qwen4-35b-a3b False error 0 3.54 qwen/qwen4-35b-a3b: HTTP 429 {"status":429,"title":"Too Many Requests"
+   21:18:26 solver /qwen4-35b-a3b False error 0 2.85 qwen/qwen4-35b-a3b: HTTP 429 {"status":429,"title":"Too Many Requests"
+   21:18:26 solver /qwen4-35b-a3b False error 0 3.06 qwen/qwen4-35b-a3b: HTTP 429 {"status":429,"title":"Too Many Requests"
+   21:18:36 solver r-vl-120b-a12b False ok 915 9.14 
+   21:18:36 solver r-vl-120b-a12b False ok 822 9.44 
+   21:18:37 solver r-vl-120b-a12b False ok 1120 12.1 
+   21:18:39 solver r-vl-120b-a12b False ok 1323 13.46 
+   21:18:44 solver r-vl-120b-a12b False ok 1802 18.95 
+   21:20:17 analyst /qwen4-35b-a3b True error 0 2.8 qwen/qwen4-35b-a3b: HTTP 429 {"status":429,"title":"Too Many Requests"
+   21:20:44 analyst ltra-550b-a55b True error 0 120.02 ReadTimeout('')
+   21:22:22 analyst /qwen4-35b-a3b True error 0 2.98 qwen/qwen4-35b-a3b: HTTP 429 {"status":429,"title":"Too Many Requests"
+   21:22:52 analyst ltra-550b-a55b True error 0 122.89 ReadTimeout('')
+   21:22:55 analyst r-vl-120b-a12b True ok 11399 157.91 
+{
+ "type": "mold_review",
+ "problems": [
+  "q7: the client: You can practise with MSG-900, MSG-901, and MSG-902. | the specification:  | None should say: This answer is about something else (practise message numbers) and holds no rule; it is left out.",
+  "q31: the client: Some suppliers forget to put the order number on the invoice when I place orders by phone. | the specification:  | M5 should say: If the invoice has no order number (po_number is null or empty) or the order number is not found in the stock system, and the supplier is not a contract supplier, send a mail to the supplier's email on file asking for the order number, set invoice status to waiting_supplier, and do nothing else.",
+  "q41: the client: An invoice is finished when it is withdrawn and we have not paid it. | the specification: An invoice is finished (no further work) when its status is paid, withdrawn, or with_person after a declined approval. | M27 should say: An invoice is finished when its status is paid, withdrawn, or with_person after a declined approval.",
+  "q47: the client: When the supplier answers our question or a delivery note comes in later, I pick that invoice up by hand \u2014 the software can leave it. | the specification:  | None should say: ",
+  "q48: the client: Ask us when the money is about to go, right away for a discount payment, not when you put it on the schedule. | the specification:  | None should say: "
+ ]
+}
+CHANGED M27 An invoice is finished when its status is paid, withdrawn, or with_person after a declined approval. A dispute that is open stays open even if the payment is declined.
+[['if disputes: payables_dispute (M12)', 'check discount eligibility (M13), compute payable amount', 'if payable > 500000 cents: chat_request_approval (M15), payables_set_status waiting_approval, stop', 'else: payables_schedule with payable amount (M31)']]
+273 s
+   21:22:55 analyst r-vl-120b-a12b True cancelled 0 27.71 

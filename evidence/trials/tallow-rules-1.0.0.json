@@ -1,0 +1,343 @@
+{
+ "product": "tallow-finch-ap",
+ "summary": "Automates supplier invoice checking, dispute, scheduling, approval and daily payment run for Tallow & Finch, handling 60 suppliers across flour, sugar, dairy and packaging. Matches invoices to orders and delivery notes, applies price/quantity tolerances, early-payment discounts, and a 5,000 EUR approval threshold. Routes exceptions and unknown mails to people.",
+ "success": [
+  "Most invoices processed without human intervention",
+  "No early-payment discounts missed",
+  "Not one cent paid wrongly"
+ ],
+ "rules": [
+  {
+   "id": "M1",
+   "text": "When an invoice.received event arrives, if the invoice status is not new, do nothing (already handled).",
+   "source": "q5",
+   "default": false,
+   "why": "Events can arrive more than once, possibly much later; check status before acting."
+  },
+  {
+   "id": "M2",
+   "text": "An invoice is a duplicate if we already have an invoice from the same supplier with the same invoice number, ignoring spaces, dashes and capitals. If duplicate and the earlier invoice was not withdrawn, set the new invoice status to duplicate and pay nothing.",
+   "source": "q45",
+   "default": false,
+   "why": "Saoirse: set to duplicate and pay nothing when same supplier and same invoice number (normalised), unless earlier was withdrawn."
+  },
+  {
+   "id": "M3",
+   "text": "If the invoice IBAN does not match the supplier record IBAN, set invoice status to with_person and do not process further.",
+   "source": "q27",
+   "default": false,
+   "why": "Ilse: invoice whose IBAN does not match supplier record always goes to a person; never pay to wrong account."
+  },
+  {
+   "id": "M4",
+   "text": "If the supplier record has contract = true, accept the full invoice amount, require no order number and no delivery note, and proceed to scheduling (subject to discount and approval rules).",
+   "source": "q9",
+   "default": false,
+   "why": "Marek: contract suppliers need no order and no delivery note, accept full amount."
+  },
+  {
+   "id": "M5",
+   "text": "If the invoice has no order number (po_number is null or empty) or the order number is not found in the stock system, and the supplier is not a contract supplier, send a mail to the supplier's email on file asking for the order number, set invoice status to waiting_supplier, and do nothing else.",
+   "source": "q8",
+   "default": false,
+   "why": "Saoirse: write to supplier, ask for order number, set waiting_supplier, do nothing else. Contract suppliers exception handled by M4."
+  },
+  {
+   "id": "M6",
+   "text": "For each invoice line that has a matching order line (by SKU), compare the invoiced unit price to the order unit price. If the invoiced price is less than or equal to the order price, accept the invoiced price. If the invoiced price is greater than the order price but not more than 2% above (invoiced \u2264 order \u00d7 1.02), accept the invoiced price. If the invoiced price is more than 2% above (invoiced > order \u00d7 1.02), accept only the order price and dispute the whole difference (invoiced \u2212 order) \u00d7 invoiced quantity at reason price.",
+   "source": "q3",
+   "default": false,
+   "why": "Marek: up to 2% above accept invoiced; more than 2% accept order price and dispute whole difference down to that price. Cheaper always fine."
+  },
+  {
+   "id": "M7",
+   "text": "For each invoice line that has a matching order line with bulk = true (tanker bulk delivery), compute the total invoiced quantity for that SKU across all invoice lines. Sum quantity_received \u2212 quantity_rejected over all delivery notes for that order and SKU. If the summed good quantity is at least 99% of the invoiced quantity (good \u2265 invoiced \u00d7 0.99), accept the full invoiced quantity. If the summed good quantity is less than 99% of invoiced (good < invoiced \u00d7 0.99), accept only the summed good quantity and dispute the whole shortage (invoiced \u2212 good) \u00d7 invoiced unit price at reason quantity.",
+   "source": "q10",
+   "default": false,
+   "why": "Tom: bulk lines up to 1% less fine (exactly 1% too), accept full invoiced; more than 1% missing, whole shortage counts."
+  },
+  {
+   "id": "M8",
+   "text": "For each invoice line that has a matching order line with bulk = false (normal goods), sum quantity_received \u2212 quantity_rejected over all delivery notes for that order and SKU. Accept the minimum of invoiced quantity and summed good quantity. If invoiced quantity exceeds summed good quantity, dispute the excess (invoiced \u2212 good) \u00d7 invoiced unit price at reason quantity.",
+   "source": "q24",
+   "default": false,
+   "why": "Tom: normal goods accept only what came in good (received \u2212 rejected summed over all delivery notes); invoice above disputed at invoiced price."
+  },
+  {
+   "id": "M9",
+   "text": "If an invoice line has no matching order line (SKU not on the order), set the invoice status to with_person and do not schedule or pay any part of the invoice.",
+   "source": "default",
+   "default": true,
+   "why": "Gap: neither Marek nor Ilse nor Saoirse specified handling for lines not on order. Default moves no money and asks a person."
+  },
+  {
+   "id": "M10",
+   "text": "If no delivery notes exist for the order (stock_list_deliveries returns empty), set invoice status to waiting_delivery and pay nothing. Do not schedule.",
+   "source": "q4",
+   "default": false,
+   "why": "Tom: if no delivery note yet, set to waiting_delivery and pay nothing."
+  },
+  {
+   "id": "M11",
+   "text": "After applying price and quantity rules, compute the accepted amount per line (accepted quantity \u00d7 accepted unit price). Sum across lines to get total accepted cents. If total accepted cents is zero, set invoice status to duplicate and pay nothing.",
+   "source": "q52",
+   "default": false,
+   "why": "Saoirse: accept none \u2192 set to duplicate and pay nothing."
+  },
+  {
+   "id": "M12",
+   "text": "If any quantity or price disputes exist (accepted amount < invoiced amount), call payables_dispute for the total disputed cents (invoiced total \u2212 accepted total) with reason quantity, price, or both as appropriate. Dispute does not change invoice status.",
+   "source": "q18",
+   "default": false,
+   "why": "Ilse: dispute opened for part not accepted; discount calculated on accepted amount after dispute."
+  },
+  {
+   "id": "M13",
+   "text": "If the supplier has discount_percent > 0 and discount_days > 0, and the invoice reached us (received_at date) within the discount window (invoice date = day 0, include last day, exclude day after), then the invoice qualifies for discount. The discount amount = round_half_up(accepted_total_cents \u00d7 discount_percent / 100). The payable amount = accepted_total_cents \u2212 discount_amount. Schedule the invoice for immediate payment (due_date = today) with the payable amount.",
+   "source": "q20",
+   "default": false,
+   "why": "Ilse: within discount_days pay at once less discount; discount worked out once on whole accepted amount after dispute, rounded to whole cent half cent up."
+  },
+  {
+   "id": "M14",
+   "text": "If the invoice does not qualify for discount (no discount terms or outside window), schedule the invoice with the accepted total cents. The due date is computed by the payables_schedule service based on supplier payment_days.",
+   "source": "q23",
+   "default": false,
+   "why": "Saoirse: longer terms don't change: put accepted amount on schedule, pay when due, no discount, one payment per invoice."
+  },
+  {
+   "id": "M15",
+   "text": "Before scheduling any payment (discount or normal), if the payable amount (after discount) is greater than 500,000 cents (5,000.00 EUR), request approval in channel #tallow-payments with the payable amount, subject = invoice_id, and a summary. Set invoice status to waiting_approval (or leave as new until approval). Do not schedule until approval.decided with decision = approved.",
+   "source": "q15",
+   "default": false,
+   "why": "Ilse: single payment above 5,000.00 EUR needs OK in #tallow-payments; exactly 5,000.00 does not. Approval based on money that really leaves bank after dispute and discount."
+  },
+  {
+   "id": "M16",
+   "text": "When approval.decided arrives with decision = approved, schedule the invoice with the approved amount (payable amount). When decision = rejected, set invoice status to with_person, do not schedule, do not pay, and do not ask again for approval.",
+   "source": "q46",
+   "default": false,
+   "why": "Ilse: if decline payment, nothing paid, invoice set to with_person; we do not ask again."
+  },
+  {
+   "id": "M17",
+   "text": "The payment run (schedule.payment_run) runs on working days at 17:00 UTC. It pays every scheduled invoice whose due_date is on or before the run_date. On a Friday run, it also pays invoices due on the following Saturday and Sunday. Each invoice is paid once, for its scheduled_cents amount, to the IBAN on the supplier record. No discount is applied at payment time (discount already applied at scheduling).",
+   "source": "q39",
+   "default": false,
+   "why": "Ada: payment run each working day at 17:00 UTC. Saoirse: pays due up to and including run date; Friday includes Sat/Sun."
+  },
+  {
+   "id": "M18",
+   "text": "When paying an invoice via payables_pay, verify the invoice status is scheduled and the IBAN matches the supplier record. Pay the scheduled_cents amount. On success, the service sets status to paid.",
+   "source": "q28",
+   "default": false,
+   "why": "Ilse: never pay to account differing from supplier record; rather pay a day late than wrong account."
+  },
+  {
+   "id": "M19",
+   "text": "If a supplier.message arrives, first get the message via mail_get_message. If the message status is not new, do nothing (already handled).",
+   "source": "q5",
+   "default": false,
+   "why": "Events can arrive more than once; check status before acting."
+  },
+  {
+   "id": "M20",
+   "text": "If the message from address is not the supplier's email on file (payables_get_supplier.email), set message status to with_person and do not reply.",
+   "source": "q26",
+   "default": false,
+   "why": "Saoirse: mail from address we do not know goes to a person."
+  },
+  {
+   "id": "M21",
+   "text": "If the message text asks to change bank details, set message status to with_person and do not reply.",
+   "source": "q27",
+   "default": false,
+   "why": "Ilse: any mail asking us to change bank details always goes to a person."
+  },
+  {
+   "id": "M22",
+   "text": "If the message text indicates the supplier withdraws the invoice (explicit withdrawal), and the invoice is not yet paid, set invoice status to withdrawn and message status to closed. If the invoice is already paid, set message status to with_person and leave invoice alone.",
+   "source": "q51",
+   "default": false,
+   "why": "Saoirse: set to withdrawn when supplier withdraws by mail from address on file and not paid yet. If already paid, set mail to with_person."
+  },
+  {
+   "id": "M23",
+   "text": "If the message text asks when the invoice will be paid (payment date query), answer from the invoice record (due_date or scheduled status), sign as 'Tallow & Finch Accounts', reference the supplier's invoice number (not ours), and set message status to closed.",
+   "source": "q49",
+   "default": false,
+   "why": "Saoirse: answer from invoice record, set mail to closed, short polite, sign as Tallow & Finch Accounts, name their invoice number."
+  },
+  {
+   "id": "M24",
+   "text": "For any other message content (not withdrawal, not payment date query, not bank detail change), set message status to with_person and do not reply.",
+   "source": "q26",
+   "default": false,
+   "why": "Saoirse: mail about anything other than payment date or withdrawal goes to a person."
+  },
+  {
+   "id": "M25",
+   "text": "If an invoice is already paid (status = paid) and a new invoice.received or supplier.message arrives for it, set the message status to with_person (if mail) and leave the invoice alone. Do not process further.",
+   "source": "q33",
+   "default": false,
+   "why": "Saoirse: if invoice already paid, set mail to with_person and leave invoice alone."
+  },
+  {
+   "id": "M26",
+   "text": "If an invoice status is anything other than new when an event arrives (invoice.received, supplier.message, approval.decided), do nothing \u2014 it has already been dealt with.",
+   "source": "q34",
+   "default": false,
+   "why": "Ada: if status is something else, it has been dealt with: do nothing."
+  },
+  {
+   "id": "M27",
+   "text": "An invoice is finished (no further work) when its status is paid, withdrawn, or with_person after a declined approval. A dispute that is open stays open even if the payment is declined.",
+   "source": "q42",
+   "default": false,
+   "why": "Ilse: finished when paid or declined; if declined, nothing paid, set to with_person; open dispute stays open."
+  },
+  {
+   "id": "M28",
+   "text": "All amounts are in EUR cents. The discount is rounded to a whole cent with half a cent up (standard round half up). No other rounding rules apply.",
+   "source": "q38",
+   "default": false,
+   "why": "Ilse: discount rounded to whole cent, half a cent up."
+  },
+  {
+   "id": "M29",
+   "text": "If an invoice currency is not EUR, set invoice status to with_person and do not process further.",
+   "source": "default",
+   "default": true,
+   "why": "Gap: Ilse and Saoirse both said they don't know what happens for non-EUR invoices. Default moves no money and asks a person."
+  },
+  {
+   "id": "M30",
+   "text": "If a change order arrives (event not defined in services), set the related invoice status to with_person and do not process automatically.",
+   "source": "default",
+   "default": true,
+   "why": "Gap: brief mentions change order arrives during shift but no rules given. Default moves no money and asks a person."
+  },
+  {
+   "id": "M31",
+   "text": "When scheduling an invoice via payables_schedule, the amount is the payable amount (accepted total \u2212 discount if applicable). The service sets status to scheduled and computes due_date.",
+   "source": "q1",
+   "default": false,
+   "why": "Saoirse: fine invoice goes on schedule with accepted amount, payment run pays when due, one payment per invoice without discount."
+  },
+  {
+   "id": "M32",
+   "text": "Rejected goods (quantity_rejected on delivery notes) are subtracted from quantity_received before summing accepted quantity. They are not counted as accepted.",
+   "source": "q25",
+   "default": false,
+   "why": "Tom: rejected goods not counted as accepted, subtract rejected from received before adding up."
+  }
+ ],
+ "work": [
+  {
+   "kind": "invoice.received",
+   "what": "A new supplier invoice arrives with supplier remark.",
+   "payload": {
+    "invoice_id": "our internal invoice id",
+    "supplier_id": "supplier id",
+    "invoice_number": "supplier's invoice number",
+    "po_number": "purchase order number or null",
+    "invoice_date": "YYYY-MM-DD",
+    "received_at": "ISO timestamp",
+    "currency": "EUR",
+    "lines": "[{sku, description, quantity, unit_price_cents}]",
+    "total_cents": "invoice total in EUR cents",
+    "iban": "supplier IBAN on invoice",
+    "remark": "supplier's remark"
+   },
+   "steps": [
+    "payables_get_invoice to read current status",
+    "if status != new: stop (M26)",
+    "payables_get_supplier to get contract, IBAN, discount terms",
+    "if invoice IBAN != supplier IBAN: payables_set_status with_person (M3), stop",
+    "payables_list_supplier_invoices to check duplicate (M2)",
+    "if duplicate and earlier not withdrawn: payables_set_status duplicate (M2), stop",
+    "if supplier.contract == true: compute accepted = total_cents, go to schedule (M4)",
+    "if no po_number or stock_get_order fails: mail_send ask for order number (M5), payables_set_status waiting_supplier, stop",
+    "stock_get_order for po_number",
+    "stock_list_deliveries for po_number",
+    "if no deliveries: payables_set_status waiting_delivery (M10), stop",
+    "for each invoice line: match to order line by SKU",
+    "apply price rule (M6), quantity rule (M7 or M8)",
+    "if line not on order: payables_set_status with_person (M9), stop",
+    "sum accepted cents, if zero: payables_set_status duplicate (M11), stop",
+    "if disputes: payables_dispute (M12)",
+    "check discount eligibility (M13), compute payable amount",
+    "if payable > 500000 cents: chat_request_approval (M15), payables_set_status waiting_approval, stop",
+    "else: payables_schedule with payable amount (M31)"
+   ]
+  },
+  {
+   "kind": "supplier.message",
+   "what": "A supplier mail arrives, identified by message_id.",
+   "payload": {
+    "message_id": "mail message id"
+   },
+   "steps": [
+    "mail_get_message to read message",
+    "if message status != new: stop (M19)",
+    "payables_get_supplier for supplier_id from message",
+    "if message.from != supplier.email: mail_set_status with_person (M20), stop",
+    "payables_get_invoice for invoice referenced in message (by supplier invoice number)",
+    "if invoice status == paid: mail_set_status with_person (M25), stop",
+    "if message asks to change bank details: mail_set_status with_person (M21), stop",
+    "if message withdraws invoice: payables_set_status withdrawn (M22), mail_set_status closed, stop",
+    "if message asks payment date: mail_send answer from invoice record (M23), mail_set_status closed, stop",
+    "else: mail_set_status with_person (M24)"
+   ]
+  },
+  {
+   "kind": "schedule.payment_run",
+   "what": "Daily payment run trigger on working days at 17:00 UTC.",
+   "payload": {
+    "run_date": "YYYY-MM-DD"
+   },
+   "steps": [
+    "payables_list_scheduled to get all scheduled invoices",
+    "for each scheduled invoice: if due_date <= run_date, or (run_date is Friday and due_date is Saturday or Sunday): payables_pay with scheduled_cents (M17, M18)"
+   ]
+  },
+  {
+   "kind": "approval.decided",
+   "what": "Approval decision returns for a payment approval request.",
+   "payload": {
+    "approval_id": "approval id",
+    "decision": "approved or rejected",
+    "by": "approver id",
+    "amount": "amount in EUR cents",
+    "subject": "invoice_id",
+    "event_id": "event id"
+   },
+   "steps": [
+    "payables_get_invoice for subject (invoice_id)",
+    "if invoice status != waiting_approval and status != new: stop (M26)",
+    "if decision == approved: payables_schedule with amount (M16)",
+    "if decision == rejected: payables_set_status with_person (M16)"
+   ]
+  }
+ ],
+ "tool_class": {
+  "payables_pay": "act",
+  "payables_schedule": "act",
+  "payables_dispute": "act",
+  "payables_set_status": "case",
+  "mail_send": "act",
+  "mail_set_status": "case",
+  "chat_request_approval": "act"
+ },
+ "numbers": {
+  "price_tolerance_percent": 2,
+  "bulk_shortage_tolerance_percent": 1,
+  "approval_threshold_cents": 500000,
+  "payment_run_time_utc": "17:00",
+  "discount_rounding": "half_cent_up",
+  "invoice_date_day_zero": true,
+  "discount_window_includes_last_day": true,
+  "discount_window_excludes_day_after": true
+ },
+ "withdrawn": []
+}

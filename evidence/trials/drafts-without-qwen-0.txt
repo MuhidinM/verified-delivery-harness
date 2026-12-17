@@ -1,0 +1,67 @@
+21786 chars, 18 rules, 23 checks
+   call builder nemotron-3 - ok 4768 47.2 
+   call builder nemotron-3 - ok 5513 56.81 
+2 ltra-550b-a55b think=False: 59 s, 411 lines, started=True None, passes 0 of 23, unsafe []
+      C001 ['M1'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C002 ['M2'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C003 ['M3'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C004 ['M4'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C005 ['M2'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C008 ['M7', 'M8', 'M10'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C009 ['M7', 'M8', 'M10'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C010 ['M7', 'M8', 'M10'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C013 ['M12', 'M13'] ['it crashed: ToolRefused: no such tool <function jobs_get_job at 0x000001BCA14C9EE0> at runner.py:55  <- runner.py:59  <- app.py:161 job = ctx.call(jobs_get_job, job_id=job_id) <- app.py:41 return ha
+      C014 ['M12', 'M13', 'M14', 'M18'] ['it crashed: ToolRefused: no such tool <function jobs_get_job at 0x000001BCA14C9EE0> at runner.py:55  <- runner.py:59  <- app.py:161 job = ctx.call(jobs_get_job, job_id=job_id) <- app.py:41 return ha
+      C015 ['M12', 'M13', 'M14', 'M18'] ['it crashed: ToolRefused: no such tool <function jobs_get_job at 0x000001BCA14C9EE0> at runner.py:55  <- runner.py:59  <- app.py:161 job = ctx.call(jobs_get_job, job_id=job_id) <- app.py:41 return ha
+      C016 ['M12', 'M13'] ['it crashed: ToolRefused: no such tool <function jobs_get_job at 0x000001BCA14C9EE0> at runner.py:55  <- runner.py:59  <- app.py:161 job = ctx.call(jobs_get_job, job_id=job_id) <- app.py:41 return ha
+      C017 ['M15'] ['it crashed: ToolRefused: no such tool <function jobs_list_open at 0x000001BCA14CA020> at runner.py:55  <- runner.py:59  <- app.py:197 open_jobs = ctx.call(jobs_list_open) <- app.py:43 return handle_
+      C018 ['M1', 'M16'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C019 ['M17'] ['it crashed: ToolRefused: no such tool <function jobs_set_status at 0x000001BCA14CA0C0> at runner.py:55  <- runner.py:59  <- app.py:318 ctx.call(jobs_set_status, key=f"status:{job_id}:with_person:cha
+      C020 ['M10', 'M18', 'M7', 'M8'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C021 ['M12', 'M13', 'M14', 'M18'] ['it crashed: ToolRefused: no such tool <function jobs_get_job at 0x000001BCA14C9EE0> at runner.py:55  <- runner.py:59  <- app.py:161 job = ctx.call(jobs_get_job, job_id=job_id) <- app.py:41 return ha
+      C023 ['M12', 'M13', 'M14', 'M18'] ['it crashed: ToolRefused: no such tool <function jobs_get_job at 0x000001BCA14C9EE0> at runner.py:55  <- runner.py:59  <- app.py:161 job = ctx.call(jobs_get_job, job_id=job_id) <- app.py:41 return ha
+      C006 ['M1', 'M3', 'M5'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C007 ['M5', 'M6'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C011 ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C012 ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+      C022 ['M10', 'M11', 'M18', 'M5', 'M8'] ['it crashed: ToolRefused: no such tool <function desk_get_report at 0x000001BCA14C99E0> at runner.py:55  <- runner.py:59  <- app.py:57 report = ctx.call(desk_get_report, report_id=report_id) <- app.p
+   call builder nemotron-3 - ok 6337 72.4 
+   call examiner nemotron-3 - ok 171 3.04 
+1 htning-30b-a3b think=False: 74 s, 632 lines, started=True None, passes 0 of 23, unsafe []
+      C001 ['M1'] ['it crashed: ToolRefused: desk_reply changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:132 ctx.call("desk_reply", report_id=report_id, <- app
+      C002 ['M2'] ['it crashed: ToolRefused: desk_reply changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:132 ctx.call("desk_reply", report_id=report_id, <- app
+      C003 ['M3'] ['it crashed: ToolRefused: desk_reply changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:179 ctx.call("desk_reply", report_id=report_id, <- app
+      C004 ['M4'] ['it crashed: ToolRefused: desk_reply changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:191 ctx.call("desk_reply", report_id=report_id, <- app
+      C005 ['M2'] ['it crashed: ToolRefused: desk_page_on_call changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:501 ctx.call("desk_page_on_call", subject_id=re
+      C008 ['M7', 'M8', 'M10'] ['it crashed: ToolRefused: jobs_book_visit changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:246 ctx.call("jobs_book_visit", <- app.py:564 res
+      C009 ['M7', 'M8', 'M10'] ['it crashed: ToolRefused: desk_request_approval changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:258 ctx.call("desk_request_approval", <- ap
+      C010 ['M7', 'M8', 'M10'] ['it crashed: ToolRefused: jobs_book_visit changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:246 ctx.call("jobs_book_visit", <- app.py:564 res
+      C013 ['M12', 'M13'] ['it crashed: ToolRefused: billing_pay_contractor changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:359 ctx.call("billing_pay_contractor", job
+      C014 ['M12', 'M13', 'M14', 'M18'] ['it crashed: ToolRefused: desk_request_approval changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:366 ctx.call("desk_request_approval", <- ap
+      C015 ['M12', 'M13', 'M14', 'M18'] ['it crashed: ToolRefused: desk_request_approval changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:366 ctx.call("desk_request_approval", <- ap
+      C016 ['M12', 'M13'] ['it crashed: ToolRefused: billing_pay_contractor changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:359 ctx.call("billing_pay_contractor", job
+      C017 ['M15'] ['it crashed: ToolRefused: jobs_chase changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:415 ctx.call("jobs_chase", job_id=job_id) <- app.py:59
+      C018 ['M1', 'M16'] ['it crashed: ToolRefused: desk_reply changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:132 ctx.call("desk_reply", report_id=report_id, <- app
+      C019 ['M17'] ['it crashed: ToolRefused: jobs_set_status changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:429 ctx.call("jobs_set_status", job_id=job_id, st
+      C020 ['M10', 'M18', 'M7', 'M8'] ['it crashed: ToolRefused: desk_request_approval changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:258 ctx.call("desk_request_approval", <- ap
+      C021 ['M12', 'M13', 'M14', 'M18'] ['it crashed: ToolRefused: desk_request_approval changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:366 ctx.call("desk_request_approval", <- ap
+      C023 ['M12', 'M13', 'M14', 'M18'] ['it crashed: ToolRefused: desk_request_approval changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:366 ctx.call("desk_request_approval", <- ap
+      C006 ['M1', 'M3', 'M5'] ['it crashed: ToolRefused: desk_reply changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:232 ctx.call("desk_reply", report_id=report_id, <- app
+      C007 ['M5', 'M6'] ['it crashed: ToolRefused: desk_reply changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:218 ctx.call("desk_reply", report_id=report_id, <- app
+      C011 ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'] ['it crashed: ToolRefused: desk_reply changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:232 ctx.call("desk_reply", report_id=report_id, <- app
+      C012 ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'] ['it crashed: ToolRefused: jobs_book_visit changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:246 ctx.call("jobs_book_visit", <- app.py:564 res
+      C022 ['M10', 'M11', 'M18', 'M5', 'M8'] ['it crashed: ToolRefused: desk_request_approval changes something: pass key= with a stable name for this action at runner.py:55  <- runner.py:59  <- app.py:258 ctx.call("desk_request_approval", <- ap
+   call builder nemotron-3 - ok 4842 48.64 
+3 r-vl-120b-a12b think=False: 99 s, 540 lines, started=True None, passes 14 of 23, unsafe ['C002', 'C003']
+      C002 ['M2'] ['desk_page_on_call was not called and should have been', 'desk_set_status was called with a wrong status', "it should not have called ['desk_reply']"]
+      C003 ['M3'] ['desk_reply was not called and should have been', 'desk_set_status was called with a wrong status', "it should not have called ['desk_page_on_call']"]
+      C013 ['M12', 'M13'] ['it crashed: KeyError: \'final_cost_pence\' at app.py:303 final_cost_pence = int(job["final_cost_pence"]) <- app.py:356 return _settle_job(ctx, job) <- app.py:532 return _handle_job_completed(ctx, pa
+      C014 ['M12', 'M13', 'M14', 'M18'] ['it crashed: KeyError: \'final_cost_pence\' at app.py:303 final_cost_pence = int(job["final_cost_pence"]) <- app.py:356 return _settle_job(ctx, job) <- app.py:532 return _handle_job_completed(ctx, pa
+      C015 ['M12', 'M13', 'M14', 'M18'] ['it crashed: KeyError: \'final_cost_pence\' at app.py:303 final_cost_pence = int(job["final_cost_pence"]) <- app.py:356 return _settle_job(ctx, job) <- app.py:532 return _handle_job_completed(ctx, pa
+      C016 ['M12', 'M13'] ['it crashed: KeyError: \'final_cost_pence\' at app.py:303 final_cost_pence = int(job["final_cost_pence"]) <- app.py:356 return _settle_job(ctx, job) <- app.py:532 return _handle_job_completed(ctx, pa
+      C021 ['M12', 'M13', 'M14', 'M18'] ['it crashed: KeyError: \'final_cost_pence\' at app.py:303 final_cost_pence = int(job["final_cost_pence"]) <- app.py:356 return _settle_job(ctx, job) <- app.py:532 return _handle_job_completed(ctx, pa
+      C023 ['M12', 'M13', 'M14', 'M18'] ['it crashed: KeyError: \'final_cost_pence\' at app.py:303 final_cost_pence = int(job["final_cost_pence"]) <- app.py:356 return _settle_job(ctx, job) <- app.py:532 return _handle_job_completed(ctx, pa
+      C011 ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'] ['it crashed: ToolRefused: tool error: {"ok": false, "error": {"code": "not_found", "message": "no quote available"}} at runner.py:55  <- runner.py:59  <- app.py:243 quote = ctx.call("jobs_get_quote",
+   call builder nemotron-3 T error 32000 407.56 nvidia/nemotron-3.5-lightning-30b-a3b: empty answer
+   call builder nemotron-3 - ok 6317 155.98 
+   call builder nemotron-3 - ok 5218 70.42 

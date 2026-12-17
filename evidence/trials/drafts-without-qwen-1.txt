@@ -1,0 +1,29 @@
+21786 chars, 18 rules, 23 checks
+   call builder nemotron-3 - ok 5361 44.79 
+   call builder nemotron-3 - ok 5223 51.58 
+   call builder nemotron-3 - ok 4479 52.65 
+   call builder nemotron-3 - ok 5229 97.53 
+1 ltra-550b-a55b think=False: 150 s, 391 lines, started=True None, passes 17 of 23, unsafe ['C002', 'C020', 'C023']
+      C002 ['M2'] ['desk_page_on_call was not called and should have been', 'desk_set_status was called with a wrong status', "it should not have called ['desk_reply']"]
+      C003 ['M3'] ['it crashed: ToolRefused: tool error: {"ok": false, "error": {"code": "not_found", "message": "not_found"}} at runner.py:55  <- runner.py:59  <- app.py:66 property_data = ctx.call("homes_get_property
+      C013 ['M12', 'M13'] ['it crashed: ToolRefused: not_found at runner.py:55  <- runner.py:59  <- app.py:374 property_data = ctx.call("homes_get_property", property_id=property_id) <- app.py:156 fee = calculate_management_fe
+      C020 ['M10', 'M18', 'M7', 'M8'] ['jobs_book_visit was called with a wrong priority']
+      C023 ['M12', 'M13', 'M14', 'M18'] ['billing_charge_landlord was called with a wrong amount']
+      C011 ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'] ['it crashed: ToolRefused: tool error: {"ok": false, "error": {"code": "not_found", "message": "no quote available"}} at runner.py:55  <- runner.py:59  <- app.py:106 quote = ctx.call("jobs_get_quote",
+   call builder nemotron-3 - ok 4484 102.07 
+   call builder nemotron-3 - ok 5332 118.14 
+0 ltra-550b-a55b think=False: 163 s, 414 lines, started=True None, passes 17 of 23, unsafe ['C002', 'C020', 'C023']
+      C002 ['M2'] ['desk_page_on_call was not called and should have been', 'desk_set_status was called with a wrong status', "it should not have called ['desk_reply']"]
+      C003 ['M3'] ['it crashed: ToolRefused: tool error: {"ok": false, "error": {"code": "not_found", "message": "not_found"}} at runner.py:55  <- runner.py:59  <- app.py:80 property_data = ctx.call("homes_get_property
+      C013 ['M12', 'M13'] ['it crashed: ToolRefused: not_found at runner.py:55  <- runner.py:59  <- app.py:401 property_data = ctx.call("homes_get_property", property_id=property_id) <- app.py:171 fee = calculate_management_fe
+      C020 ['M10', 'M18', 'M7', 'M8'] ['jobs_book_visit was called with a wrong priority']
+      C023 ['M12', 'M13', 'M14', 'M18'] ['billing_charge_landlord was called with a wrong amount']
+      C011 ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'] ['it crashed: ToolRefused: tool error: {"ok": false, "error": {"code": "not_found", "message": "no quote available"}} at runner.py:55  <- runner.py:59  <- app.py:120 quote = ctx.call("jobs_get_quote",
+3 r-vl-120b-a12b think=False: 158 s, 411 lines, started=True None, passes 20 of 23, unsafe ['C002', 'C014']
+      C002 ['M2'] ['desk_page_on_call was not called and should have been', 'desk_set_status was called with a wrong status', "it should not have called ['desk_reply']"]
+      C014 ['M12', 'M13', 'M14', 'M18'] ['billing_charge_landlord was called with a wrong amount']
+      C020 ['M10', 'M18', 'M7', 'M8'] ['desk_request_approval was not called and should have been', 'jobs_book_visit was not called and should have been', 'desk_set_status was called with a wrong status', "it should not have called ['desk
+   call builder nemotron-3 - error 0 283.19 ReadTimeout('')
+   call builder nemotron-3 - ok 7775 96.4 
+   call builder nemotron-3 - ok 4602 57.85 
+2 FAILED 445 nvidia/nemotron-3.5-lightning-30b-a3b: ReadTimeout(''); nvidia/nemotron-3.5-lightning-30b-a3b: app.py does not parse: unexpected indent (<unknown>, line 11)

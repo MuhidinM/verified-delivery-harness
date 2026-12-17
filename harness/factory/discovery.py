@@ -1,6 +1,7 @@
 """From a client's request to a mold: ask people in rounds, try the practice services, write the rules down."""
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
@@ -421,7 +422,7 @@ class Discovery:
         docs = self.documents()
         user = (f"Request:\n{request}\n\nBrief:\n{brief}\n\nQuestions and answers:\n{self.talk()}\n\n"
                 f"Documents read:\n{docs}\n\nServices:\n{describe_tools(self.fw.tools, self.samples, 900)}")
-        m = await self.llm.json("analyst", MOLD_SYSTEM, user, self._check_mold)
+        m = await self.llm.json("analyst", MOLD_SYSTEM, user, self._check_mold, hedge_after=60, others_think=False)
         try:
             m = await self._reviewed(m, docs, user)
         except LLMError as e:  # a second look is worth having, not worth losing the order for
@@ -434,12 +435,7 @@ class Discovery:
         return "\n".join(f'- {x["person"]}, asked "{x["question"]}": {x["answer"]}' for x in self.qa if not dunno(x["answer"])) or "(nothing)"
 
     async def _reviewed(self, m, docs, user):
-        gaps = await self.llm.json(
-            "solver", "You check a specification against the interview it came from. List only real problems: something the client said "
-            "that is missing, a number or boundary that differs, a rule nobody said and that is not marked as a default.",
-            f"Interview:\n{self.talk()}\n\nDocuments:\n{docs}\n\nSpecification:\n{json.dumps(m, indent=1)}\n\n"
-            'Return {"problems": [text]}',
-            lambda v: v["problems"] if isinstance(v, dict) and isinstance(v.get("problems"), list) else _bad('{"problems": [...]}'), hedge_after=60)
+        gaps = await self._compared(m, docs, user)
         self.log({"type": "mold_review", "problems": gaps})
         if gaps:
             def check(v):
@@ -451,8 +447,47 @@ class Discovery:
                 "analyst", MOLD_SYSTEM, user + f"\n\nYour first version:\n{json.dumps(m)}\n\nA reviewer found:\n{json.dumps(gaps, indent=1)}\n"
                 "Correct what is right in this; the reviewer may be wrong. Do not return the mold again. Return only what is different: "
                 '{"rules": [each corrected rule in full under its own id, each added rule under a new id], "removed": [rule ids], '
-                '"work": [entries to replace or add, in full, only if they change], "numbers": {changed or new}}. "rules" may be empty.', check, hedge_after=90)
+                '"work": [entries to replace or add, in full, only if they change], "numbers": {changed or new}}. "rules" may be empty.', check, hedge_after=60, others_think=False)
         return m
+
+    async def _compared(self, m, docs, user) -> list[str]:
+        """Answer by answer, a few at a time and without long thinking: what does the client want, what do our rules do? One look at
+        everything at once took four to six minutes and passed a rule that scheduled what had to be paid at once."""
+        heard, known = [], set()
+        for i, x in enumerate(self.qa):
+            if not dunno(x["answer"]) and x["answer"] not in known:
+                known.add(x["answer"])
+                heard.append(f'q{i + 1} {x["person"]}: {x["question"]}\n   -> {x["answer"]}')
+        parts = ["\n".join(heard[i:i + 8]) for i in range(0, len(heard), 8)]
+        if docs != "(none)":
+            parts.append(f"Their documents (give each rule in them a q of its own, d1, d2, ...):\n{docs}")
+        spec = f"Services:\n{describe_tools(self.fw.tools)}\n\nSpecification:\n{json.dumps({k: m.get(k) for k in ('rules', 'work')}, indent=1)}"
+
+        text = {str(r["id"]): r["text"] for r in m["rules"]}
+
+        def check(v):
+            if not isinstance(v, dict) or not isinstance(v.get("answers"), list):
+                _bad('{"answers": [...]}')
+            # one that names no rule or asks for what the rule says already is noise, and each round of corrections takes minutes
+            return [a for a in v["answers"] if isinstance(a, dict) and a.get("same") is False and a.get("specification") and a.get("fix")
+                    and (str(a.get("rule")) not in text or _words(a["fix"]) - _words(text[str(a["rule"])]))]
+        got = await asyncio.gather(*[self.llm.json(
+            "solver", "You compare what a client's people said with the specification that was written from it. For each answer, first write what it asks "
+            "for: what is done, at which moment, under which condition, with which limit. Then write what the specification makes the app do in that same "
+            "situation: which service it calls, at which moment, with which limit. Then say whether the two are the same. They differ when the action is "
+            "another one (paying is not putting on a schedule; asking is not telling), when it happens at another moment (at once is not later), when a "
+            "limit lies elsewhere or its edge falls on the other side, when a case is left out or added. Other wording, more detail or field names are no "
+            "difference. An answer about something else, or one that holds no rule, is left out.",
+            f"{spec}\n\nAnswers of the client's people:\n{part}\n\nReturn {{\"answers\": [{{\"q\", \"client\": text, \"specification\": text, \"same\": bool, \"rule\": id of the "
+            'rule to correct, "fix": what it must say}]}; "rule" and "fix" only when they are not the same.', check, think=False, max_tokens=8000, hedge_after=40)
+            for part in parts], return_exceptions=True)
+        for e in got:
+            if isinstance(e, BaseException) and not isinstance(e, LLMError):
+                raise e
+            if isinstance(e, LLMError):
+                self.log({"type": "mold_review_part_failed", "error": str(e)[:300]})
+        return [f"{a.get('q')}: the client: {a.get('client')} | the specification: {a.get('specification')} | {a.get('rule')} should say: {a.get('fix')}"
+                for part in got if isinstance(part, list) for a in part] + unheard(m, user)
 
     def _merged(self, m, v, source, **more):
         """The mold with some of its parts replaced. The rest is copied by code, so a model cannot drift it."""
@@ -520,6 +555,19 @@ class Discovery:
 
 
 WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
+
+
+def unheard(m, heard) -> list[str]:
+    """Numbers in the client's rules that are nowhere in what we were told, as they are or worked out (cents, 1.02 for 2%, hours for days)."""
+    told = {float(n) for n in numbers_in(re.sub(r"\\u[0-9a-f]{4}", " ", heard))}  # JSON writes a pound sign as an escape that ends in digits
+    made = {round(f(n), 4) for n in told for f in (lambda n: n, lambda n: n * 100, lambda n: n / 100, lambda n: 1 + n / 100, lambda n: 1 - n / 100, lambda n: n * 24, lambda n: n / 24,
+                                                   lambda n: n * 60, lambda n: n / 60, lambda n: n * 7, lambda n: 100 - n, lambda n: n + 1, lambda n: n - 1)}
+    out = []
+    for r in m["rules"]:
+        odd = sorted(n for n in numbers_in(r["text"]) if float(n) > 2 and round(float(n), 4) not in made)
+        if odd and not r.get("default") and r.get("source") != "default":
+            out.append(f"{r['id']} holds {', '.join(odd)}, and nobody said that. Take it out, or mark the rule as a default")
+    return out
 
 
 def numbers_in(text) -> set[str]:

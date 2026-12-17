@@ -163,7 +163,8 @@ class LLM:
                 rec["usd"] = self.meter.add(model, rec["tokens_in"], rec["tokens_out"], u.get("cost"))
             text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
             if not text or reason == "length":
-                raise (LLMError if text else Empty)(f"{model}: {'cut at the token limit' if text else 'empty answer'}")
+                raise (Empty if think or not text else LLMError)(  # cut short after long thinking: the next try goes without
+                    f"{model}: {'cut at the token limit' if text else 'empty answer'}")
             rec["outcome"] = "ok"
             return text
         except asyncio.CancelledError:
@@ -213,11 +214,11 @@ class LLM:
             raise LLMError(f"{model}: the answer broke off")
         return "".join(text), reason, usage
 
-    async def text(self, role, system, user, *, max_tokens=24000, temperature=0.2, timeout=420, check=None, hedge_after=150, think=True, start=0, only=False):
+    async def text(self, role, system, user, *, max_tokens=24000, temperature=0.2, timeout=420, check=None, hedge_after=150, think=True, start=0, only=False, others_think=True):
         """The first usable answer along the role's route. check(text) returns the value to hand back, or raises ValueError: then
         that model is told what was wrong and tries once more. A model that is slow gets company from the next one, and one that
         spent everything on thinking is asked again without it. start: begin further down the route. only: that one model and nobody
-        else, and no waiting for a service that refuses."""
+        else, and no waiting for a service that refuses. others_think=False: only the first model may think at length."""
         async def ask(model, wait, think):
             await asyncio.sleep(wait)
             messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -245,7 +246,7 @@ class LLM:
             try:
                 route = await self.route(role)
                 start %= len(route)
-                return await self._along(role, route[start:start + 1] if only else route[start:] + route[:start], ask, think, hedge_after)
+                return await self._along(role, route[start:start + 1] if only else route[start:] + route[:start], ask, think, hedge_after, others_think)
             except Unreachable as e:  # no model at all could be reached: that passes, so the order waits
                 if only or not rest or time.time() + rest > patience:
                     raise
@@ -253,8 +254,8 @@ class LLM:
                              "error": f"nothing reachable, waiting {rest} s: {str(e)[:150]}"})
                 await asyncio.sleep(rest)
 
-    async def _along(self, role, route, ask, think, hedge_after):
-        queue = [(m, 0, think) for m in route] + [(m, 5, think) for m in route]  # second lap after a short rest, e.g. for a rate limit
+    async def _along(self, role, route, ask, think, hedge_after, others_think=True):
+        queue = [(m, wait, think and (others_think or m == route[0])) for wait in (0, 5) for m in route]  # second lap after a short rest, e.g. for a rate limit
         errors, running, away = [], set(), True
         if self.hurry:
             hedge_after = min(hedge_after or 25, 25)
