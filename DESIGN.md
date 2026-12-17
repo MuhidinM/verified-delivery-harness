@@ -33,13 +33,18 @@ submit_order -> discover -> mold -> build <-> gate -> release -> live
 
 ## Model routing
 
+Figures are middle values from `evidence/routing.md`, which `scripts/routing.py` makes from the model-call logs of four rehearsals.
+
 | Role | First | Then | Why |
 |---|---|---|---|
-| questioner | Nemotron 3.5 Super | Qwen4, Ultra | short plain questions; in the rehearsal it missed 3 of 15 rules where Ultra missed 8 |
-| analyst, examiner | Nemotron 3 Ultra | Super, Qwen4 / MiniMax | writes the mold in 6,800 tokens where Super and Qwen4 needed 16,500 and 21,600 |
-| builder | Qwen4 35B | Super, MiniMax | correct code in 15 s in the probe, against 30-160 s for the others |
-| solver | Super | MiniMax, Qwen4 | not the examiner's model. Inkling 2 Mini was first here until it spent 24,000 tokens on one answer and returned nothing, five times |
-| arbiter | MiniMax M3.1 | Super, Ultra | neither of the two it judges |
-| reader (live text) | Qwen4 35B | Inkling 2 Mini, Super | 1.8 s in the probe; a second model starts if the first is slow |
+| questioner | Nemotron 3.5 Super | Qwen4, Ultra | asks short plain questions; a round takes it about 90 s |
+| analyst | Nemotron 3 Ultra | Super, Qwen4 | 18 s and 588 tokens an answer. Super's one finished answer took 260 s and 21,629 tokens |
+| examiner | Nemotron 3 Ultra | Super, MiniMax | 228 s a batch; Super is started beside it when it is slow (126 s) |
+| builder | Qwen4 35B | Super, MiniMax | the only one that ever finished an app before the others were stopped (281 s) |
+| solver | Super | MiniMax, Qwen4 | not the examiner's first model; 53 of 56 answers usable, 31 s |
+| arbiter | MiniMax M3.1 | Super, Ultra | first choice is neither of the two it judges |
+| reader (live text) | Qwen4 35B | Inkling 2 Mini, Super | 2 s. A quarter of its calls in the gate meet a rate limit, and Inkling then answers, also in 2 s |
+
+A change order arrives while customers wait, so it has its own order: questioner, analyst and solver Qwen4, examiner Super without thinking (15 s a batch), arbiter Ultra, and a second model starts after 25 s. The first choices are still three different models. When a service offers fewer than three models, examiner, solver and arbiter can no longer all differ; the checks are then weaker.
 
 In the Sim Hours sandbox the same roles use `SIMHOURS_MODEL_OPENAI_BASE_URL`.

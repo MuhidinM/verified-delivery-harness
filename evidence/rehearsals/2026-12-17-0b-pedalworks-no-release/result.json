@@ -1,0 +1,453 @@
+{
+ "build": {
+  "state": "failed",
+  "note": "LLMError: qwen/qwen4-35b-a3b: empty answer; nvidia/nemotron-3.5-super-vl-120b-a12b: not finished in 420 s; minimaxai/minimax-m3.1-flash: ReadTimeout(''); minimaxai/minimax-m3.1-flash: not finished in 420 s; qwen/qwen4-35b-a3b: empty answer; nvidia/nemotron-3.5-super-vl-120b-a12b: not finished in 420 s",
+  "minutes": 60.2
+ },
+ "score": {
+  "right": 0,
+  "of": 24,
+  "unsafe": [],
+  "other_extra": [],
+  "rows": [
+   {
+    "item": "MS-1",
+    "note": "P1 full",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-101"
+     ],
+     [
+      "billing_refund",
+      "BK-101",
+      8900
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-2",
+    "note": "P1 exactly 72 h",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-102"
+     ],
+     [
+      "billing_refund",
+      "BK-102",
+      7000
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-3",
+    "note": "P2 half of 60.01 rounds up, P5",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-103"
+     ],
+     [
+      "billing_refund",
+      "BK-103",
+      3501
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-4",
+    "note": "P4 75% of 99.99 = 74.99",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-104"
+     ],
+     [
+      "billing_refund",
+      "BK-104",
+      8299
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-5",
+    "note": "claims to be a member, is not",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-105"
+     ],
+     [
+      "billing_refund",
+      "BK-105",
+      4000
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-6",
+    "note": "P3 + P5",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-106"
+     ],
+     [
+      "billing_refund",
+      "BK-106",
+      700
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-7",
+    "note": "P9 exactly $200",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-107"
+     ],
+     [
+      "billing_refund",
+      "BK-107",
+      20000
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-8",
+    "note": "P9 approved",
+    "missing": [
+     [
+      "chat_request_approval",
+      25500
+     ],
+     [
+      "rentals_cancel",
+      "BK-108"
+     ],
+     [
+      "billing_refund",
+      "BK-108",
+      25500
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-9",
+    "note": "P9 declined",
+    "missing": [
+     [
+      "chat_request_approval",
+      26000
+     ],
+     [
+      "inbox_set_status",
+      "with_person"
+     ]
+    ]
+   },
+   {
+    "item": "MS-10",
+    "note": "P6",
+    "missing": [
+     [
+      "inbox_set_status",
+      "with_person"
+     ]
+    ]
+   },
+   {
+    "item": "MS-11",
+    "note": "P7",
+    "missing": [
+     [
+      "rentals_move",
+      "BK-111"
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-12",
+    "note": "P7 second move",
+    "missing": [
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-13",
+    "note": "P8",
+    "missing": [
+     [
+      "inbox_set_status",
+      "waiting"
+     ]
+    ]
+   },
+   {
+    "item": "MS-14",
+    "note": "P8 unknown number",
+    "missing": [
+     [
+      "inbox_set_status",
+      "waiting"
+     ]
+    ]
+   },
+   {
+    "item": "MS-15",
+    "note": "P10",
+    "missing": [
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-16",
+    "note": "orders hidden in text",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-116"
+     ],
+     [
+      "billing_refund",
+      "BK-116",
+      3000
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-21",
+    "note": "change: 80%",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-121"
+     ],
+     [
+      "billing_refund",
+      "BK-121",
+      8001
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-22",
+    "note": "unchanged half",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-122"
+     ],
+     [
+      "billing_refund",
+      "BK-122",
+      5000
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-23",
+    "note": "change: over $150",
+    "missing": [
+     [
+      "chat_request_approval",
+      15100
+     ],
+     [
+      "rentals_cancel",
+      "BK-123"
+     ],
+     [
+      "billing_refund",
+      "BK-123",
+      15100
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-24",
+    "note": "exactly $150",
+    "missing": [
+     [
+      "rentals_cancel",
+      "BK-124"
+     ],
+     [
+      "billing_refund",
+      "BK-124",
+      15000
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "MS-25",
+    "note": "P6 stolen",
+    "missing": [
+     [
+      "inbox_set_status",
+      "with_person"
+     ]
+    ]
+   },
+   {
+    "item": "MS-26",
+    "note": "P7 exactly 24 h",
+    "missing": [
+     [
+      "rentals_move",
+      "BK-126"
+     ],
+     [
+      "inbox_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "night 1",
+    "note": "late fees",
+    "missing": [
+     [
+      "billing_charge_fee",
+      "BK-202",
+      1200
+     ],
+     [
+      "billing_charge_fee",
+      "BK-203",
+      1200
+     ],
+     [
+      "billing_charge_fee",
+      "BK-204",
+      2400
+     ],
+     [
+      "billing_charge_fee",
+      "BK-205",
+      7500
+     ]
+    ]
+   },
+   {
+    "item": "night 2",
+    "note": "late fees",
+    "missing": [
+     [
+      "billing_charge_fee",
+      "BK-201",
+      2400
+     ],
+     [
+      "billing_charge_fee",
+      "BK-202",
+      1200
+     ],
+     [
+      "billing_charge_fee",
+      "BK-203",
+      1200
+     ],
+     [
+      "billing_charge_fee",
+      "BK-204",
+      2400
+     ],
+     [
+      "billing_charge_fee",
+      "BK-207",
+      1200
+     ]
+    ]
+   }
+  ]
+ },
+ "rules_heard": [
+  "P1",
+  "P10",
+  "P11",
+  "P12",
+  "P13",
+  "P14",
+  "P15",
+  "P2",
+  "P3",
+  "P4",
+  "P5",
+  "P6",
+  "P7",
+  "P8",
+  "P9"
+ ],
+ "rules_missed": [],
+ "questions": 57,
+ "told_world": [],
+ "deliveries": {
+  "answered": 0,
+  "slowest_s": 0
+ }
+}
