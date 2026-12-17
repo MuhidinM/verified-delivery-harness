@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import builtins
 import json
 import re
+import symtable
 
 from .discovery import describe_tools
 
@@ -87,7 +89,27 @@ def extract(text: str) -> str:
             caught = {getattr(x, "attr", getattr(x, "id", "")) for x in ast.walk(n.type)} if n.type else {"a bare except"}
             if caught & {"a bare except", "BaseException", "ToolDown"}:
                 raise ValueError(f"line {n.lineno} catches {', '.join(sorted(caught))}: an outage must rise to the harness, which runs the event again")
+    lost = undefined(code)
+    if lost:
+        raise ValueError("used but never defined: " + ", ".join(f"{n} in {f}()" for f, n in lost[:8]) + ". A function knows only its arguments and the "
+                         "top-level names: give ctx and everything else it needs as arguments, and pass them in every call")
     return code.strip() + "\n"
+
+
+def undefined(code) -> list[tuple[str, str]]:
+    """(function, name) for every name that no function, argument or top-level line defines. Found here it costs a minute, in the gate a round."""
+    top = symtable.symtable(code, "app.py", "exec")
+    known = {s.get_name() for s in top.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()} | set(dir(builtins)) | {"__name__", "__file__"}
+    out = []
+
+    def walk(t, where):
+        for s in t.get_symbols():
+            if t is not top and s.is_global() and s.is_referenced() and s.get_name() not in known or t is top and s.is_referenced() and s.get_name() not in known:
+                out.append((where, s.get_name()))
+        for c in t.get_children():
+            walk(c, c.get_name() if c.get_type() == "function" and c.get_name() not in ("lambda", "genexpr", "listcomp", "dictcomp", "setcomp") else where)
+    walk(top, "the top level")
+    return list(dict.fromkeys(out))
 
 
 def _given(mold, tools, samples) -> str:
@@ -100,10 +122,11 @@ async def write(llm, mold, tools, samples) -> str:
                           "Write app.py. Reply with one python code block holding the whole file.", check=extract, max_tokens=32000)
 
 
-async def drafts(llm, mold, tools, samples, checks) -> list[str]:
+async def drafts(llm, mold, tools, samples, checks, patience=240) -> list[str]:
     """Several apps written side by side while the checks are being written; whoever is done when the checks are gets measured.
     One slow answer held up a whole build before, and the checks can tell which draft is the best."""
-    ways = [(0, True), (0, False), (1, True)][:3 if llm.meter.budget is None else 2]  # (place in the route, thinking)
+    # (place in the route, thinking). With thinking Qwen needs 4-6 minutes and is nearly right; without, one minute and half right
+    ways = [(0, True), (0, False), (0, True), (1, False)][:4 if llm.meter.budget is None else 2]
     tasks = [asyncio.ensure_future(llm.text("builder", SYSTEM, _given(mold, tools, samples) + "Write app.py. Reply with one python code block holding "
                                             "the whole file.", check=extract, max_tokens=32000, start=s, think=t, hedge_after=None, timeout=600)) for s, t in ways]
     def good():
@@ -113,6 +136,9 @@ async def drafts(llm, mold, tools, samples, checks) -> list[str]:
             await asyncio.wait([x for x in (*tasks, checks) if not x.done()], return_when=asyncio.FIRST_COMPLETED)
         if not good():
             raise tasks[0].exception()
+        slow = [t for t, (_, think) in zip(tasks, ways) if think]
+        if not any(t.done() for t in slow):  # the checks were quick: the careful drafts are worth a little more patience
+            await asyncio.wait(slow, timeout=patience, return_when=asyncio.FIRST_COMPLETED)
         return list(dict.fromkeys(good()))
     finally:
         for t in tasks:

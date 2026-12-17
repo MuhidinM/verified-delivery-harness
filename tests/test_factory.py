@@ -679,9 +679,9 @@ def test_drafts_are_written_side_by_side_and_a_slow_one_holds_nothing_up():
 
         async def checks(s):
             await asyncio.sleep(s)
-        return [await builder.drafts(x, {}, {}, {}, asyncio.ensure_future(checks(s))) for s in (0.2, 0)]
+        return [await builder.drafts(x, {}, {}, {}, asyncio.ensure_future(checks(s)), patience=0.1) for s in (0.2, 0)]
     both, first = asyncio.run(asyncio.wait_for(go(), 10))
-    assert len(both) == 2 and "False" in both[0] and len(first) == 1
+    assert len(both) == 2 and all("False" in c for c in both) and 1 <= len(first) <= 2
 
 
 def test_the_best_draft_is_taken(tmp_path):
@@ -713,3 +713,11 @@ def test_a_check_that_lacks_a_record_is_completed_and_the_app_is_not_blamed(tmp_
     L.json = lambda self, role, system, user, check, **kw: asyncio.sleep(0, said.append(user) or check({"replies": [{"not_found": True}]}))
     g = asyncio.run(gate.run_gate(tmp_path, [c], TOOLS, Reader(None), {}, MOLD["tool_class"], fill=lambda c, h: ex.fill(MOLD, c, h)))
     assert not g["ok"] and len(said) == 2 and c["world"]["get_booking"][0]["refuse"] == "not_found"
+
+
+def test_a_name_that_nobody_defines_is_found_before_the_gate():
+    """First blind rehearsal: one model's drafts called ctx in helper functions that did not get it, and crashed on every check."""
+    with pytest.raises(ValueError, match=r"ctx in look\(\)"):
+        builder.extract("```python\ndef look(i):\n    return ctx.call('get', id=i)\ndef handle(event, ctx):\n    return look(1)\n```")
+    ok = "X = 1\ndef look(ctx, i):\n    f = lambda q: q + i + X\n    return [f(y) for y in range(len(str(i)))]\n\ndef handle(event, ctx):\n    def inner():\n        return event\n    return look(ctx, inner())\n"
+    assert builder.extract(ok) == ok

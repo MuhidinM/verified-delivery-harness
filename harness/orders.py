@@ -11,6 +11,7 @@ conversations/<order_id>.jsonl.
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import os
 import re
@@ -94,6 +95,7 @@ EXPECT = {"approval limit $250": r"\$?250", "label fee $8": r"\$?8\b", "30 days"
           "#refund-approvals": r"refund-approvals"}
 
 
+@functools.cache  # the commit this process was started from, also when the folder moves on while it runs
 def git_sha() -> str:
     """Commit being served: env COMMIT_SHA / RENDER_GIT_COMMIT, else local git, else "uncommitted"."""
     for var in ("COMMIT_SHA", "RENDER_GIT_COMMIT"):
@@ -106,6 +108,9 @@ def git_sha() -> str:
     except Exception:
         pass
     return "uncommitted"
+
+
+git_sha()
 
 
 def ledger(product, order_id, stage, outcome, t0, **extra):

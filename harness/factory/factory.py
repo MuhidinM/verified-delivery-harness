@@ -339,7 +339,7 @@ class Factory:
             if best[2]["started"] and not best[2]["failed"] and cases and not gate["ok"]:  # all it failed on was struck since
                 home.write("app.py", best[1])
                 return best[1], cases, []
-            late = time.time() > deadline or rnd >= 24
+            late = time.time() > deadline or rnd >= 24 or stale >= 12
             if stale >= 6 or late:
                 gone = self._withdraw(mold, best[2])
                 if gone:
