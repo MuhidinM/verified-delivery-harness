@@ -17,7 +17,7 @@ ULTRA, SUPER = "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-super-v
 QWEN, INKLING, MINIMAX = "qwen/qwen4-35b-a3b", "thinkingmachines/inkling-2-mini", "minimaxai/minimax-m3.1-flash"
 ROUTES = {
     "questioner": [SUPER, QWEN, ULTRA],
-    "analyst": [ULTRA, SUPER, QWEN],
+    "analyst": [ULTRA, QWEN, SUPER],  # Super finished one answer of seven here, and that took 260 s
     "examiner": [ULTRA, SUPER, MINIMAX],
     "builder": [QWEN, SUPER, MINIMAX],
     "solver": [SUPER, QWEN, MINIMAX],  # MiniMax was second until the logs showed none of its 57 answers here came in time

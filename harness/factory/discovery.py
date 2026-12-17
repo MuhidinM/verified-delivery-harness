@@ -245,7 +245,7 @@ class Discovery:
             '"What is different for club members?" or "Is a deposit paid back too?". "word" is the everyday word an answer about it would '
             'contain, e.g. "member". "people" lists the three people most likely to know, best first: think of who owns the money, the goods and the customers. Use "skip" with a reason only when the field cannot '
             "change what is done, or an answer above already gives its full rule. When unsure, ask.\n"
-            'Return {"fields": {field: {"question", "word", "people": [id, id, id]} or {"skip": reason}}}. These may not be skipped: ' + json.dumps(must), check)
+            'Return {"fields": {field: {"question", "word", "people": [id, id, id]} or {"skip": reason}}}. These may not be skipped: ' + json.dumps(must), check, hedge_after=75)
         self.log({"type": "fields", "plan": v})
         order = {k: 0 if k in flags else 1 if k in must else 2 if k.startswith("topic:") else 3 for k in v}
         fields_end = len(self.qa) + 30  # however rich the data, the topics get their turn
@@ -301,7 +301,7 @@ class Discovery:
                 v = await self.llm.json("questioner", ASK_SYSTEM, f"{context}\n\nAsked so far:\n{self.talk() or '(nothing)'}\n\n{task}"
                                         'Return {"unknown": [text], "questions": [{"people": [id, id], "question": text, "word": text}]}: "people" are the two '
                                         'most likely to know, best first; "word" is an everyday word that an answer about it would contain. Return no questions only when '
-                                        "nothing that could change what the app does is still unknown.", check, think=not self.llm.hurry)
+                                        "nothing that could change what the app does is still unknown.", check, think=not self.llm.hurry, hedge_after=75)
             except LLMError as e:
                 if not self.qa:
                     raise
@@ -437,12 +437,29 @@ class Discovery:
             lambda v: v["problems"] if isinstance(v, dict) and isinstance(v.get("problems"), list) else _bad('{"problems": [...]}'), hedge_after=60)
         self.log({"type": "mold_review", "problems": gaps})
         if gaps:
-            m = await self.llm.json("analyst", MOLD_SYSTEM, user + f"\n\nYour first version:\n{json.dumps(m)}\n\nA reviewer found:\n"
-                                    f"{json.dumps(gaps, indent=1)}\nCorrect what is right in this and return the full mold.", self._check_mold)
+            def check(v):
+                if not isinstance(v, dict) or not isinstance(v.get("rules"), list) or not all(isinstance(r, dict) and r.get("id") and r.get("text") for r in v["rules"]):
+                    _bad('{"rules": [each corrected or added rule, in full], ...}')
+                return self._merged(m, v, "default")
+            # only what is different: writing all of it again took as long as the first time
+            m = await self.llm.json(
+                "analyst", MOLD_SYSTEM, user + f"\n\nYour first version:\n{json.dumps(m)}\n\nA reviewer found:\n{json.dumps(gaps, indent=1)}\n"
+                "Correct what is right in this; the reviewer may be wrong. Do not return the mold again. Return only what is different: "
+                '{"rules": [each corrected rule in full under its own id, each added rule under a new id], "removed": [rule ids], '
+                '"work": [entries to replace or add, in full, only if they change], "numbers": {changed or new}}. "rules" may be empty.', check, hedge_after=90)
         return m
 
+    def _merged(self, m, v, source, **more):
+        """The mold with some of its parts replaced. The rest is copied by code, so a model cannot drift it."""
+        gone = {str(x) for x in (v.get("removed") if isinstance(v.get("removed"), list) else [])}
+        rules = {str(r["id"]): dict(r) for r in m["rules"] if str(r["id"]) not in gone}
+        rules |= {str(r["id"]): {"source": source, "default": False, "why": "", **r} for r in v["rules"]}
+        work = {w["kind"]: w for w in m["work"]} | {w["kind"]: w for w in v.get("work") or [] if isinstance(w, dict) and w.get("kind")}
+        numbers = {**(m.get("numbers") or {}), **(v["numbers"] if isinstance(v.get("numbers"), dict) else {})}
+        return self._check_mold(m | {"rules": list(rules.values()), "work": list(work.values()), "numbers": numbers} | more)
+
     async def changed_mold(self, previous, change):
-        """The next mold. Untouched rules are copied by code, so a model cannot drift them."""
+        """The next mold."""
         asked_again = []
 
         def check(v):
@@ -471,14 +488,8 @@ class Discovery:
             "client says otherwise: work that arrives after the change; started work finishes under the old rules). Give new rules new ids. "
             'Return {"rules": [{"id", "text", "source": "change" | "q<n>" | "default", "default": bool, "why"}], "removed": [rule ids], '
             '"work": [entries to replace or add, in full, only if their steps change], "numbers": {changed or new}, "changed_why": text}', check)
-        rules = {str(r["id"]): dict(r) for r in previous["rules"] if str(r["id"]) not in set(map(str, v.get("removed") or []))}
-        rules |= {str(r["id"]): {"source": "change", "default": False, "why": "", **r} for r in v["rules"]}
-        work = {w["kind"]: w for w in previous["work"]} | {w["kind"]: w for w in v.get("work") or [] if isinstance(w, dict) and w.get("kind")}
-        return self._check_mold(previous | {
-            "rules": list(rules.values()), "work": list(work.values()),
-            "numbers": {**(previous.get("numbers") or {}), **(v.get("numbers") or {})},
-            "changed_rules": [str(r["id"]) for r in v["rules"]] + [str(x) for x in v.get("removed") or []],
-            "changed_why": str(v.get("changed_why") or change)})
+        return self._merged(previous, v, "change", changed_rules=[str(r["id"]) for r in v["rules"]] + [str(x) for x in v["removed"]],
+                            changed_why=str(v.get("changed_why") or change))
 
 
 WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}

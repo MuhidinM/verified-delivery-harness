@@ -650,3 +650,16 @@ def test_the_sandbox_folder_is_used_when_it_can_be_written(tmp_path):
                            env=os.environ | {"SIMHOURS_WORKDIR": str(given), "DATA_ROOT": str(tmp_path / "own"), "STORE_PATH": str(tmp_path / "own" / "state" / "h.db")},
                            capture_output=True, text=True, cwd=Path(__file__).parent.parent)
         assert [str(want) in x for x in r.stdout.strip().splitlines()[-2:]] == [True, True], r.stdout + r.stderr
+
+
+def test_a_reviewed_mold_is_corrected_in_parts():
+    from harness.factory.discovery import Discovery
+    first = {"rules": [{"id": "M1", "text": "free above $50", "source": "q1"}, {"id": "M2", "text": "invented", "source": "default"}, {"id": "M3", "text": "kept"}],
+             "work": [{"kind": "order"}], "numbers": {"free": 50}}
+    answers = {"analyst": [first, {"rules": [{"id": "M1", "text": "free from $50 up", "source": "q1"}], "removed": ["M2"]}], "solver": [{"problems": ["M1: exactly $50 is free too"]}]}
+
+    class L:
+        async def json(self, role, system, user, check, **kw):
+            return check(answers[role].pop(0))
+    m = asyncio.run(Discovery(L(), type("FW", (), {"tools": TOOLS}), lambda r: None).mold("r", "b"))
+    assert [(r["id"], r["text"]) for r in m["rules"]] == [("M1", "free from $50 up"), ("M3", "kept")] and m["numbers"] == {"free": 50} and "changed_rules" not in m
