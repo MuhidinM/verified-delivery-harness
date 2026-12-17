@@ -28,7 +28,7 @@ from fastapi.responses import JSONResponse, Response
 from products.halden_trail.app import DeskApp
 from products.halden_trail.policy import POLICIES
 
-from .orders import DATA, PRODUCT_ID, OrderWorker, product_for, real_world, seen_at
+from .orders import DATA, PRODUCT_ID, WORKDIR, OrderWorker, product_for, real_world, seen_at
 from .factory.llm import ROUTES
 from .router import Router
 from .store import Store
@@ -55,7 +55,8 @@ SKEW = int(os.environ.get("SIG_SKEW_SECONDS", "300"))
 RETRY_FIRST_S = float(os.environ.get("RETRY_FIRST_SECONDS", "5"))  # background retries: 5, 10, 20, 40, 60, 60 s
 DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "50"))  # brief: default scenario deadline 60 s
 
-store = Store(os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db")))
+# in the sandbox everything that is written goes to its working folder, whatever the image says
+store = Store(str(DATA / "state" / "harness.db") if WORKDIR else os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db")))
 router = Router(store)
 _DEFAULT_REPO = (f"https://github.com/{os.environ['RENDER_GIT_REPO_SLUG']}" if os.environ.get("RENDER_GIT_REPO_SLUG")
                  else "https://github.com/")
@@ -248,7 +249,8 @@ async def t_submit_order(args):
         if pid != PRODUCT_ID:
             worker.factory.forget(pid)
         for f in (DATA / "conversations").glob("*.jsonl"):  # same order ids again: keep each run's log apart
-            f.replace(f.with_suffix(f".before-{rid[:8]}.log"))
+            if ".before-" not in f.name:
+                f.replace(f.with_name(f"{f.stem}.before-{rid[:8]}.jsonl"))
     new = store.add_order(oid, rid, kind, pid, body)
     if not new:  # same order_id again: the identical first answer; the order is not started twice
         store.event("order.duplicate", order_id=oid)

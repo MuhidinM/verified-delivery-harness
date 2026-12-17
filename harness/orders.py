@@ -27,7 +27,23 @@ from .factory.factory import Factory, slug
 from .world import World, WorldError
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("SIMHOURS_WORKDIR") or os.environ.get("DATA_ROOT") or str(ROOT))  # records: ledger/, conversations/, deliveries/, RELEASES.md
+
+
+def _writable(d: Path) -> bool:
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        (d / ".write-test").write_text("", encoding="utf-8")
+        (d / ".write-test").unlink()
+        return True
+    except OSError:
+        return False
+
+
+WORKDIR = Path(os.environ["SIMHOURS_WORKDIR"]) if os.environ.get("SIMHOURS_WORKDIR") else None
+if WORKDIR and not _writable(WORKDIR):  # it belongs to another user than the image's: better our own folder than no records at all
+    print(f"SIMHOURS_WORKDIR {WORKDIR} is not writable, using our own folder", flush=True)
+    WORKDIR = None
+DATA = WORKDIR or Path(os.environ.get("DATA_ROOT") or str(ROOT))  # records: ledger/, conversations/, deliveries/, RELEASES.md
 PRODUCT_ID = "halden-trail-refund-desk"
 
 

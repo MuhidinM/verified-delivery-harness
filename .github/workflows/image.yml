@@ -1,0 +1,27 @@
+# Builds the image for linux/amd64 and tries it the way Render and the Sim Hours sandbox run it.
+# What happened is written to the branch image-check-result.
+name: image
+on:
+  workflow_dispatch:
+  push:
+    branches: [image-check]
+permissions:
+  contents: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and try
+        run: |
+          bash scripts/try_image.sh > result.txt 2>&1 && echo "IMAGE OK" >> result.txt || echo "IMAGE FAILED" >> result.txt
+          cat result.txt
+      - name: Keep the result
+        run: |
+          git checkout -q --orphan image-check-result
+          git rm -rfq --cached .
+          git add -f result.txt
+          git -c user.name=image-check -c user.email=image-check@users.noreply.github.com commit -q -m "Image check of $GITHUB_SHA"
+          git push -fq origin image-check-result
+          grep -q "IMAGE OK" result.txt

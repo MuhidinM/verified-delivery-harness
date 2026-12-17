@@ -1,6 +1,8 @@
 """The factory's own machinery, without any model: the app process, the guardrails, the gate, and what the builder may learn."""
 import asyncio
 import json
+import os
+from pathlib import Path
 
 import pytest
 
@@ -637,3 +639,14 @@ def test_a_release_that_crashes_on_live_traffic_is_pulled(tmp_path):
         f.watch("1.1.0", rid, AppError("HTTP 503", down=True))
         f.watch("1.1.0", rid, AppError("KeyError"))
     assert r.live == "1.0.0" and st.get("pulled:1.1.0") == "1.0.0" and lines[0][2] == "roll-back"
+
+
+def test_the_sandbox_folder_is_used_when_it_can_be_written(tmp_path):
+    import subprocess
+    import sys
+    (tmp_path / "file").write_text("", encoding="utf-8")
+    for given, want in ((tmp_path / "work", tmp_path / "work"), (tmp_path / "file" / "work", tmp_path / "own")):
+        r = subprocess.run([sys.executable, "-c", "from harness import frontdoor as f; print(f.DATA); print(f.store.db.execute('pragma database_list').fetchone()[2])"],
+                           env=os.environ | {"SIMHOURS_WORKDIR": str(given), "DATA_ROOT": str(tmp_path / "own"), "STORE_PATH": str(tmp_path / "own" / "state" / "h.db")},
+                           capture_output=True, text=True, cwd=Path(__file__).parent.parent)
+        assert [str(want) in x for x in r.stdout.strip().splitlines()[-2:]] == [True, True], r.stdout + r.stderr

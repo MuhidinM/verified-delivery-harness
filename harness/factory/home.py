@@ -28,6 +28,12 @@ class Home:
         env = {k: v for k, v in os.environ.items() if k in ("PATH", "SYSTEMROOT", "TEMP", "TMP", "HOME")}
         env |= {"GIT_AUTHOR_NAME": NAME, "GIT_AUTHOR_EMAIL": MAIL, "GIT_COMMITTER_NAME": NAME, "GIT_COMMITTER_EMAIL": MAIL,
                 "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_GLOBAL": os.devnull}
+        if os.environ.get("SIMHOURS_GIT_REMOTE"):  # the sandbox may hand over its git login in any of git's own ways
+            env = {k: v for k, v in os.environ.items() if k.startswith(("GIT_", "SSH_")) or k.lower().endswith("_proxy")} | env
+            if "GIT_CONFIG_GLOBAL" in os.environ:
+                env["GIT_CONFIG_GLOBAL"] = os.environ["GIT_CONFIG_GLOBAL"]
+            else:
+                env.pop("GIT_CONFIG_GLOBAL")
         # git gives up by itself on a host that stalls: under 1000 bytes/s for 10 s
         slow = ["-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=10"] if a[0] in ("push", "ls-remote") else []
         r = subprocess.run(["git", *slow, *a], cwd=self.dir, capture_output=True, text=True, env=env, timeout=25 if slow else 60)
