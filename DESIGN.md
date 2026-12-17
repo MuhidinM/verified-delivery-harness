@@ -35,17 +35,17 @@ submit_order -> discover -> mold -> build <-> gate -> release -> live
 
 ## Model routing
 
-Figures are middle values from `evidence/routing.md`, which `scripts/routing.py` makes from the model-call logs of four rehearsals.
+Figures are middle values from `evidence/routing.md`, which `scripts/routing.py` makes from the model-call logs of the rehearsals. What was changed, why, and what it did: `evidence/routing-changes.md`.
 
 | Role | First | Then | Why |
 |---|---|---|---|
 | questioner | Nemotron 3.5 Super | Qwen4, Ultra | asks short plain questions; a round takes it about 90 s |
-| analyst | Nemotron 3 Ultra | Qwen4, Super | 18 s and 588 tokens an answer. Super's one finished answer took 260 s and 21,629 tokens |
-| examiner | Super | Ultra, MiniMax | 126 s a batch against 228 s for Ultra, which was first before |
-| solver | Qwen4 35B | Super, MiniMax | not the examiner's model; 10 s against 31 s for Super, which was first before |
-| arbiter | Ultra | MiniMax, Super | neither of the two it judges; 47 s against 94 s for MiniMax, which was first before |
+| analyst | Nemotron 3 Ultra | Qwen4, Super | 18 s and 620 tokens an answer; Super needs 42 s with long thinking and 33 s without, so as a backup it goes without |
+| examiner | Super | Ultra, MiniMax | 147 s a batch against 233 s for Ultra, which was first before |
+| solver | Qwen4 35B | Super, MiniMax | not the examiner's model; 9 s against 30 s for Super, which was first before |
+| arbiter | Ultra | MiniMax, Super | neither of the two it judges; 18 s against 94 s for MiniMax, which was first before |
 | builder | Qwen4 35B with and without thinking, Super, Ultra | the whole route in turn | four drafts at once, each by one model alone; the checks pick the best. One slow answer used to hold up the whole build, and on a busy evening Qwen4 refused for hours |
-| reader (live text) | Qwen4 35B | Inkling 2 Mini, Super | 2 s. A quarter of its calls in the gate meet a rate limit, and Inkling then answers, also in 2 s |
+| reader (live text) | Qwen4 35B | Inkling 2 Mini, Super | 2 s. On a busy evening it refuses more than half of its calls, and Inkling then answers, also in 2 s |
 
 A change order arrives while customers wait: the questioner becomes Qwen4, the analyst writes without long thinking (41 and 61 s for two orders with the review included, `evidence/trials/reading-a-change-order.txt`; with it three answers took 84, 172 and 209 s), nobody but the solver and the arbiter thinks at length, and a second model starts after 25 s. When a service offers fewer than three models, examiner, solver and arbiter can no longer all differ; the checks are then weaker.
 
