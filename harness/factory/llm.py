@@ -20,7 +20,7 @@ ROUTES = {
     "analyst": [ULTRA, SUPER, QWEN],
     "examiner": [ULTRA, SUPER, MINIMAX],
     "builder": [QWEN, SUPER, MINIMAX],
-    "solver": [SUPER, MINIMAX, QWEN],
+    "solver": [SUPER, QWEN, MINIMAX],  # MiniMax was second until the logs showed none of its 57 answers here came in time
     "fixer": [QWEN, SUPER, ULTRA, MINIMAX],
     "arbiter": [MINIMAX, SUPER, ULTRA],
     "reader": [QWEN, INKLING, SUPER],
@@ -28,7 +28,7 @@ ROUTES = {
 }
 
 # A change order arrives while customers are waiting: quick models first, and a second one soon after.
-HURRY = {"questioner": [QWEN, SUPER], "analyst": [QWEN, SUPER, ULTRA], "examiner": [SUPER, MINIMAX, ULTRA], "solver": [QWEN, MINIMAX, SUPER],
+HURRY = {"questioner": [QWEN, SUPER], "analyst": [QWEN, SUPER, ULTRA], "examiner": [SUPER, MINIMAX, ULTRA], "solver": [QWEN, SUPER, MINIMAX],
          "arbiter": [ULTRA, MINIMAX, SUPER]}
 
 

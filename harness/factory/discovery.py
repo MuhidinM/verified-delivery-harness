@@ -434,7 +434,7 @@ class Discovery:
             "that is missing, a number or boundary that differs, a rule nobody said and that is not marked as a default.",
             f"Interview:\n{self.talk()}\n\nDocuments:\n{docs}\n\nSpecification:\n{json.dumps(m, indent=1)}\n\n"
             'Return {"problems": [text]}',
-            lambda v: v["problems"] if isinstance(v, dict) and isinstance(v.get("problems"), list) else _bad('{"problems": [...]}'))
+            lambda v: v["problems"] if isinstance(v, dict) and isinstance(v.get("problems"), list) else _bad('{"problems": [...]}'), hedge_after=60)
         self.log({"type": "mold_review", "problems": gaps})
         if gaps:
             m = await self.llm.json("analyst", MOLD_SYSTEM, user + f"\n\nYour first version:\n{json.dumps(m)}\n\nA reviewer found:\n"
