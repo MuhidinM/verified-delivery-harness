@@ -663,3 +663,34 @@ def test_a_reviewed_mold_is_corrected_in_parts():
             return check(answers[role].pop(0))
     m = asyncio.run(Discovery(L(), type("FW", (), {"tools": TOOLS}), lambda r: None).mold("r", "b"))
     assert [(r["id"], r["text"]) for r in m["rules"]] == [("M1", "free from $50 up"), ("M3", "kept")] and m["numbers"] == {"free": 50} and "changed_rules" not in m
+
+
+def test_drafts_are_written_side_by_side_and_a_slow_one_holds_nothing_up():
+    from harness.factory import llm as m
+    app = "```python\ndef handle(event, ctx):\n    return {'status': 'handled', 'summary': '%s'}\n```"
+
+    async def go():
+        x = m.LLM()
+
+        async def once(role, model, messages, max_tokens, temperature, timeout, think=True):
+            await asyncio.sleep(0.01 if not think else 60 if model == m.QWEN else 0.02)
+            return app % f"{model} {think}"
+        x._once = once
+
+        async def checks(s):
+            await asyncio.sleep(s)
+        return [await builder.drafts(x, {}, {}, {}, asyncio.ensure_future(checks(s))) for s in (0.2, 0)]
+    both, first = asyncio.run(asyncio.wait_for(go(), 10))
+    assert len(both) == 2 and "False" in both[0] and len(first) == 1
+
+
+def test_the_best_draft_is_taken(tmp_path):
+    from harness.factory.factory import Factory
+    from harness.router import Router
+    st, lines = Store(tmp_path / "s.db"), []
+    f = Factory(st, Router(st), {}, tmp_path, lambda *a, **k: lines.append(k), None)
+    f._checks_dir("shop").mkdir(parents=True)
+    f.llm.calls, cases = 0, [case("C1", 100, [refund(100)])]
+    wrong = GOOD.replace('amount=b["paid"]', "amount=9")
+    best = asyncio.run(f._best_draft({"order_id": "o1"}, "shop", [wrong, GOOD, "x ="], cases, TOOLS, {}, {"tool_class": {"refund": "act", "ask_ok": "act", "note": "talk"}}))
+    assert best == GOOD and lines[-1]["taken"] == 1 and lines[-1]["drafts"][0]["unsafe"] == 1 and not lines[-1]["drafts"][2]["started"]

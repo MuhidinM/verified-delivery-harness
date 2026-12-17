@@ -18,11 +18,11 @@ QWEN, INKLING, MINIMAX = "qwen/qwen4-35b-a3b", "thinkingmachines/inkling-2-mini"
 ROUTES = {
     "questioner": [SUPER, QWEN, ULTRA],
     "analyst": [ULTRA, QWEN, SUPER],  # Super finished one answer of seven here, and that took 260 s
-    "examiner": [ULTRA, SUPER, MINIMAX],
+    "examiner": [SUPER, ULTRA, MINIMAX],  # Ultra was first: 228 s a batch against 126 s
     "builder": [QWEN, SUPER, MINIMAX],
-    "solver": [SUPER, QWEN, MINIMAX],  # MiniMax was second until the logs showed none of its 57 answers here came in time
+    "solver": [QWEN, SUPER, MINIMAX],  # not the examiner. 10 s against 31 s for Super. MiniMax was second until the logs showed none of its 57 answers here came in time
     "fixer": [QWEN, SUPER, ULTRA, MINIMAX],
-    "arbiter": [MINIMAX, SUPER, ULTRA],
+    "arbiter": [ULTRA, MINIMAX, SUPER],  # neither of the two it judges; MiniMax was first and needs 94-117 s
     "reader": [QWEN, INKLING, SUPER],
     "person": [SUPER, MINIMAX, QWEN],  # rehearsals only: plays the client's people
 }
@@ -87,7 +87,7 @@ class LLM:
         self.calls = 0
         self.tokens = 0
         self._client: httpx.AsyncClient | None = None
-        self._sem = asyncio.Semaphore(int(os.environ.get("MODEL_PARALLEL", "6")))
+        self._sem = asyncio.Semaphore(int(os.environ.get("MODEL_PARALLEL", "8")))
         self._offered: list[str] | None = None
         self._listing = asyncio.Lock()
         self.hurry = False
@@ -151,7 +151,7 @@ class LLM:
         self.calls += 1
         t0, rec = time.time(), {"role": role, "model": model, "think": think, "outcome": "error", "tokens_in": 0, "tokens_out": 0}
         try:
-            async with self._sem if role not in ("reader", "person") else _Free():
+            async with self._sem if role not in ("reader", "person", "builder", "fixer") else _Free():  # a crowd of checks must not keep the app waiting
                 t0 = time.time()
                 text, reason, u = await asyncio.wait_for(self._stream(model, messages, max_tokens, temperature, think), timeout)
             if not u:  # the service did not count: an estimate is better than "free"
@@ -213,10 +213,10 @@ class LLM:
             raise LLMError(f"{model}: the answer broke off")
         return "".join(text), reason, usage
 
-    async def text(self, role, system, user, *, max_tokens=24000, temperature=0.2, timeout=420, check=None, hedge_after=150, think=True):
+    async def text(self, role, system, user, *, max_tokens=24000, temperature=0.2, timeout=420, check=None, hedge_after=150, think=True, start=0):
         """The first usable answer along the role's route. check(text) returns the value to hand back, or raises ValueError: then
         that model is told what was wrong and tries once more. A model that is slow gets company from the next one, and one that
-        spent everything on thinking is asked again without it."""
+        spent everything on thinking is asked again without it. start: begin further down the route."""
         async def ask(model, wait, think):
             await asyncio.sleep(wait)
             messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -242,7 +242,9 @@ class LLM:
         patience = time.time() + (120 if self.hurry else 600)
         for rest in (15, 30, 60, 60, 60, 60, 60, 60, 60, 60, 0):
             try:
-                return await self._along(role, await self.route(role), ask, think, hedge_after)
+                route = await self.route(role)
+                start %= len(route)
+                return await self._along(role, route[start:] + route[:start], ask, think, hedge_after)
             except Unreachable as e:  # no model at all could be reached: that passes, so the order waits
                 if not rest or time.time() + rest > patience:
                     raise
@@ -254,7 +256,7 @@ class LLM:
         queue = [(m, 0, think) for m in route] + [(m, 5, think) for m in route]  # second lap after a short rest, e.g. for a rate limit
         errors, running, away = [], set(), True
         if self.hurry:
-            hedge_after = min(hedge_after, 25)
+            hedge_after = min(hedge_after or 25, 25)
         try:
             while queue or running:
                 if queue:

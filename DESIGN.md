@@ -38,13 +38,13 @@ Figures are middle values from `evidence/routing.md`, which `scripts/routing.py`
 | Role | First | Then | Why |
 |---|---|---|---|
 | questioner | Nemotron 3.5 Super | Qwen4, Ultra | asks short plain questions; a round takes it about 90 s |
-| analyst | Nemotron 3 Ultra | Super, Qwen4 | 18 s and 588 tokens an answer. Super's one finished answer took 260 s and 21,629 tokens |
-| examiner | Nemotron 3 Ultra | Super, MiniMax | 228 s a batch; Super is started beside it when it is slow (126 s) |
-| builder | Qwen4 35B | Super, MiniMax | the only one that ever finished an app before the others were stopped (281 s) |
-| solver | Super | MiniMax, Qwen4 | not the examiner's first model; 53 of 56 answers usable, 31 s |
-| arbiter | MiniMax M3.1 | Super, Ultra | first choice is neither of the two it judges |
+| analyst | Nemotron 3 Ultra | Qwen4, Super | 18 s and 588 tokens an answer. Super's one finished answer took 260 s and 21,629 tokens |
+| examiner | Super | Ultra, MiniMax | 126 s a batch against 228 s for Ultra, which was first before |
+| solver | Qwen4 35B | Super, MiniMax | not the examiner's model; 10 s against 31 s for Super, which was first before |
+| arbiter | Ultra | MiniMax, Super | neither of the two it judges; 47 s against 94 s for MiniMax, which was first before |
+| builder | Qwen4 35B, with and without thinking, and Super | | three drafts at once, the checks pick the best. One slow answer used to hold up the whole build |
 | reader (live text) | Qwen4 35B | Inkling 2 Mini, Super | 2 s. A quarter of its calls in the gate meet a rate limit, and Inkling then answers, also in 2 s |
 
-A change order arrives while customers wait, so it has its own order: questioner, analyst and solver Qwen4, examiner Super without thinking (15 s a batch), arbiter Ultra, and a second model starts after 25 s. The first choices are still three different models. When a service offers fewer than three models, examiner, solver and arbiter can no longer all differ; the checks are then weaker.
+A change order arrives while customers wait: the questioner and the analyst become Qwen4, nobody but the solver and the arbiter thinks at length, and a second model starts after 25 s. When a service offers fewer than three models, examiner, solver and arbiter can no longer all differ; the checks are then weaker.
 
 In the Sim Hours sandbox the same roles use `SIMHOURS_MODEL_OPENAI_BASE_URL`.

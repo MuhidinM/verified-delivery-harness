@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import asyncio
 import json
 import re
 
@@ -97,6 +98,25 @@ def _given(mold, tools, samples) -> str:
 async def write(llm, mold, tools, samples) -> str:
     return await llm.text("builder", SYSTEM, _given(mold, tools, samples) +
                           "Write app.py. Reply with one python code block holding the whole file.", check=extract, max_tokens=32000)
+
+
+async def drafts(llm, mold, tools, samples, checks) -> list[str]:
+    """Several apps written side by side while the checks are being written; whoever is done when the checks are gets measured.
+    One slow answer held up a whole build before, and the checks can tell which draft is the best."""
+    ways = [(0, True), (0, False), (1, True)][:3 if llm.meter.budget is None else 2]  # (place in the route, thinking)
+    tasks = [asyncio.ensure_future(llm.text("builder", SYSTEM, _given(mold, tools, samples) + "Write app.py. Reply with one python code block holding "
+                                            "the whole file.", check=extract, max_tokens=32000, start=s, think=t, hedge_after=None)) for s, t in ways]
+    def good():
+        return [t.result() for t in tasks if t.done() and t.exception() is None]
+    try:
+        while not all(t.done() for t in tasks) and not (checks.done() and good()):
+            await asyncio.wait([x for x in (*tasks, checks) if not x.done()], return_when=asyncio.FIRST_COMPLETED)
+        if not good():
+            raise tasks[0].exception()
+        return list(dict.fromkeys(good()))
+    finally:
+        for t in tasks:
+            t.cancel()
 
 
 EDITS = """Reply with edits only, not the whole file. One block per edit:

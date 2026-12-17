@@ -149,15 +149,16 @@ class Factory:
         async with self._stage(order, product, "build", "building"):
             checks = asyncio.create_task(self._checks(order, product, examiner, mold))
             try:
-                code = await builder.write(self.llm, mold, tools, d.samples)
+                drafts = await builder.drafts(self.llm, mold, tools, d.samples, checks)
             except BaseException:
                 checks.cancel()
                 raise
-            home.write("app.py", code)
-            await home.save(issue, "first build of 1.0.0", oid, order.get("run_id"))
             cases = await checks  # inside the stage, so that the calls that wrote them are counted
         if not cases:
             raise RuntimeError("no usable checks: nothing can be released without them")
+        code = await self._best_draft(order, product, drafts, cases, tools, d.samples, mold)
+        home.write("app.py", code)
+        await home.save(issue, "first build of 1.0.0", oid, order.get("run_id"))
         self._save_cases(product, "1.0.0", cases, oid, order.get("run_id"))
         code, cases, waived = await self._loop(order, product, home, issue, mold, tools, d.samples, examiner, code, cases, deadline, "1.0.0")
         self.llm.share = 0.4  # sharper checks are a luxury
@@ -188,6 +189,22 @@ class Factory:
                     home.write("app.py", code)
                     mold["known_gaps"] = [f"Later checks still failed and were not met: {e}"]
         return await self._release(order, product, home, issue, mold, code, cases, waived, "1.0.0", fw, "mark_build_complete")
+
+    async def _best_draft(self, order, product, drafts, cases, tools, samples, mold) -> str:
+        if len(drafts) == 1:
+            return drafts[0]
+        async with self._stage(order, product, "compare-drafts", "testing") as s:
+            scores = []
+            for i, code in enumerate(drafts):
+                d = self.data / "state" / "drafts" / product / str(i)
+                d.mkdir(parents=True, exist_ok=True)
+                (d / "app.py").write_text(code, encoding="utf-8", newline="\n")
+                gate = await run_gate(d, cases, tools, Reader(self.llm, self.cache), samples, mold["tool_class"])
+                scores.append(_score(gate))
+                self._log(self._checks_dir(product) / "gate.jsonl")({"version": "1.0.0", "round": 0, "draft": i, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error")})
+            best = scores.index(min(scores))
+            s.extra = {"drafts": [{"started": not x[0], "failed": x[1], "unsafe": x[2]} for x in scores], "taken": best}
+        return drafts[best]
 
     async def _checks(self, order, product, examiner, mold, only=None):
         t0 = time.time()
