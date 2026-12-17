@@ -586,7 +586,7 @@ def test_an_order_outlasts_a_long_outage_at_the_start(door, monkeypatch, kind, t
         s = Server(*[httpx.Response(503)] * 20)
         monkeypatch.setattr(orders, "run_gate", lambda _=None: (True, "ok"))
         monkeypatch.setattr(orders.OrderWorker, "_factory", lambda self, order: s.world())
-        await door.t_submit_order({"order_id": "O1", "kind": kind, "request_text": "", "world": {"mcp_url": "https://world.test/mcp"}})
+        await door.t_submit_order({"order_id": "O1", "kind": kind, "client_name": "Halden Trail", "request_text": "", "world": {"mcp_url": "https://world.test/mcp"}})
         for _ in range(500):
             await REAL_SLEEP(0.01)
             if not door.run_tasks:

@@ -1,6 +1,9 @@
 # Front door container. Render passes the port in $PORT; 7860 locally.
 FROM python:3.13-slim
 
+# git: every product gets its own repo
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+
 RUN useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user PATH=/home/user/.local/bin:$PATH PYTHONUNBUFFERED=1 \

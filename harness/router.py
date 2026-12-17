@@ -24,6 +24,9 @@ class Router:
 
     def reset(self):
         """New run: nothing is live until that run's first release."""
+        for a in self.apps.values():
+            if hasattr(a, "stop"):
+                asyncio.get_running_loop().create_task(a.stop())
         self.apps, self.inflight, self.live, self.history = {}, {}, None, []
 
     def deploy(self, app) -> dict:

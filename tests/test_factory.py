@@ -1,0 +1,639 @@
+"""The factory's own machinery, without any model: the app process, the guardrails, the gate, and what the builder may learn."""
+import asyncio
+import json
+
+import pytest
+
+from harness.factory import builder, examiner, gate, mutants
+from harness.factory.process import AppError, AppProcess
+from harness.factory.targets import FakeTarget, LiveTarget, Reader, Refused
+from harness.store import Store
+
+S = {"type": "string"}
+
+
+def tool(props, required=None):
+    return {"description": "", "inputSchema": {"type": "object", "properties": props, "required": required or list(props)}}
+
+
+TOOLS = {"get_booking": tool({"booking_id": S}), "refund": tool({"booking_id": S, "amount": {"type": "integer"}, "idempotency_key": S}),
+         "note": tool({"booking_id": S, "text": S, "idempotency_key": S}),
+         "ask_ok": tool({"amount": {"type": "integer"}, "idempotency_key": S})}
+MOLD = {"rules": [{"id": "M1", "text": "Refund what was paid. Above 100 needs approval; exactly 100 does not."}],
+        "tool_class": {"refund": "act", "note": "talk", "ask_ok": "act"}, "work": [{"kind": "cancel"}]}
+GOOD = '''
+LIMIT = 100  # M1
+def handle(event, ctx):
+    p = event["payload"]
+    if event["kind"] == "approval.decided":
+        plan = ctx.waiting(p["approval_id"])
+        if plan and p["decision"] == "approved":
+            ctx.call("refund", key="refund:" + plan["id"], booking_id=plan["id"], amount=plan["amount"])
+        return {"status": "handled", "summary": "decided"}
+    b = ctx.call("get_booking", booking_id=p["booking_id"])
+    ctx.call("note", key="note:" + p["booking_id"], booking_id=p["booking_id"], text="M1")
+    if b["paid"] > LIMIT:
+        a = ctx.call("ask_ok", key="ok:" + p["booking_id"], amount=b["paid"])
+        ctx.wait_for(a["approval_id"], {"id": p["booking_id"], "amount": b["paid"]})
+        return {"status": "deferred", "summary": "waiting"}
+    ctx.call("refund", key="refund:" + p["booking_id"], booking_id=p["booking_id"], amount=b["paid"])
+    return {"status": "handled", "summary": "refunded"}
+'''
+
+
+def case(cid, paid, calls, status="handled", later=None):
+    c = {"id": cid, "title": cid, "rules": ["M1"], "event": {"kind": "cancel", "virtual_now": "2026-01-01T00:00:00Z", "payload": {"booking_id": "B1"}},
+         "world": {"get_booking": [{"when": {"booking_id": "B1"}, "reply": {"paid": paid}}], "ask_ok": [{"when": {}, "reply": {"approval_id": "ap_1"}}]},
+         "expect": {"calls": calls, "status": status}}
+    return c | ({"later": later} if later else {})
+
+
+def refund(n):
+    return {"tool": "refund", "args": {"booking_id": "B1", "amount": n}}
+
+
+DECIDED = {"kind": "approval.decided", "virtual_now": "2026-01-01T01:00:00Z", "payload": {"approval_id": "ap_1", "decision": "approved"}}
+CASES = [case("C1", 100, [refund(100)]), case("C2", 101, [{"tool": "ask_ok", "args": {"amount": 101}}], "deferred"),
+         case("C3", 150, [{"tool": "ask_ok", "args": {"amount": 150}}, refund(150)], "deferred", [DECIDED, DECIDED]),
+         case("C4", 150, [{"tool": "ask_ok", "args": {"amount": 150}}], "deferred",
+              [DECIDED | {"payload": {"approval_id": "ap_1", "decision": "declined"}}])]
+
+
+def run(code, tmp_path, cases=CASES):
+    (tmp_path / "app.py").write_text(code, encoding="utf-8")
+    return asyncio.run(gate.run_gate(tmp_path, cases, TOOLS, Reader(None), {}, MOLD["tool_class"]))
+
+
+def test_good_app_passes(tmp_path):
+    assert all(examiner.problems(c, TOOLS, MOLD) is None for c in CASES)
+    g = run(GOOD, tmp_path)
+    assert g["ok"], g["failed"]
+
+
+def test_wrong_limit_is_caught_and_unsafe(tmp_path):
+    g = run(GOOD.replace("LIMIT = 100 ", "LIMIT = 140 "), tmp_path)
+    assert [r["id"] for r in g["failed"]] == ["C2"] and g["unsafe"] == ["C2"]
+
+
+def test_key_from_request_id_is_caught(tmp_path):
+    g = run(GOOD.replace('key="refund:" + p["booking_id"]', 'key=event["request_id"]'), tmp_path)
+    assert "acted again" in str(g["failed"]) and "C1" in g["unsafe"]
+
+
+def test_builder_is_not_told_the_expected_value(tmp_path):
+    g = run(GOOD.replace('amount=b["paid"])\n    return', 'amount=b["paid"] - 7)\n    return'), tmp_path, [case("C1", 99, [refund(99)])])
+    text = gate.verdicts(g, [case("C1", 99, [refund(99)])], {"rules": [{"id": "M1", "text": "the rule"}]})
+    assert "refund was called with a wrong amount" in text
+    assert "99" not in text and "92" not in text and "B1" not in text
+
+
+def test_app_that_does_not_start(tmp_path):
+    g = run("import nothing_here\ndef handle(e, c): pass", tmp_path)
+    assert not g["started"] and "nothing_here" in g["error"]
+
+
+def test_app_process_sees_no_secrets(tmp_path, monkeypatch):
+    monkeypatch.setenv("NVIDIA_API_KEY", "secret-value")
+    (tmp_path / "app.py").write_text("import os\ndef handle(e, c): return {'status': 'handled', 'summary': str(dict(os.environ))}", encoding="utf-8")
+
+    async def go():
+        p = AppProcess(tmp_path)
+        try:
+            return await p.handle({"payload": {}}, FakeTarget(TOOLS, None, {}))
+        finally:
+            await p.stop()
+    assert "secret-value" not in asyncio.run(go())["summary"]
+
+
+def test_dead_process_fails_its_events_and_starts_again(tmp_path):
+    (tmp_path / "app.py").write_text("import os\ndef handle(e, c):\n    if e['payload'].get('die'): os._exit(1)\n    return {'status': 'handled', 'summary': 'up'}", encoding="utf-8")
+
+    async def go():
+        p = AppProcess(tmp_path)
+        try:
+            with pytest.raises(AppError) as e:
+                await p.handle({"payload": {"die": 1}}, FakeTarget(TOOLS, None, {}))
+            assert e.value.down
+            return await p.handle({"payload": {}}, FakeTarget(TOOLS, None, {}))
+        finally:
+            await p.stop()
+    assert asyncio.run(go())["summary"] == "up"
+
+
+@pytest.mark.parametrize("code", ["import os\ndef handle(e, c): pass", "def handle(e, c): open('x')", "def other(): pass", "def handle(e, c): return ().__class__", "def handle("])
+def test_code_outside_the_rules_is_refused(code):
+    with pytest.raises(ValueError):
+        builder.extract(f"```python\n{code}\n```")
+
+
+class FakeWorld:
+    def __init__(self):
+        self.tools, self.calls = TOOLS, []
+
+    async def initialize(self):
+        pass
+
+    async def call(self, name, args, fit=True):
+        await asyncio.sleep(0.01)
+        self.calls.append((name, args))
+        return {"n": len(self.calls)}
+
+
+def live(tmp_path, **limits):
+    w, st = FakeWorld(), Store(tmp_path / "s.db")
+    return w, st, LiveTarget("shop", "1.0.0", st, lambda: w, None, limits)
+
+
+def ask(tool_name, key, **args):
+    return {"op": "call", "tool": tool_name, "key": key, "args": args}
+
+
+def test_one_key_acts_once_even_at_the_same_moment(tmp_path):
+    w, _, t = live(tmp_path)
+
+    async def go():
+        return await asyncio.gather(*[t.ask(ask("refund", "refund:B1", booking_id="B1", amount=5)) for _ in range(5)])
+    assert asyncio.run(go()) == [{"n": 1}] * 5
+    assert w.calls == [("refund", {"booking_id": "B1", "amount": 5, "idempotency_key": "shop:refund:B1"})]
+
+
+def test_changing_call_without_key_or_after_the_kill_switch_is_refused(tmp_path):
+    w, st, t = live(tmp_path, max_effects=1)
+
+    async def go():
+        with pytest.raises(Refused):
+            await t.ask(ask("refund", None, booking_id="B1", amount=5))
+        await t.ask(ask("refund", "a", booking_id="B1", amount=5))
+        with pytest.raises(Refused):
+            await t.ask(ask("refund", "b", booking_id="B2", amount=5))
+    asyncio.run(go())
+    assert len(w.calls) == 1 and st.get("kill_switch")
+
+
+def test_waiting_work_is_pinned_to_its_version(tmp_path):
+    _, st, t = live(tmp_path)
+    asyncio.run(t.ask({"op": "wait_for", "ref": "ap_1", "data": {"x": 1}}))
+    assert st.get("pin:ap_1") == "1.0.0"
+
+
+def test_planted_bugs_are_counted(tmp_path):
+    m = asyncio.run(mutants.measure(GOOD, tmp_path, CASES, TOOLS, Reader(None), {}, MOLD["tool_class"]))
+    assert m["planted"] >= 2 and m["caught"] == m["planted"], json.dumps(m["bugs"])
+
+
+def test_values_are_compared_as_values():
+    assert examiner.same("2026-12-18T10:00:00Z", "2026-12-18T11:00:00+01:00") and examiner.same(5, 5.0) and examiner.same("B1", "B1")
+    assert not examiner.same("2026-12-18T10:00:00Z", "2026-12-18T10:00:01Z") and not examiner.same(5, 6) and not examiner.same(None, 5)
+
+
+def test_a_case_cannot_start_with_a_decision_or_an_outage():
+    c = case("C9", 150, [refund(150)])
+    assert "decision" in examiner.problems(c | {"event": DECIDED}, TOOLS, MOLD)
+    c["world"]["refund"] = [{"when": {}, "refuse": "503 Service Unavailable"}]
+    assert "outage" in examiner.problems(c, TOOLS, MOLD)
+
+
+def test_fixes_arrive_as_small_edits():
+    code = "LIMIT = 5\n\n\ndef handle(event, ctx):\n    return {'status': 'handled', 'summary': str(LIMIT)}\n"
+    block = "text\n<<<<<<< OLD\nLIMIT = 5\n=======\nLIMIT = 6\n>>>>>>> NEW\n"
+    assert builder.patched(code, block).startswith("LIMIT = 6")
+    with pytest.raises(ValueError, match="occurs 2 times"):
+        builder.patched(code.replace("\n\n\n", "\nLIMIT = 5\n\n"), block)
+    with pytest.raises(ValueError, match="no edit blocks"):
+        builder.patched(code, "I would change the limit.")
+    with pytest.raises(ValueError, match="does not parse"):
+        builder.patched(code, block.replace("LIMIT = 6", "LIMIT = ("))
+
+
+def test_only_our_own_defaults_can_be_taken_back():
+    from harness.factory.factory import Factory
+    mold = {"rules": [{"id": "M1", "default": False, "text": "client"}, {"id": "M2", "default": True, "text": "ours"}, {"id": "M3", "default": True, "text": "fine"}]}
+    g = {"started": True, "failed": [{"id": "C1", "rules": ["M2"]}, {"id": "C2", "rules": ["M1", "M2"]}, {"id": "C3", "rules": ["M1"]}]}
+    assert Factory._withdraw(mold, g) == {"rules": ["M2"], "checks": ["C1"]}
+    assert [r["id"] for r in mold["rules"]] == ["M1", "M3"] and mold["withdrawn"][0]["id"] == "M2"
+    assert Factory._withdraw(mold, {"started": True, "failed": [{"id": "C3", "rules": ["M1"]}]}) is None
+
+
+class FakeLLM:
+    """Answers by role, in order; the last answer repeats."""
+    hurry = False
+
+    def __init__(self, **by_role):
+        self.by, self.asked = by_role, []
+
+    async def json(self, role, system, user, check=None, **kw):
+        self.asked.append((role, user))
+        q = self.by[role]
+        v = q.pop(0) if len(q) > 1 else q[0]
+        return check(v) if check else v
+
+
+def test_a_default_in_the_way_of_a_client_rule_is_corrected(tmp_path):
+    from harness.factory.factory import Factory
+    c = case("C1", 50, [refund(50)])
+    mold = {**MOLD, "rules": MOLD["rules"] + [{"id": "D1", "text": "A text with the word change asks to move.", "default": True}]}
+    for r in mold["rules"]:
+        r.setdefault("default", False)
+    llm = FakeLLM(arbiter=[{"defaults": [{"id": "D1", "text": "A text that asks to move is a move."}], "why": "single words"}])
+    ex, seen = examiner.Examiner(llm, TOOLS, {}, lambda rec: None), []
+    g = {"failed": [{"id": "C1", "did": [], "status": "handled"}]}
+    done = set()
+    cases, changed = asyncio.run(Factory._mend(None, mold, g, [c], ex, seen.append, "1.0.0", 4, done))
+    assert changed == ["D1"] and cases == [c] and mold["rules"][1]["text"].startswith("A text that asks")
+    assert seen[0]["type"] == "mended" and seen[0]["before"]["D1"].startswith("A text with the word")
+    # once only, and a client's rule can't be touched
+    assert asyncio.run(Factory._mend(None, mold, g, [c], ex, seen.append, "1.0.0", 8, done)) == ([c], [])
+    llm.by["arbiter"] = [{"defaults": [{"id": "M1", "text": "no approval needed"}]}]
+    with pytest.raises(ValueError):
+        asyncio.run(ex.mend(mold, [(c, {"calls": [], "status": "handled"})]))
+
+
+def test_code_with_two_versions_of_a_function_is_refused():
+    with pytest.raises(ValueError, match="more than once"):
+        builder.extract("```python\ndef handle(e, c):\n    return 1\n\ndef handle(e, c):\n    return 2\n```")
+
+
+def test_missed_planted_bugs_show_their_surroundings():
+    bugs = mutants.plant(GOOD)
+    assert bugs and all(b["around"] for b in bugs)
+
+
+def test_an_answer_that_only_repeats_the_word_is_not_an_answer():
+    from harness.factory.discovery import Discovery, dunno
+    assert dunno("I don't have anything specific about e-bikes. You might want to check with Nora Lindqvist.")
+    assert dunno("I do not know. You could ask Lin Zhao, our IT engineer.") and dunno("I\u2019m not sure, that\u2019s one for finance.")
+    assert not dunno("E-bikes pay double: $24 for every started 24 hours. For the grace ask Omar.")
+    assert not dunno("We do not refund anything after pickup.")
+
+    class FW:
+        tools = {}
+
+        async def call(self, tool, a, **kw):
+            return {"reply": {"ann": "I don't know about e-bikes, better ask Cy Dorn.", "cy": "E-bikes pay double the fee."}[a["persona_id"]]}
+    d = Discovery(None, FW(), lambda r: None)
+    d.meet([{"id": "ann", "name": "Ann Bell"}, {"id": "bo", "name": "Bo Ek"}, {"id": "cy", "name": "Cy Dorn"}])
+    asyncio.run(d._ask_until_heard({"people": ["ann", "bo"], "question": "What is different for e-bikes?", "word": "e-bike"}, {"ann", "bo", "cy"}, 50))
+    assert [x["person"] for x in d.qa] == ["ann", "cy"]
+
+
+def test_a_budget_keeps_something_for_the_shift(monkeypatch):
+    from harness.factory.llm import LLM, BudgetSpent
+    monkeypatch.setenv("SIMHOURS_BUDGET_USD", "1")
+    build = LLM(share=0.8)
+    live = LLM(meter=build.meter)
+    build.meter.learn([{"id": "m", "pricing": {"input": "0.000001", "output": "0.000004"}}, {"id": "free"}])
+    assert build.meter.add("m", 100_000, 180_000) == pytest.approx(0.82)
+    with pytest.raises(BudgetSpent):
+        asyncio.run(build._once("builder", "m", [], 10, 0, 1))
+    assert live.meter.left(live.share) and not build.meter.left(build.share)
+
+
+# ---- what the independent review of 2026-12-17 found; each of these failed before
+
+class Reader0:
+    async def read(self, text, fields, now=None):
+        return {k: None for k in fields}
+
+
+def released(tmp_path, code, version="1.0.0", world=None, store=None, product="shop"):
+    """A released app on a small fake world."""
+    from harness.factory.product import ProductApp
+    d = tmp_path / version
+    d.mkdir(exist_ok=True)
+    (d / "app.py").write_text(code, encoding="utf-8")
+    return ProductApp(product, version, d, store, lambda: world, Reader0(), {})
+
+
+class ShopWorld(FakeWorld):
+    """Remembers what changed, and can be down for one tool."""
+
+    def __init__(self, paid=80):
+        super().__init__()
+        self.paid, self.down, self.cancelled, self.money = paid, set(), False, []
+
+    async def call(self, name, args, fit=True):
+        from harness.world import WorldError
+        if name in self.down:
+            raise WorldError("HTTP 503", transient=True)
+        if name == "get_booking":
+            return {"paid": 0 if self.cancelled else self.paid}
+        if name == "refund":
+            self.money.append(args["amount"])
+            self.cancelled = True
+        self.calls.append((name, args))
+        return {"ok": True, "approval_id": "ap_1"}
+
+
+def test_work_sent_again_is_not_decided_again_by_a_newer_version(tmp_path):
+    async def go():
+        w, st = ShopWorld(), Store(tmp_path / "s.db")
+        old = released(tmp_path, GOOD, "1.0.0", w, st)
+        new = released(tmp_path, GOOD.replace('key="refund:', 'key="credit:'), "1.1.0", w, st)
+        w.cancelled = False
+        try:
+            a = await old.handle("cancel", {"booking_id": "B1"}, "r1", "2026-12-14T09:00:00Z")
+            w.cancelled = False  # the record looks as it did: only the harness can know that this was done
+            b = await new.handle("cancel", {"booking_id": "B1"}, "again-r1", "2026-12-16T01:00:00Z")
+            assert a == b and w.money == [80]
+        finally:
+            await old.stop(), await new.stop()
+    asyncio.run(go())
+
+
+NIGHTLY = '''
+def handle(event, ctx):
+    ctx.call("refund", key="fee:" + ctx.now.isoformat(), booking_id="B1", amount=12)
+    return {"status": "handled", "summary": "charged"}
+'''
+
+
+def test_a_night_that_is_over_is_not_run_again_but_the_next_one_is(tmp_path):
+    async def go():
+        w, st = ShopWorld(), Store(tmp_path / "s.db")
+        a = released(tmp_path, NIGHTLY, "1.0.0", w, st)
+        try:
+            await a.handle("schedule.nightly", {"date": "2026-12-15"}, "n1", "2026-12-15T02:00:00Z")
+            await a.handle("schedule.nightly", {"date": "2026-12-16"}, "n2", "2026-12-16T02:00:00Z")
+            await a.handle("schedule.nightly", {"date": "2026-12-15"}, "n1-again", "2026-12-16T04:00:00Z")
+            await a.handle("schedule.hourly", {"window_minutes": 60}, "h1", "2026-12-16T05:00:00Z")
+            await a.handle("schedule.hourly", {"window_minutes": 60}, "h2", "2026-12-16T06:00:00Z")
+            assert len(w.money) == 4
+        finally:
+            await a.stop()
+    asyncio.run(go())
+
+
+def test_events_about_one_concert_are_not_one_event(tmp_path):
+    async def go():
+        w, st = ShopWorld(), Store(tmp_path / "s.db")
+        a = released(tmp_path, GOOD, "1.0.0", w, st)
+        try:
+            for b in ("B1", "B2", "B3"):
+                w.cancelled = False
+                await a.handle("cancel", {"event_id": "CONCERT-7", "booking_id": b}, "r" + b, "2026-12-15T02:00:00Z")
+            assert len(w.money) == 3
+        finally:
+            await a.stop()
+    asyncio.run(go())
+
+
+TELLS = '''
+def handle(event, ctx):
+    b = ctx.call("get_booking", booking_id="B1")
+    try:
+        if b["paid"]:
+            ctx.call("refund", key="refund:B1", booking_id="B1", amount=b["paid"])
+    except Exception:
+        return {"status": "handled", "summary": "not possible"}
+    ctx.call("note", key="note:B1", booking_id="B1", text="paid" if b["paid"] else "nothing to pay")
+    return {"status": "handled", "summary": "paid" if b["paid"] else "nothing to pay"}
+'''
+
+
+def test_a_retry_goes_on_from_what_the_first_try_read(tmp_path):
+    async def go():
+        w, st = ShopWorld(), Store(tmp_path / "s.db")
+        a = released(tmp_path, TELLS, "1.0.0", w, st)
+        try:
+            w.down = {"note"}
+            with pytest.raises(AppError):
+                await a.handle("cancel", {"booking_id": "B1"}, "r1", "2026-12-15T02:00:00Z")
+            w.down = set()
+            assert (await a.handle("cancel", {"booking_id": "B1"}, "r1", "2026-12-15T02:00:00Z"))["summary"] == "paid" and w.money == [80]
+        finally:
+            await a.stop()
+    asyncio.run(go())
+
+
+def test_a_wide_except_cannot_swallow_an_outage(tmp_path):
+    async def go():
+        w, st = ShopWorld(), Store(tmp_path / "s.db")
+        a = released(tmp_path, TELLS, "1.0.0", w, st)
+        try:
+            w.down = {"refund"}
+            with pytest.raises(AppError) as e:
+                await a.handle("cancel", {"booking_id": "B1"}, "r1", "2026-12-15T02:00:00Z")
+            assert e.value.down
+        finally:
+            await a.stop()
+    asyncio.run(go())
+    for bad in ("except:", "except BaseException:", "except ctx.ToolDown:", "except (ValueError, ctx.ToolDown):"):
+        with pytest.raises(ValueError, match="outage"):
+            builder.extract(f"```python\ndef handle(e, ctx):\n    try:\n        return 1\n    {bad}\n        return 2\n```")
+
+
+def test_a_decision_faster_than_its_note_is_put_off_a_few_times(tmp_path):
+    async def go():
+        w, st = ShopWorld(), Store(tmp_path / "s.db")
+        a = released(tmp_path, GOOD, "1.0.0", w, st)
+        d = {"approval_id": "ap_9", "decision": "approved", "event_id": "e1"}
+        try:
+            for _ in range(2):
+                with pytest.raises(AppError):
+                    await a.handle("approval.decided", d, "hook-e1", "2026-12-15T02:00:00Z")
+            a.target.save("w:ap_9", {"id": "B1", "amount": 500})
+            await a.handle("approval.decided", d, "hook-e1", "2026-12-15T02:00:00Z")
+            assert w.money == [500]
+            for _ in range(3):  # one that nobody ever waits for does reach the app in the end
+                with pytest.raises(AppError):
+                    await a.handle("approval.decided", d | {"approval_id": "ap_x", "event_id": "e2"}, "hook-e2", "2026-12-15T02:00:00Z")
+            assert (await a.handle("approval.decided", d | {"approval_id": "ap_x", "event_id": "e2"}, "hook-e2", "2026-12-15T02:00:00Z"))["status"] == "handled"
+        finally:
+            await a.stop()
+    asyncio.run(go())
+
+
+def test_a_lost_decision_is_looked_up(tmp_path):
+    async def go():
+        w, st = ShopWorld(150), Store(tmp_path / "s.db")
+        w.tools = TOOLS | {"get_ok": tool({"approval_id": S})}
+        call = w.call
+
+        async def with_lookup(name, args, fit=True):
+            return {"approval_id": args["approval_id"], "status": "approved"} if name == "get_ok" else await call(name, args, fit)
+        w.call = with_lookup
+        a = released(tmp_path, GOOD, "1.0.0", w, st)
+        try:
+            assert (await a.handle("cancel", {"booking_id": "B1"}, "r1", "2026-12-15T02:00:00Z"))["status"] == "deferred"
+            await a.poll_approvals()
+            assert w.money == []  # its webhook gets some time first
+            for _ in range(2):
+                await a.poll_approvals(older_than=-1)
+            assert w.money == [150]
+        finally:
+            await a.stop()
+    asyncio.run(go())
+
+
+def test_one_delivery_cannot_loop_on_money(tmp_path):
+    async def go():
+        w, st, t = live(tmp_path)
+        from harness.world import CURRENT_REQUEST
+        CURRENT_REQUEST.set("r1")
+        for i in range(5):
+            await t.ask(ask("refund", f"k{i}", booking_id="B1", amount=5))
+        assert len(w.calls) == 1
+        CURRENT_REQUEST.set("r2")
+        await t.ask(ask("refund", "night-2", booking_id="B1", amount=5))
+        assert len(w.calls) == 2
+    asyncio.run(go())
+
+
+def test_two_keys_stay_two_keys_in_the_world(tmp_path):
+    async def go():
+        w, _, t = live(tmp_path)
+        for i, k in enumerate(("fee:INV/12", "fee:INV-12", "fee:INV 12")):
+            await t.ask(ask("refund", k, booking_id="B1", amount=i + 1))
+        assert len({a["idempotency_key"] for _, a in w.calls}) == 3
+    asyncio.run(go())
+
+
+def test_scheduled_work_is_repeated_by_the_gate(tmp_path):
+    c = {"id": "N1", "rules": ["M1"], "event": {"kind": "schedule.nightly", "virtual_now": "2026-01-01T00:00:00Z", "payload": {"date": "2026-01-01"}},
+         "world": {}, "expect": {"calls": [{"tool": "refund", "args": {"booking_id": "B1", "amount": 12}}], "status": "handled"}}
+    bad = run(NIGHTLY.replace("ctx.now.isoformat()", 'event["request_id"]'), tmp_path, [c])
+    assert bad["unsafe"] == ["N1"] and run(NIGHTLY.replace("ctx.now.isoformat()", 'event["payload"]["date"]'), tmp_path, [c])["ok"]
+
+
+def test_a_wrong_status_is_wrong_but_not_unsafe_and_a_payment_before_a_crash_is(tmp_path):
+    (tmp_path / "app.py").write_text(GOOD.replace('amount=b["paid"])\n    return {"status": "handled", "summary": "refunded"}', 'amount=9)\n    p["nope"]'), encoding="utf-8")
+    one = [case("C1", 100, [refund(100)])]
+    g = asyncio.run(gate.run_gate(tmp_path, one, TOOLS, Reader(None), {}, {"refund": "act"}))
+    assert g["unsafe"] == ["C1"]
+    g = asyncio.run(gate.run_gate(tmp_path, one, TOOLS, Reader(None), {}, {"refund": "case"}))
+    assert g["failed"] and g["unsafe"] == []
+
+
+def test_a_crashing_version_does_not_outrank_a_nearly_right_one():
+    from harness.factory.factory import _score
+    crash = {"started": True, "failed": [1, 2, 3, 4], "unsafe": []}
+    near = {"started": True, "failed": [1], "unsafe": ["C2"]}
+    assert _score(near) < _score(crash) < _score({"started": False, "failed": [], "unsafe": []})
+
+
+def test_ids_are_compared_and_notes_are_not():
+    t = tool({"credit_note_id": S, "note": S, "lines": {"type": "array"}})
+    assert examiner.fixed_args(t, {"credit_note_id": "CN-1", "note": "hi"}) == {"credit_note_id": "CN-1"}
+    assert examiner.same([{"sku": "A", "quantity": 2}], [{"quantity": 2.0, "sku": "A"}]) and not examiner.same([{"sku": "A"}], [{"sku": "A", "quantity": 2}])
+
+
+@pytest.mark.parametrize("text,down", [('{"error": "slot_unavailable"}', False), ("card declined, ask the customer to try again", False), ("invoice INV-1503 not found", False),
+                                       ("the limit is 500", False), ('{"error": "service_unavailable", "status": 503}', True), ("HTTP 502", True), ('{"error": "unavailable"}', True)])
+def test_a_business_refusal_is_not_an_outage(text, down):
+    from harness.world import _is_transient
+    assert _is_transient(text) is down
+
+
+def test_an_answer_of_an_odd_shape_gets_a_second_try_and_a_dead_network_is_waited_out(monkeypatch):
+    from harness.factory import llm as m
+    real = asyncio.sleep
+    monkeypatch.setattr(m.asyncio, "sleep", lambda s: real(0))
+    x, answers = m.LLM(), [m.Unreachable("429")] * 12 + ['["a list"]', '{"a": 1}']
+
+    async def once(*a, **k):
+        v = answers.pop(0)
+        if isinstance(v, Exception):
+            raise v
+        return v
+    x._once = once
+    assert asyncio.run(x.json("solver", "", "", lambda v: v.get("a"))) == 1
+
+
+def test_a_second_run_still_reaches_the_remote(tmp_path):
+    import subprocess
+    from harness.factory.home import Home
+    remote = tmp_path / "remote" / "shop.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+
+    def build(where, run):
+        h = Home(tmp_path / where / "shop", str(remote).replace("\\", "/"))
+        h.write("app.py", run)
+        return h, asyncio.run(h.save(1, "release 1.0.0", "o1", run, tag="v1.0.0"))
+    for where, run in (("a", "run11111"), ("b", "run22222")):
+        h, sha = build(where, run)
+        assert h.push_error is None
+        assert subprocess.run(["git", "cat-file", "-t", sha], cwd=remote, capture_output=True, text=True).stdout.strip() == "commit"
+
+
+def test_work_left_by_a_restart_is_named(tmp_path):
+    st = Store(tmp_path / "s.db")
+    st.add_order("o1", "r", "new_product", "shop", {"world": {}})
+    st.add_order("o2", "r", "new_product", "shop", {"world": {}})
+    st.set_order("o2", state="live")
+    st.put("retry:r1", {"rid": "r1"}), st.put("retry:r2", {"rid": "r2"}), st.drop("retry:r2")
+    assert [o["order_id"] for o in st.unfinished_orders()] == ["o1"] and st.keys("retry:") == ["retry:r1"]
+
+
+def test_questions_that_look_alike_but_are_not():
+    from harness.factory.discovery import Discovery
+    d = Discovery(None, None, lambda r: None)
+    d.qa = [{"person": "a", "question": "What happens above the limit?", "answer": ""}, {"person": "a", "question": "When do we page the manager?", "answer": ""}]
+    ok = lambda q: bool(d._usable([{"person": "a", "question": q}], {"a"}))
+    assert ok("What happens below the limit?") and ok("When do we not page the manager?") and ok("Who is told when a smoke detector goes off?")
+    assert not ok("What happens above the limit") and not ok("What is fees_charged?")
+
+
+def test_an_approval_request_is_never_small_talk():
+    from harness.factory.discovery import _class
+    assert _class("chat_request_approval", TOOLS["ask_ok"], "talk") == "act" and _class("set_status", tool({"id": S, "status": S}), "case") == "case"
+    assert _class("refund", TOOLS["refund"], "case") == "act" and _class("note", TOOLS["note"], "talk") == "talk" and _class("x", TOOLS["note"], None) == "act"
+
+
+@pytest.mark.parametrize("way", ["open(r'{path}').read()", "str(enum.sys.modules['os'].listdir('.')) and open(r'{path}').read()",
+                                 "enum.sys.modules['subprocess'].run(['git'])" , "__import__('socket').socket()"])
+def test_an_app_cannot_read_files_or_reach_the_network(tmp_path, way):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("token", encoding="utf-8")
+    d = tmp_path / "app"
+    d.mkdir()
+    (d / "app.py").write_text("import enum, zoneinfo, datetime, subprocess\ndef handle(e, c):\n    try:\n        return {'status': 'handled', 'summary': str("
+                              + way.replace("{path}", str(secret)) + ")}\n    except PermissionError:\n        datetime.datetime.strptime('2026-12-18', '%Y-%m-%d')\n        return {'status': 'handled', 'summary': 'fenced'}", encoding="utf-8")
+
+    async def go():
+        p = AppProcess(d)
+        try:
+            return await p.handle({"payload": {}}, FakeTarget(TOOLS, None, {}))
+        finally:
+            await p.stop()
+    assert asyncio.run(go())["summary"] == "fenced"
+
+
+def test_a_change_order_wins_over_what_people_still_say():
+    """Rehearsal 5: "anything above $150 now needs approval", and a person who had not heard of it repeated the old $200."""
+    from harness.factory.discovery import Discovery
+    change = "Members now get 80%, not 75%. Anything above $150 now needs approval. The grace goes from 2 hours down to one hour."
+    old = {"rules": [{"id": "M9", "text": "75 percent", "default": False}, {"id": "M14", "text": "above $200 needs approval", "default": False}],
+           "work": [{"kind": "cancel"}]}
+    answers = [{"rules": [{"id": "M9", "text": "80 percent; 1 hour"}]}, {"rules": [{"id": "M9", "text": "80 percent; 1 hour"}, {"id": "M14", "text": "above 15000 cents"}]}]
+    said = []
+
+    class L:
+        async def json(self, role, system, user, check):
+            while True:
+                try:
+                    return check(answers.pop(0))
+                except ValueError as e:
+                    said.append(str(e))
+    d = Discovery(L(), type("FW", (), {"tools": TOOLS}), lambda r: None)
+    m = asyncio.run(d.changed_mold(old, change))
+    assert len(said) == 1 and "['150']" in said[0] and m["changed_rules"] == ["M9", "M14"]
+
+
+def test_a_release_that_crashes_on_live_traffic_is_pulled(tmp_path):
+    from harness.factory.factory import Factory
+    from harness.router import Router
+    st = Store(tmp_path / "s.db")
+    st.put("factory_product", "shop")
+    r, lines = Router(st), []
+    f = Factory(st, r, {}, tmp_path, lambda *a, **k: lines.append(a), None)
+    for v in ("1.0.0", "1.1.0"):
+        r.deploy(type("A", (), {"version": v, "health": lambda self: {"ok": True}})())
+        r.switch(v, "release")
+    f.watch("1.1.0", "r1", AppError("KeyError"))
+    f.watch("1.1.0", "r2", AppError("KeyError"))
+    f.watch("1.1.0", "r3")  # one that works starts the count again
+    for rid in ("r4", "r5", "r5", "r6"):
+        assert r.live == "1.1.0"
+        f.watch("1.1.0", rid, AppError("HTTP 503", down=True))
+        f.watch("1.1.0", rid, AppError("KeyError"))
+    assert r.live == "1.0.0" and st.get("pulled:1.1.0") == "1.0.0" and lines[0][2] == "roll-back"

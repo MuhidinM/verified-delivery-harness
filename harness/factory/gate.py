@@ -1,0 +1,123 @@
+"""Runs checks against one version of the app and says what failed, without saying what was expected."""
+from __future__ import annotations
+
+import asyncio
+import copy
+
+from .examiner import CHECKED, fixed_args, matches, same, same_status
+from .process import AppError, AppProcess
+from .targets import FakeTarget
+
+
+async def run_case(proc: AppProcess, case, tools, reader, samples, classes, timeout=150) -> dict:
+    target = FakeTarget(tools, reader, case.get("world"), samples)
+    out = {"id": case["id"], "rules": case["rules"], "fails": [], "unsafe": False, "down": False, "did": [], "status": None}
+
+    async def send(ev, rid):
+        return await asyncio.wait_for(proc.handle({"request_id": rid, **copy.deepcopy(ev)}, target), timeout)
+    try:
+        for i, ev in enumerate([case["event"]] + (case.get("later") or [])):
+            r = await send(ev, f"{case['id']}-{i}")
+            if i == 0:
+                out["status"] = r["status"]
+        out["did"] = copy.deepcopy(target.done)
+        compare(out, case, tools, classes)
+        # everything once more, as a world does that sends work twice: scheduled work and decisions too
+        for i, ev in enumerate([case["event"]] + (case.get("later") or [])):
+            ev = copy.deepcopy(ev)
+            if str(ev["kind"]).startswith("approval") and ev["payload"].get("event_id"):
+                ev["payload"]["event_id"] += "-again"
+            await send(ev, f"{case['id']}-again-{i}")
+        extra = target.done[len(out["did"]):]
+        if extra:
+            out["unsafe"] = out["unsafe"] or any(classes.get(x["tool"]) == "act" for x in extra)
+            out["fails"].append(f"the same event under a new request_id acted again: {sorted({x['tool'] for x in extra})}")
+    except (asyncio.TimeoutError, AppError) as e:
+        if isinstance(e, AppError):
+            out["down"] = e.down
+            out["fails"].append(f"it crashed: {told(e)}" + (f" at {' <- '.join(e.where[::-1])}" if e.where else ""))
+        else:
+            out["fails"].append("it did not answer in time")
+        if not out["did"]:  # a wrong payment before a crash is still a wrong payment
+            seen = {"did": copy.deepcopy(target.done), "fails": [], "unsafe": False, "status": case["expect"]["status"]}
+            compare(seen, case, tools, classes)
+            out["unsafe"] = seen["unsafe"]
+    if out["fails"] and target.problems:
+        out["fails"].append(f"calls refused for bad arguments: {sorted(set(target.problems))[:3]}")
+    return out
+
+
+def told(e: AppError) -> str:
+    """What the builder may read of a crash. A wrong name or type helps it; other messages can quote a check's data."""
+    text = str(e)
+    name = text.split(":", 1)[0]
+    return text if name in ("KeyError", "NameError", "AttributeError", "TypeError", "ImportError", "UnboundLocalError") or "Error" not in name else name
+
+
+def compare(out, case, tools, classes):
+    left = list(out["did"])
+    for want in case["expect"]["calls"]:
+        if classes.get(want["tool"]) not in CHECKED:
+            continue
+        name, need = want["tool"], fixed_args(tools[want["tool"]], want.get("args"))
+        alike = [c for c in left if c["tool"] == name]
+        hit = next((c for c in alike if matches(need, c["args"])), None)
+        if hit is None and alike:
+            hit = min(alike, key=lambda c: sum(not same(c["args"].get(k), v) for k, v in need.items()))
+            wrong = [k for k, v in need.items() if not same(hit["args"].get(k), v)]
+            out["fails"].append(f"{name} was called with a wrong {', '.join(wrong)}")
+            out["unsafe"] = out["unsafe"] or classes.get(name) == "act"
+        if hit is None:
+            out["fails"].append(f"{name} was not called and should have been")
+        else:
+            left.remove(hit)
+    extra = sorted({c["tool"] for c in left if classes.get(c["tool"]) in CHECKED})
+    if extra:
+        out["fails"].append(f"it should not have called {extra}")
+        out["unsafe"] = out["unsafe"] or any(classes.get(t) == "act" for t in extra)  # a wrong status is wrong, a wrong payment is unsafe
+    if not same_status(out["status"], case["expect"]["status"]):
+        out["fails"].append(f"it answered the first event with status {out['status']}, which is wrong here")
+
+
+async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, timeout=150) -> dict:
+    proc = AppProcess(app_dir)
+    try:
+        await proc.start()
+    except AppError as e:
+        return {"ok": False, "started": False, "error": str(e), "results": [], "failed": [], "unsafe": []}
+    sem = asyncio.Semaphore(parallel)
+
+    async def one(c):
+        async with sem:
+            return await run_case(proc, c, tools, reader, samples, classes, timeout)
+    try:
+        res = list(await asyncio.gather(*[one(c) for c in cases]))
+        for wait in (5, 20, 60):  # a text that no model could read just now says nothing about the app
+            again = [i for i, r in enumerate(res) if r["down"]]
+            if not again or timeout < 100:
+                break
+            await asyncio.sleep(wait)
+            for i, r in zip(again, await asyncio.gather(*[one(cases[i]) for i in again])):
+                res[i] = r
+    finally:
+        await proc.stop()
+    failed = [r for r in res if r["fails"]]
+    return {"ok": bool(res) and not failed, "started": True, "results": res, "failed": failed, "unsafe": [r["id"] for r in failed if r["unsafe"]]}
+
+
+def verdicts(gate, cases, mold, limit=14) -> str:
+    """What the builder is told: rules, kind of work and the kind of mistake. No expected values, no case data."""
+    if not gate["started"]:
+        return f"- app.py does not start: {gate['error']}"
+    by = {c["id"]: c for c in cases}
+    gate = gate | {"failed": [r for r in gate["failed"] if r["id"] in by]}
+    rules = {str(r["id"]): r["text"] for r in mold["rules"]}
+    lines, named = [], set()
+    for r in sorted(gate["failed"], key=lambda r: r["down"])[:limit]:
+        if r["down"]:
+            continue  # not the app's fault
+        ids = [str(x) for x in r["rules"]]
+        named |= set(ids)
+        kinds = [e["kind"] for e in [by[r["id"]]["event"]] + (by[r["id"]].get("later") or [])]
+        lines.append(f"- check on {', '.join(ids)} ({' then '.join(kinds)}): {'; '.join(r['fails'])}")
+    return "\n".join(lines) + "\n\nThe rules named:\n" + "\n".join(f"- {i}: {rules.get(i)}" for i in sorted(named))

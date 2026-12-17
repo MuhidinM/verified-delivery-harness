@@ -1,0 +1,2519 @@
+[
+ {
+  "title": "Cancellation exactly 72 hours before pickup, non-member, total refund under threshold",
+  "rules": [
+   "P1"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "MS-100"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-100"
+     },
+     "reply": {
+      "message_id": "MS-100",
+      "from": "customer1@example.com",
+      "received_at": "2026-12-15T10:00:00Z",
+      "text": "cancel BK-100 please",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-100"
+     },
+     "reply": {
+      "booking_id": "BK-100",
+      "customer": "cust-100",
+      "bike_type": "city",
+      "pickup_at": "2026-12-18T10:00:00Z",
+      "rental_cents": 10000,
+      "insurance_cents": 2000,
+      "member": false,
+      "moves": 0,
+      "status": "active",
+      "daily_rate_cents": 3000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-100",
+      "amount": 12000
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-100"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-100",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C001"
+ },
+ {
+  "title": "Cancellation 48 hours before pickup, non-member, half rental refund",
+  "rules": [
+   "P2"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "MS-101"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-101"
+     },
+     "reply": {
+      "message_id": "MS-101",
+      "from": "customer2@example.com",
+      "received_at": "2026-12-15T10:00:00Z",
+      "text": "cancel BK-101",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-101"
+     },
+     "reply": {
+      "booking_id": "BK-101",
+      "customer": "cust-101",
+      "bike_type": "city",
+      "pickup_at": "2026-12-17T10:00:00Z",
+      "rental_cents": 10000,
+      "insurance_cents": 2000,
+      "member": false,
+      "moves": 0,
+      "status": "active",
+      "daily_rate_cents": 3000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-101",
+      "amount": 7000
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-101"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-101",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C002"
+ },
+ {
+  "title": "Cancellation 12 hours before pickup, non-member, no rental refund",
+  "rules": [
+   "P3"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "MS-102"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-102"
+     },
+     "reply": {
+      "message_id": "MS-102",
+      "from": "customer3@example.com",
+      "received_at": "2026-12-15T10:00:00Z",
+      "text": "cancel BK-102",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-102"
+     },
+     "reply": {
+      "booking_id": "BK-102",
+      "customer": "cust-102",
+      "bike_type": "city",
+      "pickup_at": "2026-12-15T22:00:00Z",
+      "rental_cents": 10000,
+      "insurance_cents": 2000,
+      "member": false,
+      "moves": 0,
+      "status": "active",
+      "daily_rate_cents": 3000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-102",
+      "amount": 2000
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-102"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-102",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C003"
+ },
+ {
+  "title": "Cancellation exactly 24 hours before pickup, non-member, half rental refund with rounding",
+  "rules": [
+   "P2",
+   "P34"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "MS-104"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-104"
+     },
+     "reply": {
+      "message_id": "MS-104",
+      "from": "customer5@example.com",
+      "received_at": "2026-12-15T10:00:00Z",
+      "text": "cancel BK-104",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-104"
+     },
+     "reply": {
+      "booking_id": "BK-104",
+      "customer": "cust-104",
+      "bike_type": "city",
+      "pickup_at": "2026-12-16T10:00:00Z",
+      "rental_cents": 10001,
+      "insurance_cents": 2000,
+      "member": false,
+      "moves": 0,
+      "status": "active",
+      "daily_rate_cents": 3000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-104",
+      "amount": 7001
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-104"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-104",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C005"
+ },
+ {
+  "title": "Cancellation within 24h refunds insurance fully",
+  "rules": [
+   "P5"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-100"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-100"
+     },
+     "reply": {
+      "message_id": "MS-100",
+      "from": "cust@example.com",
+      "received_at": "2026-12-14T10:00:00Z",
+      "text": "cancel BK-100 please",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-100"
+     },
+     "reply": {
+      "booking_id": "BK-100",
+      "customer": "cust1",
+      "bike_type": "city",
+      "pickup_at": "2026-12-14T20:00:00Z",
+      "rental_cents": 5000,
+      "insurance_cents": 1000,
+      "member": false,
+      "moves": 0,
+      "status": "active",
+      "daily_rate_cents": 3000,
+      "fees_charged_cents": 0,
+      "depot_closed": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-100",
+      "amount": 1000
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-100"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-100",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C006"
+ },
+ {
+  "title": "Message mentioning accident escalates to person",
+  "rules": [
+   "P6"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-200"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-200"
+     },
+     "reply": {
+      "message_id": "MS-200",
+      "from": "cust@example.com",
+      "received_at": "2026-12-14T10:00:00Z",
+      "text": "I had an accident with bike BK-200",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-200"
+     },
+     "reply": {
+      "booking_id": "BK-200",
+      "customer": "cust2",
+      "bike_type": "city",
+      "pickup_at": "2026-12-15T10:00:00Z",
+      "rental_cents": 5000,
+      "insurance_cents": 1000,
+      "member": false,
+      "moves": 0,
+      "status": "active",
+      "daily_rate_cents": 3000,
+      "fees_charged_cents": 0,
+      "depot_closed": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-200",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C007"
+ },
+ {
+  "title": "Move request exactly 24h before pickup allowed",
+  "rules": [
+   "P7"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-300"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-300"
+     },
+     "reply": {
+      "message_id": "MS-300",
+      "from": "cust@example.com",
+      "received_at": "2026-12-14T10:00:00Z",
+      "text": "move BK-300 to 2026-12-16T10:00:00Z",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-300"
+     },
+     "reply": {
+      "booking_id": "BK-300",
+      "customer": "cust3",
+      "bike_type": "city",
+      "pickup_at": "2026-12-15T10:00:00Z",
+      "rental_cents": 5000,
+      "insurance_cents": 1000,
+      "member": false,
+      "moves": 0,
+      "status": "active",
+      "daily_rate_cents": 3000,
+      "fees_charged_cents": 0,
+      "depot_closed": false
+     }
+    }
+   ],
+   "rentals_move": [
+    {
+     "when": {
+      "booking_id": "BK-300",
+      "new_pickup_at": "2026-12-16T10:00:00Z"
+     },
+     "reply": {
+      "booking_id": "BK-300",
+      "pickup_at": "2026-12-16T10:00:00Z",
+      "moves": 1
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "rentals_move",
+     "args": {
+      "booking_id": "BK-300",
+      "new_pickup_at": "2026-12-16T10:00:00Z"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-300",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C008"
+ },
+ {
+  "title": "Second move request refused",
+  "rules": [
+   "P7"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-400"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-400"
+     },
+     "reply": {
+      "message_id": "MS-400",
+      "from": "cust@example.com",
+      "received_at": "2026-12-14T10:00:00Z",
+      "text": "move BK-400 to 2026-12-15T12:00:00Z",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-400"
+     },
+     "reply": {
+      "booking_id": "BK-400",
+      "customer": "cust4",
+      "bike_type": "city",
+      "pickup_at": "2026-12-15T10:00:00Z",
+      "rental_cents": 5000,
+      "insurance_cents": 1000,
+      "member": false,
+      "moves": 1,
+      "status": "active",
+      "daily_rate_cents": 3000,
+      "fees_charged_cents": 0,
+      "depot_closed": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-400",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C009"
+ },
+ {
+  "title": "Message without valid booking number asks for it",
+  "rules": [
+   "P8"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-500"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-500"
+     },
+     "reply": {
+      "message_id": "MS-500",
+      "from": "cust@example.com",
+      "received_at": "2026-12-14T10:00:00Z",
+      "text": "I want to cancel my booking",
+      "status": "new"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-500",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C010"
+ },
+ {
+  "title": "Cancellation request for already cancelled booking",
+  "rules": [
+   "P10"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-1003"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-1003"
+     },
+     "reply": {
+      "message_id": "MS-1003",
+      "from": "customer@example.com",
+      "received_at": "2026-12-14T09:00:00Z",
+      "text": "cancel BK-1003",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-1003"
+     },
+     "reply": {
+      "booking_id": "BK-1003",
+      "customer": "c-1003",
+      "bike_type": "city",
+      "pickup_at": "2026-12-10T10:00:00Z",
+      "rental_cents": 10000,
+      "insurance_cents": 2000,
+      "member": false,
+      "moves": 0,
+      "status": "cancelled",
+      "daily_rate_cents": 3000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-1003",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C031"
+ },
+ {
+  "title": "Nightly fee: depot closed at due time means no late fee",
+  "rules": [
+   "P14"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T02:00:00Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "world": {
+   "rentals_list_overdue": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T02:00:00Z",
+      "overdue": [
+       {
+        "booking_id": "BK-915",
+        "bike_type": "city",
+        "due_at": "2026-12-13T00:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [],
+   "status": "handled"
+  },
+  "id": "C022"
+ },
+ {
+  "title": "Nightly fee: bike out 11 days still charged up to cap",
+  "rules": [
+   "P27"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T02:00:00Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "world": {
+   "rentals_list_overdue": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T02:00:00Z",
+      "overdue": [
+       {
+        "booking_id": "BK-916",
+        "bike_type": "city",
+        "due_at": "2026-12-03T02:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-916",
+      "amount": 9000
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C023"
+ },
+ {
+  "title": "Cancellation refund: half-cent on rental part rounds up once",
+  "rules": [
+   "P34",
+   "P2",
+   "P5"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "MS-950"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-950"
+     },
+     "reply": {
+      "message_id": "MS-950",
+      "from": "rider@example.test",
+      "received_at": "2026-12-15T10:00:00Z",
+      "text": "hey can i cancel BK-950 please thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-950"
+     },
+     "reply": {
+      "booking_id": "BK-950",
+      "customer": "c-950",
+      "bike_type": "city",
+      "pickup_at": "2026-12-17T10:00:00Z",
+      "rental_cents": 1001,
+      "insurance_cents": 500,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-950",
+      "amount": 1001
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-950"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-950",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C024"
+ },
+ {
+  "title": "Accident keyword triggers human escalation",
+  "rules": [
+   "M1",
+   "P6",
+   "P37",
+   "P38"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-001"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-001"
+     },
+     "reply": {
+      "message_id": "MS-001",
+      "from": "cust@example.com",
+      "received_at": "2026-12-14T09:55:00Z",
+      "text": "I had an accident with the bike, need to cancel BK-100",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-100"
+     },
+     "reply": {
+      "booking_id": "BK-100",
+      "customer": "c-100",
+      "bike_type": "city",
+      "pickup_at": "2026-12-15T10:00:00Z",
+      "rental_cents": 5000,
+      "insurance_cents": 1000,
+      "member": false,
+      "moves": 0,
+      "status": "confirmed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-001",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C011"
+ },
+ {
+  "title": "Ambiguous cancel and move request escalated",
+  "rules": [
+   "M2",
+   "P37",
+   "P38"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-002"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-002"
+     },
+     "reply": {
+      "message_id": "MS-002",
+      "from": "cust2@example.com",
+      "received_at": "2026-12-14T09:55:00Z",
+      "text": "Please cancel or move my booking BK-200",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-200"
+     },
+     "reply": {
+      "booking_id": "BK-200",
+      "customer": "c-200",
+      "bike_type": "city",
+      "pickup_at": "2026-12-15T10:00:00Z",
+      "rental_cents": 4000,
+      "insurance_cents": 0,
+      "member": false,
+      "moves": 0,
+      "status": "confirmed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-002",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C012"
+ },
+ {
+  "title": "Move booking within allowed window, first move succeeds",
+  "rules": [
+   "P7",
+   "M3",
+   "M4",
+   "P37",
+   "P38"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-004"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-004"
+     },
+     "reply": {
+      "message_id": "MS-004",
+      "from": "cust4@example.com",
+      "received_at": "2026-12-14T09:55:00Z",
+      "text": "move BK-400 to 2026-12-18T14:00:00Z",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-400"
+     },
+     "reply": {
+      "booking_id": "BK-400",
+      "customer": "c-400",
+      "bike_type": "city",
+      "pickup_at": "2026-12-15T12:00:00Z",
+      "rental_cents": 4000,
+      "insurance_cents": 0,
+      "member": false,
+      "moves": 0,
+      "status": "confirmed"
+     }
+    }
+   ],
+   "rentals_move": [
+    {
+     "when": {
+      "booking_id": "BK-400",
+      "new_pickup_at": "2026-12-18T14:00:00Z"
+     },
+     "reply": {
+      "booking_id": "BK-400",
+      "pickup_at": "2026-12-18T14:00:00Z",
+      "moves": 2
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "rentals_move",
+     "args": {
+      "booking_id": "BK-400",
+      "new_pickup_at": "2026-12-18T14:00:00Z"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-004",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C014"
+ },
+ {
+  "title": "Move request missing new pickup time goes to waiting",
+  "rules": [
+   "M3",
+   "M2"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "message_id": "MS-1001"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-1001"
+     },
+     "reply": {
+      "message_id": "MS-1001",
+      "from": "rider@example.test",
+      "received_at": "2026-12-14T08:00:00Z",
+      "text": "I need to move BK-100 to another day, not sure when yet",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-100"
+     },
+     "reply": {
+      "booking_id": "BK-100",
+      "customer": "c-100",
+      "bike_type": "city",
+      "pickup_at": "2026-12-18T12:00:00Z",
+      "rental_cents": 5000,
+      "insurance_cents": 0,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-1001",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C016"
+ },
+ {
+  "title": "Complaint about dirty bike escalated to person",
+  "rules": [
+   "M5",
+   "M2"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "message_id": "MS-1003"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-1003"
+     },
+     "reply": {
+      "message_id": "MS-1003",
+      "from": "rider@example.test",
+      "received_at": "2026-12-14T08:00:00Z",
+      "text": "BK-102 the seat was broken and I want to complain",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-102"
+     },
+     "reply": {
+      "booking_id": "BK-102",
+      "customer": "c-102",
+      "bike_type": "city",
+      "pickup_at": "2026-12-18T12:00:00Z",
+      "rental_cents": 5000,
+      "insurance_cents": 0,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-1003",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C017"
+ },
+ {
+  "title": "Cancellation 48 hours before pickup rounds 50% rental refund up",
+  "rules": [
+   "P2",
+   "M7",
+   "P5",
+   "P37",
+   "P38"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-17T12:00:00Z",
+   "payload": {
+    "message_id": "MS-1001"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-1001"
+     },
+     "reply": {
+      "message_id": "MS-1001",
+      "from": "rider@example.test",
+      "received_at": "2026-12-17T12:00:00Z",
+      "text": "can i cancel BK-1001?",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-1001"
+     },
+     "reply": {
+      "booking_id": "BK-1001",
+      "customer": "c-1001",
+      "bike_type": "city",
+      "pickup_at": "2026-12-19T12:00:00Z",
+      "rental_cents": 1001,
+      "insurance_cents": 400,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-1001",
+      "amount": 901
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-1001"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-1001",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C025"
+ },
+ {
+  "title": "Stolen bike keyword escalates to with_person with no refund",
+  "rules": [
+   "P6",
+   "M1",
+   "M2",
+   "P37",
+   "P38"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-1004"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-1004"
+     },
+     "reply": {
+      "message_id": "MS-1004",
+      "from": "rider@example.test",
+      "received_at": "2026-12-14T10:00:00Z",
+      "text": "help my bike BK-1004 was stolen",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-1004"
+     },
+     "reply": {
+      "booking_id": "BK-1004",
+      "customer": "c-1004",
+      "bike_type": "city",
+      "pickup_at": "2026-12-15T10:00:00Z",
+      "rental_cents": 5000,
+      "insurance_cents": 0,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-1004",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C028"
+ },
+ {
+  "title": "Cancellation exactly 72 hours before pickup gets full rental refund",
+  "rules": [
+   "P1",
+   "P5",
+   "M7",
+   "P37"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-15T12:00:00Z",
+   "payload": {
+    "message_id": "MS-101"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-101"
+     },
+     "reply": {
+      "message_id": "MS-101",
+      "from": "alice@example.test",
+      "received_at": "2026-12-15T12:00:00Z",
+      "text": "Hi, I need to cancel BK-100 please, my plans changed.",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-100"
+     },
+     "reply": {
+      "booking_id": "BK-100",
+      "customer": "c-100",
+      "bike_type": "city",
+      "pickup_at": "2026-12-18T12:00:00Z",
+      "rental_cents": 8000,
+      "insurance_cents": 0,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-100",
+      "amount": 8000
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-100"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-101",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C034"
+ },
+ {
+  "title": "Move booking exactly 24 hours before pickup to a new time",
+  "rules": [
+   "P7",
+   "M3",
+   "M4",
+   "P37"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-17T10:00:00Z",
+   "payload": {
+    "message_id": "MS-108"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-108"
+     },
+     "reply": {
+      "message_id": "MS-108",
+      "from": "carol@example.test",
+      "received_at": "2026-12-17T10:00:00Z",
+      "text": "I need to move BK-108 to tomorrow afternoon please, can you do 2026-12-18T15:00:00Z?",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-108"
+     },
+     "reply": {
+      "booking_id": "BK-108",
+      "customer": "c-108",
+      "bike_type": "city",
+      "pickup_at": "2026-12-18T10:00:00Z",
+      "rental_cents": 12000,
+      "insurance_cents": 0,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "rentals_move",
+     "args": {
+      "booking_id": "BK-108",
+      "new_pickup_at": "2026-12-18T15:00:00Z"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-108",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C038"
+ },
+ {
+  "title": "Cancellation 36 hours before pickup, club member, 75% rental refund",
+  "rules": [
+   "P4"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "MS-103"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-103"
+     },
+     "reply": {
+      "message_id": "MS-103",
+      "from": "customer4@example.com",
+      "received_at": "2026-12-15T10:00:00Z",
+      "text": "cancel BK-103",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-103"
+     },
+     "reply": {
+      "booking_id": "BK-103",
+      "customer": "cust-103",
+      "bike_type": "city",
+      "pickup_at": "2026-12-16T22:00:00Z",
+      "rental_cents": 10000,
+      "insurance_cents": 2000,
+      "member": true,
+      "moves": 0,
+      "status": "active",
+      "daily_rate_cents": 3000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-103",
+      "amount": 10000
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-103"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C004"
+ },
+ {
+  "title": "Cancellation with large refund requiring approval, approved",
+  "rules": [
+   "P9",
+   "P5",
+   "P34",
+   "P1"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-1001"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-12-14T10:05:00Z",
+    "payload": {
+     "approval_id": "ap_1001",
+     "decision": "approved",
+     "amount": 30000,
+     "subject": "MS-1001",
+     "by": "finance"
+    }
+   }
+  ],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-1001"
+     },
+     "reply": {
+      "message_id": "MS-1001",
+      "from": "customer@example.com",
+      "received_at": "2026-12-14T09:00:00Z",
+      "text": "cancel BK-1001 please",
+      "status": "new"
+     }
+    },
+    {
+     "when": {
+      "message_id": "MS-1001"
+     },
+     "reply": {
+      "message_id": "MS-1001",
+      "from": "customer@example.com",
+      "received_at": "2026-12-14T09:00:00Z",
+      "text": "cancel BK-1001 please",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-1001"
+     },
+     "reply": {
+      "booking_id": "BK-1001",
+      "customer": "c-1001",
+      "bike_type": "city",
+      "pickup_at": "2026-12-20T10:00:00Z",
+      "rental_cents": 25000,
+      "insurance_cents": 5000,
+      "member": false,
+      "moves": 0,
+      "status": "confirmed",
+      "daily_rate_cents": 3000
+     }
+    },
+    {
+     "when": {
+      "booking_id": "BK-1001"
+     },
+     "reply": {
+      "booking_id": "BK-1001",
+      "customer": "c-1001",
+      "bike_type": "city",
+      "pickup_at": "2026-12-20T10:00:00Z",
+      "rental_cents": 25000,
+      "insurance_cents": 5000,
+      "member": false,
+      "moves": 0,
+      "status": "confirmed",
+      "daily_rate_cents": 3000
+     }
+    }
+   ],
+   "chat_request_approval": [
+    {
+     "when": {
+      "channel": "#pedal-approvals",
+      "amount": 30000,
+      "subject": "MS-1001",
+      "summary": "Refund request for BK-1001 cancellation, total $300.00"
+     },
+     "reply": {
+      "approval_id": "ap_1001",
+      "channel": "#pedal-approvals",
+      "amount": 30000,
+      "subject": "MS-1001",
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-1001",
+      "amount": 30000
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-1001"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-1001",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C029"
+ },
+ {
+  "title": "Cancellation with refund exactly at approval threshold",
+  "rules": [
+   "P9",
+   "P1",
+   "P5"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-1002"
+   }
+  },
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-1002"
+     },
+     "reply": {
+      "message_id": "MS-1002",
+      "from": "customer@example.com",
+      "received_at": "2026-12-14T09:00:00Z",
+      "text": "cancel BK-1002",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-1002"
+     },
+     "reply": {
+      "booking_id": "BK-1002",
+      "customer": "c-1002",
+      "bike_type": "city",
+      "pickup_at": "2026-12-20T10:00:00Z",
+      "rental_cents": 15000,
+      "insurance_cents": 5000,
+      "member": false,
+      "moves": 0,
+      "status": "confirmed",
+      "daily_rate_cents": 3000
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [],
+   "status": "deferred"
+  },
+  "id": "C030"
+ },
+ {
+  "title": "Nightly late fee for city bike, multiple blocks under cap",
+  "rules": [
+   "P11",
+   "P13",
+   "P14"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T02:00:00Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "world": {
+   "rentals_list_overdue": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T02:00:00Z",
+      "overdue": [
+       {
+        "booking_id": "BK-2001",
+        "bike_type": "city",
+        "due_at": "2026-12-10T10:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-2001",
+      "amount": 4800
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C032"
+ },
+ {
+  "title": "Nightly fee: 26 hours overdue counts as two blocks from due time",
+  "rules": [
+   "P13"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T02:00:00Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "world": {
+   "rentals_list_overdue": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T02:00:00Z",
+      "overdue": [
+       {
+        "booking_id": "BK-914",
+        "bike_type": "city",
+        "due_at": "2026-12-13T00:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-914",
+      "amount": 2400
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C021"
+ },
+ {
+  "title": "Club member cancellation 48h before pickup, refund over $200 requires approval",
+  "rules": [
+   "P1",
+   "P4",
+   "P5",
+   "P9",
+   "P34",
+   "P37",
+   "P38",
+   "M7"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-003"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-12-14T11:00:00Z",
+    "payload": {
+     "approval_id": "ap_001",
+     "decision": "approved",
+     "amount": 27500,
+     "subject": "MS-003",
+     "by": "finance"
+    }
+   }
+  ],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-003"
+     },
+     "reply": {
+      "message_id": "MS-003",
+      "from": "member@example.com",
+      "received_at": "2026-12-14T09:55:00Z",
+      "text": "cancel BK-300",
+      "status": "new"
+     }
+    },
+    {
+     "when": {
+      "message_id": "MS-003"
+     },
+     "reply": {
+      "message_id": "MS-003",
+      "from": "member@example.com",
+      "received_at": "2026-12-14T09:55:00Z",
+      "text": "cancel BK-300",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-300"
+     },
+     "reply": {
+      "booking_id": "BK-300",
+      "customer": "c-300",
+      "bike_type": "city",
+      "pickup_at": "2026-12-16T10:00:00Z",
+      "rental_cents": 30000,
+      "insurance_cents": 5000,
+      "member": true,
+      "moves": 0,
+      "status": "confirmed"
+     }
+    },
+    {
+     "when": {
+      "booking_id": "BK-300"
+     },
+     "reply": {
+      "booking_id": "BK-300",
+      "customer": "c-300",
+      "bike_type": "city",
+      "pickup_at": "2026-12-16T10:00:00Z",
+      "rental_cents": 30000,
+      "insurance_cents": 5000,
+      "member": true,
+      "moves": 0,
+      "status": "confirmed"
+     }
+    }
+   ],
+   "chat_request_approval": [
+    {
+     "when": {
+      "channel": "#pedal-approvals",
+      "amount": 27500,
+      "subject": "MS-003",
+      "summary": "Refund request for BK-300 cancellation, total $275.00"
+     },
+     "reply": {
+      "approval_id": "ap_001",
+      "channel": "#pedal-approvals",
+      "amount": 27500,
+      "subject": "MS-003",
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-300",
+      "amount": 27500
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-300"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-003",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C013"
+ },
+ {
+  "title": "Nightly late fee calculation with e-bike, grace, cap, depot closed",
+  "rules": [
+   "P11",
+   "P12",
+   "P13",
+   "P14",
+   "P27",
+   "M6",
+   "M9",
+   "P37",
+   "P38"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T02:00:00Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "later": [],
+  "world": {
+   "rentals_list_overdue": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T02:00:00Z",
+      "overdue": [
+       {
+        "booking_id": "BK-500",
+        "bike_type": "city",
+        "due_at": "2026-12-13T03:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": false
+       },
+       {
+        "booking_id": "BK-501",
+        "bike_type": "e-bike",
+        "due_at": "2026-12-12T07:00:00Z",
+        "daily_rate_cents": 5000,
+        "fees_charged_cents": 2400,
+        "depot_closed": false
+       },
+       {
+        "booking_id": "BK-502",
+        "bike_type": "city",
+        "due_at": "2026-12-14T04:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-500",
+      "amount": 1200
+     }
+    },
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-501",
+      "amount": 2400
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C015"
+ },
+ {
+  "title": "Nightly late fee charges two blocks for city bike within cap",
+  "rules": [
+   "M6",
+   "P11",
+   "P13"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T02:00:00Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "world": {
+   "rentals_list_overdue": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "overdue": [
+       {
+        "booking_id": "BK-910",
+        "bike_type": "city",
+        "due_at": "2026-12-13T03:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-910",
+      "amount": 2400
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C018"
+ },
+ {
+  "title": "Nightly late fee charges e-bike additional blocks up to remaining cap",
+  "rules": [
+   "M6",
+   "P12"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T02:00:00Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "world": {
+   "rentals_list_overdue": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "overdue": [
+       {
+        "booking_id": "BK-911",
+        "bike_type": "e-bike",
+        "due_at": "2026-12-12T07:00:00Z",
+        "daily_rate_cents": 5000,
+        "fees_charged_cents": 2400,
+        "depot_closed": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-911",
+      "amount": 4800
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C019"
+ },
+ {
+  "title": "Club member cancellation 36 hours before pickup truncates 75% rental refund",
+  "rules": [
+   "P4",
+   "M7",
+   "P5",
+   "P37",
+   "P38"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-17T00:00:00Z",
+   "payload": {
+    "message_id": "MS-1002"
+   }
+  },
+  "later": [],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-1002"
+     },
+     "reply": {
+      "message_id": "MS-1002",
+      "from": "member@example.test",
+      "received_at": "2026-12-17T00:00:00Z",
+      "text": "please cancel BK-1002",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-1002"
+     },
+     "reply": {
+      "booking_id": "BK-1002",
+      "customer": "c-1002",
+      "bike_type": "city",
+      "pickup_at": "2026-12-18T12:00:00Z",
+      "rental_cents": 1003,
+      "insurance_cents": 250,
+      "member": true,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-1002",
+      "amount": 1052
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-1002"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C026"
+ },
+ {
+  "title": "Large refund over $200 waits for approval then approved",
+  "rules": [
+   "P1",
+   "P5",
+   "P9",
+   "M7",
+   "M8",
+   "P37"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-105"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-12-14T11:00:00Z",
+    "payload": {
+     "approval_id": "ap_7",
+     "decision": "approved",
+     "amount": 32000,
+     "subject": "MS-105",
+     "by": "finance@pedalworks.test"
+    }
+   }
+  ],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-105"
+     },
+     "reply": {
+      "message_id": "MS-105",
+      "from": "bob@example.test",
+      "received_at": "2026-12-14T10:00:00Z",
+      "text": "Please cancel my booking BK-105, I can't make it anymore thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-105"
+     },
+     "reply": {
+      "booking_id": "BK-105",
+      "customer": "c-105",
+      "bike_type": "city",
+      "pickup_at": "2026-12-18T10:00:00Z",
+      "rental_cents": 30000,
+      "insurance_cents": 2000,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ],
+   "chat_request_approval": [
+    {
+     "when": {
+      "channel": "#pedal-approvals",
+      "amount": 32000,
+      "subject": "MS-105",
+      "summary": "Refund request for BK-105 cancellation, total $320.00"
+     },
+     "reply": {
+      "approval_id": "ap_7",
+      "channel": "#pedal-approvals",
+      "amount": 32000,
+      "subject": "MS-105",
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_refund",
+     "args": {
+      "booking_id": "BK-105",
+      "amount": 32000
+     }
+    },
+    {
+     "tool": "rentals_cancel",
+     "args": {
+      "booking_id": "BK-105"
+     }
+    },
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-105",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C036"
+ },
+ {
+  "title": "Large refund over $200 waits for approval then declined",
+  "rules": [
+   "P1",
+   "P5",
+   "P9",
+   "M8",
+   "P37"
+  ],
+  "event": {
+   "kind": "message.received",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "message_id": "MS-106"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-12-14T11:00:00Z",
+    "payload": {
+     "approval_id": "ap_8",
+     "decision": "declined",
+     "amount": 32000,
+     "subject": "MS-106",
+     "by": "finance@pedalworks.test"
+    }
+   }
+  ],
+  "world": {
+   "inbox_get_message": [
+    {
+     "when": {
+      "message_id": "MS-106"
+     },
+     "reply": {
+      "message_id": "MS-106",
+      "from": "bob@example.test",
+      "received_at": "2026-12-14T10:00:00Z",
+      "text": "Hi, cancel BK-106 for me please, something came up",
+      "status": "new"
+     }
+    }
+   ],
+   "rentals_get_booking": [
+    {
+     "when": {
+      "booking_id": "BK-106"
+     },
+     "reply": {
+      "booking_id": "BK-106",
+      "customer": "c-106",
+      "bike_type": "city",
+      "pickup_at": "2026-12-18T10:00:00Z",
+      "rental_cents": 30000,
+      "insurance_cents": 2000,
+      "member": false,
+      "moves": 0,
+      "status": "active"
+     }
+    }
+   ],
+   "chat_request_approval": [
+    {
+     "when": {
+      "channel": "#pedal-approvals",
+      "amount": 32000,
+      "subject": "MS-106",
+      "summary": "Refund request for BK-106 cancellation, total $320.00"
+     },
+     "reply": {
+      "approval_id": "ap_8",
+      "channel": "#pedal-approvals",
+      "amount": 32000,
+      "subject": "MS-106",
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "inbox_set_status",
+     "args": {
+      "message_id": "MS-106",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C037"
+ },
+ {
+  "title": "Nightly late fee run charges blocks, respects cap, grace, depot closed, and e-bike double rate",
+  "rules": [
+   "P11",
+   "P12",
+   "P13",
+   "P14",
+   "P27",
+   "M6"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T02:00:00Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "world": {
+   "rentals_list_overdue": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T02:00:00Z",
+      "overdue": [
+       {
+        "booking_id": "BK-200",
+        "bike_type": "city",
+        "due_at": "2026-12-13T02:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": false
+       },
+       {
+        "booking_id": "BK-201",
+        "bike_type": "e-bike",
+        "due_at": "2026-12-12T02:00:00Z",
+        "daily_rate_cents": 5000,
+        "fees_charged_cents": 2400,
+        "depot_closed": false
+       },
+       {
+        "booking_id": "BK-202",
+        "bike_type": "city",
+        "due_at": "2026-12-14T01:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": false
+       },
+       {
+        "booking_id": "BK-203",
+        "bike_type": "city",
+        "due_at": "2026-12-13T02:00:00Z",
+        "daily_rate_cents": 3000,
+        "fees_charged_cents": 0,
+        "depot_closed": true
+       },
+       {
+        "booking_id": "BK-204",
+        "bike_type": "city",
+        "due_at": "2026-12-03T02:00:00Z",
+        "daily_rate_cents": 4000,
+        "fees_charged_cents": 10800,
+        "depot_closed": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-200",
+      "amount": 1200
+     }
+    },
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-201",
+      "amount": 2400
+     }
+    },
+    {
+     "tool": "billing_charge_fee",
+     "args": {
+      "booking_id": "BK-204",
+      "amount": 1200
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C039"
+ }
+]

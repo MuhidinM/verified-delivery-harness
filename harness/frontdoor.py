@@ -18,6 +18,7 @@ import hmac
 import json
 import os
 import time
+from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -27,13 +28,14 @@ from fastapi.responses import JSONResponse, Response
 from products.halden_trail.app import DeskApp
 from products.halden_trail.policy import POLICIES
 
-from .orders import DATA, PRODUCT_ID, OrderWorker, real_world
+from .orders import DATA, PRODUCT_ID, OrderWorker, product_for, real_world, seen_at
+from .factory.llm import ROUTES
 from .router import Router
 from .store import Store
 from .world import CURRENT_REQUEST, World
 
 ROOT = Path(__file__).resolve().parent.parent
-HARNESS_VERSION = "0.5.0"
+HARNESS_VERSION = "0.6.0"
 
 
 def load_env():
@@ -99,6 +101,22 @@ def _rehydrate():
 _rehydrate()
 
 
+@app.on_event("startup")
+async def _restore_built():
+    """After a restart: the released versions, then the work that was under way. Helps only where the disk survives a restart."""
+    await worker.factory.restore()
+    if not store.get("factory_product") and not store.keys("order_answer:"):
+        return
+    for o in store.unfinished_orders():
+        if o["product_id"] != PRODUCT_ID and real_world(o["body"]):
+            store.event("order.resumed", order_id=o["order_id"], state=o["state"], stage=o["stage"])
+            _spawn(worker.run(o["body"] | {"order_id": o["order_id"]}, resumed=True))
+    for k in store.keys("retry:"):
+        r = store.get(k)
+        store.event("delivery.resumed", request_id=r["rid"])
+        _spawn(_retry_later(r["rid"], r["kind"], r["payload"], r["virtual_now"], r["version"]))
+
+
 # Render's free plan sleeps after 15 min with no inbound traffic, which would drop the in-memory
 # router and in-flight work. While hosted there, ping our own public URL every 10 min.
 @app.on_event("startup")
@@ -125,7 +143,7 @@ async def _poll_approvals():
     async def loop():
         while True:
             await asyncio.sleep(APPROVAL_POLL_S)
-            if not router.live or not ctx.get("app_world") or not store.pending_approvals():
+            if not router.live or not ctx.get("app_world") or not (store.pending_approvals() or store.get("open_waits")):
                 continue
             t = _spawn(once())
             await asyncio.wait({t})  # not `await t`: the next run cancels the round, not this loop
@@ -133,8 +151,9 @@ async def _poll_approvals():
     async def once():
         CURRENT_REQUEST.set("approval-poll")
         try:
-            async with router.acquire() as live_app:
-                await live_app.poll_approvals()
+            for v in list(router.apps) if store.get("open_waits") else [None]:  # a decision goes to the version that asked
+                async with router.acquire(v) as live_app:
+                    await live_app.poll_approvals()
         except Exception as e:
             store.event("approval.poll_error", error=f"{type(e).__name__}: {str(e)[:300]}")
     t = asyncio.create_task(loop())
@@ -206,8 +225,8 @@ TOOLS = [
 async def t_describe(_args):
     return {"contract_version": "1", "name": "verified-delivery-harness", "version": HARNESS_VERSION,
             "repo_url": ctx["repo_url"],
-            "harnesses": ["deterministic-desk (plain-code policy engine; no coding agent in the interim)"],
-            "models": ["none in the money path"]}
+            "harnesses": ["factory (own stage loop: analyst, builder, examiner, solver, arbiter)", "halden-desk (hand-checked)"],
+            "models": sorted({m for r in ROUTES.values() for m in r})}
 
 
 async def t_submit_order(args):
@@ -215,7 +234,7 @@ async def t_submit_order(args):
     if not oid:
         return {"accepted": False, "product_id": None, "message": "order_id required"}
     kind = args.get("kind") or "new_product"
-    pid = args.get("product_id") or PRODUCT_ID
+    pid = args.get("product_id") or (product_for(args) if kind == "new_product" else store.get("factory_product") or PRODUCT_ID)
     body = {k: v for k, v in args.items()}
     body["product_id"] = pid
     rid = args.get("run_id")
@@ -226,6 +245,8 @@ async def t_submit_order(args):
             store.event("run.leftovers_stopped", tasks=stopped)
         router.reset()
         ctx["app_world"], ctx["run_id"] = None, rid
+        if pid != PRODUCT_ID:
+            worker.factory.forget(pid)
         for f in (DATA / "conversations").glob("*.jsonl"):  # same order ids again: keep each run's log apart
             f.replace(f.with_suffix(f".before-{rid[:8]}.log"))
     new = store.add_order(oid, rid, kind, pid, body)
@@ -253,16 +274,29 @@ async def t_order_status(args):
     return {"state": o["state"], "stage": o["stage"], "note": o["note"], "release": rel}
 
 
+def _started_on(payload):
+    """Work that waits for an answer belongs to the version that asked: its rules were the ones in force."""
+    for v in payload.values() if isinstance(payload, dict) else payload if isinstance(payload, list) else ():
+        if isinstance(v, (dict, list)):
+            if ver := _started_on(v):
+                return ver
+        elif isinstance(v, (str, int)) and not isinstance(v, bool) and (ver := store.get(f"pin:{v}")):
+            return ver
+    return None
+
+
 async def _run_delivery(rid, kind, payload, virtual_now, product_id):
     token = CURRENT_REQUEST.set(rid)
     try:
-        async with router.acquire() as live_app:
+        async with router.acquire(_started_on(payload)) as live_app:
             version = live_app.version
             store._exec("update deliveries set served_by_version=? where request_id=?", version, rid)
             try:
                 r = await live_app.handle(kind, payload or {}, rid, virtual_now)
+                worker.factory.watch(version, rid)
             except Exception as e:  # never leave a delivery unanswered; finish it in the background
                 store.event("delivery.error", request_id=rid, error=f"{type(e).__name__}: {e}")
+                worker.factory.watch(version, rid, e)
                 r = {"status": "deferred", "summary": f"World error, finishing in background: {type(e).__name__}: {str(e)[:160]}"}
                 _spawn(_retry_later(rid, kind, payload, virtual_now, version))
             return {"request_id": rid, "status": r["status"], "served_by_version": version, "summary": r["summary"]}
@@ -274,6 +308,8 @@ async def _retry_later(rid, kind, payload, virtual_now, version, tries=6):
     """Same delivery again after a world failure, on the version that took it: a ticket opened before a change
     keeps the old policy. Safe: every side effect has an idempotency key. Out of tries -> a person."""
     CURRENT_REQUEST.set(rid)
+    if store.get("factory_product"):
+        store.put(f"retry:{rid}", {"rid": rid, "kind": kind, "payload": payload, "virtual_now": virtual_now, "version": version})
     delay, error = RETRY_FIRST_S, ""
     for i in range(tries + 1):
         last = i == tries
@@ -281,14 +317,18 @@ async def _retry_later(rid, kind, payload, virtual_now, version, tries=6):
             await asyncio.sleep(delay)
             delay = min(delay * 2, 60)
         try:
-            async with router.acquire(version) as app_:
+            async with router.acquire(store.get(f"pulled:{version}") or version) as app_:
                 if last:
                     store.event("delivery.gave_up", request_id=rid, tries=tries, error=error)
+                    store.drop(f"retry:{rid}")
                     r = await app_.give_up(kind, payload or {}, rid, error)
                     if r is None:
                         return
                 else:
                     r = await app_.handle(kind, payload or {}, rid, virtual_now)
+                    store.drop(f"retry:{rid}")
+                    if rid.startswith("hook-"):
+                        store.put(f"hook:{rid[5:]}", r)
                     store.event("delivery.retried_ok", request_id=rid, attempt=i + 1, version=app_.version, result=r)
                 _log_delivery({"request_id": rid, "status": r["status"], "served_by_version": app_.version,
                                "summary": r["summary"],
@@ -307,6 +347,13 @@ def _log_delivery(result, kind, virtual_now, ms):
     with open(p, "a", encoding="utf-8") as f:
         f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "virtual_now": virtual_now,
                             "kind": kind, "ms": ms, **result}) + "\n")
+
+
+def _later(a, b) -> bool:
+    try:
+        return not b or datetime.fromisoformat(str(a).replace("Z", "+00:00")) > datetime.fromisoformat(str(b).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return False
 
 
 def _run_ended(rid):
@@ -335,6 +382,8 @@ async def t_deliver(args):
             return _run_ended(rid)
     if router.live is None:
         return {"request_id": rid, "status": "rejected", "served_by_version": None, "summary": "No live version yet."}
+    if vnow and _later(vnow, store.get("virtual_now")):
+        store.put("virtual_now", vnow)  # the shift's clock, for events that come without one
     store.start_delivery(rid, args.get("product_id"), kind, vnow, payload, router.live)
     t0 = time.time()
     task = _spawn(_run_delivery(rid, kind, payload, vnow, args.get("product_id")))
@@ -416,6 +465,7 @@ async def mcp(req: Request):
     if problem:
         store.event("auth.rejected", reason=problem, ip=req.client.host if req.client else None)
         return JSONResponse({"error": "unauthorized", "reason": problem}, status_code=401)
+    seen_at(f"{req.headers.get('x-forwarded-proto') or req.url.scheme}://{req.headers.get('host')}")
     wid = req.headers.get("webhook-id")
     first = store.get(f"wh:{wid}")
     if first is not None:  # same webhook-id again: the first answer, nothing runs twice
@@ -463,10 +513,17 @@ async def hooks(req: Request):
     data = env.get("data") or {}
     store.event("hook.received", webhook_id=wid, type=typ, data=data)
     result = {"status": "handled", "summary": f"{typ} logged"}
-    if typ.startswith("approval") and router.live:
+    built = store.get("factory_product")
+    # the envelope carries the machine's time; every date rule runs on the shift's clock
+    now, version = (store.get("virtual_now") or env.get("timestamp")) if built else env.get("timestamp"), router.live
+    if (typ.startswith("approval") or built) and router.live:
         async def decide():
             CURRENT_REQUEST.set(f"hook-{wid}")
-            async with router.acquire() as live_app:
+            nonlocal version
+            async with router.acquire(_started_on(data)) as live_app:
+                version = live_app.version
+                if built:
+                    return await live_app.handle(typ, {"event_id": wid, **data}, f"hook-{wid}", now)
                 return await live_app.on_approval(data | {"event_id": wid}, f"hook-{wid}")
         t = _spawn(decide())
         await asyncio.wait({t})
@@ -474,10 +531,12 @@ async def hooks(req: Request):
             return JSONResponse({"error": "this run has ended"}, status_code=410)
         if t.exception() is not None:  # not marked as seen: the world retries (+5 s, +30 s, +2 min)
             store.event("hook.error", webhook_id=wid, error=f"{type(t.exception()).__name__}: {t.exception()}")
+            if built and store.get(f"retry:hook-{wid}") is None:  # its three tries may all come while the service is still down
+                _spawn(_retry_later(f"hook-{wid}", typ, {"event_id": wid, **data}, now, version))
             return JSONResponse({"error": "processing failed, retry"}, status_code=503)
         result = t.result()
     store.put(f"hook:{wid}", result)
-    _log_delivery({"request_id": f"hook-{wid}", **result, "served_by_version": router.live}, typ, env.get("timestamp"), None)
+    _log_delivery({"request_id": f"hook-{wid}", **result, "served_by_version": version}, typ, now, None)
     return {"received": True, "duplicate": False}
 
 
@@ -510,7 +569,7 @@ async def records(req: Request):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for sub in ("deliveries", "ledger", "conversations"):
+        for sub in ("deliveries", "ledger", "conversations", "products", "checks"):
             d = DATA / sub
             if d.exists():
                 for f in d.rglob("*"):

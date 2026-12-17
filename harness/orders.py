@@ -23,11 +23,21 @@ from pathlib import Path
 from products.halden_trail.app import DeskApp
 from products.halden_trail.policy import POLICY_V1, POLICY_V2
 
+from .factory.factory import Factory, slug
 from .world import World, WorldError
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("DATA_ROOT", str(ROOT)))  # records: ledger/, conversations/, deliveries/, RELEASES.md
+DATA = Path(os.environ.get("SIMHOURS_WORKDIR") or os.environ.get("DATA_ROOT") or str(ROOT))  # records: ledger/, conversations/, deliveries/, RELEASES.md
 PRODUCT_ID = "halden-trail-refund-desk"
+
+
+def product_for(order) -> str:
+    """Halden Trail and the contract check keep the hand-checked desk. Any other client goes to the factory."""
+    name = str(order.get("client_name") or re.sub(r"[-_ ]?(order)?[-_ ]?\d*$", "", str(order.get("order_id") or ""), flags=re.I))
+    if not name or re.search(r"\bhalden\b", name.replace("_", " "), re.I) or not real_world(order):
+        return PRODUCT_ID
+    return slug(name)
+
 
 QUESTIONS = {  # one topic per question: run 1 asked four broad questions and each answer covered one topic only
     "rosa": ["How do you measure success?",
@@ -122,11 +132,21 @@ PUBLIC_URL = (os.environ.get("PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_UR
 def real_world(order) -> bool:
     """During Check contract world.mcp_url is synthetic: no background world calls then."""
     url = str((order.get("world") or {}).get("mcp_url") or "")
-    return url.startswith("https://") or (os.environ.get("ALLOW_HTTP_WORLD") == "1" and url.startswith("http://"))
+    plain = os.environ.get("ALLOW_HTTP_WORLD") == "1" or os.environ.get("SIMHOURS_WORKDIR")  # inside the sandbox the world is next door
+    return url.startswith("https://") or bool(plain and url.startswith("http://"))
+
+
+_SEEN = {"url": ""}
+
+
+def seen_at(url: str):
+    """The address a signed request reached us at. Used when nobody told us our own (the sandbox sets no PUBLIC_URL)."""
+    _SEEN["url"] = url.rstrip("/")
 
 
 def _endpoints() -> dict:
-    return {"webhook_url": f"{PUBLIC_URL}/hooks", "endpoints": {"health": f"{PUBLIC_URL}/health"}} if PUBLIC_URL else {}
+    url = PUBLIC_URL or _SEEN["url"]
+    return {"webhook_url": f"{url}/hooks", "endpoints": {"health": f"{url}/health"}} if url else {}
 
 
 class OrderWorker:
@@ -134,17 +154,63 @@ class OrderWorker:
         self.store = store
         self.router = router
         self.ctx = ctx  # shared dict: app_world, run_id, factory worlds
+        self.factory = Factory(store, router, ctx, DATA, ledger, self._tell)
 
-    async def run(self, order: dict):
+    async def run(self, order: dict, resumed=False):
         oid = order["order_id"]
         try:
-            if order.get("kind") == "change":
+            if order.get("product_id") != PRODUCT_ID:
+                await self.built(order, resumed)
+            elif order.get("kind") == "change":
                 await self.change(order)
             else:
                 await self.new_product(order)
         except Exception as e:
             self.store.set_order(oid, state="failed", stage="error", note=f"{type(e).__name__}: {e}")
             self.store.event("order.failed", order_id=oid, error=traceback.format_exc())
+
+    async def _tell(self, fw, tool, order, release):
+        """mark_build_complete or report_change_live, then the line in RELEASES.md."""
+        oid, t0 = order["order_id"], time.time()
+        if tool == "mark_build_complete":
+            args = {"order_id": oid, "release": release | _endpoints()}
+        else:
+            args = {"order_id": oid, "version": release["version"], "commit_sha": release["commit_sha"],
+                    **({"endpoints": _endpoints()["endpoints"]} if _endpoints() else {})}
+        res = await _must_report(fw, tool, args)
+        ledger(release["product_id"], oid, tool, "ok", t0, world_reply=res)
+        _append_release(release, order.get("run_id"), oid)
+
+    async def built(self, order, resumed=False):
+        """Any client but Halden Trail: the app is built from the conversation, not taken from products/."""
+        self._remember_webhook_secret(order)
+        fw = self._factory(order)
+        self._set_app_world(order)
+        await fw.initialize(VITAL_RETRIES)
+        if resumed and await self.factory.only_the_report(order, fw):
+            return
+        view, people, change = {}, [], order.get("kind") == "change"
+        for again in range(1 if change else 4):  # without people there is nobody to ask, and every rule would be a guess
+            try:
+                view = await fw.call("brief", {}, retries=7 if change else VITAL_RETRIES)
+                people = _people(view, guess=False)
+            except WorldError as e:
+                view = {"error": str(e)}
+            if people:
+                break
+            self.store.event("people.none", order_id=order["order_id"], attempt=again + 1, view=str(view)[:500])
+            if not change and again < 3:
+                await asyncio.sleep(10)
+        if order.get("kind") == "change":
+            release, old = await self.factory.change(order, fw, people)
+        else:
+            self.ctx["run_id"] = order.get("run_id")
+            self.store.put("run_id", order.get("run_id"))
+            release, old = await self.factory.new_product(order, fw, view, people)
+        if old and old != release["version"]:
+            t0 = time.time()
+            left = await self.router.drain(old)
+            ledger(release["product_id"], order["order_id"], "drain", "ok" if not left else "timeout", t0, version=old, inflight_left=left)
 
     def _factory(self, order) -> World:
         w = order["world"]
@@ -328,7 +394,7 @@ async def _synthetic_impl(self, order, policy):
 OrderWorker._synthetic = _synthetic_impl
 
 
-def _people(brief) -> list[dict]:
+def _people(brief, guess=True) -> list[dict]:
     out = []
     if isinstance(brief, dict):
         cands = None
@@ -350,7 +416,7 @@ def _people(brief) -> list[dict]:
                                 "topic": p.get("topic") or p.get("role"), "suggested": p.get("suggested_questions") or []})
             elif isinstance(p, str):
                 out.append({"id": p, "name": p})
-    if not out:
+    if not out and guess:
         out = [{"id": k, "name": k} for k in QUESTIONS]  # DEFAULT: brief people ids
     return out
 

@@ -1,0 +1,550 @@
+"""The stage loop for any client: discover -> mold -> build <-> gate -> release, and the same for a change while live."""
+from __future__ import annotations
+
+import asyncio
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import time
+from pathlib import Path
+
+from ..world import CURRENT_REQUEST
+from . import builder, mutants
+from .discovery import Discovery, mold_md
+from .examiner import Examiner
+from .gate import run_gate, verdicts
+from .home import Home
+from .llm import LLM, BudgetSpent, LLMError
+from .process import AppError
+from .product import ProductApp
+from .targets import Reader
+
+EVENTS = """Events that come back from the services have these shapes (seen in an earlier run; other kinds are described by the client):
+approval.decided: {"approval_id": "ap_1", "decision": "approved" | "rejected", "by": "tomas", "amount": 41200, "subject": "TK-102", "event_id": "..."}
+refund.settled: {"refund_id": "rf_1", "order_id": "HO-131", "amount": 1600, "status": "settled", "event_id": "..."}: usually nothing to do."""
+
+NEW_MINUTES = float(os.environ.get("BUILD_MINUTES", "90"))
+CHANGE_MINUTES = float(os.environ.get("CHANGE_MINUTES", "9"))
+CHANGE_CHECKS_S = float(os.environ.get("CHANGE_CHECKS_SECONDS", "150"))  # for writing new checks while customers wait
+SHIFT_MINUTES = float(os.environ.get("SHIFT_MINUTES", "50"))  # kept free between the first release and the end of the order's tokens
+
+
+def slug(text) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", str(text or "client").lower()).strip("-")[:40] or "client"
+
+
+class Factory:
+    def __init__(self, store, router, ctx, data: Path, ledger, report):
+        self.store, self.router, self.ctx, self.data = store, router, ctx, Path(data)
+        self.ledger, self.report = ledger, report  # ledger(product, order, stage, outcome, t0, **x); report(fw, tool, args)
+        self.llm = LLM(share=0.8)  # the last fifth of a budget is for customers' texts; a first build stops at 55%, so that a change can follow
+        self.live_llm = LLM(record=self._traffic, meter=self.llm.meter)  # reading customers' text: counted per delivery, not per stage
+        self.cache = {}
+        self.crashes: dict[str, set] = {}  # version -> deliveries it crashed on since it last finished one
+        self.one = asyncio.Lock()  # one order at a time: two changes at once would write the same files
+        self.limits = {"max_effects": int(os.environ.get("MAX_EFFECTS", "2000"))}
+
+    # ------------------------------------------------------------ paths and records
+    def _checks_dir(self, product) -> Path:
+        return self.data / "checks" / product
+
+    def _log(self, path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+        def write(rec):
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **rec}, default=str) + "\n")
+        return write
+
+    def _traffic(self, rec):
+        run = self.store.get("run_id") or "no-run"
+        self._log(self.data / "deliveries" / run / "model_calls.jsonl")({"request_id": CURRENT_REQUEST.get(), **rec})
+
+    def _stage(self, order, product, name, state):
+        """One ledger line per stage run, with the model calls made during it."""
+        f = self
+
+        class Stage:
+            async def __aenter__(s):
+                s.t0, s.calls, s.extra, s.outcome = time.time(), [], {}, "ok"
+                trace = f._log(f.data / "ledger" / "model-calls.jsonl")
+
+                def note(rec):
+                    s.calls.append(rec)
+                    trace({"product": product, "order_id": order["order_id"], "stage": name, **rec})
+                s.old, f.llm.record = f.llm.record, note
+                f.store.set_order(order["order_id"], state=state, stage=name)
+                return s
+
+            async def __aexit__(s, et, e, tb):
+                f.llm.record = s.old
+                used = {}
+                for c in s.calls:
+                    k = used.setdefault(c["model"], {"calls": 0, "failed": 0, "cancelled": 0, "tokens_in": 0, "tokens_out": 0, "seconds": 0.0})
+                    k["calls"] += 1
+                    k["failed"] += c["outcome"] == "error"
+                    k["cancelled"] += c["outcome"] == "cancelled"
+                    for x in ("tokens_in", "tokens_out"):
+                        k[x] += c[x]
+                    k["seconds"] = round(k["seconds"] + c["seconds"], 2)
+                f.ledger(product, order["order_id"], name, s.outcome if et is None else f"error: {e}"[:300], s.t0,
+                         harness="factory", model=", ".join(used) or "none", models=used,
+                         tokens=sum(k["tokens_in"] + k["tokens_out"] for k in used.values()),
+                         cost_usd=round(sum(c.get("usd") or 0 for c in s.calls), 6), run_id=order.get("run_id"), **s.extra)
+                return False
+        return Stage()
+
+    def _home(self, product) -> Home:
+        base = os.environ.get("SIMHOURS_GIT_REMOTE") or os.environ.get("PRODUCT_GIT_REMOTE")
+        return Home(self.data / "products" / product, f"{base.rstrip('/')}/{product}.git" if base else None)
+
+    def repo_url(self, product) -> str:
+        base = os.environ.get("PRODUCT_REPO_URL") or os.environ.get("SIMHOURS_GIT_REMOTE")
+        base = re.sub(r"//[^/@]*@", "//", base) if base else None  # never publish a credential
+        return f"{base.rstrip('/')}/{product}" if base else self.ctx["repo_url"]
+
+    # ------------------------------------------------------------ new product
+    async def new_product(self, order, fw, view, people):
+        if not self.llm.ready:
+            raise RuntimeError("no model key: set NVIDIA_API_KEY (or SIMHOURS_MODEL_*)")
+        oid, product = order["order_id"], order["product_id"]
+        start = time.time()
+        # the order's tokens expire (2 h in the real runs) and the whole shift must fit in before that
+        last = _epoch((order.get("world") or {}).get("expires_at"), start + 10 ** 9) - SHIFT_MINUTES * 60
+        deadline = max(start + 30 * 60, min(start + NEW_MINUTES * 60, last))
+        self.llm.share = 0.55
+        request = order.get("request_text") or ""
+        have = self._load(product)
+        brief = json.dumps(_brief(view), default=str)[:14000] + "\n\n" + EVENTS
+        d = Discovery(self.llm, fw, self._log(self.data / "conversations" / f"{oid}.jsonl"))
+        d.until = start + (deadline - start) * 0.28  # about 25 of 90 minutes
+        if have.get("order_id") == oid and have.get("mold"):  # the server was restarted after the interview: it is not held twice
+            mold, d.samples = have["mold"], {k: [tuple(x) for x in v] for k, v in have["samples"].items()}
+        else:
+            d.recall(self.data / "conversations" / f"{oid}.jsonl")
+            d.log({"type": "order", "request_text": request, "client": order.get("client_name"), "people": people})
+            async with self._stage(order, product, "discover", "discovering") as s:
+                await d.suggested(people)
+                await d.explore(request, brief, people)  # first, so that what the services hold suggests what to ask
+                await d.interview(request, brief, people)
+                s.extra = {"questions": len(d.qa), "practice_calls": sum(map(len, d.samples.values()))}
+            async with self._stage(order, product, "mold", "discovering") as s:
+                mold = await d.mold(request, brief)
+                s.extra = {"rules": len(mold["rules"]), "defaults": [r["id"] for r in mold["rules"] if r["default"]]}
+
+        home = self._home(product)
+        issue = home.issue(f"Build {product} 1.0.0", request)
+        home.write("mold.json", json.dumps(mold, indent=1))
+        home.write("mold.md", mold_md(mold, "1.0.0", oid))
+        home.write("README.md", f"# {product}\n\nBuilt by the verified delivery harness from [mold.md](mold.md) for {order.get('client_name')}. "
+                   "`app.py` is generated: change the mold, not the code.\n")
+        await home.save(issue, "mold 1.0.0", oid, order.get("run_id"))
+        tools = dict(fw.tools)
+        self._save(product, {"tools": tools, "samples": d.samples, "mold": mold, "brief": brief, "order_id": oid})
+
+        examiner = Examiner(self.llm, tools, d.samples, self._log(self._checks_dir(product) / "examiner.jsonl"))
+        examiner.until = time.time() + (deadline - start) * 0.2  # one slow answer must not hold up the rest
+        async with self._stage(order, product, "build", "building"):
+            checks = asyncio.create_task(self._checks(order, product, examiner, mold))
+            try:
+                code = await builder.write(self.llm, mold, tools, d.samples)
+            except BaseException:
+                checks.cancel()
+                raise
+            home.write("app.py", code)
+            await home.save(issue, "first build of 1.0.0", oid, order.get("run_id"))
+            cases = await checks  # inside the stage, so that the calls that wrote them are counted
+        if not cases:
+            raise RuntimeError("no usable checks: nothing can be released without them")
+        self._save_cases(product, "1.0.0", cases, oid, order.get("run_id"))
+        code, cases, waived = await self._loop(order, product, home, issue, mold, tools, d.samples, examiner, code, cases, deadline, "1.0.0")
+        self.llm.share = 0.4  # sharper checks are a luxury
+        for seed in (7, 8):  # before the shift, while the clock waits: are the checks sharp enough to notice planted bugs?
+            if time.time() + 600 > min(deadline + 900, last) or not self.llm.meter.left(0.4):
+                break
+            try:
+                missed = await self._planted_bugs(order, "1.0.0", code, cases, mold, seed)
+                end = min(time.time() + 1200, deadline + 900, last)
+                if not missed or seed == 8 or time.time() + 600 > end:
+                    break
+                examiner.until = min(time.time() + 600, end - 300)
+                async with self._stage(order, product, "sharpen-checks", "testing") as s:
+                    more = await examiner.sharpen(mold, missed)
+                    s.extra = {"missed_bugs": len(missed), "new_checks": len(more)}
+            except Exception as e:  # a measurement: it does not hold up a release
+                self.store.event("planted_bugs.failed", error=f"{type(e).__name__}: {e}")
+                break
+            if more:
+                before = code, cases, waived
+                self._save_cases(product, "1.0.0", cases + more, oid, order.get("run_id"))
+                try:
+                    code, cases, waived = await self._loop(order, product, home, issue, mold, tools, d.samples, examiner, code, cases + more,
+                                                           end, "1.0.0")
+                except RuntimeError as e:
+                    # the version that passed the first set is still good by that set; what the new checks found is told, not hidden
+                    code, cases, waived = before
+                    home.write("app.py", code)
+                    mold["known_gaps"] = [f"Later checks still failed and were not met: {e}"]
+        return await self._release(order, product, home, issue, mold, code, cases, waived, "1.0.0", fw, "mark_build_complete")
+
+    async def _checks(self, order, product, examiner, mold, only=None):
+        t0 = time.time()
+        cases = await examiner.cases(mold, only)
+        self.ledger(product, order["order_id"], "write-checks", f"{len(cases)} accepted of {examiner.n}", t0, harness="factory",
+                    model="(counted in the build stage, which runs at the same time)", run_id=order.get("run_id"))
+        return cases
+
+    # ------------------------------------------------------------ change while live
+    async def change(self, order, fw, people):
+        async with self.one:
+            self.llm.hurry, self.llm.share = True, 0.8
+            try:
+                return await self._change(order, fw, people)
+            finally:
+                self.llm.hurry = False
+
+    async def _change(self, order, fw, people):
+        oid, product = order["order_id"], order["product_id"]
+        deadline = time.time() + CHANGE_MINUTES * 60
+        have = self._load(product)
+        old_version, mold, tools = have["version"], have["mold"], have["tools"]
+        samples = {k: [tuple(x) for x in v] for k, v in have["samples"].items()}
+        a, b, _ = old_version.split(".")
+        version = f"{a}.{int(b) + 1}.0"
+        request = order.get("request_text") or ""
+        d = Discovery(self.llm, fw, self._log(self.data / "conversations" / f"{oid}.jsonl"), limit=4, rounds=1)
+        d.samples = samples
+        d.log({"type": "order", "kind": "change", "request_text": request})
+
+        async with self._stage(order, product, "read-change", "discovering") as s:
+            if people:
+                await d.interview(f"A change to the live app:\n{request}", "The app's rules today:\n" + json.dumps(mold["rules"]),
+                                  people,
+                                  "\nAsk only what the change leaves open and the app has to know, at most 3 questions; none is fine. Never ask whether something is "
+                                  "still so: the rest stays as it is. The people may not have heard of the change. The client is waiting.", fields=False)
+            new = await d.changed_mold(mold, request)
+            s.extra = {"questions": len(d.qa), "changed_rules": new["changed_rules"]}
+        home = self._home(product)
+        issue = home.issue(f"Change to {version}", request)
+        home.write("mold.json", json.dumps(new, indent=1))
+        home.write("mold.md", mold_md(new, version, oid))
+        await home.save(issue, f"mold {version}", oid, order.get("run_id"), push=False)
+
+        changed = set(new["changed_rules"])
+        examiner = Examiner(self.llm, tools, samples, self._log(self._checks_dir(product) / "examiner.jsonl"), start=have["check_count"])
+        examiner.until = time.time() + min((deadline - time.time()) * 0.6, CHANGE_CHECKS_S)
+        old_code = (self._deployed(product, old_version) / "app.py").read_text(encoding="utf-8")
+        async with self._stage(order, product, "build", "building") as s:
+            fresh = asyncio.create_task(self._checks(order, product, examiner, new, changed))
+            touched = [c for c in have["cases"] if changed & set(map(str, c["rules"]))]
+            again = asyncio.create_task(examiner.resettle(new, touched))
+            try:
+                code = await builder.revise(self.llm, new, tools, samples, old_code,
+                                            f"The client ordered a change: {request}\nRules altered: {sorted(changed)}. Bring the code in line "
+                                            "with the mold. Leave everything the change does not touch exactly as it is.")
+            except BaseException:
+                fresh.cancel(), again.cancel()
+                raise
+            kept = [c for c in have["cases"] if not changed & set(map(str, c["rules"]))]
+            cases = kept + await again + await fresh
+            tested = {str(r) for c in cases for r in c["rules"]}
+            bare = sorted(changed & {str(r["id"]) for r in new["rules"]} - tested)
+            new["known_gaps"] = [f"No check covers the altered rule {r}" for r in bare]
+            s.extra = {"checks_kept": len(kept), "checks_retired": len(touched), "checks_now": len(cases), "altered_rules_without_check": bare}
+        self._save_cases(product, version, cases, oid, order.get("run_id"))
+        home.write("app.py", code)
+        await home.save(issue, f"first build of {version}", oid, order.get("run_id"), push=False)
+        code, cases, waived = await self._loop(order, product, home, issue, new, tools, samples, examiner, code, cases, deadline, version)
+        return await self._release(order, product, home, issue, new, code, cases, waived, version, fw, "report_change_live")
+
+    # ------------------------------------------------------------ build <-> gate
+    async def _loop(self, order, product, home, issue, mold, tools, samples, examiner, code, cases, deadline, version):
+        oid, classes, work = order["order_id"], mold["tool_class"], home.dir
+        best, safe, judged, strike, rnd = None, None, set(), self._log(self._checks_dir(product) / "struck.jsonl"), 0
+        mended: set = set()
+        stuck = stale = 0  # fix calls without a usable answer, and rounds without progress, in a row
+        while True:
+            rnd += 1
+            async with self._stage(order, product, "gate", "testing") as s:
+                gate = await run_gate(work, cases, tools, Reader(self.llm, self.cache), samples, classes)
+                if gate["ok"]:  # once more, reading every text afresh: a pass that depends on luck is not a pass
+                    gate = await run_gate(work, cases, tools, Reader(self.llm), samples, classes)
+                # a check and the app disagree: is the check wrong? Each one is asked about once
+                doubt = [r for r in gate["failed"] if r["id"] not in judged and r["status"] and not any("crashed" in f for f in r["fails"])]
+                by = {c["id"]: c for c in cases}
+                said = await asyncio.gather(*[examiner.judge(mold, by[r["id"]], by[r["id"]]["expect"],
+                                                             {"calls": r["did"], "status": r["status"]}) for r in doubt])
+                gone = set()
+                for r, j in zip(doubt, said):
+                    judged.add(r["id"])
+                    strike({"type": "judged", "version": version, "round": rnd, "check": r["id"], "verdict": j})
+                    if j["right"] in ("B", "unclear") and not j["why"].startswith("no verdict"):
+                        gone.add(r["id"])
+                        strike({"type": "struck", "version": version, "round": rnd, "verdict": j, "case": by[r["id"]], "app_did": r["did"], "app_status": r["status"]})
+                if gone:
+                    cases = [c for c in cases if c["id"] not in gone]
+                    for k in ("failed", "results"):
+                        gate[k] = [r for r in gate[k] if r["id"] not in gone]
+                    gate["unsafe"] = [i for i in gate["unsafe"] if i not in gone]
+                    gate["ok"] = gate["started"] and bool(cases) and not gate["failed"]
+                    for b in filter(None, (best, safe)):  # earlier versions were measured with the struck checks too
+                        b[2]["failed"] = [r for r in b[2]["failed"] if r["id"] not in gone]
+                        b[2]["unsafe"] = [i for i in b[2]["unsafe"] if i not in gone]
+                    best, safe = (b and (_score(b[2]), b[1], b[2]) for b in (best, safe))
+                s.outcome = "pass" if gate["ok"] else "fail"
+                s.extra = {"round": rnd, "version": version, "checks": len(cases), "failed": [r["id"] for r in gate["failed"]],
+                           "unsafe": gate["unsafe"], "struck": sorted(gone), "error": gate.get("error")}
+            self._log(self._checks_dir(product) / "gate.jsonl")({"version": version, "round": rnd, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error")})
+            self.store.set_order(oid, note=f"round {rnd}: {len(cases) - len(gate['failed'])} of {len(cases)} checks pass")
+            score = _score(gate)
+            stale = 0 if best is None or score < best[0] else stale + 1
+            if best is None or score <= best[0]:
+                best = (score, code, gate)
+            passed = len(gate["results"]) - len(gate["failed"])
+            if gate["started"] and not gate["unsafe"] and passed and (safe is None or score <= safe[0]):
+                safe = (score, code, gate)  # what may go live if time runs out
+            if stale and stale % 4 == 0:  # no progress: perhaps a check is wrong after all, so another look at each
+                judged -= {r["id"] for r in best[2]["failed"]}
+            if stale == 3:
+                cases, changed = await self._mend(mold, best[2], cases, examiner, strike, version, rnd, mended)
+                if changed:
+                    home.write("mold.json", json.dumps(mold, indent=1))
+                    home.write("mold.md", mold_md(mold, version, oid))
+                    await home.save(issue, f"mold {version}: our own defaults {', '.join(changed)} corrected", oid, order.get("run_id"), push=not self.llm.hurry)
+                    if cases:  # the yardstick moved: measure the best version again before touching it
+                        self._save_cases(product, version, cases, oid, order.get("run_id"))
+                        code, best, safe, stale = best[1], None, None, 0
+                        home.write("app.py", code)
+                        continue
+            if best[2]["started"] and not best[2]["failed"] and cases and not gate["ok"]:  # all it failed on was struck since
+                home.write("app.py", best[1])
+                return best[1], cases, []
+            late = time.time() > deadline or rnd >= 24
+            if stale >= 6 or late:
+                gone = self._withdraw(mold, best[2])
+                if gone:
+                    strike({"type": "withdrawn", "version": version, "round": rnd, **gone})
+                    cases = [c for c in cases if c["id"] not in gone["checks"]]
+                    home.write("mold.json", json.dumps(mold, indent=1))
+                    home.write("mold.md", mold_md(mold, version, oid))
+                    best[2]["failed"] = [r for r in best[2]["failed"] if r["id"] not in gone["checks"]]
+                    best[2]["unsafe"] = [i for i in best[2]["unsafe"] if i not in gone["checks"]]
+                    best, stale = (_score(best[2]), best[1], best[2]), 0
+                    if safe:
+                        safe[2]["failed"] = [r for r in safe[2]["failed"] if r["id"] not in gone["checks"]]
+                        safe = (_score(safe[2]), safe[1], safe[2])
+                    if not best[2]["failed"] and cases:
+                        home.write("app.py", best[1])
+                        return best[1], cases, []
+            if gate["ok"]:
+                return code, cases, []
+            if late:
+                break
+            if best[2]["failed"] and all(r["down"] for r in best[2]["failed"]):  # only texts that nobody could read: nothing to repair
+                await asyncio.sleep(20)
+                code = best[1]
+                home.write("app.py", code)
+                continue
+            # work on from the best version, not from a worse last attempt
+            try:
+                if stale == 9 and not self.llm.hurry:  # patching leads nowhere: one clean start, kept only if it does better
+                    async with self._stage(order, product, "rebuild", "building"):
+                        code = await builder.write(self.llm, mold, tools, samples)
+                else:
+                    async with self._stage(order, product, "fix", "building"):
+                        code = await builder.revise(self.llm, mold, tools, samples, best[1], verdicts(best[2], cases, mold, 8 - 3 * min(stuck + stale, 2)), think=stale % 3 == 2)
+                stuck = 0
+            except BudgetSpent as e:  # what is left belongs to the change and to live traffic
+                self.store.event("fix.budget", order_id=oid, round=rnd, error=str(e)[:300])
+                break
+            except LLMError as e:  # one bad answer does not end the build: ask again about fewer points
+                stuck += 1
+                self.store.event("fix.failed", order_id=oid, round=rnd, error=str(e)[:500])
+                if stuck >= 3:
+                    break
+                code = best[1]
+                home.write("app.py", code)
+                continue
+            home.write("app.py", code)
+            await home.save(issue, f"{version} round {rnd + 1}", oid, order.get("run_id"), push=not self.llm.hurry)
+        if not safe:
+            raise RuntimeError(f"gate closed for {version}: {best[2].get('error') or str(len(best[2]['failed'])) + ' checks fail'}, unsafe: {best[2]['unsafe']}")
+        _, code, gate = safe
+        left = [r for r in gate["failed"] if any(c["id"] == r["id"] for c in cases)]
+        home.write("app.py", code)
+        return code, cases, [{"check": r["id"], "rules": r["rules"], "fails": r["fails"]} for r in left]
+
+    async def _mend(self, mold, gate, cases, examiner, strike, version, rnd, mended):
+        """No progress on checks that the arbiter calls right: one of our own defaults may be what is wrong. Each is mended once."""
+        by = {c["id"]: c for c in cases}
+        stuck = [(by[r["id"]], {"calls": r["did"], "status": r["status"]}) for r in gate["failed"] if r["id"] in by and r["status"]][:4]
+        todo = [x for x in (await examiner.mend(mold, stuck) if stuck else []) if str(x["id"]) not in mended]
+        ids = {str(x["id"]) for x in todo}
+        if not ids:
+            return cases, []
+        mended |= ids
+        drop = {str(x["id"]) for x in todo if x.get("drop")}
+        old = {str(r["id"]): r["text"] for r in mold["rules"] if str(r["id"]) in ids}
+        mold.setdefault("withdrawn", []).extend(r for r in mold["rules"] if str(r["id"]) in drop)
+        mold["rules"] = [r for r in mold["rules"] if str(r["id"]) not in drop]
+        new = {str(x["id"]): x["text"] for x in todo if not x.get("drop")}
+        for r in mold["rules"]:
+            if str(r["id"]) in new:
+                r["text"] = new[str(r["id"])]
+        strike({"type": "mended", "version": version, "round": rnd, "before": old, "after": new, "dropped": sorted(drop)})
+        # checks written for the old wording are worked out again; those on client rules stay as they are
+        redo = [c | {"rules": [x for x in c["rules"] if str(x) not in drop]} for c in cases if ids & set(map(str, c["rules"]))]
+        examiner.until = time.time() + 240
+        again = await examiner.resettle(mold, [c for c in redo if c["rules"]])
+        back = {c["id"] for c in again}
+        # one that also tests a client's rule is not lost because nobody had time to work it out again; the arbiter can still strike it
+        again += [c for c in redo if c["id"] not in back and set(map(str, c["rules"])) - ids]
+        return [c for c in cases if not ids & set(map(str, c["rules"]))] + again, sorted(ids)
+
+    @staticmethod
+    def _withdraw(mold, gate):
+        """A default is the harness's own idea. One that the app cannot be made to follow is taken back; a client's rule never is."""
+        ours = {str(r["id"]): r for r in mold["rules"] if r["default"]}
+        stuck = [r for r in gate["failed"] if gate["started"] and not r.get("unsafe") and r["rules"] and all(str(i) in ours for i in r["rules"])]
+        ids = {str(i) for r in stuck for i in r["rules"]}
+        if not ids:
+            return None
+        mold["rules"] = [r for r in mold["rules"] if str(r["id"]) not in ids]
+        mold.setdefault("withdrawn", []).extend(ours[i] for i in sorted(ids))
+        return {"rules": sorted(ids), "checks": [r["id"] for r in stuck]}
+
+    # ------------------------------------------------------------ release
+    async def _release(self, order, product, home, issue, mold, code, cases, waived, version, fw, tell):
+        oid, run_id = order["order_id"], order.get("run_id")
+        home.write("RELEASE.md", f"# {product} {version}\n\nOrder `{oid}`, run `{run_id}`. {len(cases) - len(waived)} of {len(cases)} checks pass.\n"
+                   + "".join(f"\n- Known gap on {', '.join(map(str, w['rules']))}: {'; '.join(w['fails'])}" for w in waived)
+                   + "".join(f"\n- Our own default {r['id']} was withdrawn, the app did not follow it: {r['text']}" for r in mold.get("withdrawn") or [])
+                   + "".join(f"\n- {g}" for g in mold.get("known_gaps") or []))
+        home.close(issue, f"released as {version}")
+        sha = await home.save(issue, f"release {version}", oid, run_id, tag=f"v{version}")
+        if home.push_error:  # the release commit must be in the product's repo
+            await asyncio.sleep(2)
+            sha = await home.save(issue, f"release {version}", oid, run_id, tag=f"v{version}")
+        self._save_cases(product, version, cases, oid, run_id)
+        async with self._stage(order, product, "deploy", "deploying") as s:
+            d = self._deployed(product, version)
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "app.py").write_text(code, encoding="utf-8")
+            app = await self._app(product, version).start()
+            health, old = self.router.deploy(app), self.router.live
+            switch = self.router.switch(version, f"order {oid}")
+            self._save(product, {"mold": mold, "version": version, "versions": (self._load(product).get("versions") or []) + [version]})
+            self.store.put("factory_product", product)
+            s.extra = {"version": version, "release_commit": sha, "health": health, "switch": switch, "waived": waived, "push_error": home.push_error}
+        release = {"product_id": product, "version": version, "repo_url": self.repo_url(product), "commit_sha": sha,
+                   "notes": f"{len(cases) - len(waived)} of {len(cases)} checks pass" + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")}
+        self.store.put(f"release:{oid}", {"release": release, "tell": tell})
+        await self.report(fw, tell, order, release)
+        self.store.set_order(oid, state="live", stage="live", note=f"v{version} live" + (f"; push: {home.push_error}" if home.push_error else ""), release=release)
+        return release, old
+
+    async def only_the_report(self, order, fw) -> bool:
+        """After a restart: this order's version is live already and only the report may be missing. Building again would make a second one."""
+        had = self.store.get(f"release:{order['order_id']}")
+        if not had or had["release"]["version"] not in self.router.apps:
+            return False
+        await self.report(fw, had["tell"], order, had["release"])
+        self.store.set_order(order["order_id"], state="live", stage="live", note=f"v{had['release']['version']} live", release=had["release"])
+        return True
+
+    async def _planted_bugs(self, order, version, code, cases, mold, seed=7) -> list[dict]:
+        """How many planted bugs would these checks have caught?"""
+        product = order["product_id"]
+        have = self._load(product)
+        async with self._stage(order, product, "planted-bugs", "testing") as s:
+            m = await mutants.measure(code, self.data / "state" / "mutants" / product, cases, have["tools"], Reader(self.llm, self.cache),
+                                      have["samples"], mold["tool_class"], seed)
+            self._log(self._checks_dir(product) / "planted-bugs.jsonl")({"version": version, "seed": seed, **m})
+            s.outcome, s.extra = f"{m['caught']} of {m['planted']} caught", {"version": version}
+        return [b for b in m["bugs"] if not b["caught_by"]]
+
+    # ------------------------------------------------------------ after the release
+    def watch(self, version, rid, error=None):
+        """The last gate is live traffic. A version that crashes on three deliveries in a row, with none done in between, is pulled: the
+        one before it takes over, also for the deliveries that failed. An outage is not the version's fault."""
+        if error is None:
+            self.crashes.pop(version, None)
+            return
+        if not isinstance(error, AppError) or error.down or version != self.router.live:
+            return
+        seen = self.crashes.setdefault(version, set())
+        seen.add(rid)
+        before = next((r["from"] for r in reversed(self.router.history) if r["to"] == version and r["from"] in self.router.apps), None)
+        if len(seen) >= 3 and before:
+            self.store.put(f"pulled:{version}", before)
+            self.store.event("release.pulled", version=version, back_to=before, deliveries=sorted(seen), error=str(error)[:300])
+            switch = self.router.switch(before, f"{version} crashed on {len(seen)} deliveries in a row: {str(error)[:200]}")
+            self.ledger(self.store.get("factory_product"), None, "roll-back", f"{version} -> {before}", time.time(), harness="factory", switch=switch)
+
+    # ------------------------------------------------------------ state on disk
+    def _deployed(self, product, version) -> Path:
+        return self.data / "state" / "deployed" / product / version
+
+    def _app(self, product, version) -> ProductApp:
+        return ProductApp(product, version, self._deployed(product, version), self.store, lambda: self.ctx["app_world"],
+                          Reader(self.live_llm, self.cache), self.limits)
+
+    def _save_cases(self, product, version, cases, oid, run_id):
+        h = Home(self._checks_dir(product))
+        h.write(f"{version}.json", json.dumps(cases, indent=1))
+        h.commit(0, f"checks for {product} {version}", oid, run_id)
+        top = max([int(re.sub(r"\D", "", c["id"]) or 0) for c in cases] + [self._load(product).get("check_count", 0)])
+        self._save(product, {"cases": cases, "check_count": top})
+
+    def _save(self, product, new):
+        p = self.data / "state" / f"{product}.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self._load(product) | new, default=str), encoding="utf-8")
+        tmp.replace(p)
+
+    def _load(self, product) -> dict:
+        p = self.data / "state" / f"{product}.json"
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+    def forget(self, product):
+        """A new run builds again from its own conversation. The old repos stay, under another name."""
+        self.crashes.clear()
+        stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+        (self.data / "state" / f"{product}.json").unlink(missing_ok=True)
+        shutil.rmtree(self.data / "state" / "deployed" / product, ignore_errors=True)
+        for d in (self.data / "products" / product, self._checks_dir(product)):
+            if d.exists():
+                d.rename(d.with_name(f"{product}.before-{stamp}"))
+
+    async def restore(self):
+        """After a restart: the same versions, from disk."""
+        product = self.store.get("factory_product")
+        for v in (self._load(product).get("versions") or []) if product else []:
+            if v not in self.router.apps:
+                try:
+                    self.router.deploy(await self._app(product, v).start())
+                except Exception as e:
+                    self.store.event("restore.failed", product=product, version=v, error=str(e))
+
+
+def _score(gate) -> tuple:
+    """Smaller is better. An unsafe failure counts double; but an app that crashes everywhere, and so does nothing unsafe, is not better."""
+    return (not gate["started"], len(gate["failed"]) + len(gate["unsafe"]), len(gate["unsafe"]))
+
+
+def _epoch(text, default) -> float:
+    try:
+        return dt.datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp()
+    except (TypeError, ValueError):
+        return default
+
+
+def _brief(view):
+    """The useful part of `view`: the scenario's words and people, not the simulator's catalogues."""
+    if not isinstance(view, dict):
+        return view
+    keep = {k: view[k] for k in ("scenario", "personas", "people", "components", "inbox", "evidence") if view.get(k)}
+    return keep or view

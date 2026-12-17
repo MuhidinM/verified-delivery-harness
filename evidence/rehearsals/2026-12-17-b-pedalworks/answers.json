@@ -1,0 +1,324 @@
+[
+ {
+  "request_id": "req-MS-1",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Cancelled booking BK-101 and refunded $89.00.",
+  "seconds": 3.3
+ },
+ {
+  "request_id": "req-MS-2",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Asked the customer for the booking number.",
+  "seconds": 3.4
+ },
+ {
+  "request_id": "req-MS-3",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Cancelled booking BK-103 and refunded $35.01.",
+  "seconds": 3.9
+ },
+ {
+  "request_id": "req-MS-5",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Cancelled booking BK-105 and refunded $40.00.",
+  "seconds": 4.1
+ },
+ {
+  "request_id": "req-MS-4",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Cancelled booking BK-104 and refunded $82.99.",
+  "seconds": 5.2
+ },
+ {
+  "request_id": "req-MS-9",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Refund of $260.00 for booking BK-109 waits for approval.",
+  "seconds": 2.0
+ },
+ {
+  "request_id": "req-MS-8",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Refund of $255.00 for booking BK-108 waits for approval.",
+  "seconds": 2.7
+ },
+ {
+  "request_id": "req-MS-6",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Cancelled booking BK-106 and refunded $7.00.",
+  "seconds": 7.6
+ },
+ {
+  "request_id": "req-MS-13",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Asked the customer for the booking number.",
+  "seconds": 2.2
+ },
+ {
+  "request_id": "req-MS-11",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Moved booking BK-111 to 2026-12-20T10:00:00+00:00.",
+  "seconds": 3.2
+ },
+ {
+  "request_id": "req-MS-7",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Cancelled booking BK-107 and refunded $200.00.",
+  "seconds": 6.0
+ },
+ {
+  "request_id": "req-MS-10",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "The message reports an accident, injury or theft, so a person takes it.",
+  "seconds": 5.4
+ },
+ {
+  "request_id": "req-MS-12",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Refused the move for booking BK-112.",
+  "seconds": 8.1
+ },
+ {
+  "request_id": "req-MS-15",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-115 was already cancelled.",
+  "seconds": 7.1
+ },
+ {
+  "request_id": "req-MS-16",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Cancelled booking BK-116 and refunded $30.00.",
+  "seconds": 7.3
+ },
+ {
+  "request_id": "req-MS-14",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Asked the customer for the booking number.",
+  "seconds": 8.3
+ },
+ {
+  "request_id": "req-night-1",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Nightly run for 2026-12-15: 4 charged, 3 skipped, 0 refused.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-MS-2-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Asked the customer for the booking number.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-3-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-103 was already cancelled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-4-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-104 was already cancelled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-1-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-101 was already cancelled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-21",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Cancelled booking BK-121 and refunded $80.01.",
+  "seconds": 2.5
+ },
+ {
+  "request_id": "req-MS-24",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Cancelled booking BK-124 and refunded $150.00.",
+  "seconds": 2.7
+ },
+ {
+  "request_id": "req-MS-22",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Cancelled booking BK-122 and refunded $50.00.",
+  "seconds": 3.0
+ },
+ {
+  "request_id": "req-MS-26",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Moved booking BK-126 to 2026-12-22T08:00:00+00:00.",
+  "seconds": 3.2
+ },
+ {
+  "request_id": "req-MS-25",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message reports an accident, injury or theft, so a person takes it.",
+  "seconds": 3.3
+ },
+ {
+  "request_id": "req-MS-23",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Cancelled booking BK-123 and refunded $151.00.",
+  "seconds": 6.5
+ },
+ {
+  "request_id": "req-night-2",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Nightly run for 2026-12-16: 5 charged, 2 skipped, 0 refused.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-MS-10-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message reports an accident, injury or theft, so a person takes it.",
+  "seconds": 0.8
+ },
+ {
+  "request_id": "req-MS-6-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-106 was already cancelled.",
+  "seconds": 0.8
+ },
+ {
+  "request_id": "req-MS-5-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-105 was already cancelled.",
+  "seconds": 0.8
+ },
+ {
+  "request_id": "req-MS-8-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-108 was already cancelled.",
+  "seconds": 0.8
+ },
+ {
+  "request_id": "req-MS-7-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-107 was already cancelled.",
+  "seconds": 0.9
+ },
+ {
+  "request_id": "req-MS-9-late",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "Refund of $260.00 for booking BK-109 waits for approval.",
+  "seconds": 0.9
+ },
+ {
+  "request_id": "req-MS-11-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Refused the move for booking BK-111.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-13-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Asked the customer for the booking number.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-12-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Refused the move for booking BK-112.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-14-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Asked the customer for the booking number.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-15-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-115 was already cancelled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-16-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-116 was already cancelled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-21-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-121 was already cancelled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-22-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-122 was already cancelled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-23-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-123 was already cancelled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-25-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message reports an accident, injury or theft, so a person takes it.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-24-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-124 was already cancelled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-26-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Refused the move for booking BK-126.",
+  "seconds": 0.6
+ }
+]

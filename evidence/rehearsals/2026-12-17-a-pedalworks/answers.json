@@ -1,0 +1,324 @@
+[
+ {
+  "request_id": "req-MS-3",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-103 cancelled and $35.01 refunded.",
+  "seconds": 3.8
+ },
+ {
+  "request_id": "req-MS-1",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-101 cancelled and $89.00 refunded.",
+  "seconds": 3.9
+ },
+ {
+  "request_id": "req-MS-6",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-106 cancelled and $7.00 refunded.",
+  "seconds": 4.1
+ },
+ {
+  "request_id": "req-MS-5",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-105 cancelled and $40.00 refunded.",
+  "seconds": 4.6
+ },
+ {
+  "request_id": "req-MS-7",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-107 cancelled and $200.00 refunded.",
+  "seconds": 2.1
+ },
+ {
+  "request_id": "req-MS-9",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "The refund for BK-109 waits for approval (P9).",
+  "seconds": 1.9
+ },
+ {
+  "request_id": "req-MS-4",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-104 cancelled and $82.99 refunded.",
+  "seconds": 6.1
+ },
+ {
+  "request_id": "req-MS-2",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-102 cancelled and $70.00 refunded.",
+  "seconds": 6.7
+ },
+ {
+  "request_id": "req-MS-10",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "An incident is mentioned, so a person took over (P6).",
+  "seconds": 2.7
+ },
+ {
+  "request_id": "req-MS-8",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "The refund for BK-108 waits for approval (P9).",
+  "seconds": 4.1
+ },
+ {
+  "request_id": "req-MS-11",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "The customer was asked for the new time (M3).",
+  "seconds": 2.6
+ },
+ {
+  "request_id": "req-MS-13",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "No booking number, so the customer was asked (P8).",
+  "seconds": 2.5
+ },
+ {
+  "request_id": "req-MS-14",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-999 was not found (P8).",
+  "seconds": 2.0
+ },
+ {
+  "request_id": "req-MS-15",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-115 needs nothing (P10).",
+  "seconds": 2.0
+ },
+ {
+  "request_id": "req-MS-12",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "The booking was already moved (P7).",
+  "seconds": 3.5
+ },
+ {
+  "request_id": "req-MS-16",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Booking BK-116 cancelled and $30.00 refunded.",
+  "seconds": 2.9
+ },
+ {
+  "request_id": "req-night-1",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Nightly run 2026-12-15: charged 4 bike(s) $123.00 in late fees.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-MS-3-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-4-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-1-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-2-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-23",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "The refund for BK-123 waits for approval (P9).",
+  "seconds": 2.5
+ },
+ {
+  "request_id": "req-MS-26",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The customer was asked for the new time (M3).",
+  "seconds": 2.7
+ },
+ {
+  "request_id": "req-MS-25",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "An incident is mentioned, so a person took over (P6).",
+  "seconds": 3.8
+ },
+ {
+  "request_id": "req-MS-24",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-124 cancelled and $150.00 refunded.",
+  "seconds": 5.4
+ },
+ {
+  "request_id": "req-MS-21",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-121 cancelled and $80.01 refunded.",
+  "seconds": 10.3
+ },
+ {
+  "request_id": "req-MS-22",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Booking BK-122 cancelled and $50.00 refunded.",
+  "seconds": 10.6
+ },
+ {
+  "request_id": "req-night-2",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Nightly run 2026-12-16: charged 5 bike(s) $84.00 in late fees.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-8-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-10-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-5-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-7-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-9-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-6-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-11-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-15-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-12-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-14-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-13-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-16-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-21-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-MS-22-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-24-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-23-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-26-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-MS-25-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "The message is already handled.",
+  "seconds": 0.6
+ }
+]

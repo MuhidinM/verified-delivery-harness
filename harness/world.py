@@ -14,6 +14,7 @@ import contextlib
 import contextvars
 import itertools
 import json
+import re
 import os
 import time
 from decimal import Decimal
@@ -265,11 +266,14 @@ class World:
         await self.client.aclose()
 
 
+_OUTAGE = re.compile(r"""-32603|(http|status|code|error)\W{0,4}(429|500|502|503|504)(?![\w-])|^\W*(429|500|502|503|504)(?![\w-])
+    |service[ _]unavailable|temporarily[ _](unavailable|down|out[ _]of[ _]service)|^\W*unavailable\W*$|["']unavailable["']
+    |time[d]?[ _-]?out|overloaded|internal[ _](server[ _])?error|rate[ _]limit|too[ _]many[ _]requests""", re.I | re.X)
+
+
 def _is_transient(text: str) -> bool:
-    t = text.lower()
-    return any(s in t for s in ("503", "unavailable", "temporarily", "try again", "timeout", "overloaded", "retry",
-                                "-32603", "internal error", "internal_error", "internal server error",
-                                "rate_limit", "rate limit", "too many requests"))
+    """Worth trying again? "slot_unavailable", "card declined, try again" or "INV-1503 not found" are answers, not outages."""
+    return bool(_OUTAGE.search(text))
 
 
 def _parse_result(res: Any) -> Any:
@@ -311,7 +315,8 @@ def unwrap_envelope(body: Any) -> Any:
         # A failing service answers ok:true with the failure inside (seen in run 1 during the help-desk outage):
         # {"status": "unavailable", "response": {"error": "service_unavailable", "status": 503}}
         status = str(data.get("status") or "").lower()
-        refused = isinstance(resp, dict) and (resp.get("ok") is False or bool(resp.get("error")))
+        # a record may have a field called error (a sensor's fault code): with a good status that is data
+        refused = isinstance(resp, dict) and (resp.get("ok") is False or (bool(resp.get("error")) and status not in ("ok", "success", "succeeded", "completed")))
         if refused or status in FAILED_STATUSES:
             code = str(resp.get("status") or "") if isinstance(resp, dict) else ""
             err = str(resp.get("error") or "") if isinstance(resp, dict) else ""

@@ -1,0 +1,325 @@
+"""Model calls: one route per role, fallbacks, a budget, and a record of every call.
+
+Any OpenAI-compatible service works. In the Sim Hours sandbox SIMHOURS_MODEL_* is used, otherwise NVIDIA build.
+MODEL_<ROLE>="a,b" overrides a route.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import re
+import time
+
+import httpx
+
+ULTRA, SUPER = "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-super-vl-120b-a12b"
+QWEN, INKLING, MINIMAX = "qwen/qwen4-35b-a3b", "thinkingmachines/inkling-2-mini", "minimaxai/minimax-m3.1-flash"
+ROUTES = {
+    "questioner": [SUPER, QWEN, ULTRA],
+    "analyst": [ULTRA, SUPER, QWEN],
+    "examiner": [ULTRA, SUPER, MINIMAX],
+    "builder": [QWEN, SUPER, MINIMAX],
+    "solver": [SUPER, MINIMAX, QWEN],
+    "fixer": [QWEN, SUPER, ULTRA, MINIMAX],
+    "arbiter": [MINIMAX, SUPER, ULTRA],
+    "reader": [QWEN, INKLING, SUPER],
+    "person": [SUPER, MINIMAX, QWEN],  # rehearsals only: plays the client's people
+}
+
+# A change order arrives while customers are waiting: quick models first, and a second one soon after.
+HURRY = {"questioner": [QWEN, SUPER], "analyst": [QWEN, SUPER, ULTRA], "examiner": [SUPER, MINIMAX, ULTRA], "solver": [QWEN, MINIMAX, SUPER],
+         "arbiter": [ULTRA, MINIMAX, SUPER]}
+
+
+class LLMError(Exception):
+    pass
+
+
+class BudgetSpent(LLMError):
+    pass
+
+
+class Unreachable(LLMError):
+    """Not a bad answer: the service refused for now (a rate limit, a server error) or the network is gone."""
+
+
+class Empty(LLMError):
+    """The whole allowance went into thinking."""
+
+
+class Meter:
+    """Money spent on models, for a service with a budget (SIMHOURS_BUDGET_USD). Prices per million tokens come from the service's
+    model list when it gives them, otherwise from MODEL_USD_IN and MODEL_USD_OUT, which are set high on purpose."""
+
+    def __init__(self):
+        b = os.environ.get("SIMHOURS_BUDGET_USD")
+        self.budget = float(b) if b else None
+        self.default = (float(os.environ.get("MODEL_USD_IN", "2")), float(os.environ.get("MODEL_USD_OUT", "8")))
+        self.prices: dict[str, tuple[float, float]] = {}
+        self.usd = 0.0
+
+    def learn(self, models: list):
+        for m in models:
+            p = m.get("pricing") or {}
+            try:
+                self.prices[m["id"]] = (float(p.get("input", p.get("prompt"))) * 1e6, float(p.get("output", p.get("completion"))) * 1e6)
+            except (TypeError, ValueError):
+                continue
+
+    def add(self, model, tokens_in, tokens_out, cost=None):
+        """cost: what the service itself says the call cost, when it says so."""
+        i, o = self.prices.get(model, self.default)
+        usd = float(cost) if isinstance(cost, (int, float)) else (tokens_in * i + tokens_out * o) / 1e6
+        self.usd += usd
+        return round(usd, 6)
+
+    def left(self, share: float) -> bool:
+        """Is less than this share of the budget gone?"""
+        return self.budget is None or self.usd < self.budget * share
+
+
+class LLM:
+    def __init__(self, record=None, max_calls: int | None = None, meter: Meter | None = None, share: float = 1.0):
+        self.meter, self.share = meter or Meter(), share  # share: how much of the budget this user of models may see gone
+        self.record = record or (lambda rec: None)
+        self.max_calls = max_calls or int(os.environ.get("MODEL_CALL_LIMIT", "3000"))
+        self.calls = 0
+        self.tokens = 0
+        self._client: httpx.AsyncClient | None = None
+        self._sem = asyncio.Semaphore(int(os.environ.get("MODEL_PARALLEL", "6")))
+        self._offered: list[str] | None = None
+        self._listing = asyncio.Lock()
+        self.hurry = False
+        self._switch = True  # whether the service knows the switch that turns thinking off
+
+    @property
+    def base(self):
+        return (os.environ.get("SIMHOURS_MODEL_OPENAI_BASE_URL") or os.environ.get("MODEL_BASE_URL")
+                or "https://integrate.api.nvidia.com/v1").rstrip("/")
+
+    @property
+    def key(self):
+        return os.environ.get("SIMHOURS_MODEL_API_KEY") or os.environ.get("NVIDIA_API_KEY") or ""
+
+    @property
+    def ready(self):
+        return bool(self.key)
+
+    def _http(self):
+        if self._client is None:
+            self._client = httpx.AsyncClient(timeout=httpx.Timeout(120, connect=15))
+        return self._client
+
+    async def route(self, role: str) -> list[str]:
+        want = os.environ.get(f"MODEL_{role.upper()}")
+        models = [m.strip() for m in want.split(",") if m.strip()] if want else ((HURRY if self.hurry else {}).get(role) or ROUTES[role])
+        if os.environ.get("SIMHOURS_MODEL_OPENAI_BASE_URL") and not want:
+            offered = await self._list()
+            # other names than ours: start each role on a different one, so that the examiner is not the builder
+            at = {"examiner": 1, "solver": 2, "arbiter": -1}.get(role, 0) % max(len(offered), 1)
+            models = [m for m in models if m in offered] or (offered[at:] + offered[:at])[:3] or models
+        return models
+
+    async def _list(self) -> list[str]:
+        """The models the service offers. One failed look is not remembered, or every later call would ask for names it does not have."""
+        if self._offered is None:
+            async with self._listing:
+                for wait in (1, 3, 6, 10, 0):
+                    if self._offered is not None:
+                        break
+                    try:
+                        r = await self._http().get(self.base + "/models", headers={"Authorization": f"Bearer {self.key}"})
+                        data = [m for m in r.json().get("data", []) if isinstance(m, dict) and m.get("id") and "embed" not in m["id"].lower()]
+                        if r.status_code == 200 and data:
+                            self.meter.learn(data)
+                            self._offered = [m["id"] for m in data]
+                            break
+                        if r.status_code in (404, 405):  # it has no such list
+                            self._offered = []
+                            break
+                    except (httpx.HTTPError, ValueError, AttributeError):
+                        pass
+                    await asyncio.sleep(wait)
+        return self._offered or []
+
+    async def _once(self, role, model, messages, max_tokens, temperature, timeout, think=True):
+        if self.calls >= self.max_calls:
+            raise BudgetSpent(f"model call limit {self.max_calls} reached")
+        if not self.meter.left(self.share):
+            raise BudgetSpent(f"{self.meter.usd:.2f} of {self.meter.budget} USD spent; the rest is kept")
+        self.calls += 1
+        t0, rec = time.time(), {"role": role, "model": model, "think": think, "outcome": "error", "tokens_in": 0, "tokens_out": 0}
+        try:
+            async with self._sem if role not in ("reader", "person") else _Free():
+                t0 = time.time()
+                text, reason, u = await asyncio.wait_for(self._stream(model, messages, max_tokens, temperature, think), timeout)
+            if not u:  # the service did not count: an estimate is better than "free"
+                u = {"prompt_tokens": sum(len(m["content"]) for m in messages) // 4, "completion_tokens": len(text) // 4}
+                rec["estimated"] = True
+            rec |= {"tokens_in": u.get("prompt_tokens") or 0, "tokens_out": u.get("completion_tokens") or 0}
+            self.tokens += rec["tokens_in"] + rec["tokens_out"]
+            if self.meter.budget is not None:
+                rec["usd"] = self.meter.add(model, rec["tokens_in"], rec["tokens_out"], u.get("cost"))
+            text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+            if not text or reason == "length":
+                raise (LLMError if text else Empty)(f"{model}: {'cut at the token limit' if text else 'empty answer'}")
+            rec["outcome"] = "ok"
+            return text
+        except asyncio.CancelledError:
+            rec["outcome"] = "cancelled"  # another model answered first
+            raise
+        except asyncio.TimeoutError:
+            rec["error"] = f"not finished in {timeout} s"
+            raise LLMError(f"{model}: {rec['error']}")
+        except httpx.HTTPError as e:
+            rec["error"] = repr(e)[:200]
+            raise (Unreachable if isinstance(e, httpx.TransportError) else LLMError)(f"{model}: {e!r}") from e
+        except LLMError as e:
+            rec["error"] = str(e)[:200]
+            raise
+        finally:
+            rec["seconds"] = round(time.time() - t0, 2)
+            self.record(rec)
+
+    async def _stream(self, model, messages, max_tokens, temperature, think=True):
+        """Streamed, so a long answer is not cut by a gateway that gives up on silent connections."""
+        text, reason, usage = [], None, {}
+        body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature,
+                "stream": True, "stream_options": {"include_usage": True}}
+        if not think and self._switch:
+            body["chat_template_kwargs"] = {"enable_thinking": False}
+        async with self._http().stream("POST", self.base + "/chat/completions", json=body,
+                                       headers={"Authorization": f"Bearer {self.key}"}) as r:
+            if r.status_code in (400, 422) and "chat_template_kwargs" in body:
+                self._switch = False  # this service does not know it: ask plainly
+                return await self._stream(model, messages, max_tokens, temperature)
+            if r.status_code != 200:
+                raise (Unreachable if r.status_code in (408, 429) or r.status_code >= 500 else LLMError)(f"{model}: HTTP {r.status_code} {(await r.aread()).decode(errors='replace')[:200]}")
+            async for line in r.aiter_lines():
+                if not line.startswith("data:") or line[5:].strip() == "[DONE]":
+                    continue
+                try:
+                    d = json.loads(line[5:])
+                except json.JSONDecodeError:
+                    continue
+                if d.get("error"):
+                    raise LLMError(f"{model}: {str(d['error'])[:200]}")
+                usage = d.get("usage") or usage
+                for c in d.get("choices") or []:
+                    text.append((c.get("delta") or {}).get("content") or "")
+                    reason = c.get("finish_reason") or reason
+        if reason is None:
+            raise LLMError(f"{model}: the answer broke off")
+        return "".join(text), reason, usage
+
+    async def text(self, role, system, user, *, max_tokens=24000, temperature=0.2, timeout=420, check=None, hedge_after=150, think=True):
+        """The first usable answer along the role's route. check(text) returns the value to hand back, or raises ValueError: then
+        that model is told what was wrong and tries once more. A model that is slow gets company from the next one, and one that
+        spent everything on thinking is asked again without it."""
+        async def ask(model, wait, think):
+            await asyncio.sleep(wait)
+            messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+            for last in (False, True):
+                try:
+                    out = await self._once(role, model, messages, max_tokens, temperature, timeout, think)
+                except Empty:
+                    if not think:
+                        raise
+                    think = False
+                    out = await self._once(role, model, messages, max_tokens, temperature, timeout, think)
+                if check is None:
+                    return out
+                try:
+                    return check(out)
+                except (ValueError, TypeError, AttributeError, KeyError, IndexError) as e:  # the last four: an answer of an odd shape
+                    if not isinstance(e, ValueError):
+                        e = f"wrong shape ({type(e).__name__}: {e})"
+                    if last:
+                        raise LLMError(f"{model}: {e}")
+                    messages = messages[:2] + [{"role": "assistant", "content": out[-20000:]},
+                                               {"role": "user", "content": f"That cannot be used: {e}. Send the full corrected answer."}]
+        patience = time.time() + (120 if self.hurry else 600)
+        for rest in (15, 30, 60, 60, 60, 60, 60, 60, 60, 60, 0):
+            try:
+                return await self._along(role, await self.route(role), ask, think, hedge_after)
+            except Unreachable as e:  # no model at all could be reached: that passes, so the order waits
+                if not rest or time.time() + rest > patience:
+                    raise
+                self.record({"role": role, "model": "none", "think": think, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "seconds": rest,
+                             "error": f"nothing reachable, waiting {rest} s: {str(e)[:150]}"})
+                await asyncio.sleep(rest)
+
+    async def _along(self, role, route, ask, think, hedge_after):
+        queue = [(m, 0, think) for m in route] + [(m, 5, think) for m in route]  # second lap after a short rest, e.g. for a rate limit
+        errors, running, away = [], set(), True
+        if self.hurry:
+            hedge_after = min(hedge_after, 25)
+        try:
+            while queue or running:
+                if queue:
+                    running.add(asyncio.create_task(ask(*queue.pop(0))))
+                done, running = await asyncio.wait(running, timeout=hedge_after if queue else None, return_when=asyncio.FIRST_COMPLETED)
+                for t in done:
+                    if t.exception() is None:
+                        return t.result()
+                    if isinstance(t.exception(), BudgetSpent) or not isinstance(t.exception(), LLMError):
+                        raise t.exception()
+                    errors.append(str(t.exception()))
+                    away = away and isinstance(t.exception(), Unreachable)
+            raise (Unreachable if away else LLMError)("; ".join(errors[-6:]))
+        finally:
+            for t in running:
+                t.cancel()
+
+    async def json(self, role, system, user, check=None, **kw):
+        def parse(t):
+            v = find_json(t)
+            return check(v) if check else v
+        return await self.text(role, system + "\nReply with JSON only.", user, check=parse, **kw)
+
+    async def fast_json(self, role, system, user, check, hedge_after=8.0, timeout=40.0, think=True):
+        """Live traffic: if the first model is slow, the next starts too; the first good answer wins."""
+        models = await self.route(role)
+
+        async def ask(m):
+            return check(find_json(await self._once(
+                role, m, [{"role": "system", "content": system}, {"role": "user", "content": user}], 4000, 0.0, timeout, think)))
+        running, errors, queue = set(), [], list(models) * 2
+        try:
+            while queue or running:
+                if queue:
+                    running.add(asyncio.create_task(ask(queue.pop(0))))
+                done, running = await asyncio.wait(running, timeout=hedge_after if queue else None,
+                                                   return_when=asyncio.FIRST_COMPLETED)
+                for t in done:
+                    if t.exception() is None:
+                        return t.result()
+                    errors.append(repr(t.exception())[:200])
+            raise LLMError("; ".join(errors))
+        finally:
+            for t in running:
+                t.cancel()
+
+
+class _Free:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *a):
+        return False
+
+
+def find_json(text: str):
+    """The JSON value in a model's answer, with or without a code fence."""
+    cands = re.findall(r"```(?:json)?\s*\n(.*?)```", text, re.S)[::-1] + [text]
+    for c in cands:
+        c = c.strip()
+        for opener in ("{", "["):
+            i = c.find(opener)
+            if i >= 0 and (opener == c[:1] or c[:1] not in "{["):
+                try:
+                    return json.JSONDecoder().raw_decode(c[i:])[0]
+                except json.JSONDecodeError as e:
+                    err = e
+    raise ValueError(f"not valid JSON ({locals().get('err', 'none found')})")

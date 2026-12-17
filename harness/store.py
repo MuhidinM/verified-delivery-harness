@@ -71,7 +71,19 @@ class Store:
     def put(self, k, v):
         self._exec("insert into kv(k,v) values(?,?) on conflict(k) do update set v=excluded.v", k, json.dumps(v, default=str))
 
+    def drop(self, k):
+        self._exec("delete from kv where k=?", k)
+
+    def keys(self, prefix) -> list[str]:
+        with self.lock:
+            return [r[0] for r in self.db.execute("select k from kv where substr(k,1,?)=? order by k", (len(prefix), prefix))]
+
     # orders
+    def unfinished_orders(self) -> list[dict]:
+        with self.lock:
+            ids = [r[0] for r in self.db.execute("select order_id from orders where state not in ('live','failed') order by created")]
+        return [self.order(i) for i in ids]
+
     def order(self, order_id):
         r = self._one("select order_id,run_id,kind,product_id,body,state,stage,note,release from orders where order_id=?", order_id)
         if not r:
