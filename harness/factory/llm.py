@@ -87,7 +87,7 @@ class LLM:
         self.calls = 0
         self.tokens = 0
         self._client: httpx.AsyncClient | None = None
-        self._sem = asyncio.Semaphore(int(os.environ.get("MODEL_PARALLEL", "8")))
+        self._sem = asyncio.Semaphore(int(os.environ.get("MODEL_PARALLEL", "6")))
         self._offered: list[str] | None = None
         self._listing = asyncio.Lock()
         self.hurry = False
