@@ -60,6 +60,7 @@ TOPICS = {  # asked of every client, whatever the request says: these are what p
     "goes to a person": "which cases the team must handle itself", "danger": "accident, injury, safety, theft, legal threat",
     "approval": "what needs an OK first, and above what amount", "approval refused": "what happens then",
     "missing information": "what to do when the request cannot be matched to a record", "already done": "the thing asked for was done before",
+    "no charge": "who or what pays nothing, less or more than usual", "turned down": "for whom or what the work is not done at all",
     "limits": "caps and minimums", "rounding": "how amounts are rounded",
     "scheduled work": "what runs by itself, and on what it must not act", "finished": "how a case is closed", "replies": "how messages should read",
 }
@@ -137,6 +138,7 @@ class Discovery:
         self.qa: list[dict] = []
         self.samples: dict[str, list] = {}
         self.names: dict[str, list[str]] = {}  # person id -> how colleagues may call them
+        self.values: set[str] = set()  # words that make two like questions different: "a basic landlord", "a premium landlord"
         self.until: float | None = None  # when to stop asking and start writing the rules
 
     def late(self):
@@ -159,6 +161,10 @@ class Discovery:
             a = (r.get("reply") or r.get("answer") or json.dumps(r)) if isinstance(r, dict) else str(r)
         except Exception as e:
             a = f"(no answer: {e})"
+            if re.search(r"question\w* limit|limit reached|no questions left|too many questions", str(e), re.I):  # calls that timed out count there as well
+                self.limit = min(self.limit, len(self.qa))
+                self.log({"type": "limit_reached", "asked": len(self.qa), "error": str(e)[:200]})
+                return
         x = {"person": person, "question": question, "answer": a}
         self.qa.append(x)
         self.log({"type": "qa", "n": len(self.qa), **x})
@@ -191,7 +197,7 @@ class Discovery:
             w = _words(q["question"])
             if not w or TECHNICAL.search(q["question"]):
                 continue
-            if any(p == q["person"] and len(w & a) >= 0.7 * min(len(w), len(a)) and not (w ^ a) & TURNS for p, a in asked):
+            if any(p == q["person"] and len(w & a) >= 0.7 * min(len(w), len(a)) and not (w ^ a) & (TURNS | self.values) for p, a in asked):
                 continue
             asked.append((q["person"], w))
             out.append(q)
@@ -224,16 +230,23 @@ class Discovery:
         the model must give a question for each; when the first person talks about something else, the second is asked."""
         seen_in = {k: v for k, v in self.fields().items() if k not in ("ok", "amount", "channel")}
         # a flag, a type, a count or an amount of its own nearly always has a rule; a model that "already knows" it gets it wrong
-        flags = [k for k, seen in seen_in.items() if any(isinstance(x, bool) for x in seen) or re.search(r"type|kind|tier|class|level|category|plan|status", k)][:16]
+        choices = [k for k, seen in seen_in.items() if seen and all(isinstance(x, str) and re.fullmatch(r"[A-Za-z]+([_ -][A-Za-z]+)?", x) for x in seen)
+                   and not re.search(r"currency|unit$|country|city|town|street|zone|language|colou?r|reason|title|day$|by$", k)]
+        flags = [k for k, seen in seen_in.items() if any(isinstance(x, bool) for x in seen) or k in choices
+                 or re.search(r"type|kind|tier|class|level|category|plan|status", k)][:16]
         numbers = [k for k, seen in seen_in.items() if k not in flags and any(isinstance(x, (int, float)) for x in seen)]
         must = flags + (numbers if len(numbers) <= 12 else [])  # a client with many readings: the model picks which of them matter
         fields = dict(sorted(self.fields().items(), key=lambda x: x[0] not in must)[:45]) | {f"topic: {k}": v for k, v in TOPICS.items()}
+        # a contract, a membership, a class of goods: each of its values may have a rule of its own, and nobody mentions that of a value they were not asked about
+        values = [f"{k} = {x}" for k in choices if "status" not in k and "state" not in k for x in seen_in[k]][:10]
+        self.values = {w for v in values for w in _words(v.split(" = ")[1].replace("_", " "))}
+        fields |= {v: "what is done differently for this one value" for v in values}
 
         def check(v):
             v = v.get("fields") if isinstance(v, dict) else None
             if not isinstance(v, dict) or not set(fields) <= set(v):
                 _bad(f"an entry for every one of these fields: {sorted(set(fields) - set(v or {}))}")
-            for k in must:
+            for k in must + values:
                 if not isinstance(v[k], dict) or v[k].get("skip"):
                     _bad(f"a question for {k}: it may not be skipped")
             for k, x in v.items():
@@ -242,13 +255,14 @@ class Discovery:
             return v
         v = await self.llm.json(
             "questioner", ASK_SYSTEM, f"{context}\n\nAsked so far:\n{self.talk()}\n\nThese fields are in the service replies, with values seen, followed by topics:\n{json.dumps(fields, default=str)}\n\n"
-            "Give an entry for every field and every topic. For a field with a type or kind, ask about the unusual value by name. What might the client do differently because of it? Write the question in everyday words, for example "
+            "Give an entry for every field and every topic. For a field that holds one of a few words (a kind, a contract, a status), ask which of them are treated differently; "
+            "where an entry names one value (\"contract = premium\"), ask about that value by name: \"What is different for a premium customer?\". What might the client do differently because of it? Write the question in everyday words, for example "
             '"What is different for club members?" or "Is a deposit paid back too?". "word" is the everyday word an answer about it would '
             'contain, e.g. "member". "people" lists the three people most likely to know, best first: think of who owns the money, the goods and the customers. Use "skip" with a reason only when the field cannot '
             "change what is done, or an answer above already gives its full rule. When unsure, ask.\n"
-            'Return {"fields": {field: {"question", "word", "people": [id, id, id]} or {"skip": reason}}}. These may not be skipped: ' + json.dumps(must), check, hedge_after=75)
+            'Return {"fields": {field: {"question", "word", "people": [id, id, id]} or {"skip": reason}}}. These may not be skipped: ' + json.dumps(must + values), check, hedge_after=75)
         self.log({"type": "fields", "plan": v})
-        order = {k: 0 if k in flags else 1 if k in must else 2 if k.startswith("topic:") else 3 for k in v}
+        order = {k: 0 if k in flags or k in values else 1 if k in must else 2 if k.startswith("topic:") else 3 for k in v}
         fields_end = len(self.qa) + 30  # however rich the data, the topics get their turn
         for k in sorted(v, key=order.get):  # the sure ones first, while questions last
             if not v[k].get("skip") and not self.late() and (k.startswith("topic:") or len(self.qa) < fields_end):
@@ -296,7 +310,8 @@ class Discovery:
             if left <= 0 or dry == 2 or (self.late() and self.qa):
                 break
             task = (f"{left} questions left. Up to 10 for this round, most important first. First list what is still unknown: gaps in the rules, "
-                    "edges of windows and limits, exceptions, and questions that were answered with something else. For those, ask in other "
+                    "edges of windows and limits, exceptions, a kind of customer, contract or thing that an answer names without saying what is done "
+                    "for it, an answer that says a colleague knows, and questions that were answered with something else. For those, ask in other "
                     "words or ask another person. ")
             try:
                 v = await self.llm.json("questioner", ASK_SYSTEM, f"{context}\n\nAsked so far:\n{self.talk() or '(nothing)'}\n\n{task}"

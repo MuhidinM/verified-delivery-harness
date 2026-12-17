@@ -291,6 +291,7 @@ class Factory:
         oid, classes, work = order["order_id"], mold["tool_class"], home.dir
         best, safe, judged, strike, rnd = None, None, set(), self._log(self._checks_dir(product) / "struck.jsonl"), 0
         mended: set = set()
+        cleaned = 0  # rounds spent on taking word lists out of an app that passes
         stuck = stale = 0  # fix calls without a usable answer, and rounds without progress, in a row
         while True:
             rnd += 1
@@ -351,7 +352,7 @@ class Factory:
                         code, best, safe, stale = best[1], None, None, 0
                         home.write("app.py", code)
                         continue
-            if best[2]["started"] and not best[2]["failed"] and cases and not gate["ok"]:  # all it failed on was struck since
+            if best[2]["started"] and not best[2]["failed"] and cases and not gate["ok"] and not cleaned:  # all it failed on was struck since
                 home.write("app.py", best[1])
                 return best[1], cases, []
             late = time.time() > deadline or rnd >= 24 or stale >= patience
@@ -371,8 +372,23 @@ class Factory:
                     if not best[2]["failed"] and cases:
                         home.write("app.py", best[1])
                         return best[1], cases, []
-            if gate["ok"]:
-                return code, cases, []
+            if gate["ok"] or cleaned and not best[2]["failed"]:
+                # it passes, but by looking for words: the next text will use others. The version that passes stays, in case this fails
+                if builder.wordlists(best[1]) and cleaned < 3 and not late and not self.llm.hurry:
+                    cleaned += 1
+                    half = not gate["ok"] and gate["started"] and not builder.wordlists(code)  # the lists are out, but something broke: go on from there
+                    try:
+                        async with self._stage(order, product, "fix", "building") as s:
+                            s.extra = {"why": "word lists"}
+                            code = await builder.revise(self.llm, mold, tools, samples, code if half else best[1], verdicts(gate, cases, mold, 8) if half
+                                                        else "app.py " + builder.WORDS_SAY.format("; ".join(builder.wordlists(best[1])[:12])), think=cleaned == 2)
+                        home.write("app.py", code)
+                        await home.save(issue, f"{version} round {rnd + 1}: no word lists", oid, order.get("run_id"), push=not self.llm.hurry)
+                        continue
+                    except (LLMError, BudgetSpent) as e:
+                        self.store.event("fix.failed", order_id=oid, round=rnd, error=str(e)[:500])
+                home.write("app.py", best[1])
+                return best[1], cases, []
             if late:
                 break
             if best[2]["failed"] and all(r["down"] for r in best[2]["failed"]):  # only texts that nobody could read: nothing to repair

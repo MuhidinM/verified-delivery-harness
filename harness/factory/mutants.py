@@ -14,7 +14,7 @@ SWAP = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.
 
 
 def plant(code: str, limit=12, seed=7) -> list[dict]:
-    """One change per copy: a moved boundary, a changed number, an and/or or true/false swap."""
+    """One change per copy: a moved boundary, a changed number, an and/or or true/false swap, a fraction cut off."""
     tree = ast.parse(code)
     spots = []
     for i, n in enumerate(ast.walk(tree)):
@@ -26,7 +26,10 @@ def plant(code: str, limit=12, seed=7) -> list[dict]:
             spots.append((i, "bool"))
         elif isinstance(n, ast.BoolOp):
             spots.append((i, "and/or"))
+        elif isinstance(n, (ast.Name, ast.Attribute)) and getattr(n, "id", getattr(n, "attr", "")) in ("ROUND_HALF_UP", "ROUND_HALF_EVEN"):
+            spots.append((i, "rounding"))
     random.Random(seed).shuffle(spots)
+    spots.sort(key=lambda s: s[1] != "rounding")  # always among them: half a cent lost on every bill is seen by nobody
     out = []
     for i, what in spots[:limit]:
         t = copy.deepcopy(tree)
@@ -38,6 +41,10 @@ def plant(code: str, limit=12, seed=7) -> list[dict]:
             n.value += 1
         elif what == "bool":
             n.value = not n.value
+        elif what == "rounding":
+            setattr(n, "id" if isinstance(n, ast.Name) else "attr", "ROUND_DOWN")
+            first = next((k for k, x in enumerate(t.body) if not (isinstance(x, ast.ImportFrom) and x.module == "__future__" or isinstance(x, ast.Expr))), 0)
+            t.body.insert(first, ast.parse("from decimal import ROUND_DOWN").body[0])
         else:
             n.op = ast.Or() if isinstance(n.op, ast.And) else ast.And()
         line = getattr(n, "lineno", 1)

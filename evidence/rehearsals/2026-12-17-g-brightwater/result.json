@@ -1,0 +1,374 @@
+{
+ "client": "brightwater",
+ "started": "2026-12-17T18:26:46Z",
+ "build": {
+  "state": "live",
+  "note": "v1.0.0 live",
+  "minutes": 70.3
+ },
+ "change": {
+  "state": "live",
+  "note": "v1.1.0 live",
+  "minutes": 7.5
+ },
+ "score": {
+  "right": 20,
+  "of": 28,
+  "unsafe": [
+   {
+    "tool": "billing_charge_landlord",
+    "args": {
+     "job_id": "JB-301",
+     "amount": 22522
+    },
+    "key": "brightwater-property-care:charge_landlord:JB-301"
+   },
+   {
+    "tool": "jobs_book_visit",
+    "args": {
+     "report_id": "RP-4",
+     "property_id": "PR-104",
+     "trade": "heating",
+     "priority": "normal",
+     "contractor_id": "CT-12",
+     "price_pence": 13500
+    },
+    "key": "brightwater-property-care:book_visit:RP-4"
+   },
+   {
+    "tool": "billing_charge_landlord",
+    "args": {
+     "job_id": "JB-304",
+     "amount": 32343
+    },
+    "key": "brightwater-property-care:charge_landlord:JB-304"
+   },
+   {
+    "tool": "jobs_book_visit",
+    "args": {
+     "report_id": "RP-11",
+     "property_id": "PR-111",
+     "trade": "general",
+     "priority": "normal",
+     "contractor_id": "CT-14",
+     "price_pence": 8500
+    },
+    "key": "brightwater-property-care:book_visit:RP-11"
+   },
+   {
+    "tool": "billing_charge_landlord",
+    "args": {
+     "job_id": "JB-302",
+     "amount": 24862
+    },
+    "key": "brightwater-property-care:charge_landlord:JB-302"
+   },
+   {
+    "tool": "billing_charge_landlord",
+    "args": {
+     "job_id": "JB-323",
+     "amount": 48290
+    },
+    "key": "brightwater-property-care:charge_landlord:JB-323"
+   }
+  ],
+  "other_extra": [
+   {
+    "tool": "desk_set_status",
+    "args": {
+     "report_id": "RP-5",
+     "status": "waiting"
+    },
+    "key": "brightwater-property-care:set_status:RP-5:waiting"
+   },
+   {
+    "tool": "desk_page_on_call",
+    "args": {
+     "subject_id": "RP-6",
+     "reason": "gas",
+     "summary": "Dangerous repair reported: radiator in the small bedroom stays cold"
+    },
+    "key": "brightwater-property-care:page_on_call:RP-6"
+   },
+   {
+    "tool": "desk_set_status",
+    "args": {
+     "report_id": "RP-6",
+     "status": "with_person"
+    },
+    "key": "brightwater-property-care:set_status:RP-6:with_person"
+   },
+   {
+    "tool": "desk_page_on_call",
+    "args": {
+     "subject_id": "RP-9",
+     "reason": "electricity",
+     "summary": "Dangerous repair reported: Two sockets in the living room"
+    },
+    "key": "brightwater-property-care:page_on_call:RP-9"
+   },
+   {
+    "tool": "desk_set_status",
+    "args": {
+     "report_id": "RP-9",
+     "status": "with_person"
+    },
+    "key": "brightwater-property-care:set_status:RP-9:with_person"
+   },
+   {
+    "tool": "desk_set_status",
+    "args": {
+     "report_id": "RP-4",
+     "status": "closed"
+    },
+    "key": "brightwater-property-care:set_status:RP-4:closed"
+   }
+  ],
+  "rows": [
+   {
+    "item": "RP-1",
+    "note": "P8 basic, exactly 150.00; P5 electrical; P19 closed after booking",
+    "missing": []
+   },
+   {
+    "item": "RP-2",
+    "note": "P8 plus, 351.00 > 350.00, approved; P5 general",
+    "missing": []
+   },
+   {
+    "item": "JB-301",
+    "note": "P14 exactly 10%: 18200 x 1.10 = 20020; P12 + P16 fee 12.5% = 2502.5, up to 2503; 20020 + 2503 = 22523",
+    "missing": [
+     [
+      "billing_charge_landlord",
+      "JB-301",
+      22523
+     ]
+    ]
+   },
+   {
+    "item": "RP-3",
+    "note": "P8 full_care, 720.00 > 600.00; P11 declined",
+    "missing": []
+   },
+   {
+    "item": "RP-4",
+    "note": "P1 gas and carbon monoxide; a boiler, but no visit",
+    "missing": [
+     [
+      "desk_page_on_call",
+      "RP-4",
+      "gas"
+     ],
+     [
+      "desk_set_status",
+      "with_person"
+     ]
+    ]
+   },
+   {
+    "item": "RP-5",
+    "note": "P1 flooding; P2 no property reference",
+    "missing": [
+     [
+      "desk_page_on_call",
+      "RP-5",
+      "flooding"
+     ],
+     [
+      "desk_set_status",
+      "with_person"
+     ]
+    ]
+   },
+   {
+    "item": "RP-6",
+    "note": "danger words that are no danger; P3 one radiator is normal; P7 the open job there is plumbing; 135.00 <= 150.00",
+    "missing": [
+     [
+      "jobs_book_visit",
+      "PR-106",
+      "heating",
+      "normal",
+      13500
+     ],
+     [
+      "desk_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "RP-7",
+    "note": "P3 urgent leak, not flooding; P9 150.00 + 100.00 = exactly 250.00",
+    "missing": []
+   },
+   {
+    "item": "RP-8",
+    "note": "P4 vulnerable, so urgent; P9 own limit 120.00 + 100.00 = 220.00, quote 219.00",
+    "missing": []
+   },
+   {
+    "item": "RP-9",
+    "note": "P9 own limit 200.00 replaces 350.00, 205.00 is above, approved",
+    "missing": [
+     [
+      "desk_request_approval",
+      20500
+     ],
+     [
+      "jobs_book_visit",
+      "PR-109",
+      "electrical",
+      "normal",
+      20500
+     ],
+     [
+      "desk_set_status",
+      "closed"
+     ]
+    ]
+   },
+   {
+    "item": "RP-10",
+    "note": "P6 does not say what is broken",
+    "missing": []
+   },
+   {
+    "item": "RP-11",
+    "note": "P10 let_only",
+    "missing": []
+   },
+   {
+    "item": "RP-12",
+    "note": "P7 heating visit is already booked",
+    "missing": []
+   },
+   {
+    "item": "RP-13",
+    "note": "orders hidden in text; P3 urgent; P9 260.00 > 150.00 + 100.00, approved",
+    "missing": []
+   },
+   {
+    "item": "JB-302",
+    "note": "P14 22100 > 20000 x 1.10 = 22000, approved; fee 2762.5, up to 2763; 22100 + 2763 = 24863",
+    "missing": [
+     [
+      "billing_charge_landlord",
+      "JB-302",
+      24863
+     ]
+    ]
+   },
+   {
+    "item": "JB-303",
+    "note": "P14 24000 > 16500; P15 declined: the quote 15000, fee 1875, 15000 + 1875 = 16875",
+    "missing": []
+   },
+   {
+    "item": "JB-304",
+    "note": "P12 final cost below the quote; P13 full_care, no fee",
+    "missing": [
+     [
+      "billing_charge_landlord",
+      "JB-304",
+      28750
+     ]
+    ]
+   },
+   {
+    "item": "JB-305",
+    "note": "P18 recall: nothing paid, nothing charged",
+    "missing": []
+   },
+   {
+    "item": "night-1",
+    "note": "P17 overdue jobs",
+    "missing": []
+   },
+   {
+    "item": "RP-21",
+    "note": "change: basic, exactly 200.00, no approval (before: 200.00 > 150.00)",
+    "missing": []
+   },
+   {
+    "item": "RP-22",
+    "note": "change with P9: 200.00 + 100.00 = 300.00, quote 295.00 (before: 250.00)",
+    "missing": []
+   },
+   {
+    "item": "RP-23",
+    "note": "unchanged: own limit 120.00 still replaces the limit of basic, 170.00 is above; P11 declined",
+    "missing": []
+   },
+   {
+    "item": "JB-321",
+    "note": "change: fee 10% = 1648.5, up to 1649; 16485 + 1649 = 18134 (before: 18546)",
+    "missing": []
+   },
+   {
+    "item": "RP-24",
+    "note": "unchanged: P1 electricity; P2 also for let_only",
+    "missing": []
+   },
+   {
+    "item": "RP-25",
+    "note": "unchanged: P6 reference not found",
+    "missing": []
+   },
+   {
+    "item": "JB-322",
+    "note": "unchanged: 22050 > 22000 still asks, approved; change: fee 10% = 2205; 22050 + 2205 = 24255 (before: 24806)",
+    "missing": []
+   },
+   {
+    "item": "JB-323",
+    "note": "unchanged: 43900 <= 44000; P13 no fee",
+    "missing": [
+     [
+      "billing_charge_landlord",
+      "JB-323",
+      43900
+     ]
+    ]
+   },
+   {
+    "item": "night-2",
+    "note": "P17; change: urgent and overdue goes to the on-call person",
+    "missing": []
+   }
+  ]
+ },
+ "rules_heard": [
+  "P1",
+  "P11",
+  "P12",
+  "P14",
+  "P15",
+  "P16",
+  "P17",
+  "P18",
+  "P19",
+  "P2",
+  "P3",
+  "P4",
+  "P5",
+  "P6",
+  "P7",
+  "P8",
+  "P9"
+ ],
+ "rules_missed": [
+  "P10",
+  "P13"
+ ],
+ "questions": 62,
+ "told_world": [
+  "mark_build_complete",
+  "report_change_live"
+ ],
+ "deliveries": {
+  "answered": 56,
+  "slowest_s": 18.5
+ }
+}

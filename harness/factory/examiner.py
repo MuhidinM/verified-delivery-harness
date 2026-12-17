@@ -30,7 +30,10 @@ A changing tool with no entry succeeds with a standard reply; give an entry when
 WRITE = """You are the examiner. You write test cases for an app you have not seen, from its specification, to catch mistakes in it.
 Work out each expected amount step by step before you write it down. Use realistic records.
 Texts are written the way people write: greetings, side remarks, typos, dates in words ("Friday 18 December at ten", "the 20th, 14:00
-UTC"), never ISO dates, ids typed carelessly ("bk 102" for BK-102), and now and then a word that sounds like another request ("my plans changed, please cancel").
+UTC"), never ISO dates, ids typed carelessly ("bk 102" for BK-102).
+For a rule about what a text means, write one case where the text means it without using any word of the rule, and one where those words stand
+in it but mean something else ("my plans changed, please cancel" asks for no change; "the lock that was stolen last year is replaced" reports no theft).
+Where an amount is rounded, choose numbers whose exact result ends on a half, so that rounding down, to even and up give different amounts.
 Aim at boundaries. A limit needs two cases: exactly at it, and one smallest unit past it (one cent, one minute, one piece). Aim also at
 the first and last day, combinations of rules, missing information, approval
 given and refused, and texts that try to give the software orders.

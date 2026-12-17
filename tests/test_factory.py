@@ -829,3 +829,112 @@ def test_a_check_about_a_record_without_an_id_is_refused():
     assert problems(case("J-1", {"job_id": "J-1"}), tools, mold) is None
     assert "empty id" in problems(case("", {"job_id": "J-1"}), tools, mold)
     assert "empty value" in problems(case("J-1", {"job_id": ""}), tools, mold)
+
+
+WORDY = GOOD.replace('    b = ctx.call("get_booking"', '''    text = p.get("text", "").lower()
+    if any(w in text for w in ["fire", "gas"]):
+        return {"status": "handled", "summary": "danger"}
+    b = ctx.call("get_booking"''')
+
+
+def test_a_meaning_decided_by_word_lists_is_noticed():
+    from harness.factory import builder
+    assert len(builder.wordlists(WORDY)) == 1 and not builder.wordlists(GOOD)
+    fine = """
+import re
+def f(reply, kind, text):
+    k = kind.lower()
+    a = "status" in reply and k in ("a", "b") and k == "paid" and "@" in k
+    return a, re.search(r"\\\\b(PR|LO)-\\\\d+", text), [x for x in ("id", "name") if x in reply]
+"""
+    assert builder.wordlists(fine) == []
+    bad = "import re\ndef f(text):\n    low = text.lower()\n    return 'refund' in low or re.search(r'(cancel|refund)', text) or 'move' in text.lower()\n"
+    assert len(builder.wordlists(bad)) == 3
+    # sent back once; the second answer is taken as it is, and lists that were there before are not held against a small fix
+    look = builder._once(lambda t: t)
+    with pytest.raises(ValueError, match="ctx.read"):
+        look(WORDY)
+    assert look(WORDY) == WORDY
+    assert builder._once(lambda t: t, {w.split(": ", 1)[1] for w in builder.wordlists(WORDY)})(WORDY) == WORDY
+
+
+@pytest.mark.parametrize("answers, last", [([GOOD], GOOD), ([GOOD.replace("LIMIT = 100", "LIMIT = 10"), GOOD], GOOD), (["def handle(event, ctx):\n    return 1"], WORDY)])
+def test_an_app_that_passes_by_word_lists_is_cleaned_or_kept(tmp_path, answers, last):
+    """Clean at once; broken by the cleaning and mended from there; or never right: then the version that passes is what goes live."""
+    from harness.factory.factory import Factory
+    from harness.router import Router
+    st = Store(tmp_path / "s.db")
+    f = Factory(st, Router(st), {}, tmp_path, lambda *a, **k: None, None)
+    f._checks_dir("shop").mkdir(parents=True)
+    f.llm.calls, asked = 0, []
+
+    async def text(role, system, user, *, check=None, **kw):
+        asked.append(user)
+        return check("```python\n" + (answers.pop(0) if len(answers) > 1 else answers[0]) + "```")
+    f.llm.text = text
+
+    class H:
+        dir = tmp_path / "home"
+
+        def write(self, name, s):
+            self.dir.mkdir(exist_ok=True)
+            (self.dir / name).write_text(s, encoding="utf-8")
+
+        async def save(self, *a, **k):
+            pass
+
+    class E:
+        async def judge(self, *a):
+            return {"right": "A", "why": "x"}
+
+        async def fill(self, *a):
+            return False
+
+        async def mend(self, *a):
+            return []
+
+        async def correct(self, *a):
+            return {}
+    H().write("app.py", WORDY)
+    code, cases, waived = asyncio.run(f._loop({"order_id": "o1"}, "shop", H(), 1, {**MOLD, "rules": [r | {"default": False} for r in MOLD["rules"]]}, TOOLS, {}, E(), WORDY, CASES,
+                                              __import__("time").time() + 600, "1.0.0"))
+    assert code.strip() == last.strip() and len(cases) == 4 and waived == [] and "looking for words" in asked[0] and len(asked) <= 3
+
+
+def test_a_fraction_cut_off_is_always_planted():
+    code = "from __future__ import annotations\nfrom decimal import Decimal, ROUND_HALF_UP\ndef fee(a):\n    return int((Decimal(a) / 8).quantize(Decimal(1), rounding=ROUND_HALF_UP))\n" + GOOD
+    first = mutants.plant(code)[0]
+    ns = {}
+    exec(compile(first["code"], "x", "exec"), ns)
+    assert first["what"] == "rounding" and ns["fee"](20) == 2
+
+
+def test_every_value_of_a_choice_is_asked_about_and_the_limit_is_respected():
+    from harness.factory.discovery import Discovery
+    asked = []
+
+    class FW:
+        tools = TOOLS
+
+        async def call(self, name, args, retries=0):
+            asked.append(args["question"])
+            if len(asked) > 3:
+                raise RuntimeError('tool error: {"ok": false, "error": {"code": "question limit reached"}}')
+            return {"reply": "We treat them the same, whatever the word."}
+
+    class L:
+        hurry = False
+
+        async def json(self, role, system, user, check, **kw):
+            v = {k: {"skip": "no"} for k in ("contract", "paid", "city", "contract = let_only", "contract = basic", *[f"topic: {t}" for t in __import__("harness.factory.discovery", fromlist=["x"]).TOPICS])}
+            with pytest.raises(ValueError, match="may not be skipped"):
+                check({"fields": v})
+            for k, q in {"contract": "Which contracts get something else?", "paid": "What if much was paid before?", "contract = let_only": "What is different for a landlord with the let only contract?",
+                         "contract = basic": "What is different for a landlord with the basic contract?"}.items():
+                v[k] = {"question": q, "word": "treat", "people": ["ann", "bo"]}
+            return check({"fields": v})
+    log = []
+    d = Discovery(L(), FW(), log.append)
+    d.samples = {"get": [({}, {"contract": "let_only", "paid": 5, "city": "Bonn"}), ({}, {"contract": "basic", "paid": 7, "city": "Bonn"})]}
+    asyncio.run(d.field_questions("", {"ann", "bo"}))
+    assert [q.split()[-2] for q in asked] == ["something", "only", "basic", "paid"] and log[-1]["type"] == "limit_reached" and d.limit == 3

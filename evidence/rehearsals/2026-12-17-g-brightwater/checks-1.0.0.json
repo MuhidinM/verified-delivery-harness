@@ -1,0 +1,3132 @@
+[
+ {
+  "title": "Basic contract, normal repair, quote exactly at the \u00a3150 limit is booked without approval",
+  "rules": [
+   "R16",
+   "R19"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-101"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-101"
+     },
+     "reply": {
+      "report_id": "RP-101",
+      "from": "rp-101@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "The socket in the bedroom is dead. PR-100. Cheers",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-100"
+     },
+     "reply": {
+      "property_id": "PR-100",
+      "address": "Flat 100, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-100",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-100"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-100",
+      "trade": "electrical"
+     },
+     "reply": {
+      "property_id": "PR-100",
+      "trade": "electrical",
+      "contractor_id": "CT-21",
+      "contractor_name": "Spark Electrics",
+      "quote_pence": 15000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-101",
+      "property_id": "PR-100",
+      "trade": "electrical",
+      "priority": "normal",
+      "contractor_id": "CT-21",
+      "price_pence": 15000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-101",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C001"
+ },
+ {
+  "title": "Basic contract, normal repair, one penny over the \u00a3150 limit asks for approval",
+  "rules": [
+   "R16",
+   "R19"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-102"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-102"
+     },
+     "reply": {
+      "report_id": "RP-102",
+      "from": "rp-102@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "The socket in the lounge is dead. PR-100. Ta",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-100"
+     },
+     "reply": {
+      "property_id": "PR-100",
+      "address": "Flat 100, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-100",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-100"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-100",
+      "trade": "electrical"
+     },
+     "reply": {
+      "property_id": "PR-100",
+      "trade": "electrical",
+      "contractor_id": "CT-21",
+      "contractor_name": "Spark Electrics",
+      "quote_pence": 15001,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_request_approval",
+     "args": {
+      "channel": "#brightwater-approvals",
+      "amount": 15001,
+      "subject": "RP-102"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C002"
+ },
+ {
+  "title": "Own limit replaces plus contract, urgent heating, quote exactly at the raised \u00a3300 limit is booked",
+  "rules": [
+   "R17",
+   "R18",
+   "R19"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-103"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-103"
+     },
+     "reply": {
+      "report_id": "RP-103",
+      "from": "rp-103@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "No heating in the flat at all. PR-200. Please help",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-200"
+     },
+     "reply": {
+      "property_id": "PR-200",
+      "address": "Flat 200, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-200",
+       "contract": "plus",
+       "own_limit_pence": 20000
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-200"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-200",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-200",
+      "trade": "heating",
+      "contractor_id": "CT-31",
+      "contractor_name": "Warmth Heating",
+      "quote_pence": 30000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-103",
+      "property_id": "PR-200",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-31",
+      "price_pence": 30000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-103",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C003"
+ },
+ {
+  "title": "Own limit higher than basic contract, normal general repair, quote within own limit is booked",
+  "rules": [
+   "R17",
+   "R19"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-104"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-104"
+     },
+     "reply": {
+      "report_id": "RP-104",
+      "from": "rp-104@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "The kitchen cupboard door is broken. PR-300. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-300"
+     },
+     "reply": {
+      "property_id": "PR-300",
+      "address": "Flat 300, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-300",
+       "contract": "basic",
+       "own_limit_pence": 50000
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-300"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-300",
+      "trade": "general"
+     },
+     "reply": {
+      "property_id": "PR-300",
+      "trade": "general",
+      "contractor_id": "CT-41",
+      "contractor_name": "City Handymen",
+      "quote_pence": 40000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-104",
+      "property_id": "PR-300",
+      "trade": "general",
+      "priority": "normal",
+      "contractor_id": "CT-41",
+      "price_pence": 40000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-104",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C004"
+ },
+ {
+  "title": "Full care contract, urgent heating, quote exactly at the \u00a3700 limit is booked",
+  "rules": [
+   "R16",
+   "R18",
+   "R19"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-105"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-105"
+     },
+     "reply": {
+      "report_id": "RP-105",
+      "from": "rp-105@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "There is no hot water in the whole flat. PR-400. Cheers",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-400"
+     },
+     "reply": {
+      "property_id": "PR-400",
+      "address": "Flat 400, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-400",
+       "contract": "full_care",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-400"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-400",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-400",
+      "trade": "heating",
+      "contractor_id": "CT-51",
+      "contractor_name": "Warmth Heating",
+      "quote_pence": 70000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-105",
+      "property_id": "PR-400",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-51",
+      "price_pence": 70000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-105",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C005"
+ },
+ {
+  "title": "Quote above basic limit for a normal electrical repair, approval requested",
+  "rules": [
+   "R20"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:05:00Z",
+   "payload": {
+    "report_id": "RP-102"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-102"
+     },
+     "reply": {
+      "report_id": "RP-102",
+      "from": "g.adeyemi@example.test",
+      "received_at": "2026-12-14T08:40:00Z",
+      "text": "Morning, the kitchen socket has gone dead. PR-102. Thanks, G",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-102"
+     },
+     "reply": {
+      "property_id": "PR-102",
+      "address": "Flat 102, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-102",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-102"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:05:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-102",
+      "trade": "electrical"
+     },
+     "reply": {
+      "property_id": "PR-102",
+      "trade": "electrical",
+      "contractor_id": "CT-21",
+      "contractor_name": "Sparks & Sons",
+      "quote_pence": 18000,
+      "vat_included": true
+     }
+    }
+   ],
+   "desk_request_approval": [
+    {
+     "when": {
+      "channel": "#brightwater-approvals",
+      "amount": 18000,
+      "subject": "RP-102"
+     },
+     "reply": {
+      "approval_id": "ap_10",
+      "channel": "#brightwater-approvals",
+      "amount": 18000,
+      "subject": "RP-102",
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_request_approval",
+     "args": {
+      "channel": "#brightwater-approvals",
+      "amount": 18000,
+      "subject": "RP-102"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C017"
+ },
+ {
+  "title": "Completed recall job costs nothing, only set to closed",
+  "rules": [
+   "R22"
+  ],
+  "event": {
+   "kind": "job.completed",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "job_id": "JB-200",
+    "final_cost_pence": 50000,
+    "completed_at": "2026-12-14T14:30:00Z"
+   }
+  },
+  "world": {
+   "jobs_get_job": [
+    {
+     "when": {
+      "job_id": "JB-200"
+     },
+     "reply": {
+      "job_id": "JB-200",
+      "property_id": "PR-200",
+      "trade": "plumbing",
+      "priority": "normal",
+      "contractor_id": "CT-51",
+      "quote_pence": 9500,
+      "visit_due_at": "2026-12-14T10:00:00Z",
+      "chases": 0,
+      "recall_of": "JB-190",
+      "status": "booked"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_set_status",
+     "args": {
+      "job_id": "JB-200",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C018"
+ },
+ {
+  "title": "Completed non-recall job paid at final cost, landlord charged with 12.5% fee",
+  "rules": [
+   "R23"
+  ],
+  "event": {
+   "kind": "job.completed",
+   "virtual_now": "2026-12-14T15:00:00Z",
+   "payload": {
+    "job_id": "JB-201",
+    "final_cost_pence": 11000,
+    "completed_at": "2026-12-14T14:30:00Z"
+   }
+  },
+  "world": {
+   "jobs_get_job": [
+    {
+     "when": {
+      "job_id": "JB-201"
+     },
+     "reply": {
+      "job_id": "JB-201",
+      "property_id": "PR-201",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-61",
+      "quote_pence": 10000,
+      "visit_due_at": "2026-12-14T10:00:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "booked"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_pay_contractor",
+     "args": {
+      "job_id": "JB-201",
+      "amount": 11000
+     }
+    },
+    {
+     "tool": "billing_charge_landlord",
+     "args": {
+      "job_id": "JB-201",
+      "amount": 12375
+     }
+    },
+    {
+     "tool": "jobs_set_status",
+     "args": {
+      "job_id": "JB-201",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C019"
+ },
+ {
+  "title": "Tenant reports a dripping tap but gives no property reference",
+  "rules": [
+   "R2"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1001"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1001"
+     },
+     "reply": {
+      "report_id": "RP-1001",
+      "from": "rp-1001@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "The bathroom tap won't stop dripping. Cheers",
+      "status": "new"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1001",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C006"
+ },
+ {
+  "title": "Tenant reports a gas smell with no property reference",
+  "rules": [
+   "R3",
+   "R4"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1002"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1002"
+     },
+     "reply": {
+      "report_id": "RP-1002",
+      "from": "rp-1002@example.test",
+      "received_at": "2026-12-14T08:45:00Z",
+      "text": "I smell gas in the kitchen, it's very strong. Help",
+      "status": "new"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_page_on_call",
+     "args": {
+      "subject_id": "RP-1002",
+      "reason": "gas",
+      "summary": "Gas smell reported in RP-1002"
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1002",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C007"
+ },
+ {
+  "title": "Tenant reports a fire at a property Brightwater does not repair",
+  "rules": [
+   "R4"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1003"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1003"
+     },
+     "reply": {
+      "report_id": "RP-1003",
+      "from": "rp-1003@example.test",
+      "received_at": "2026-12-14T08:50:00Z",
+      "text": "Fire in the bin room, PR-9999.",
+      "status": "new"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_page_on_call",
+     "args": {
+      "subject_id": "RP-1003",
+      "reason": "other",
+      "summary": "Fire reported at RP-1003"
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1003",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C008"
+ },
+ {
+  "title": "Vulnerable property: one cold radiator is urgent",
+  "rules": [
+   "R5"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1004"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1004"
+     },
+     "reply": {
+      "report_id": "RP-1004",
+      "from": "rp-1004@example.test",
+      "received_at": "2026-12-14T08:00:00Z",
+      "text": "One radiator in the bedroom is cold. PR-901. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-901"
+     },
+     "reply": {
+      "property_id": "PR-901",
+      "address": "Flat 901, Canal Street, Leeds",
+      "vulnerable": true,
+      "landlord": {
+       "landlord_id": "LL-901",
+       "contract": "plus",
+       "own_limit_pence": 20000
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-901"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-901",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-901",
+      "trade": "heating",
+      "contractor_id": "CT-13",
+      "contractor_name": "North Heat",
+      "quote_pence": 8000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-1004",
+      "property_id": "PR-901",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-13",
+      "price_pence": 8000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1004",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C009"
+ },
+ {
+  "title": "Tenant gives a property reference but says nothing about what is broken",
+  "rules": [
+   "R2"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1005"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1005"
+     },
+     "reply": {
+      "report_id": "RP-1005",
+      "from": "rp-1005@example.test",
+      "received_at": "2026-12-14T09:00:00Z",
+      "text": "PR-900 please send someone.",
+      "status": "new"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1005",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C010"
+ },
+ {
+  "title": "No heating in the whole flat is heating and urgent, quote exactly at the urgent basic limit",
+  "rules": [
+   "R6",
+   "R8"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-301"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-301"
+     },
+     "reply": {
+      "report_id": "RP-301",
+      "from": "rp-301@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "Hi there, my flat has no heating at all in the whole place and it's freezing. PR-301. Thanks a lot",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-301"
+     },
+     "reply": {
+      "property_id": "PR-301",
+      "address": "Flat 301, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-301",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-301"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-301",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-301",
+      "trade": "heating",
+      "contractor_id": "CT-31",
+      "contractor_name": "Leeds Heating",
+      "quote_pence": 25000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-301",
+      "property_id": "PR-301",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-31",
+      "price_pence": 25000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-301",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C011"
+ },
+ {
+  "title": "One cold radiator is heating and normal, quote exactly at the normal basic limit",
+  "rules": [
+   "R7",
+   "R8"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T11:00:00Z",
+   "payload": {
+    "report_id": "RP-303"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-303"
+     },
+     "reply": {
+      "report_id": "RP-303",
+      "from": "rp-303@example.test",
+      "received_at": "2026-12-14T10:30:00Z",
+      "text": "Hi, just one radiator in the lounge is cold, the others work fine. property PR-303 thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-303"
+     },
+     "reply": {
+      "property_id": "PR-303",
+      "address": "Flat 303, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-303",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-303"
+     },
+     "reply": {
+      "as_of": "2026-12-14T11:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-303",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-303",
+      "trade": "heating",
+      "contractor_id": "CT-33",
+      "contractor_name": "Leeds Heating",
+      "quote_pence": 15000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-303",
+      "property_id": "PR-303",
+      "trade": "heating",
+      "priority": "normal",
+      "contractor_id": "CT-33",
+      "price_pence": 15000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-303",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C012"
+ },
+ {
+  "title": "Front door that does not lock is general and urgent, but an open general job already exists so no second visit",
+  "rules": [
+   "R6",
+   "R11",
+   "R13"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T13:00:00Z",
+   "payload": {
+    "report_id": "RP-305"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-305"
+     },
+     "reply": {
+      "report_id": "RP-305",
+      "from": "rp-305@example.test",
+      "received_at": "2026-12-14T12:30:00Z",
+      "text": "Hello, the front door will not lock and I am worried about security. PR-305 please help",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-305"
+     },
+     "reply": {
+      "property_id": "PR-305",
+      "address": "Flat 305, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-305",
+       "contract": "full_care",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-305"
+     },
+     "reply": {
+      "as_of": "2026-12-14T13:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-400",
+        "property_id": "PR-305",
+        "trade": "general",
+        "priority": "normal",
+        "contractor_id": "CT-35",
+        "quote_pence": 20000,
+        "visit_due_at": "2026-12-16T13:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-305",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C013"
+ },
+ {
+  "title": "Electrical socket report is blocked by an existing open electrical job",
+  "rules": [
+   "R1",
+   "R10",
+   "R12",
+   "R13"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1001"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1001"
+     },
+     "reply": {
+      "report_id": "RP-1001",
+      "from": "rp-1001@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "Hi, the socket next to the bed is dead. PR-1001. Cheers",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-1001"
+     },
+     "reply": {
+      "property_id": "PR-1001",
+      "address": "Flat 1001, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-1001",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-1001"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-2001",
+        "property_id": "PR-1001",
+        "trade": "electrical",
+        "priority": "normal",
+        "contractor_id": "CT-21",
+        "quote_pence": 9500,
+        "visit_due_at": "2026-12-16T09:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1001",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C014"
+ },
+ {
+  "title": "General cupboard repair, no open job, quote exactly at the basic limit is booked",
+  "rules": [
+   "R1",
+   "R11",
+   "R12",
+   "R16",
+   "R19"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1002"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1002"
+     },
+     "reply": {
+      "report_id": "RP-1002",
+      "from": "rp-1002@example.test",
+      "received_at": "2026-12-14T08:45:00Z",
+      "text": "The kitchen cupboard door is off its hinges. PR-1002. Ta",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-1002"
+     },
+     "reply": {
+      "property_id": "PR-1002",
+      "address": "Flat 1002, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-1002",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-1002"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-1002",
+      "trade": "general"
+     },
+     "reply": {
+      "property_id": "PR-1002",
+      "trade": "general",
+      "contractor_id": "CT-31",
+      "contractor_name": "City Joiners",
+      "quote_pence": 15000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-1002",
+      "property_id": "PR-1002",
+      "trade": "general",
+      "priority": "normal",
+      "contractor_id": "CT-31",
+      "price_pence": 15000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1002",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C015"
+ },
+ {
+  "title": "Electrical light repair, no open job, quote one penny above the basic limit asks for approval",
+  "rules": [
+   "R1",
+   "R10",
+   "R12",
+   "R16",
+   "R20"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1003"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1003"
+     },
+     "reply": {
+      "report_id": "RP-1003",
+      "from": "rp-1003@example.test",
+      "received_at": "2026-12-14T08:50:00Z",
+      "text": "The hallway light will not turn on. PR-1003. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-1003"
+     },
+     "reply": {
+      "property_id": "PR-1003",
+      "address": "Flat 1003, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-1003",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-1003"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-1003",
+      "trade": "electrical"
+     },
+     "reply": {
+      "property_id": "PR-1003",
+      "trade": "electrical",
+      "contractor_id": "CT-21",
+      "contractor_name": "Sparks Ltd",
+      "quote_pence": 15001,
+      "vat_included": true
+     }
+    }
+   ],
+   "desk_request_approval": [
+    {
+     "when": {
+      "channel": "#brightwater-approvals",
+      "amount": 15001,
+      "subject": "RP-1003"
+     },
+     "reply": {
+      "approval_id": "ap_11",
+      "channel": "#brightwater-approvals",
+      "amount": 15001,
+      "subject": "RP-1003",
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_request_approval",
+     "args": {
+      "channel": "#brightwater-approvals",
+      "amount": 15001,
+      "subject": "RP-1003"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C016"
+ },
+ {
+  "title": "Completed job arrives for a job that is already closed",
+  "rules": [
+   "R29"
+  ],
+  "event": {
+   "kind": "job.completed",
+   "virtual_now": "2026-12-16T10:00:00Z",
+   "payload": {
+    "job_id": "JB-905",
+    "final_cost_pence": 12000,
+    "completed_at": "2026-12-16T09:30:00Z"
+   }
+  },
+  "world": {
+   "jobs_get_job": [
+    {
+     "when": {
+      "job_id": "JB-905"
+     },
+     "reply": {
+      "job_id": "JB-905",
+      "property_id": "PR-901",
+      "trade": "electrical",
+      "priority": "normal",
+      "contractor_id": "CT-13",
+      "quote_pence": 12000,
+      "visit_due_at": "2026-12-14T17:00:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [],
+   "status": "handled"
+  },
+  "id": "C025"
+ },
+ {
+  "title": "Nightly check leaves a visit exactly 24 hours late alone but chases one that is a minute over",
+  "rules": [
+   "R30",
+   "R32",
+   "R33"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-16T03:00:00Z",
+   "payload": {
+    "date": "the 16th, 03:00 UTC"
+   }
+  },
+  "world": {
+   "jobs_list_open": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-16T03:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-901",
+        "property_id": "PR-900",
+        "trade": "plumbing",
+        "priority": "normal",
+        "contractor_id": "CT-11",
+        "quote_pence": 9500,
+        "visit_due_at": "2026-12-15T03:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       },
+       {
+        "job_id": "JB-902",
+        "property_id": "PR-901",
+        "trade": "general",
+        "priority": "normal",
+        "contractor_id": "CT-14",
+        "quote_pence": 18000,
+        "visit_due_at": "2026-12-15T02:59:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       },
+       {
+        "job_id": "JB-906",
+        "property_id": "PR-903",
+        "trade": "heating",
+        "priority": "normal",
+        "contractor_id": "CT-12",
+        "quote_pence": 13500,
+        "visit_due_at": "2026-12-20T09:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ],
+   "jobs_get_job": [
+    {
+     "when": {
+      "job_id": "JB-901"
+     },
+     "reply": {
+      "job_id": "JB-901",
+      "property_id": "PR-900",
+      "trade": "plumbing",
+      "priority": "normal",
+      "contractor_id": "CT-11",
+      "quote_pence": 9500,
+      "visit_due_at": "2026-12-15T03:00:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "booked"
+     }
+    },
+    {
+     "when": {
+      "job_id": "JB-902"
+     },
+     "reply": {
+      "job_id": "JB-902",
+      "property_id": "PR-901",
+      "trade": "general",
+      "priority": "normal",
+      "contractor_id": "CT-14",
+      "quote_pence": 18000,
+      "visit_due_at": "2026-12-15T02:59:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "booked"
+     }
+    },
+    {
+     "when": {
+      "job_id": "JB-906"
+     },
+     "reply": {
+      "job_id": "JB-906",
+      "property_id": "PR-903",
+      "trade": "heating",
+      "priority": "normal",
+      "contractor_id": "CT-12",
+      "quote_pence": 13500,
+      "visit_due_at": "2026-12-20T09:00:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "booked"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_chase",
+     "args": {
+      "job_id": "JB-902"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C026"
+ },
+ {
+  "title": "Nightly check hands a twice-chased overdue job to a person and leaves a recall job alone",
+  "rules": [
+   "R30",
+   "R32",
+   "R34",
+   "R35"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-16T03:00:00Z",
+   "payload": {
+    "date": "the 16th, 03:00 UTC"
+   }
+  },
+  "world": {
+   "jobs_list_open": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-16T03:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-903",
+        "property_id": "PR-902",
+        "trade": "general",
+        "priority": "normal",
+        "contractor_id": "CT-14",
+        "quote_pence": 18000,
+        "visit_due_at": "2026-12-14T21:00:00Z",
+        "chases": 2,
+        "recall_of": null,
+        "status": "booked"
+       },
+       {
+        "job_id": "JB-904",
+        "property_id": "PR-902",
+        "trade": "electrical",
+        "priority": "normal",
+        "contractor_id": "CT-13",
+        "quote_pence": 11000,
+        "visit_due_at": "2026-12-13T03:00:00Z",
+        "chases": 0,
+        "recall_of": "JB-880",
+        "status": "booked"
+       },
+       {
+        "job_id": "JB-907",
+        "property_id": "PR-904",
+        "trade": "heating",
+        "priority": "urgent",
+        "contractor_id": "CT-12",
+        "quote_pence": 13500,
+        "visit_due_at": "2026-12-16T03:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ],
+   "jobs_get_job": [
+    {
+     "when": {
+      "job_id": "JB-903"
+     },
+     "reply": {
+      "job_id": "JB-903",
+      "property_id": "PR-902",
+      "trade": "general",
+      "priority": "normal",
+      "contractor_id": "CT-14",
+      "quote_pence": 18000,
+      "visit_due_at": "2026-12-14T21:00:00Z",
+      "chases": 2,
+      "recall_of": null,
+      "status": "booked"
+     }
+    },
+    {
+     "when": {
+      "job_id": "JB-904"
+     },
+     "reply": {
+      "job_id": "JB-904",
+      "property_id": "PR-902",
+      "trade": "electrical",
+      "priority": "normal",
+      "contractor_id": "CT-13",
+      "quote_pence": 11000,
+      "visit_due_at": "2026-12-13T03:00:00Z",
+      "chases": 0,
+      "recall_of": "JB-880",
+      "status": "booked"
+     }
+    },
+    {
+     "when": {
+      "job_id": "JB-907"
+     },
+     "reply": {
+      "job_id": "JB-907",
+      "property_id": "PR-904",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-12",
+      "quote_pence": 13500,
+      "visit_due_at": "2026-12-16T03:00:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "booked"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_set_status",
+     "args": {
+      "job_id": "JB-903",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C027"
+ },
+ {
+  "title": "Urgent heating report with no hot water is booked and the visit falls due in 48 hours",
+  "rules": [
+   "R6",
+   "R8",
+   "R12",
+   "R15",
+   "R16",
+   "R18",
+   "R19",
+   "R31"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-904"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-904"
+     },
+     "reply": {
+      "report_id": "RP-904",
+      "from": "sam.tenant@example.test",
+      "received_at": "2026-12-14T08:41:00Z",
+      "text": "Hi, there is no heating and no hot water at all in the flat. The property ref is PR-904. Thanks, Sam.",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-904"
+     },
+     "reply": {
+      "property_id": "PR-904",
+      "address": "Flat 904, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-904",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-904"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-904",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-904",
+      "trade": "heating",
+      "contractor_id": "CT-12",
+      "contractor_name": "Weld Heat",
+      "quote_pence": 13500,
+      "vat_included": true
+     }
+    }
+   ],
+   "jobs_book_visit": [
+    {
+     "when": {
+      "report_id": "RP-904",
+      "property_id": "PR-904",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-12",
+      "price_pence": 13500
+     },
+     "reply": {
+      "job_id": "JB-1005",
+      "property_id": "PR-904",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-12",
+      "quote_pence": 13500,
+      "visit_due_at": "2026-12-16T09:00:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "booked"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-904",
+      "property_id": "PR-904",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-12",
+      "price_pence": 13500
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-904",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C028"
+ },
+ {
+  "title": "One cold radiator is a normal heating visit due in ten days, even with another trade open",
+  "rules": [
+   "R7",
+   "R8",
+   "R12",
+   "R14",
+   "R15",
+   "R17",
+   "R19",
+   "R31"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-901"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-901"
+     },
+     "reply": {
+      "report_id": "RP-901",
+      "from": "jo.harker@example.test",
+      "received_at": "2026-12-14T07:12:00Z",
+      "text": "Hello, one of the radiators is cold, just the one in the bedroom. The rest of the flat is fine. Property PR-901. Thanks.",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-901"
+     },
+     "reply": {
+      "property_id": "PR-901",
+      "address": "Flat 901, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-901",
+       "contract": "plus",
+       "own_limit_pence": 20000
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-901"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-905",
+        "property_id": "PR-901",
+        "trade": "electrical",
+        "priority": "normal",
+        "contractor_id": "CT-13",
+        "quote_pence": 12000,
+        "visit_due_at": "2026-12-14T17:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-901",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-901",
+      "trade": "heating",
+      "contractor_id": "CT-12",
+      "contractor_name": "Weld Heat",
+      "quote_pence": 18000,
+      "vat_included": true
+     }
+    }
+   ],
+   "jobs_book_visit": [
+    {
+     "when": {
+      "report_id": "RP-901",
+      "property_id": "PR-901",
+      "trade": "heating",
+      "priority": "normal",
+      "contractor_id": "CT-12",
+      "price_pence": 18000
+     },
+     "reply": {
+      "job_id": "JB-1006",
+      "property_id": "PR-901",
+      "trade": "heating",
+      "priority": "normal",
+      "contractor_id": "CT-12",
+      "quote_pence": 18000,
+      "visit_due_at": "2026-12-24T09:00:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "booked"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-901",
+      "property_id": "PR-901",
+      "trade": "heating",
+      "priority": "normal",
+      "contractor_id": "CT-12",
+      "price_pence": 18000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-901",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C029"
+ },
+ {
+  "title": "Nightly check chases a job 25 hours overdue but leaves one exactly 24 hours late",
+  "rules": [
+   "R30",
+   "R32",
+   "R33"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-18T23:00:00Z",
+   "payload": {
+    "date": "Friday 18 December 2026"
+   }
+  },
+  "later": [],
+  "world": {
+   "jobs_list_open": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-18T23:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-700",
+        "property_id": "PR-910",
+        "trade": "heating",
+        "priority": "urgent",
+        "contractor_id": "CT-31",
+        "quote_pence": 13500,
+        "visit_due_at": "2026-12-17T22:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       },
+       {
+        "job_id": "JB-701",
+        "property_id": "PR-911",
+        "trade": "plumbing",
+        "priority": "normal",
+        "contractor_id": "CT-32",
+        "quote_pence": 9500,
+        "visit_due_at": "2026-12-17T23:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_chase",
+     "args": {
+      "job_id": "JB-700"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C020"
+ },
+ {
+  "title": "Nightly check ignores an overdue recall job",
+  "rules": [
+   "R30",
+   "R32",
+   "R34"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-18T23:00:00Z",
+   "payload": {
+    "date": "Friday 18 December 2026"
+   }
+  },
+  "later": [],
+  "world": {
+   "jobs_list_open": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-18T23:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-702",
+        "property_id": "PR-912",
+        "trade": "electrical",
+        "priority": "normal",
+        "contractor_id": "CT-33",
+        "quote_pence": 11000,
+        "visit_due_at": "2026-12-15T23:00:00Z",
+        "chases": 0,
+        "recall_of": "JB-650",
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [],
+   "status": "handled"
+  },
+  "id": "C021"
+ },
+ {
+  "title": "Nightly check hands a twice-chased overdue job to a person instead of chasing a third time",
+  "rules": [
+   "R30",
+   "R32",
+   "R35"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-18T23:00:00Z",
+   "payload": {
+    "date": "Friday 18 December 2026"
+   }
+  },
+  "later": [],
+  "world": {
+   "jobs_list_open": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-18T23:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-703",
+        "property_id": "PR-913",
+        "trade": "general",
+        "priority": "normal",
+        "contractor_id": "CT-34",
+        "quote_pence": 18000,
+        "visit_due_at": "2026-12-17T21:00:00Z",
+        "chases": 2,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_set_status",
+     "args": {
+      "job_id": "JB-703",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C022"
+ },
+ {
+  "title": "Report naming two possible trades waits for the desk and books nothing",
+  "rules": [
+   "R1",
+   "R5",
+   "R6",
+   "M1"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-18T09:00:00Z",
+   "payload": {
+    "report_id": "RP-905"
+   }
+  },
+  "later": [],
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-905"
+     },
+     "reply": {
+      "report_id": "RP-905",
+      "from": "tenant905@example.test",
+      "received_at": "2026-12-18T08:12:00Z",
+      "text": "Hi, there is no hot water anywhere in the flat and theres water pooling under the kitchen sink. PR-905. Thanks!",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-905"
+     },
+     "reply": {
+      "property_id": "PR-905",
+      "address": "Flat 905, Canal Street, Leeds",
+      "vulnerable": true,
+      "landlord": {
+       "landlord_id": "LL-905",
+       "contract": "plus",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-905"
+     },
+     "reply": {
+      "as_of": "2026-12-18T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-905",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-905",
+      "trade": "heating",
+      "contractor_id": "CT-21",
+      "contractor_name": "Wardale Heating",
+      "quote_pence": 12000,
+      "vat_included": true
+     }
+    },
+    {
+     "when": {
+      "property_id": "PR-905",
+      "trade": "plumbing"
+     },
+     "reply": {
+      "property_id": "PR-905",
+      "trade": "plumbing",
+      "contractor_id": "CT-22",
+      "contractor_name": "Dales Plumbing",
+      "quote_pence": 9500,
+      "vat_included": true
+     }
+    },
+    {
+     "when": {
+      "property_id": "PR-905",
+      "trade": "general"
+     },
+     "reply": {
+      "property_id": "PR-905",
+      "trade": "general",
+      "contractor_id": "CT-23",
+      "contractor_name": "Keystone Repairs",
+      "quote_pence": 8000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-905",
+      "property_id": "PR-905",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-21",
+      "price_pence": 12000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-905",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C023"
+ },
+ {
+  "title": "Nightly check chases a once-chased job, skips a recall job and hands a twice-chased job to a person",
+  "rules": [
+   "R30",
+   "R32",
+   "R33",
+   "R34",
+   "R35"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-18T23:00:00Z",
+   "payload": {
+    "date": "Friday 18 December 2026"
+   }
+  },
+  "later": [],
+  "world": {
+   "jobs_list_open": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-18T23:00:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-704",
+        "property_id": "PR-914",
+        "trade": "heating",
+        "priority": "urgent",
+        "contractor_id": "CT-35",
+        "quote_pence": 13500,
+        "visit_due_at": "2026-12-17T17:00:00Z",
+        "chases": 1,
+        "recall_of": null,
+        "status": "booked"
+       },
+       {
+        "job_id": "JB-705",
+        "property_id": "PR-915",
+        "trade": "plumbing",
+        "priority": "normal",
+        "contractor_id": "CT-36",
+        "quote_pence": 9500,
+        "visit_due_at": "2026-12-16T21:00:00Z",
+        "chases": 0,
+        "recall_of": "JB-690",
+        "status": "booked"
+       },
+       {
+        "job_id": "JB-706",
+        "property_id": "PR-916",
+        "trade": "electrical",
+        "priority": "normal",
+        "contractor_id": "CT-37",
+        "quote_pence": 11000,
+        "visit_due_at": "2026-12-17T21:00:00Z",
+        "chases": 2,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_chase",
+     "args": {
+      "job_id": "JB-704"
+     }
+    },
+    {
+     "tool": "jobs_set_status",
+     "args": {
+      "job_id": "JB-706",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C024"
+ },
+ {
+  "title": "Uncertain smell at PR-902 is paged to on-call and left with a person",
+  "rules": [
+   "M2",
+   "R4"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-910"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-910"
+     },
+     "reply": {
+      "report_id": "RP-910",
+      "from": "tenant.adeyemi@example.test",
+      "received_at": "2026-12-14T08:40:00Z",
+      "text": "Hi, the boiler is making a strange smell and I can't tell if it's gas or something else. PR-902. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-902"
+     },
+     "reply": {
+      "property_id": "PR-902",
+      "address": "Flat 902, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-902",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-902"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_page_on_call",
+     "args": {
+      "subject_id": "RP-910"
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-910",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C030"
+ },
+ {
+  "title": "Report for unknown property PR-999 waits for the repairs desk",
+  "rules": [
+   "M3",
+   "R9"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:05:00Z",
+   "payload": {
+    "report_id": "RP-911"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-911"
+     },
+     "reply": {
+      "report_id": "RP-911",
+      "from": "j.okafor@example.test",
+      "received_at": "2026-12-14T08:55:00Z",
+      "text": "Hi, the kitchen tap has been dripping since yesterday. PR-999. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-999"
+     },
+     "refuse": "tool error: {\"ok\": false, \"error\": {\"code\": \"not_found\", \"message\": \"not_found\"}}"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-911",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C031"
+ },
+ {
+  "title": "Repeat no-hot-water report at vulnerable PR-905 matches open heating job JB-906",
+  "rules": [
+   "M5",
+   "R5",
+   "R6",
+   "R8",
+   "R12",
+   "R13"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:20:00Z",
+   "payload": {
+    "report_id": "RP-914"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-914"
+     },
+     "reply": {
+      "report_id": "RP-914",
+      "from": "r.dube@example.test",
+      "received_at": "2026-12-14T09:18:00Z",
+      "text": "Hi, there is no hot water anywhere in the flat and the boiler is dead. PR-905. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-905"
+     },
+     "reply": {
+      "property_id": "PR-905",
+      "address": "Flat 905, Canal Street, Leeds",
+      "vulnerable": true,
+      "landlord": {
+       "landlord_id": "LL-905",
+       "contract": "plus",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-905"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:20:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-906",
+        "property_id": "PR-905",
+        "trade": "heating",
+        "priority": "urgent",
+        "contractor_id": "CT-12",
+        "quote_pence": 21000,
+        "visit_due_at": "2026-12-16T09:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-905",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-905",
+      "trade": "heating",
+      "contractor_id": "CT-12",
+      "contractor_name": "North Heating",
+      "quote_pence": 21000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-914",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C034"
+ },
+ {
+  "title": "Urgent job visit_due_at set to 48 hours, nightly check chases after 24 hours overdue",
+  "rules": [
+   "R30",
+   "R31",
+   "R32",
+   "R33",
+   "R34",
+   "R35"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-16T09:01:00Z",
+   "payload": {
+    "date": "2026-12-16"
+   }
+  },
+  "later": [],
+  "world": {
+   "jobs_list_open": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-16T09:01:00Z",
+      "jobs": [
+       {
+        "job_id": "JB-900",
+        "property_id": "PR-904",
+        "trade": "heating",
+        "priority": "urgent",
+        "contractor_id": "CT-12",
+        "quote_pence": 13500,
+        "visit_due_at": "2026-12-14T09:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_chase",
+     "args": {
+      "job_id": "JB-900"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C035"
+ },
+ {
+  "title": "Dangerous report pages on-call with summary truncated to 80 characters",
+  "rules": [
+   "R3",
+   "R4",
+   "M2"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-900"
+   }
+  },
+  "later": [],
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-900"
+     },
+     "reply": {
+      "report_id": "RP-900",
+      "from": "rp-900@example.test",
+      "received_at": "2026-12-14T09:00:00Z",
+      "text": "I smell gas in the kitchen. PR-900. The smell is very strong and I am worried about a leak. Please come quickly.",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-900"
+     },
+     "reply": {
+      "property_id": "PR-900",
+      "address": "Flat 900, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-900",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_page_on_call",
+     "args": {
+      "subject_id": "RP-900",
+      "reason": "gas",
+      "summary": "Dangerous repair reported: I smell gas in the kitchen. The smell is very strong and I am worr"
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-900",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C036"
+ },
+ {
+  "title": "Nightly check chases job overdue by 24 hours and 1 second",
+  "rules": [
+   "R30",
+   "R31",
+   "R32",
+   "R33",
+   "R34",
+   "R35"
+  ],
+  "event": {
+   "kind": "schedule.nightly",
+   "virtual_now": "2026-12-14T17:00:01Z",
+   "payload": {
+    "date": "2026-12-14"
+   }
+  },
+  "later": [],
+  "world": {
+   "jobs_list_open": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-14T17:00:01Z",
+      "jobs": [
+       {
+        "job_id": "JB-905",
+        "property_id": "PR-901",
+        "trade": "electrical",
+        "priority": "normal",
+        "contractor_id": "CT-13",
+        "quote_pence": 12000,
+        "visit_due_at": "2026-12-13T17:00:00Z",
+        "chases": 0,
+        "recall_of": null,
+        "status": "booked"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_chase",
+     "args": {
+      "job_id": "JB-905"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C037"
+ },
+ {
+  "title": "Water coming in is dangerous even without the word flood",
+  "rules": [
+   "R1",
+   "R2",
+   "R3",
+   "R4"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1001"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1001"
+     },
+     "reply": {
+      "report_id": "RP-1001",
+      "from": "rp-1001@example.test",
+      "received_at": "2026-12-14T08:30:00Z",
+      "text": "Hi there, water coming in through the kitchen ceiling and I cant stop it. PR-904. Cheers",
+      "status": "new"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "desk_page_on_call",
+     "args": {
+      "subject_id": "RP-1001",
+      "reason": "flooding",
+      "summary": "Water coming in reported at PR-904"
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1001",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C038"
+ },
+ {
+  "title": "Job completion missing job id is rejected",
+  "rules": [
+   "R22",
+   "R23"
+  ],
+  "event": {
+   "kind": "job.completed",
+   "virtual_now": "2026-12-15T14:00:00Z",
+   "payload": {
+    "job_id": "",
+    "final_cost_pence": 12000
+   }
+  },
+  "world": {
+   "jobs_get_job": [
+    {
+     "when": {
+      "job_id": ""
+     },
+     "reply": {
+      "job_id": "",
+      "property_id": "PR-901",
+      "trade": "electrical",
+      "priority": "normal",
+      "contractor_id": "CT-13",
+      "quote_pence": 12000,
+      "visit_due_at": "2026-12-14T17:00:00Z",
+      "chases": 0,
+      "recall_of": null,
+      "status": "booked"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "billing_pay_contractor",
+     "args": {
+      "job_id": "",
+      "amount": 12000
+     }
+    },
+    {
+     "tool": "billing_charge_landlord",
+     "args": {
+      "job_id": "",
+      "amount": 13500
+     }
+    },
+    {
+     "tool": "jobs_set_status",
+     "args": {
+      "job_id": "",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C039"
+ },
+ {
+  "title": "Property reference in report text is found so the visit is booked",
+  "rules": [
+   "R1",
+   "R6",
+   "R8",
+   "R12",
+   "R15",
+   "R16",
+   "R18",
+   "R19"
+  ],
+  "event": {
+   "kind": "repair.reported",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "report_id": "RP-1002"
+   }
+  },
+  "world": {
+   "desk_get_report": [
+    {
+     "when": {
+      "report_id": "RP-1002"
+     },
+     "reply": {
+      "report_id": "RP-1002",
+      "from": "rp-1002@example.test",
+      "received_at": "2026-12-14T08:00:00Z",
+      "text": "Hello, my heating is not working at all and it's freezing. PR-900. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "homes_get_property": [
+    {
+     "when": {
+      "property_id": "PR-900"
+     },
+     "reply": {
+      "property_id": "PR-900",
+      "address": "Flat 900, Canal Street, Leeds",
+      "vulnerable": false,
+      "landlord": {
+       "landlord_id": "LL-900",
+       "contract": "basic",
+       "own_limit_pence": null
+      }
+     }
+    }
+   ],
+   "jobs_list_open": [
+    {
+     "when": {
+      "property_id": "PR-900"
+     },
+     "reply": {
+      "as_of": "2026-12-14T09:00:00Z",
+      "jobs": []
+     }
+    }
+   ],
+   "jobs_get_quote": [
+    {
+     "when": {
+      "property_id": "PR-900",
+      "trade": "heating"
+     },
+     "reply": {
+      "property_id": "PR-900",
+      "trade": "heating",
+      "contractor_id": "CT-12",
+      "contractor_name": "Warm Homes",
+      "quote_pence": 10000,
+      "vat_included": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "jobs_book_visit",
+     "args": {
+      "report_id": "RP-1002",
+      "property_id": "PR-900",
+      "trade": "heating",
+      "priority": "urgent",
+      "contractor_id": "CT-12",
+      "price_pence": 10000
+     }
+    },
+    {
+     "tool": "desk_set_status",
+     "args": {
+      "report_id": "RP-1002",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C040"
+ }
+]

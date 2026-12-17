@@ -1,0 +1,394 @@
+[
+ {
+  "request_id": "req-JB-301",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Paid contractor and charged landlord with fee; job closed.",
+  "seconds": 0.9
+ },
+ {
+  "request_id": "req-RP-5",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Asked the tenant for the missing property reference or repair.",
+  "seconds": 2.7
+ },
+ {
+  "request_id": "req-RP-6",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Paged the on-call person for a dangerous report.",
+  "seconds": 5.9
+ },
+ {
+  "request_id": "req-RP-2",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Quote above limit; waiting for approval.",
+  "seconds": 7.3
+ },
+ {
+  "request_id": "req-RP-8",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 2.0
+ },
+ {
+  "request_id": "req-RP-9",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Paged the on-call person for a dangerous report.",
+  "seconds": 2.5
+ },
+ {
+  "request_id": "req-RP-10",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Asked the tenant for the missing property reference or repair.",
+  "seconds": 2.1
+ },
+ {
+  "request_id": "req-RP-1",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 11.3
+ },
+ {
+  "request_id": "req-RP-4",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 12.4
+ },
+ {
+  "request_id": "req-JB-302",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Final cost above tolerance; waiting for approval.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-JB-303",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Final cost above tolerance; waiting for approval.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-JB-304",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Paid contractor and charged landlord with fee; job closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-305",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Recall job; closed with no payment or charge.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-RP-13",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Quote above limit; waiting for approval.",
+  "seconds": 3.2
+ },
+ {
+  "request_id": "req-RP-12",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Open job for the same trade exists; told the tenant and closed.",
+  "seconds": 4.6
+ },
+ {
+  "request_id": "req-RP-11",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 6.4
+ },
+ {
+  "request_id": "req-RP-7",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 13.6
+ },
+ {
+  "request_id": "req-RP-3",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Quote above limit; waiting for approval.",
+  "seconds": 18.5
+ },
+ {
+  "request_id": "req-night-1",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Nightly overdue check completed.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-RP-1-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-301-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "Paid contractor and charged landlord with fee; job closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-3-again",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Quote above limit; waiting for approval.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-2-again",
+  "status": "deferred",
+  "served_by_version": "1.0.0",
+  "summary": "Quote above limit; waiting for approval.",
+  "seconds": 0.6
+ },
+ {
+  "request_id": "req-JB-321",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paid contractor and charged landlord with fee; job closed.",
+  "seconds": 0.7
+ },
+ {
+  "request_id": "req-JB-322",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "Final cost above tolerance; waiting for approval.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-JB-323",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paid contractor and charged landlord with fee; job closed.",
+  "seconds": 0.4
+ },
+ {
+  "request_id": "req-RP-24",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paged the on-call person for a dangerous report.",
+  "seconds": 2.8
+ },
+ {
+  "request_id": "req-RP-25",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "No matching property; asked the repairs desk or tenant and set waiting.",
+  "seconds": 7.8
+ },
+ {
+  "request_id": "req-RP-21",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 9.0
+ },
+ {
+  "request_id": "req-RP-23",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "Quote above limit; waiting for approval.",
+  "seconds": 9.3
+ },
+ {
+  "request_id": "req-RP-22",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 12.2
+ },
+ {
+  "request_id": "req-night-2",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Nightly overdue check completed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-6-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paged the on-call person for a dangerous report.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-5-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Asked the tenant for the missing property reference or repair.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-7-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-9-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paged the on-call person for a dangerous report.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-4-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-8-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-10-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Asked the tenant for the missing property reference or repair.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-11-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-12-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Open job for the same trade exists; told the tenant and closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-13-late",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "Quote above limit; waiting for approval.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-303-late",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "Final cost above tolerance; waiting for approval.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-302-late",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "Final cost above tolerance; waiting for approval.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-304-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paid contractor and charged landlord with fee; job closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-21-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-305-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Recall job; closed with no payment or charge.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-22-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Quote within limit; visit booked and report closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-321-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paid contractor and charged landlord with fee; job closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-23-late",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "Quote above limit; waiting for approval.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-24-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paged the on-call person for a dangerous report.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-323-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Paid contractor and charged landlord with fee; job closed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-RP-25-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "No matching property; asked the repairs desk or tenant and set waiting.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-JB-322-late",
+  "status": "deferred",
+  "served_by_version": "1.1.0",
+  "summary": "Final cost above tolerance; waiting for approval.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-night-2-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Nightly overdue check completed.",
+  "seconds": 0.5
+ },
+ {
+  "request_id": "req-night-1-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "Nightly overdue check completed.",
+  "seconds": 0.5
+ }
+]
