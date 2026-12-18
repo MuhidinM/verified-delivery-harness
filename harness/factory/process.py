@@ -15,6 +15,8 @@ RUNNER = Path(__file__).with_name("runner.py")
 KEEP = ("SYSTEMROOT", "SYSTEMDRIVE", "PATH", "TEMP", "TMP", "LANG")  # nothing that holds a key or a token
 
 
+START_S = int(os.environ.get("APP_START_S", "60"))  # a free host has a tenth of a CPU: starting Python there can take many seconds
+
 class AppError(Exception):
     def __init__(self, msg, where=None, down=False):
         super().__init__(msg)
@@ -42,9 +44,9 @@ class AppProcess:
                 sys.executable, "-I", "-B", str(RUNNER), str(self.dir), stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, env=env, cwd=str(self.dir), limit=2 ** 24)
             try:
-                first = json.loads(await asyncio.wait_for(self.proc.stdout.readline(), 20) or b'{"t":"bad","error":"exited"}')
+                first = json.loads(await asyncio.wait_for(self.proc.stdout.readline(), START_S) or b'{"t":"bad","error":"exited"}')
             except asyncio.TimeoutError:
-                first = {"t": "bad", "error": "did not start within 20 s"}
+                first = {"t": "bad", "error": f"did not start within {START_S} s"}
             if first["t"] != "ready":
                 await self.stop()
                 raise AppError(first.get("error", "did not start"))
