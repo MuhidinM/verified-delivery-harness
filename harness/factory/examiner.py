@@ -6,10 +6,11 @@ import datetime as dt
 import json
 import re
 import time
+from collections import Counter
 
 from .discovery import describe_tools, service_tools
 from .llm import LLMError
-from .targets import bad_args, is_changing
+from .targets import bad_args, is_changing, refused_before
 from ..world import _is_transient
 
 CASE = """A case is JSON:
@@ -20,7 +21,10 @@ CASE = """A case is JSON:
  "expect": {"calls": [{"tool", "args": {only arguments the rules fix}}], "status": "handled" | "deferred" | "rejected"}}
 "status" is the answer to the FIRST event: "deferred" when it waits for an approval, "rejected" only for an unknown kind of event,
 otherwise "handled" (also when the customer was asked something, a person took over, or there was nothing to do). "calls" lists every changing call of class "act" or "case" after ALL events, with exact
-amounts; leave out "talk" calls. Never put wording of messages in args.
+amounts; leave out "talk" calls. Never put wording of messages in args. Write a week as an ISO week (2026-W11) unless a service example
+shows another form; never as words.
+Every id an expected call uses must reach the app: from an event, or from a reply in "world" that the app can look up with what it already
+has. When no service gives it, expect what the client does then (a person takes the case over), not the call.
 A decision (approval.decided) is never the first event: start with the event that leads to the request, give the approval tool a
 reply with an approval_id, and put the decision with that same approval_id in "later". Its payload is {"approval_id", "decision":
 "approved" or "rejected", "by", "amount", "subject"}.
@@ -59,8 +63,117 @@ wording are left out of both on purpose: do not hold that against either. "statu
 Differences that the client's words leave open are "unclear"."""
 
 
-def problems(case, tools, mold) -> str | None:
-    """Why a case cannot be used, or None."""
+def _paths(v, at="") -> set:
+    """Key paths of a reply: order, order.total, order.lines[].price. A key with a digit names a record ("SKU-1"), so it is written *.
+    An empty list leaves the mark lines[]: anything may stand in it."""
+    out = set()
+    if isinstance(v, dict):
+        for k, x in v.items():
+            p = (f"{at}." if at else "") + ("*" if re.search(r"\d", str(k)) else str(k))
+            out |= {p} | _paths(x, p)
+    elif isinstance(v, list):
+        out |= set().union(*(_paths(x, at + "[]") for x in v)) if v else {at + "[]"}
+    return out
+
+
+def _plain(v) -> set:
+    return {p for p in _paths(v) if not p.endswith("[]")}
+
+
+def _up(p) -> str:
+    """The path of the object that holds the last key: order.lines[].price -> order.lines[]."""
+    return p.rsplit(".", 1)[0] if "." in p else ""
+
+
+def _outline(paths) -> str:
+    """The key paths as one line: order.{customer,total,lines[].{item,price}}."""
+    tree: dict = {}
+    for p in sorted(paths):
+        if not any(q != p and (q.startswith(p + ".") or q.startswith(p + "[]")) for q in paths):
+            node = tree
+            for part in p.split("."):
+                node = node.setdefault(part, {})
+
+    def show(n):
+        parts = [k + ("." + show(x) if x else "") for k, x in n.items()]
+        return parts[0] if len(parts) == 1 else "{" + ",".join(parts) + "}"
+    return show(tree) if tree else "{}"
+
+
+def _real(tool, samples) -> list:
+    """Replies a real service gave to this tool (seen in practice or on an earlier run)."""
+    return [r for _, r in (samples or {}).get(tool, []) if isinstance(r, dict) and "refused" not in r]
+
+
+def misshaped(tool, reply, samples) -> str | None:
+    """Why a made-up reply is not shaped like the replies the real service gave, or None (also when no real reply is known).
+    Larkspur run 1: nobody had seen an order, so the checks wrote it flat ({"total": 1550}) and the builder guessed the same; the real
+    reply is {"order": {"total": 2974, ...}}, and live the app read a total of 0 on every refund (128 refusals, approval skipped)."""
+    real = _real(tool, samples)
+    if not real:
+        return None
+    paths = set().union(*map(_paths, real))
+    if not isinstance(reply, dict):
+        return f"{tool} replies are objects like {_outline(paths)}; for a record that does not exist, write refuse"
+    lacks = sorted(set.intersection(*(set(r) for r in real)) - set(reply))
+    free = [p for p in paths if p.endswith("[]")]
+    new = sorted(p for p in _plain(reply) if p not in paths and not any(p.startswith(f) for f in free))
+    if not lacks and not new:
+        return None
+    return (f"{tool} reply is not shaped like the real service's, whose replies look like {_outline(paths)}"
+            + (f"; it lacks {lacks}" if lacks else "") + (f"; no real reply has {new[:6]}" if new else ""))
+
+
+TOKEN = re.compile(r"[A-Za-z]{1,4}[- ]?\d+")  # an id as people type it: "bk 102", "ORD-100"
+LOOKUP = "so no app can know it"
+
+
+def _norm(v) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(v).lower())
+
+
+def _scalars(v):
+    if isinstance(v, dict):
+        v = list(v.values())
+    if isinstance(v, list):
+        for x in v:
+            yield from _scalars(x)
+    elif v is not None:
+        yield str(v)
+
+
+def unreachable(case, mold=None) -> list[dict]:
+    """Ids an expected call uses that nothing the app can read gives it. Larkspur run 1: C010, C013 and C001 expected a skip or pause of
+    SUB-001, SUB-003 and SUB-22, which only the subscription reply keyed by that same id held. No app could know them: they failed 17 gate
+    rounds and were waived, and live the app guessed the order id 193 times (subscription_unknown).
+    Known: every value in the events, the ids typed inside them, and the replies of each stub the app can ask for with what it knows
+    (a when-value that is known, holds a known value of 4+ characters, as "order:ORD-100" does, or has no digit: a word the app picks)."""
+    known: set[str] = set()
+
+    def learn(values):
+        for v in values:
+            known.add(_norm(v))
+            known.update(_norm(t) for t in TOKEN.findall(v))
+
+    def found(w):
+        w = _norm(w)
+        return w in known or not re.search(r"\d", w) or any(len(k) >= 4 and k in w for k in known)
+    learn(_scalars({k: (mold or {}).get(k) for k in ("summary", "rules", "work", "numbers")}))  # an id the rules name is known to every app
+    for ev in [case["event"]] + (case.get("later") or []):
+        learn(_scalars(ev.get("payload")))
+    stubs = [s for ss in (case.get("world") or {}).values() for s in ss or [] if isinstance(s, dict) and "reply" in s]
+    while True:  # what one reply gives may open the next lookup
+        new = [s for s in stubs if all(found(w) for w in (s.get("when") or {}).values())]
+        if not new:
+            break
+        stubs = [s for s in stubs if s not in new]
+        learn(_scalars([s["reply"] for s in new]))
+    return [{"tool": c["tool"], "arg": k, "value": v} for c in case["expect"]["calls"] for k, v in (c.get("args") or {}).items()
+            if (k == "id" or k.endswith("_id")) and v not in (None, "") and _norm(v) not in known]
+
+
+def problems(case, tools, mold, samples=None) -> str | None:
+    """Why a case cannot be used, or None. samples: real replies; a made-up reply must be shaped like them."""
     try:
         svc = service_tools(tools)
         ids = {str(r["id"]) for r in mold["rules"]}
@@ -83,6 +196,9 @@ def problems(case, tools, mold) -> str | None:
                     return f"{n} answers to an empty id: no service holds such a record"
                 if _is_transient(str(s.get("refuse") or "")):
                     return "outages are tested elsewhere"
+                p = misshaped(n, s["reply"], samples) if "reply" in s else None
+                if p:
+                    return p
         for c in case["expect"]["calls"]:
             if c["tool"] not in svc or not is_changing(svc[c["tool"]]):
                 return f"{c.get('tool')} is not a changing service"
@@ -91,8 +207,18 @@ def problems(case, tools, mold) -> str | None:
             p = bad_args(svc[c["tool"]], c.get("args") or {})
             if p and not p.startswith("missing"):
                 return f"{c['tool']}: {p}"
+            # the gate's fake refuses it as the real service did (run 1: '#accounts', channel_unknown), so no app could pass such a check
+            no = refused_before(c["tool"], svc[c["tool"]], (samples or {}).get(c["tool"]), c.get("args") or {})
+            if no:
+                return (f"{c['tool']} {json.dumps(c.get('args'))}: the real service refused this value ({no[:200]}). Expect a value it "
+                        "took, or a hand-off to a person")
         if case["expect"].get("status") not in ("handled", "deferred", "rejected"):
             return "expect.status is wrong"
+        gaps = unreachable(case, mold)
+        if gaps:
+            g = gaps[0]
+            return (f"{g['tool']}.{g['arg']} {g['value']}: no event, reply or text in the case gives it, {LOOKUP}. Add the service read that "
+                    "returns it, or, when no service gives it, expect a hand-off to a person instead of the call")
     except (KeyError, TypeError, AttributeError) as e:
         return f"wrong shape: {e!r}"
     return None
@@ -120,6 +246,12 @@ def same(a, b) -> bool:
         return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
     if str(a) == str(b):
         return True
+    if WEEK.match(str(a)) or WEEK.match(str(b)):
+        # Larkspur run 1: C013 expected week "2025-W42", C001 a date in its week; parsed as instants, a week was only its Monday
+        try:
+            return _week(a) == _week(b)
+        except (TypeError, ValueError):
+            return False
     try:
         return float(a) == float(b)
     except (TypeError, ValueError):
@@ -129,6 +261,14 @@ def same(a, b) -> bool:
         return a == b
     except (TypeError, ValueError):
         return False
+
+
+WEEK = re.compile(r"^\d{4}-W\d{2}(-\d)?$")
+
+
+def _week(x):
+    """ISO year and week of an ISO week or of any date or time in it."""
+    return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00")).date().isocalendar()[:2]
 
 
 def matches(need: dict, args: dict) -> bool:
@@ -155,6 +295,54 @@ def same_calls(a, b, tools, classes) -> bool:
     return True
 
 
+def _at(v, path) -> list:
+    """The objects at a key path; under a list, each of its objects."""
+    out = [v]
+    for part in filter(None, path.split(".")):
+        out = [x.get(part.rstrip("[]")) for x in out if isinstance(x, dict)]
+        for _ in range(part.count("[]")):
+            out = [y for x in out if isinstance(x, list) for y in x]
+    return [x for x in out if isinstance(x, dict)]
+
+
+def odd_shapes(cases, samples, tools, log=lambda rec: None) -> dict:
+    """Checks whose made-up reply of a read tool disagrees with the other checks' replies of it, where no real reply is known to copy.
+    The keys most replies have are the reference. A reply that names one of them otherwise has that key renamed (customer_id -> customer,
+    logged as reshaped); one that lacks two or more is dropped with its check. Returns {check id: why} of those dropped.
+    Larkspur run 1: C014's order said customer_id where 8 other checks and the tool description said customer; an app that followed the
+    description failed it 17 rounds, and the check was waived. Renaming keeps C012, the only check of R5, which a vote would have dropped."""
+    drop = {}
+    for tool in sorted({t for c in cases for t in (c.get("world") or {})}):
+        if tool not in tools or is_changing(tools[tool]) or _real(tool, samples):
+            continue  # with a real reply, problems() holds every made-up one to it
+        got = [(c, s["reply"]) for c in cases for s in (c.get("world") or {}).get(tool) or [] if isinstance(s, dict) and isinstance(s.get("reply"), dict)]
+        each: dict[str, set] = {}  # one vote per check: run 1's C012 had two tickets and made a tie of 5 against 5
+        for c, r in got:
+            each.setdefault(c["id"], set()).update(_plain(r))
+        if len(each) < 3:
+            continue  # two cannot outvote each other
+        count = Counter(p for ps in each.values() for p in ps)
+        ref = {p for p, n in count.items() if n * 2 > len(each)}
+        for c, r in got:
+            have = _plain(r)
+            # only keys of an object this reply has: an empty list or a null record lacks nothing (rehearsal k-tallow C005, a PO with
+            # "deliveries": [], tested the no-delivery rule and would have been dropped)
+            lacks = sorted(p for p in ref - have if _at(r, _up(p)))
+            if not lacks or c["id"] in drop:
+                continue
+            if len(lacks) >= 2:
+                drop[c["id"]] = f"{tool} reply lacks {lacks}, which the other checks' replies of it have"
+                continue
+            twin = [p for p in have - ref if _up(p) == _up(lacks[0])]
+            if len(twin) == 1 and "*" not in twin[0] + lacks[0]:
+                old, new = twin[0].rsplit(".", 1)[-1], lacks[0].rsplit(".", 1)[-1]
+                for obj in _at(r, _up(lacks[0])):
+                    if old in obj and new not in obj:
+                        obj[new] = obj.pop(old)
+                log({"type": "reshaped", "check": c["id"], "tool": tool, "from": twin[0], "to": lacks[0]})
+    return drop
+
+
 def _bad(what):
     raise ValueError(f"need {what}")
 
@@ -171,6 +359,16 @@ class Examiner:
         self.tried: dict[str, list] = {}  # check -> what it was asked to add
         self.disputes: list[tuple] = []  # (check, what the specification led its author to expect) where the client's words demand something else
         self.unsolved: dict[str, dict] = {}  # written, not yet answered by the blind solver
+        # checks turned down: no later path may bring one back. Larkspur run 1: C001 was rejected after a mend, _mend put it back because it
+        # also tested a client rule, and it failed 12 more rounds and was waived
+        self.rejected: set[str] = set()
+
+    def _problems(self, case, mold):
+        """problems() against the real replies; an expected id that no app can learn is logged as a lookup gap for the build report."""
+        p = problems(case, self.tools, mold, self.samples)
+        if p and LOOKUP in p:
+            self.log({"type": "lookup_gap", "check": case.get("id") or case.get("title"), "gaps": unreachable(case, mold)})
+        return p
 
     def _spec(self, mold):
         return (f"Specification:\n{json.dumps({k: mold.get(k) for k in ('summary', 'rules', 'work', 'numbers', 'tool_class')}, indent=1)}\n\n"
@@ -207,6 +405,12 @@ class Examiner:
             self.log({"type": "check", "accepted": True, "why": "not solved in time: our rules only", "case": c, "first_expected": c["expect"]})
         got += kept
         self.unsolved = {}
+        odd = odd_shapes(got, self.samples, self.tools, self.log)
+        for c in got:
+            if c["id"] in odd:
+                self.log({"type": "check", "accepted": False, "why": odd[c["id"]], "case": c})
+        self.rejected |= set(odd)
+        got = [c for c in got if c["id"] not in odd]
         self.log({"type": "coverage", "checks": len(got), "unchecked_rules": [r["id"] for r in missing()]})
         return got
 
@@ -255,7 +459,7 @@ class Examiner:
             v = v.get("cases") if isinstance(v, dict) else v
             if not isinstance(v, list) or not v:
                 _bad('{"cases": [...]}')
-            found = [(c, problems(c, self.tools, mold)) for c in v if isinstance(c, dict)]
+            found = [(c, self._problems(c, mold)) for c in v if isinstance(c, dict)]
             good = [c for c, p in found if p is None]
             if len(good) * 2 < len(v):
                 raise ValueError("these cases cannot be used: " + "; ".join(f"{c.get('title')}: {p}" for c, p in found if p)[:1500])
@@ -299,9 +503,11 @@ class Examiner:
             if j["right"] == "B":
                 calls = [{"tool": x["tool"], "args": fixed_args(self.tools[x["tool"]], x.get("args"))} for x in a["calls"] if classes.get(x.get("tool")) in CHECKED]
                 used = c | {"expect": {"calls": calls, "status": a.get("status")}}
-                ok = problems(used, self.tools, mold) is None
+                ok = self._problems(used, mold) is None
                 if ok:
                     self.disputes.append((used, c["expect"]))
+        if not ok:
+            self.rejected.add(c["id"])
         self.log({"type": "check", "accepted": ok, "why": why, "case": used, "first_expected": c["expect"], "second_answer": a})
         return used if ok else None
 
@@ -398,6 +604,10 @@ class Examiner:
             v = v.get("replies") if isinstance(v, dict) else v
             if not isinstance(v, list) or len(v) != len(holes) or not all(isinstance(x, dict) and ("reply" in x or x.get("not_found")) for x in v):
                 _bad(f'{{"replies": [...]}} with {len(holes)} entries in the order asked, each {{"reply": ...}} or {{"not_found": true}}')
+            for h, x in zip(holes, v):  # a filled reply goes into the check as much as a written one: the same shape rule
+                p = None if x.get("not_found") else misshaped(h["tool"], x["reply"], self.samples)
+                if p:
+                    raise ValueError(p)
             return v
         try:
             got = await self.llm.json(
@@ -416,6 +626,10 @@ class Examiner:
         for h, entry in new:
             case.setdefault("world", {}).setdefault(h["tool"], []).append(entry)
         self.log({"type": "filled", "check": case["id"], "added": [{"tool": h["tool"], **e} for h, e in new]})
+        gaps = unreachable(case, mold)
+        if gaps:  # run 1: fill kept answering the app's guess (ORD-100 as a subscription id) while the expected SUB-001 came from nowhere
+            self.log({"type": "lookup_gap", "check": case["id"], "gaps": gaps})
+            return False
         return any("reply" in e for _, e in new)
 
     async def judge(self, mold, case, a, b):

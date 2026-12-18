@@ -30,6 +30,8 @@ from products.halden_trail.policy import POLICIES
 
 from .orders import DATA, PRODUCT_ID, WORKDIR, OrderWorker, product_for, real_world, seen_at
 from .factory.llm import ROUTES
+from .factory.process import AppError
+from .factory.targets import Down
 from .router import Router
 from .store import Store
 from .world import CURRENT_REQUEST, World
@@ -52,11 +54,16 @@ load_env()
 SECRETS = [s.strip() for s in (os.environ.get("SIMHOURS_SIGNING_SECRET") or os.environ.get("SIMHOURS_SECRETS")
                                or os.environ.get("SIMHOURS_SECRET") or "").split(",") if s.strip()]
 SKEW = int(os.environ.get("SIG_SKEW_SECONDS", "300"))
-RETRY_FIRST_S = float(os.environ.get("RETRY_FIRST_SECONDS", "5"))  # background retries: 5, 10, 20, 40, 60, 60 s
+RETRY_FIRST_S = float(os.environ.get("RETRY_FIRST_SECONDS", "5"))  # background retries: 5, 10, 20, 40, then every 60 s
+# An outage is waited out by time, not by a count of tries. Larkspur run 1: 6 tries (195 s of waiting) ran out long before the
+# services came back; from +1800 s to +2671 s no call at all succeeded.
+RETRY_MAX_AGE_S = float(os.environ.get("RETRY_MAX_AGE_S", "5400"))
+PULL_WAIT_S = 195.0  # how long a crashed delivery waits for its version to be pulled: as long as the old 6 tries waited
 DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "50"))  # brief: default scenario deadline 60 s
 
 # in the sandbox everything that is written goes to its working folder, whatever the image says
-store = Store(str(DATA / "state" / "harness.db") if WORKDIR else os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db")))
+STORE_FILE = str(DATA / "state" / "harness.db") if WORKDIR else os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db"))
+store = Store(STORE_FILE)
 router = Router(store)
 _DEFAULT_REPO = (f"https://github.com/{os.environ['RENDER_GIT_REPO_SLUG']}" if os.environ.get("RENDER_GIT_REPO_SLUG")
                  else "https://github.com/")
@@ -296,50 +303,115 @@ async def _run_delivery(rid, kind, payload, virtual_now, product_id):
             try:
                 r = await live_app.handle(kind, payload or {}, rid, virtual_now)
                 worker.factory.watch(version, rid)
-            except Exception as e:  # never leave a delivery unanswered; finish it in the background
-                store.event("delivery.error", request_id=rid, error=f"{type(e).__name__}: {e}")
+            except Exception as e:  # never leave a delivery unanswered
+                error = f"{type(e).__name__}: {e}"
+                store.event("delivery.error", request_id=rid, error=error)
                 worker.factory.watch(version, rid, e)
-                r = {"status": "deferred", "summary": f"World error, finishing in background: {type(e).__name__}: {str(e)[:160]}"}
-                _spawn(_retry_later(rid, kind, payload, virtual_now, version))
+                if _repeats(e) and not _can_roll_back(version):  # a re-run would get the same answer: a person, now
+                    r = await _give_up(live_app, rid, kind, payload, error, 0) or {
+                        "status": "deferred", "summary": f"Recorded for a person: {error[:160]}"}
+                else:  # finish it in the background
+                    r = {"status": "deferred", "summary": f"World error, finishing in background: {type(e).__name__}: {str(e)[:160]}"}
+                    _spawn(_retry_later(rid, kind, payload, virtual_now, version, e))
             return {"request_id": rid, "status": r["status"], "served_by_version": version, "summary": r["summary"]}
     finally:
         CURRENT_REQUEST.reset(token)
 
 
-async def _retry_later(rid, kind, payload, virtual_now, version, tries=6):
-    """Same delivery again after a world failure, on the version that took it: a ticket opened before a change
-    keeps the old policy. Safe: every side effect has an idempotency key. Out of tries -> a person."""
+def _down(e) -> bool:
+    """An outage, not an answer: the services or the app's process were not there, so the same event can still finish later."""
+    if isinstance(e, AppError):
+        return e.down
+    return isinstance(e, (Down, httpx.TransportError)) or bool(getattr(e, "transient", False))
+
+
+def _repeats(e) -> bool:
+    """An app error that is not an outage (an uncaught refusal, a bug) comes back the same on every re-run. Larkspur run 1: LK-2's
+    refused payments_issue_credit was sent 7 more times before it gave up, and 254 background runs failed on a refusal."""
+    return isinstance(e, AppError) and not e.down
+
+
+def _can_roll_back(version) -> bool:
+    """Only a roll-back can change the answer to a repeating error: factory.watch pulls a live version that crashes on 3 deliveries
+    in a row back to the one it replaced, if that one is still deployed."""
+    if store.get(f"pulled:{version}"):
+        return True
+    return version == router.live and any(h.get("to") == version and h.get("from") in router.apps for h in router.history)
+
+
+async def _pulled_soon(version) -> bool:
+    """The first crashing deliveries wait here, without running again, for the crash that pulls their version."""
+    waited, step = 0.0, max(RETRY_FIRST_S, 1.0)
+    while not store.get(f"pulled:{version}"):
+        if waited >= PULL_WAIT_S or not _can_roll_back(version):
+            return False
+        await asyncio.sleep(step)
+        waited += step
+    return True
+
+
+async def _give_up(app_, rid, kind, payload, error, tries):
+    store.event("delivery.gave_up", request_id=rid, tries=tries, error=error)
+    store.drop(f"retry:{rid}")
+    r = await app_.give_up(kind, payload or {}, rid, error)
+    if r is not None and rid.startswith("hook-"):  # a copy of the webhook later is answered, not run again
+        store.put(f"hook:{rid[5:]}", r)
+    return r
+
+
+async def _retry_later(rid, kind, payload, virtual_now, version, first=None, tries=6):
+    """Same delivery again after a failure, on the version that took it: a ticket opened before a change keeps the old policy.
+    Safe: every side effect has an idempotency key. The last error decides how long this goes on:
+    - an outage (_down) is waited out by time, backing off to 60 s, until the run ends (_end_run) or RETRY_MAX_AGE_S has passed;
+    - an app error that repeats (_repeats) runs once more only on the version before, if this one is pulled meanwhile;
+    - anything else spends one of `tries`. The hand-checked desk (no factory product) counts tries for outages too.
+    Then a person."""
     CURRENT_REQUEST.set(rid)
-    if store.get("factory_product"):
-        store.put(f"retry:{rid}", {"rid": rid, "kind": kind, "payload": payload, "virtual_now": virtual_now, "version": version})
-    delay, error = RETRY_FIRST_S, ""
-    for i in range(tries + 1):
-        last = i == tries
-        if not last:
+    timed = bool(store.get("factory_product"))
+    held = store.get(f"retry:{rid}") or {}
+    since = held.get("since") or time.time()
+    if timed:  # kept until the delivery really ends, so a restart picks it up again (_restore_built)
+        store.put(f"retry:{rid}", {"rid": rid, "kind": kind, "payload": payload, "virtual_now": virtual_now, "version": version,
+                                   "since": since})
+    error = f"{type(first).__name__}: {first}" if first is not None else ""
+    down, repeats = (_down(first), _repeats(first)) if first is not None else (True, False)
+    delay, left, rolled, n = RETRY_FIRST_S, tries, False, 0
+    while True:
+        if repeats:
+            if rolled or not await _pulled_soon(version):
+                break
+            rolled = True
+        else:
+            if not (down and timed):
+                if left <= 0:
+                    break
+                left -= 1
+            elif time.time() - since >= RETRY_MAX_AGE_S:
+                break
             await asyncio.sleep(delay)
             delay = min(delay * 2, 60)
+        n += 1
         try:
             async with router.acquire(store.get(f"pulled:{version}") or version) as app_:
-                if last:
-                    store.event("delivery.gave_up", request_id=rid, tries=tries, error=error)
-                    store.drop(f"retry:{rid}")
-                    r = await app_.give_up(kind, payload or {}, rid, error)
-                    if r is None:
-                        return
-                else:
-                    r = await app_.handle(kind, payload or {}, rid, virtual_now)
-                    store.drop(f"retry:{rid}")
-                    if rid.startswith("hook-"):
-                        store.put(f"hook:{rid[5:]}", r)
-                    store.event("delivery.retried_ok", request_id=rid, attempt=i + 1, version=app_.version, result=r)
-                _log_delivery({"request_id": rid, "status": r["status"], "served_by_version": app_.version,
-                               "summary": r["summary"],
-                               "note": "handed to a person after the last retry" if last
-                               else f"background retry {i + 1} after world error"}, kind, virtual_now, None)
+                r = await app_.handle(kind, payload or {}, rid, virtual_now)
+                store.drop(f"retry:{rid}")
+                if rid.startswith("hook-"):
+                    store.put(f"hook:{rid[5:]}", r)
+                store.event("delivery.retried_ok", request_id=rid, attempt=n, version=app_.version, result=r)
+                _log_delivery({"request_id": rid, "status": r["status"], "served_by_version": app_.version, "summary": r["summary"],
+                               "note": f"background retry {n} after world error"}, kind, virtual_now, None)
                 return
         except Exception as e:
-            error = f"{type(e).__name__}: {e}"
-            store.event("delivery.retry_failed", request_id=rid, attempt=i + 1, error=error)
+            error, down, repeats = f"{type(e).__name__}: {e}", _down(e), _repeats(e)
+            store.event("delivery.retry_failed", request_id=rid, attempt=n, error=error, down=down)
+    try:
+        async with router.acquire(store.get(f"pulled:{version}") or version) as app_:
+            r = await _give_up(app_, rid, kind, payload, error, n)
+            if r is not None:
+                _log_delivery({"request_id": rid, "status": r["status"], "served_by_version": app_.version, "summary": r["summary"],
+                               "note": "handed to a person after the last retry"}, kind, virtual_now, None)
+    except Exception as e:
+        store.event("delivery.retry_failed", request_id=rid, attempt=n + 1, error=f"{type(e).__name__}: {e}")
 
 
 def _log_delivery(result, kind, virtual_now, ms):
@@ -534,7 +606,7 @@ async def hooks(req: Request):
         if t.exception() is not None:  # not marked as seen: the world retries (+5 s, +30 s, +2 min)
             store.event("hook.error", webhook_id=wid, error=f"{type(t.exception()).__name__}: {t.exception()}")
             if built and store.get(f"retry:hook-{wid}") is None:  # its three tries may all come while the service is still down
-                _spawn(_retry_later(f"hook-{wid}", typ, {"event_id": wid, **data}, now, version))
+                _spawn(_retry_later(f"hook-{wid}", typ, {"event_id": wid, **data}, now, version, t.exception()))
             return JSONResponse({"error": "processing failed, retry"}, status_code=503)
         result = t.result()
     store.put(f"hook:{wid}", result)
@@ -561,14 +633,28 @@ def _redact(x):
     return x
 
 
+_zip_lock = asyncio.Lock()
+
+
 @app.get("/records.zip")
 async def records(req: Request):
     """Run records for the repo: deliveries/, ledger/, conversations/, RELEASES.md and a redacted store dump."""
-    import io
-    import zipfile
     tok = req.headers.get("x-records-token", "")
     if not tok or not hmac.compare_digest(hashlib.sha256(tok.encode()).hexdigest(), RECORDS_TOKEN_SHA256):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
+    status = json.loads(json.dumps(router.status(), default=str))  # a copy, taken here: the router changes on this loop
+    async with _zip_lock:  # one build at a time: each is seconds of CPU on a tenth of one
+        body = await asyncio.to_thread(_records_zip, status)
+    return Response(body, media_type="application/zip")
+
+
+def _records_zip(router_status) -> bytes:
+    """Builds the zip in a worker thread, never on the event loop. Larkspur run 1: Render killed the instance at 14:38 UTC when
+    /health took over 5 s (free plan, 0.1 CPU). The store is read through its own connection (WAL lets it read beside the writes),
+    so this never holds store.lock, which every request on the loop needs."""
+    import io
+    import sqlite3
+    import zipfile
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for sub in ("deliveries", "ledger", "conversations", "products", "checks"):
@@ -580,29 +666,32 @@ async def records(req: Request):
         if (DATA / "RELEASES.md").exists():
             z.writestr("RELEASES.md", (DATA / "RELEASES.md").read_bytes())
         dump = {}
-        for table in ("orders", "deliveries", "money", "approvals", "tickets", "events"):
-            with store.lock:
-                cur = store.db.execute(f"select * from {table}")
+        db = sqlite3.connect(STORE_FILE)
+        try:
+            for table in ("orders", "deliveries", "money", "approvals", "tickets", "events"):
+                cur = db.execute(f"select * from {table}")
                 cols = [c[0] for c in cur.description]
-                rows = cur.fetchall()
-            out = []
-            for r in rows:
-                rec = dict(zip(cols, r))
-                for k, v in list(rec.items()):
-                    if isinstance(v, str) and v[:1] in "{[":
-                        try:
-                            rec[k] = json.loads(v)
-                        except json.JSONDecodeError:
-                            pass
-                out.append(_redact(rec))
-            dump[table] = out
-        dump["router"] = router.status()
+                out = []
+                for r in cur:
+                    rec = dict(zip(cols, r))
+                    for k, v in list(rec.items()):
+                        if isinstance(v, str) and v[:1] in "{[":
+                            try:
+                                rec[k] = json.loads(v)
+                            except json.JSONDecodeError:
+                                pass
+                    out.append(_redact(rec))
+                dump[table] = out
+        finally:
+            db.close()
+        dump["router"] = router_status
         z.writestr("store_dump.json", json.dumps(dump, indent=1, default=str))
-    return Response(buf.getvalue(), media_type="application/zip")
+    return buf.getvalue()
 
 
 @app.get("/health")
 async def health():
+    # Memory and one small key only: the host stops the instance when this is slow (Render, Larkspur run 1, 14:38 UTC).
     return {"ok": True, "router": router.status(), "secrets_configured": len(SECRETS),
             "webhook_secrets": len(store.get("webhook_secrets") or []), "version": HARNESS_VERSION,
             # Yes or no only: whether the factory has a model key. Without one every order fails at its first call.

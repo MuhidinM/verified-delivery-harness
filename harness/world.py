@@ -6,10 +6,12 @@
 - Arguments are fitted to each tool's input schema (`fit()`), so `order_id` vs
   `order_number`, `amount` vs `amount_cents` etc. are handled from the schema.
 - 503 / "unavailable" is retried with backoff (help-desk outage); every call is logged.
+- At most WORLD_PARALLEL requests are in flight per World; live traffic of a built app also has a breaker (see Breaker).
 """
 from __future__ import annotations
 
 import asyncio
+import collections
 import contextlib
 import contextvars
 import itertools
@@ -24,6 +26,80 @@ from typing import Any
 import httpx
 
 CURRENT_REQUEST = contextvars.ContextVar("current_request", default=None)
+
+# Larkspur run 1: every call retried on its own, with no cap; up to 76 calls were in flight to a world that answered none.
+WORLD_PARALLEL = int(os.environ.get("WORLD_PARALLEL", "8"))
+# Larkspur run 1: 8 tries per call (up to about 270 s) nearly filled the 300 s event limit, and 270 calls used all 8 and still
+# failed. Live traffic (LiveTarget) tries 3 times; a longer outage is waited out by the front door's retry of the whole delivery.
+LIVE_RETRIES = int(os.environ.get("LIVE_RETRIES", "2"))
+QUEUE_CLOCK = contextvars.ContextVar("world_queue_clock", default=None)
+
+
+class QueueClock:
+    """Seconds one delivery's calls spent waiting for a free place to the world. Its event limit does not count them:
+    a queue is our own back-pressure, not an app that loops."""
+
+    def __init__(self):
+        self.total, self.waiting = 0.0, {}
+
+    def seconds(self) -> float:
+        now = time.monotonic()
+        return self.total + sum(now - t for t in self.waiting.values())
+
+
+class Breaker:
+    """Stops calls to a world that is not answering. Larkspur run 1: from +1800 s to +2671 s, 1956 calls and 0 ok.
+    Opens for OPEN_S when calls kept failing for an outage with no answer for QUIET_S, or when SHARE of the last WINDOW calls
+    failed for an outage. While open, a call fails at once and sends nothing. Then one probe goes through: an answer closes
+    it, a failure opens it again. A refusal is an answer (the world is up). Only tools/call counts: in run 1 initialize
+    still worked while every tools/call failed."""
+
+    OPEN_S, QUIET_S, WINDOW, SHARE = 30.0, 60.0, 20, 0.9
+
+    def __init__(self):
+        self.recent = collections.deque(maxlen=self.WINDOW)  # True: failed for an outage
+        self.failing_since = None  # first outage failure since the last answer
+        self.open_until = 0.0  # > 0 until a probe is answered
+        self.probing = False
+
+    def is_open(self) -> bool:
+        return time.time() < self.open_until or self.probing
+
+    def check(self):
+        if self.is_open():
+            raise WorldError("world unavailable: breaker open after repeated outage failures", transient=True)
+
+    def admit(self) -> bool:
+        """Raises while open. True when this call is the probe."""
+        self.check()
+        self.probing = bool(self.open_until)
+        return self.probing
+
+    def note(self, failed: bool, probe: bool) -> str | None:
+        """'open' or 'closed' when this result changed the state."""
+        now = time.time()
+        was, shut = bool(self.open_until), now < self.open_until
+        if probe or not failed:  # any answer lets calls through again, also one sent before the breaker opened
+            self.probing = False
+        if not failed:
+            if was:  # the world is back: the failures before it no longer count
+                self.recent.clear()
+            self.recent.append(False)
+            self.failing_since, self.open_until = None, 0.0
+            return "closed" if was else None
+        self.recent.append(True)
+        self.failing_since = self.failing_since or now
+        many = len(self.recent) == self.WINDOW and sum(self.recent) >= self.SHARE * self.WINDOW
+        # a probe that fails after another call's answer closed the breaker does not open it again by itself
+        if (probe and was) or many or now - self.failing_since >= self.QUIET_S:
+            self.open_until = now + self.OPEN_S
+            return None if shut else "open"
+        return None
+
+    def done(self, probe: bool):
+        """A probe that was cancelled said nothing: the next call probes instead."""
+        if probe:
+            self.probing = False
 
 # Primary names per the organisers (2026-12-15): `view` and `ask_person`. Older docx names stay as
 # fallbacks; tools/list is still read at run time and resolve() picks the first name present.
@@ -87,7 +163,7 @@ def _jsonable(v):
 
 
 class World:
-    def __init__(self, mcp_url: str, token: str, log_path: Path | None = None, label: str = "factory"):
+    def __init__(self, mcp_url: str, token: str, log_path: Path | None = None, label: str = "factory", breaker: bool = False):
         self.url = mcp_url
         self.token = token
         self.label = label
@@ -98,6 +174,10 @@ class World:
         self.client = httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0))
         self._init_lock = asyncio.Lock()
         self._session_lost = False  # the server forgot our session: the next call opens a new one
+        self._gate = asyncio.Semaphore(WORLD_PARALLEL)
+        # Live traffic of a factory-built app only: LiveTarget turns it on. The factory's interview and reports, and the hand-checked
+        # Halden desk (which calls the same app world directly), keep their own patient retries.
+        self.breaker = Breaker() if breaker else None
 
     # ------------------------------------------------------------ transport
     def _log(self, rec: dict):
@@ -107,6 +187,22 @@ class World:
         rec = {"t": time.time(), "token": self.label, "request_id": CURRENT_REQUEST.get(), **rec}
         with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, default=str) + "\n")
+
+    @contextlib.asynccontextmanager
+    async def _slot(self):
+        """One of WORLD_PARALLEL places for a request. The wait is noted on the caller's QueueClock, if it has one."""
+        clock, me = QUEUE_CLOCK.get(), object()
+        if clock is not None:
+            clock.waiting[me] = time.monotonic()
+        try:
+            await self._gate.acquire()
+        finally:
+            if clock is not None:
+                clock.total += time.monotonic() - clock.waiting.pop(me)
+        try:
+            yield
+        finally:
+            self._gate.release()
 
     async def _rpc(self, method: str, params: dict | None = None, notify=False, reopen=True) -> Any:
         msg = {"jsonrpc": "2.0", "method": method}
@@ -119,7 +215,8 @@ class World:
         sid = self.session_id
         if sid:
             headers["Mcp-Session-Id"] = sid
-        r = await self.client.post(self.url, json=msg, headers=headers)
+        async with self._slot():
+            r = await self.client.post(self.url, json=msg, headers=headers)
         if r.status_code >= 500 or r.status_code in (408, 429):
             raise WorldError(f"HTTP {r.status_code}", transient=True)
         if r.status_code == 404 and sid and method == "tools/call" and reopen:
@@ -169,6 +266,8 @@ class World:
             for attempt in range(retries + 1):
                 if self.tools and not self._session_lost:
                     return
+                if self.breaker:
+                    self.breaker.check()  # no handshakes into an outage either
                 self.session_id = None  # never offer a half-open session to a new initialize
                 try:
                     await self._handshake()
@@ -236,6 +335,8 @@ class World:
         return out
 
     async def call(self, role_or_name: str, args: dict, *, retries: int = 7, fit: bool = True) -> Any:
+        if self.breaker:
+            self.breaker.check()  # while open: no request at all, not even a handshake
         await self.initialize(retries)  # returns at once when the session is open
         name = role_or_name if role_or_name in self.tools else self.resolve(role_or_name)
         if not name:
@@ -244,23 +345,39 @@ class World:
         delay = 0.5
         for attempt in range(retries + 1):
             t0 = time.time()
+            probe = self.breaker.admit() if self.breaker else False  # raises at once while open
             try:
                 res = await self._rpc("tools/call", {"name": name, "arguments": a})
                 out = _parse_result(res)
+                self._note(False, probe)
                 self._log({"op": "call", "tool": name, "args": a, "attempt": attempt, "ms": int((time.time() - t0) * 1000),
                            "result": out})
                 return out
             except WorldError as e:
+                last = self._note(e.transient, probe) or attempt == retries
                 self._log({"op": "call", "tool": name, "args": a, "attempt": attempt, "error": str(e), "transient": e.transient})
-                if not e.transient or attempt == retries:
+                if not e.transient or last:
                     raise
             except (httpx.TransportError, httpx.TimeoutException) as e:
+                last = self._note(True, probe) or attempt == retries
                 self._log({"op": "call", "tool": name, "args": a, "attempt": attempt, "error": repr(e), "transient": True})
-                if attempt == retries:
+                if last:
                     raise WorldError(repr(e), transient=True)
+            finally:
+                if self.breaker:
+                    self.breaker.done(probe)
             await asyncio.sleep(delay)
             delay = min(delay * 2, 8)
             await self.initialize(retries)  # a failed re-open leaves no session: never call without one
+
+    def _note(self, failed: bool, probe: bool) -> bool:
+        """Tells the breaker how a call went. True when the breaker is now open: the call stops trying."""
+        if not self.breaker:
+            return False
+        change = self.breaker.note(failed, probe)
+        if change:
+            self._log({"op": "breaker", "state": change, "open_s": self.breaker.OPEN_S if change == "open" else 0})
+        return self.breaker.is_open()
 
     async def close(self):
         await self.client.aclose()

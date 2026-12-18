@@ -1,14 +1,13 @@
 """A released version of a factory-built app, with the same face the router expects from the Halden desk."""
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import re
 import time
 from pathlib import Path
 
-from ..world import CURRENT_REQUEST
+from ..world import CURRENT_REQUEST, QUEUE_CLOCK, QueueClock
 from .process import AppError, AppProcess
 from .targets import Down, LiveTarget, Refused, is_changing
 
@@ -16,7 +15,7 @@ from .targets import Down, LiveTarget, Refused, is_changing
 MORE = re.compile(r"updat|chang|repl|respon|answer|comment|remind|status|progress|\breading|measure|telemetr|heartbeat", re.I)
 DAY = re.compile(r"\d{4}-\d\d-\d\d")
 EARLY_TRIES = 3  # how often a decision that nobody waits for yet is put off before the app sees it
-EVENT_LIMIT_S = 300
+EVENT_LIMIT_S = 300  # not counting time queued for the world (process.AppProcess.handle)
 
 
 class _ForRequest:
@@ -28,12 +27,14 @@ class _ForRequest:
     def __init__(self, target, rid, kind=""):
         self.target, self.rid, self.kind = target, rid, kind
         self.asked: dict[str, int] = {}
+        self.queued = QueueClock()  # time this event's calls waited for a free place to the world
 
     async def ask(self, m):
-        token = CURRENT_REQUEST.set(self.rid)
+        token, clock = CURRENT_REQUEST.set(self.rid), QUEUE_CLOCK.set(self.queued)
         try:
             return await self._ask(m)
         finally:
+            QUEUE_CLOCK.reset(clock)
             CURRENT_REQUEST.reset(token)
 
     async def _ask(self, m):
@@ -129,7 +130,8 @@ class ProductApp:
         return {"ok": self._healthy and self.proc.alive, "version": self.version, "restarts": max(self.proc.restarts, 0)}
 
     async def handle(self, kind, payload, rid, virtual_now) -> dict:
-        """A crash or a service that is down rises: the front door answers "deferred" and runs the event again."""
+        """A crash or a service that is down rises. The front door answers "deferred" and waits out an outage; a crash is run again
+        only on the version before, if this one is pulled."""
         seen = self._event_key(kind, payload)
         if seen and self._is_over(kind, payload, virtual_now) and (first := self.store.get(seen)) is not None:
             self.store.event("event.duplicate", request_id=rid, key=seen)
@@ -137,12 +139,9 @@ class ProductApp:
         payload, added = fit(payload, self.shape.get(kind))
         if added:
             self.store.event("payload.fitted", request_id=rid, kind=kind, added=added)
-        try:
-            r = await asyncio.wait_for(self.proc.handle({"request_id": rid, "kind": kind, "virtual_now": virtual_now, "payload": payload},
-                                                        _ForRequest(self.target, rid, kind)), EVENT_LIMIT_S)
-        except asyncio.TimeoutError:
-            await self.proc.stop()  # a thread in an endless loop cannot be stopped alone; the other events are tried again
-            raise AppError(f"no answer from the app in {EVENT_LIMIT_S} s", down=True)
+        # past the limit, the process ends only this event if it waits for the services, and stops only for an endless loop
+        r = await self.proc.handle({"request_id": rid, "kind": kind, "virtual_now": virtual_now, "payload": payload},
+                                   _ForRequest(self.target, rid, kind), EVENT_LIMIT_S)
         if seen:
             self.store.put(seen, r)
         waits = self.store.get("open_waits") or {}
@@ -192,10 +191,10 @@ class ProductApp:
                 await self.handle("approval.decided", data, f"poll-{ref}", self.store.get("virtual_now"))
 
     async def give_up(self, kind, payload, rid, error):
-        """Out of tries. The app could not finish, and the harness does not know this client's way to hand over, so it
-        leaves a loud record instead of guessing."""
+        """Out of time, or an error that a re-run would only repeat. The app could not finish, and the harness does not know this
+        client's way to hand over, so it leaves a loud record instead of guessing."""
         self.store.event("delivery.needs_person", request_id=rid, kind=kind, payload=payload, error=error)
-        return {"status": "deferred", "summary": f"Not finished after the last retry; recorded for a person: {error[:200]}"}
+        return {"status": "deferred", "summary": f"Not finished; recorded for a person: {error[:200]}"}
 
     async def stop(self):
         await self.proc.stop()

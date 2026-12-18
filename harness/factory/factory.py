@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
+import inspect
 import json
 import os
 import re
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from ..world import CURRENT_REQUEST
 from . import builder, mutants
-from .discovery import Discovery, mold_md
+from .discovery import Discovery, _shape, mold_md
 from .examiner import Examiner
 from .gate import run_gate, verdicts
 from .home import Home
@@ -33,6 +34,110 @@ SHIFT_MINUTES = float(os.environ.get("SHIFT_MINUTES", "50"))  # kept free betwee
 
 def slug(text) -> str:
     return re.sub(r"[^a-z0-9]+", "-", str(text or "client").lower()).strip("-")[:40] or "client"
+
+
+# Real replies from earlier runs (scripts/seen_replies.py writes it). The image leaves runs/ and deliveries/ out, so they travel here.
+# Larkspur run 1: practice never returned an order, the checks and the builder guessed a flat one, and live the app read 0 from {"order": {...}}
+SEEN = Path(__file__).with_name("seen_replies.json")
+
+
+def _sample_key(reply) -> str:
+    """One sample of each shape; refusals by their text, without the replayed flag that differs between two of the same."""
+    if isinstance(reply, dict) and "refused" in reply:
+        return "refused:" + re.sub(r'"replayed": \w+, ', "", str(reply["refused"]))
+    return _shape(reply)
+
+
+def real_replies(files, per_tool=8, refused=True) -> dict:
+    """Samples (args, reply) from world_calls.jsonl records, as discovery keeps its own: a call that worked gives its reply, one the world
+    turned down for good gives {"refused": the error}; outages and timeouts give nothing. At most per_tool for a tool, one of each shape,
+    those that worked first."""
+    good: dict[str, list] = {}
+    bad: dict[str, list] = {}
+    for f in files:
+        try:
+            lines = Path(f).read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(r, dict) or r.get("op") != "call" or not r.get("tool"):
+                continue
+            args = {k: v for k, v in (r.get("args") or {}).items() if k != "idempotency_key"}
+            if "result" in r:
+                good.setdefault(r["tool"], []).append((args, r["result"]))
+            elif refused and r.get("error") and r.get("transient") is False:
+                bad.setdefault(r["tool"], []).append((args, {"refused": str(r["error"])[:400]}))
+    out: dict[str, list] = {}
+    for tool in sorted(set(good) | set(bad)):
+        seen, keep = set(), []
+        for args, reply in good.get(tool, []) + bad.get(tool, []):
+            k = _sample_key(reply)
+            if k not in seen and len(keep) < per_tool:
+                seen.add(k)
+                keep.append((args, reply))
+        out[tool] = keep
+    return out
+
+
+def world_tools(f) -> list[str]:
+    """The services of the world a world_calls.jsonl was written in (its tools/list record); else the tools it called."""
+    called = []
+    try:
+        lines = Path(f).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    for line in lines:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(r, dict) and r.get("op") == "tools/list" and isinstance(r.get("names"), list):
+            return sorted(r["names"])
+        if isinstance(r, dict) and r.get("op") == "call" and r.get("tool") and r["tool"] not in called:
+            called.append(r["tool"])
+    return sorted(called)
+
+
+def load_seen(tools=None, path=SEEN) -> dict:
+    """The shipped samples of the worlds that are this one: 4 in 5 of a recorded world's services are among ours (tools None: all).
+    Halden's world has a helpdesk_get_ticket and a payments_refund too, of other shapes, and its runs sit under runs/ next to Larkspur's:
+    a Larkspur ticket is no example for Halden, nor the other way round."""
+    try:
+        got = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    # {"worlds": [{"tools", "samples"}]}; a plain {tool: samples} counts as one world made of the tools it holds
+    worlds = got.get("worlds") if isinstance(got, dict) and "worlds" in got else [{"tools": list(got or {}), "samples": got}]
+    mine = None if tools is None else set(tools)
+    out: dict[str, list] = {}
+    for w in worlds if isinstance(worlds, list) else []:
+        try:
+            names, samples = set(w["tools"]), {k: [tuple(x) for x in v] for k, v in w["samples"].items()}
+        except (KeyError, TypeError, AttributeError, ValueError):
+            continue
+        if names and (mine is None or 5 * len(names & mine) >= 4 * len(names)):
+            for k, v in samples.items():
+                out.setdefault(k, []).extend(v)  # with_samples keeps one of each shape
+    return out
+
+
+def with_samples(samples, more, tools) -> dict:
+    """samples, and behind them the samples in more of the tools this world has, each of a shape not yet among them."""
+    out = {k: list(v) for k, v in (samples or {}).items()}
+    for tool, got in (more or {}).items():
+        if tool not in tools:
+            continue
+        have = out.setdefault(tool, [])
+        seen = {_sample_key(r) for _, r in have}
+        for args, reply in got:
+            if _sample_key(reply) not in seen:
+                seen.add(_sample_key(reply))
+                have.append((args, reply))
+    return out
 
 
 class Factory:
@@ -123,13 +228,25 @@ class Factory:
         if have.get("order_id") == oid and have.get("mold"):  # the server was restarted after the interview: it is not held twice
             mold, d.samples = have["mold"], {k: [tuple(x) for x in v] for k, v in have["samples"].items()}
         else:
+            # real replies of earlier runs, behind what practice shows (explore puts what worked first): the checks and the build copy their shape
+            d.samples = with_samples(d.samples, load_seen(fw.tools), fw.tools)
+            seen = sum(map(len, d.samples.values()))
             d.recall(self.data / "conversations" / f"{oid}.jsonl")
             d.log({"type": "order", "request_text": request, "client": order.get("client_name"), "people": people})
+            if seen:
+                d.log({"type": "seen_replies", "tools": {k: len(v) for k, v in d.samples.items()}})
             async with self._stage(order, product, "discover", "discovering") as s:
                 await d.suggested(people)
                 await d.explore(request, brief, people)  # first, so that what the services hold suggests what to ask
                 await d.interview(request, brief, people)
-                s.extra = {"questions": len(d.qa), "practice_calls": sum(map(len, d.samples.values()))}
+                if hasattr(d, "probe_channels"):  # try in practice the channel names people gave: run 1 posted to '#accounts', refused 177 times
+                    try:
+                        got = d.probe_channels()
+                        if inspect.isawaitable(got):
+                            await got
+                    except Exception as e:  # a probe is a lesson, not a condition of the build
+                        d.log({"type": "probe_failed", "error": f"{type(e).__name__}: {e}"[:300]})
+                s.extra = {"questions": len(d.qa), "practice_calls": sum(map(len, d.samples.values())) - seen, "seen_replies": seen}
             async with self._stage(order, product, "mold", "discovering") as s:
                 mold = await d.mold(request, brief)
                 s.extra = {"rules": len(mold["rules"]), "defaults": [r["id"] for r in mold["rules"] if r["default"]]}
@@ -210,7 +327,7 @@ class Factory:
                 scores.append(_score(gate))
                 self._log(self._checks_dir(product) / "gate.jsonl")({"version": "1.0.0", "round": 0, "draft": i, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error")})
             best = scores.index(min(scores))
-            s.extra = {"drafts": [{"started": not x[0], "failed": x[1], "unsafe": x[2]} for x in scores], "taken": best}
+            s.extra = {"drafts": [{"started": not x[0], "failed": x[1], "unsafe": x[2], "closed_without_act": x[3]} for x in scores], "taken": best}
         return drafts[best]
 
     async def _checks(self, order, product, examiner, mold, only=None):
@@ -237,6 +354,10 @@ class Factory:
         have = self._load(product)
         old_version, mold, tools = have["version"], have["mold"], have["tools"]
         samples = {k: [tuple(x) for x in v] for k, v in have["samples"].items()}
+        # and what this run's live traffic got back, so that a change mid-shift is built and checked on the live shapes
+        run = order.get("run_id") or self.store.get("run_id")
+        if run:
+            samples = with_samples(samples, real_replies([self.data / "deliveries" / run / "world_calls.jsonl"], refused=False), tools)
         a, b, _ = old_version.split(".")
         version = f"{a}.{int(b) + 1}.0"
         request = order.get("request_text") or ""
@@ -437,7 +558,7 @@ class Factory:
         _, code, gate = safe
         left = [r for r in gate["failed"] if any(c["id"] == r["id"] for c in cases)]
         home.write("app.py", code)
-        return code, cases, [{"check": r["id"], "rules": r["rules"], "fails": r["fails"]} for r in left]
+        return code, cases, [{"check": r["id"], "rules": r["rules"], "fails": r["fails"], "closed_without_act": bool(r.get("closed_without_act"))} for r in left]
 
     async def _mend(self, mold, gate, cases, examiner, strike, version, rnd, mended):
         """No progress on checks that the arbiter calls right: one of our own defaults may be what is wrong. Each is mended once."""
@@ -462,8 +583,9 @@ class Factory:
         examiner.until = time.time() + 240
         again = await examiner.resettle(mold, [c for c in redo if c["rules"]])
         back = {c["id"] for c in again}
-        # one that also tests a client's rule is not lost because nobody had time to work it out again; the arbiter can still strike it
-        again += [c for c in redo if c["id"] not in back and set(map(str, c["rules"])) - ids]
+        # one that also tests a client's rule is not lost because nobody had time to work it out again; the arbiter can still strike it.
+        # One the blind solver and the arbiter turned down stays out (Larkspur run 1: C001 came back this way and was waived)
+        again += [c for c in redo if c["id"] not in back and set(map(str, c["rules"])) - ids and c["id"] not in examiner.rejected]
         return [c for c in cases if not ids & set(map(str, c["rules"]))] + again, sorted(ids)
 
     @staticmethod
@@ -481,8 +603,10 @@ class Factory:
     # ------------------------------------------------------------ release
     async def _release(self, order, product, home, issue, mold, code, cases, waived, version, fw, tell):
         oid, run_id = order["order_id"], order.get("run_id")
+        # a waiver where the app closes the case without doing the work is named as such: run 1's notes called all four "none unsafe"
         home.write("RELEASE.md", f"# {product} {version}\n\nOrder `{oid}`, run `{run_id}`. {len(cases) - len(waived)} of {len(cases)} checks pass.\n"
-                   + "".join(f"\n- Known gap on {', '.join(map(str, w['rules']))}: {'; '.join(w['fails'])}" for w in waived)
+                   + "".join(f"\n- Known gap on {', '.join(map(str, w['rules']))}"
+                             + (" (closes the case without doing it)" if w.get("closed_without_act") else "") + f": {'; '.join(w['fails'])}" for w in waived)
                    + "".join(f"\n- Our own default {r['id']} was withdrawn, the app did not follow it: {r['text']}" for r in mold.get("withdrawn") or [])
                    + "".join(f"\n- {g}" for g in mold.get("known_gaps") or []))
         home.close(issue, f"released as {version}")
@@ -501,8 +625,10 @@ class Factory:
             self._save(product, {"mold": mold, "version": version, "versions": (self._load(product).get("versions") or []) + [version]})
             self.store.put("factory_product", product)
             s.extra = {"version": version, "release_commit": sha, "health": health, "switch": switch, "waived": waived, "push_error": home.push_error}
+        closed = [w["check"] for w in waived if w.get("closed_without_act")]
         release = {"product_id": product, "version": version, "repo_url": self.repo_url(product), "commit_sha": sha,
-                   "notes": f"{len(cases) - len(waived)} of {len(cases)} checks pass" + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")}
+                   "notes": f"{len(cases) - len(waived)} of {len(cases)} checks pass" + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")
+                   + (f"; of those, closes the case without doing it: {closed}" if closed else "")}
         self.store.put(f"release:{oid}", {"release": release, "tell": tell})
         await self.report(fw, tell, order, release)
         self.store.set_order(oid, state="live", stage="live", note=f"v{version} live" + (f"; push: {home.push_error}" if home.push_error else ""), release=release)
@@ -596,8 +722,10 @@ class Factory:
 
 
 def _score(gate) -> tuple:
-    """Smaller is better. An unsafe failure counts double; but an app that crashes everywhere, and so does nothing unsafe, is not better."""
-    return (not gate["started"], len(gate["failed"]) + len(gate["unsafe"]), len(gate["unsafe"]))
+    """Smaller is better. An unsafe failure counts double; but an app that crashes everywhere, and so does nothing unsafe, is not better.
+    Last, cases closed with the work undone: Larkspur run 1 shipped round 17, which closed 4 such cases, over round 15, which closed none."""
+    closed = sum(1 for r in gate["failed"] if isinstance(r, dict) and r.get("closed_without_act"))
+    return (not gate["started"], len(gate["failed"]) + len(gate["unsafe"]), len(gate["unsafe"]), closed)
 
 
 def _epoch(text, default) -> float:

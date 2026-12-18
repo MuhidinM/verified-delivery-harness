@@ -47,6 +47,44 @@ def bad_args(tool: dict, args: dict) -> str | None:
                 return f"argument {k} must be {t}, got {type(v).__name__}"
         if props[k].get("enum") and v is not None and v not in props[k]["enum"]:
             return f"argument {k} must be one of {props[k]['enum']}"
+        # Larkspur run 1: every refund and credit went out with amount 0 against "minimum": 1, and only the real service said no (128 times).
+        # A limit that is not a number is not ours to read: live, a TypeError here would end the delivery
+        lim = {x: props[k].get(x) for x in ("minimum", "maximum", "minLength", "maxLength")
+               if isinstance(props[k].get(x), (int, float)) and not isinstance(props[k].get(x), bool)}
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            if "minimum" in lim and v < lim["minimum"]:
+                return f"argument {k} must be at least {lim['minimum']}"
+            if "maximum" in lim and v > lim["maximum"]:
+                return f"argument {k} must be at most {lim['maximum']}"
+        if isinstance(v, str):
+            if "minLength" in lim and len(v) < lim["minLength"]:
+                return f"argument {k} must not be shorter than {lim['minLength']}"
+            if "maxLength" in lim and len(v) > lim["maxLength"]:
+                return f"argument {k} must not be longer than {lim['maxLength']}"
+    return None
+
+
+def _named(k) -> bool:
+    """An id or free wording: a refusal of one such value says nothing about the next call."""
+    from .examiner import WORDING
+    return k == "id" or k.endswith(("_id", "_ids")) or bool(WORDING.search(k))
+
+
+def refused_before(name: str, tool: dict, samples: list, args: dict) -> str | None:
+    """The refusal a real service gave to this same value, if any. Larkspur run 1: teamchat_post refused channel '#accounts' 177 times
+    (channel_unknown) while every fake took it. Only a value whose name the refusal mentions counts: a skip refused for one subscription in a
+    week does not make that week wrong for the others."""
+    props = (tool.get("inputSchema") or {}).get("properties") or {}
+    for sargs, r in samples or []:
+        if not (isinstance(r, dict) and "refused" in r and isinstance(sargs, dict)):
+            continue
+        # what the error says, not its envelope: run 1's refusals all read {"status": "error", "response": ..., "tool": ...} or
+        # {"ok": false, "data": null, "error": {"code", "message"}}, so an argument called status, data or code would match every one
+        said = re.sub(r'"[^"]*"\s*:', " ", str(r["refused"]).lower().replace(name.lower(), ""))
+        for k, v in sargs.items():
+            if isinstance(v, str) and args.get(k) == v and not _named(k) and not props.get(k, {}).get("enum") \
+                    and re.search(rf"(?<![a-z]){re.escape(k.lower())}(?![a-z])", said):
+                return str(r["refused"])
     return None
 
 
@@ -153,6 +191,11 @@ class FakeTarget(Target):
 
     async def do(self, name, key, args):
         from .examiner import fixed_args, same  # wording never decides which reply fits
+        # a refusal the real service gave beats a made-up reply: a check that answers an approval request whatever the channel would let
+        # '#accounts' through the gate again, as in run 1, where live it came back channel_unknown
+        no = refused_before(name, self.tools[name], self.samples.get(name), args) if key is not None else None
+        if no:
+            raise Refused(no, data={"error": no})
         for s in self.stubs.get(name) or []:
             if all(same(args.get(k), v) for k, v in fixed_args(self.tools[name], s.get("when")).items()):
                 if s.get("refuse"):
@@ -161,7 +204,8 @@ class FakeTarget(Target):
         if key is None:
             self.holes.append({"tool": name, "args": args})
             raise Refused(f"{name}: not found", data={"error": "not_found"})
-        ok = [r for _, r in self.samples.get(name, []) if isinstance(r, dict)]
+        # a refusal sample is not a success reply (run 1: teamchat_post had only refusals, and the fake handed one back as its answer)
+        ok = [r for _, r in self.samples.get(name, []) if isinstance(r, dict) and "refused" not in r]
         return {**(ok[0] if ok else {"ok": True}), **args}
 
 
@@ -178,8 +222,20 @@ class LiveTarget(Target):
     def tools(self):
         return self.get_world().tools
 
+    @staticmethod
+    def _live(w) -> dict:
+        """Live traffic of a built app tries a failing call 3 times, not 8 (world.LIVE_RETRIES), and turns on the world's breaker. Only
+        here: the Halden desk calls the same app world directly and keeps its 8 tries a call. The made-up worlds in the tests take no
+        retries=."""
+        from ..world import LIVE_RETRIES, Breaker, World
+        if not isinstance(w, World):
+            return {}
+        if w.breaker is None:
+            w.breaker = Breaker()
+        return {"retries": LIVE_RETRIES}
+
     async def ready(self):
-        await self._world(lambda w: w.initialize())
+        await self._world(lambda w: w.initialize(**self._live(w)))
 
     async def call(self, name, key, args):
         await self.ready()
@@ -231,7 +287,7 @@ class LiveTarget(Target):
         if key:
             plain = re.sub(r"[^A-Za-z0-9:._-]", "-", key)  # INV/12 and INV-12 stay two keys: the first is sent as its hash
             a["idempotency_key"] = key if plain == key and len(key) <= 120 else plain[:60] + "-" + hashlib.sha256(key.encode()).hexdigest()[:24]
-        return await self._world(lambda w: w.call(name, a, fit=False))
+        return await self._world(lambda w: w.call(name, a, fit=False, **self._live(w)))
 
     async def _world(self, fn):
         from ..world import WorldError

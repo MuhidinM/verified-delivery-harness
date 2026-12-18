@@ -3,6 +3,8 @@
 It speaks the same protocol as a Sim Hours world: view, ask_person, practice and live services, two tokens. People answer from
 the facts they hold, through a model, and only what they are asked about. What they know and what the shift should lead to stays in
 this folder and is never shown to the harness.
+REHEARSAL_PERSONA=keyword answers the way Sim Hours people do, with no model: a fact word for word when one of its trigger words is in
+the question, otherwise a set line.
 Run: REHEARSAL_CLIENT=pedalworks python -m uvicorn rehearsal.engine:app --port 8790
 """
 from __future__ import annotations
@@ -11,6 +13,8 @@ import importlib
 import itertools
 import json
 import os
+import re
+from collections import Counter
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
@@ -50,10 +54,65 @@ Facts:
 {facts}"""
 
 
+# words too common to pick out one fact; "customer" and "invoice" are in most questions a builder asks
+COMMON = set("about after again always before being below could every first other others their there these thing things those under until "
+             "where which while would should never still since because people customer customers everything something anything nothing "
+             "afterwards already another without within exactly".split())
+TURN: dict[str, int] = {}  # person -> how many set lines they gave: they take turns
+
+
+def _stem(w):
+    return w[:6]
+
+
+def triggers(fact, all_facts) -> list[str]:
+    """A fact's trigger words: given in the client file as a third item, or else its words of five letters or more that no more than a
+    quarter of the client's facts share (a word in most of them would make every question hit the first fact)."""
+    if len(fact) > 2 and fact[2]:
+        return [fact[2]] if isinstance(fact[2], str) else list(fact[2])
+    share = Counter(s for f in all_facts for s in {_stem(w) for w in re.findall(r"[a-z]{5,}", f[1].lower())})
+    limit = max(3, len(all_facts) // 4)
+    return list(dict.fromkeys(w for w in re.findall(r"[a-z]{5,}", fact[1].lower()) if w not in COMMON and share[_stem(w)] <= limit))
+
+
+def _hit(trigger, question, explicit) -> bool:
+    q = question.lower()
+    if explicit:
+        return trigger.lower() in q
+    return any(_stem(w) == _stem(trigger) for w in re.findall(r"[a-z]{4,}", q))
+
+
+def keyword_answer(pid, question) -> dict:
+    """Larkspur run 1: Sim Hours people gave a fact only when its word was in the question, and otherwise one of a few set lines: the clock
+    line "At 09:00: ...", whose digits fooled our test for an answer, and "Ask me about refunds, credits or invoices.". Our model persona
+    answered by meaning and said "I don't know, ask X", so the interview code was never tried against this."""
+    p = CLIENT.PEOPLE[pid]
+    every = [f for x in CLIENT.PEOPLE.values() for f in x["facts"]]
+    for f in p["facts"]:
+        explicit = len(f) > 2 and bool(f[2])
+        if any(_hit(t, question, explicit) for t in triggers(f, every)):
+            return {"facts": [f[0]], "reply": f[1]}
+    # set lines that name topics, as Sim Hours ones do: one word of each fact, the longest that is not used yet
+    topics = []
+    for f in p["facts"]:
+        w = max((t for t in triggers(f, every) if t not in topics), key=len, default=None)
+        if w:
+            topics.append(w)
+    named = topics[:3] or ["my work"]
+    lines = p.get("fillers") or [
+        "At 09:00: It is a busy morning here, the phones have not stopped.",
+        f"Ask me about {', '.join(named[:-1])} or {named[-1]}." if len(named) > 1 else f"Ask me about {named[0]}.",
+        f"I look after {topics[3] if len(topics) > 3 else 'the ' + p['title'].lower()}. What would you like to know?"]
+    TURN[pid] = TURN.get(pid, -1) + 1
+    return {"facts": [], "reply": lines[TURN[pid] % len(lines)]}
+
+
 async def answer(pid, question):
+    if os.environ.get("REHEARSAL_PERSONA") == "keyword":
+        return keyword_answer(pid, question)
     p = CLIENT.PEOPLE[pid]
     ids = {f[0] for f in p["facts"]}
-    system = PERSON.format(name=p["name"], role=p["role"], client=CLIENT.NAME, facts="\n".join(f"{i}: {t}" for i, t in p["facts"]),
+    system = PERSON.format(name=p["name"], role=p["role"], client=CLIENT.NAME, facts="\n".join(f"{f[0]}: {f[1]}" for f in p["facts"]),
                            others="; ".join(f"{x['name']} ({x['role']})" for k, x in CLIENT.PEOPLE.items() if k != pid))
 
     def check(v):
