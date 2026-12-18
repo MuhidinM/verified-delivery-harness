@@ -69,10 +69,20 @@ class Ctx:
         self._ask("put", name=name, value=value)
 
     def wait_for(self, ref, data):
-        self._ask("wait_for", ref=str(ref), data=data)
+        self._ask("wait_for", ref=_ref(ref), data=data)
 
     def waiting(self, ref):
-        return self._ask("waiting", ref=str(ref))
+        return self._ask("waiting", ref=_ref(ref))
+
+
+def _ref(ref):
+    """An approval tool answers with an id or with a record that holds one; the decision names only the id.
+    k-tallow's app kept the whole record, and all 6 decisions found nothing waiting."""
+    if isinstance(ref, dict):
+        for k in ("approval_id", "id", "ref", "request_id"):
+            if ref.get(k) not in (None, ""):
+                return str(ref[k])
+    return str(ref)
 
 
 def work(app, eid, event):

@@ -72,6 +72,13 @@ def test_good_app_passes(tmp_path):
     assert g["ok"], g["failed"]
 
 
+def test_wait_for_takes_the_whole_approval_record(tmp_path):
+    # k-tallow: the app passed the approval tool's whole reply ({"approval_id": "ap_8", ...}) to wait_for,
+    # so all 6 decisions found nothing waiting ("approval not ours") and nothing approved was ever paid.
+    g = run(GOOD.replace('ctx.wait_for(a["approval_id"],', 'ctx.wait_for(a,'), tmp_path)
+    assert g["ok"], g["failed"]
+
+
 def test_wrong_limit_is_caught_and_unsafe(tmp_path):
     g = run(GOOD.replace("LIMIT = 100 ", "LIMIT = 140 "), tmp_path)
     assert [r["id"] for r in g["failed"]] == ["C2"] and g["unsafe"] == ["C2"]
