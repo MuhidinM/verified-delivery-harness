@@ -115,7 +115,7 @@ async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, 
     return {"ok": bool(res) and not failed, "started": True, "results": res, "failed": failed, "unsafe": [r["id"] for r in failed if r["unsafe"]]}
 
 
-def verdicts(gate, cases, mold, limit=14) -> str:
+def verdicts(gate, cases, mold, limit=14, turn=0) -> str:
     """What the builder is told: rules, kind of work and the kind of mistake. No expected values, no case data."""
     if not gate["started"]:
         return f"- app.py does not start: {gate['error']}"
@@ -123,9 +123,14 @@ def verdicts(gate, cases, mold, limit=14) -> str:
     gate = gate | {"failed": [r for r in gate["failed"] if r["id"] in by]}
     rules = {str(r["id"]): r["text"] for r in mold["rules"]}
     lines, named = [], set()
-    for r in sorted(gate["failed"], key=lambda r: r["down"])[:limit]:
-        if r["down"]:
-            continue  # not the app's fault
+    # unsafe ones first; the rest in turns, so that a fixer stuck on the first few sees others. In a rehearsal one unsafe check was
+    # never among the first eight, and every version kept doing it
+    first = [r for r in gate["failed"] if r["unsafe"] and not r["down"]]
+    rest = [r for r in gate["failed"] if not r["unsafe"] and not r["down"]]
+    if rest:
+        at = (turn * max(limit - len(first), 1)) % len(rest)
+        rest = rest[at:] + rest[:at]
+    for r in (first + rest)[:limit]:
         ids = [str(x) for x in r["rules"]]
         named |= set(ids)
         kinds = [e["kind"] for e in [by[r["id"]]["event"]] + (by[r["id"]].get("later") or [])]

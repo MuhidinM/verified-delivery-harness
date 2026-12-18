@@ -954,3 +954,14 @@ def test_a_live_payload_is_given_the_shape_the_checks_had(live, want, out):
     p, notes = fit(live, want)
     assert {k: p[k] for k in out} == out and len(notes) == len(out) and all(p[k] == v for k, v in live.items() if k not in out)
     assert shapes([{"event": {"kind": "a", "payload": {"x": "1"}}, "later": [{"kind": "b", "payload": {"y": {}}}]}]) == {"a": {"x": "str"}, "b": {"y": "dict"}}
+
+
+def test_the_fixer_hears_of_unsafe_failures_first_and_of_the_others_in_turns():
+    from harness.factory.gate import verdicts
+    mold = {"rules": [{"id": f"R{i}", "text": f"rule {i}"} for i in range(9)]}
+    cases = [{"id": f"C{i}", "event": {"kind": "k"}} for i in range(9)]
+    failed = [{"id": f"C{i}", "rules": [f"R{i}"], "fails": [f"fail {i}"], "unsafe": i == 8, "down": False} for i in range(9)]
+    first = verdicts({"started": True, "failed": failed}, cases, mold, 3, 0)
+    assert first.index("fail 8") < first.index("fail 0") and "fail 2" not in first
+    later = verdicts({"started": True, "failed": failed}, cases, mold, 3, 1)
+    assert "fail 8" in later and "fail 2" in later and "fail 0" not in later

@@ -407,11 +407,17 @@ class Factory:
                         code = await builder.write(self.llm, mold, tools, samples)
                 else:
                     async with self._stage(order, product, "fix", "building"):
-                        code = await builder.revise(self.llm, mold, tools, samples, best[1], verdicts(best[2], cases, mold, 8 - 3 * min(stuck + stale, 2)), think=stale % 3 == 2)
+                        code = await builder.revise(self.llm, mold, tools, samples, best[1], verdicts(best[2], cases, mold, 8 - 3 * min(stuck + stale, 2), stale),
+                                                    think=stale % 3 == 2)
                 stuck = 0
             except BudgetSpent as e:  # what is left belongs to the change and to live traffic
                 self.store.event("fix.budget", order_id=oid, round=rnd, error=str(e)[:300])
-                break
+                if safe or self.llm.share >= 0.75 or "call limit" in str(e):
+                    break
+                self.llm.share = 0.75  # nothing may go live yet: a first version without a change beats none
+                code = best[1]
+                home.write("app.py", code)
+                continue
             except LLMError as e:  # one bad answer does not end the build: ask again about fewer points
                 stuck += 1
                 self.store.event("fix.failed", order_id=oid, round=rnd, error=str(e)[:500])
