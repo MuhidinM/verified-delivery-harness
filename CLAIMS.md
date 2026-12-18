@@ -42,6 +42,7 @@ What we say about the harness, and the file that shows it. A claim about one run
 12. **An app may still decide by looking for words.** Such code is sent back up to three times, but a version that passes its checks with word lists goes live when time runs out.
 13. **The shape of an event is a guess until the shift starts.** Nobody shows it beforehand, so the checks guess it. Since Friday the live event is given the fields the checks had (fields are only added, and each addition is logged as `payload.fitted`). Tested with made-up shapes and in one rehearsal (see `RESULTS.md`), not yet in a real run.
 14. **The interview can run out of questions.** Rules nobody was asked about go in as our marked defaults: 2 of 19 in Brightwater, 1 of 20 in Orchard Vets (`rules_missed` in each `result.json`).
+16. **Some checks may rest on our rules alone.** When the time for checks runs out before a blind solver has answered, the written checks are kept, marked `"blind": "not solved in time"`, and sent to the arbiter at their first failure. Before Friday they were dropped: on a busy morning that left 8 checks for 45 rules (`evidence/rehearsals/2026-12-18-j-tallow-stopped-8-checks/examiner.jsonl`).
 15. **A first build can fail outright.** In Orchard Vets no version was safe to release. A build with nothing safe now gets up to 75% of a budget instead of 55%, and unsafe failures are shown to the fixer first; neither has been tried in a full rehearsal yet.
 
 ## What a client should know before trusting it

@@ -1,0 +1,8 @@
+       1s tallow-1: discovering | discover | 
+     744s tallow-1: discovering | mold | 
+     957s tallow-1: building | build | 
+    2044s tallow-1: testing | compare-drafts | 
+    2057s tallow-1: testing | gate | 
+    2094s tallow-1: building | fix | round 1: 7 of 8 checks pass
+    2147s tallow-1: building | fix | round 2: 7 of 8 checks pass
+    2210s tallow-1: building | fix | round 3: 7 of 8 checks pass
