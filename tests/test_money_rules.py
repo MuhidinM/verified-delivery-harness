@@ -134,11 +134,17 @@ def handle(event, ctx):
 
 
 def earlier_ticket(ctx, order_id, ticket_id):
-    ids = ctx.call("helpdesk_search", query=order_id).get("ticket_ids") or []
-    if ticket_id not in ids:
+    """Only a ticket this app has handled is earlier: the search also lists tickets whose events have not come yet."""
+    seen = ctx.get("first_ticket_by_order", {})
+    first = seen.get(order_id)
+    if not first:
+        seen[order_id] = ticket_id
+        ctx.put("first_ticket_by_order", seen)
         return None
-    before = [t for t in ids[:ids.index(ticket_id)] if t != ticket_id]
-    return before[0] if before else None
+    if first == ticket_id:
+        return None
+    ids = ctx.call("helpdesk_search", query=order_id).get("ticket_ids") or []
+    return first if first in ids or not ids else None
 
 
 def money_for(rec, order_id, it):
@@ -218,6 +224,23 @@ def test_a_second_ticket_about_the_same_box_is_merged_and_pays_nothing(tmp_path)
     t = run(tmp_path, ["LK-15", "LK-16"], stubs())
     assert money(t) == [("payments_refund", "LKO-15", 1250)]
     assert {"tool": "helpdesk_merge", "args": {"ticket_id": "LK-16", "into_ticket_id": "LK-15"}} in t.done
+
+
+def test_the_first_ticket_is_never_merged_into_one_that_has_not_arrived_yet(tmp_path):
+    """Rehearsal reh-full-1: the search for LKO-15 listed LK-16 before LK-16's event came, and the app merged LK-15 into LK-16; LK-16 was
+    then handled as a fresh ticket. Whatever order the search lists them in, LK-16 goes into LK-15."""
+    world = stubs()
+    world["helpdesk_search"] = search_bare_only(["LK-16", "LK-15"])
+    t = run(tmp_path, ["LK-15", "LK-16"], world)
+    merges = [d["args"] for d in t.done if d["tool"] == "helpdesk_merge"]
+    assert merges == [{"ticket_id": "LK-16", "into_ticket_id": "LK-15"}]
+    assert money(t) == [("payments_refund", "LKO-15", 1250)]
+
+
+def test_the_builder_is_told_what_counts_as_earlier_and_which_way_to_merge():
+    for words in ("records whose own events have not come yet", "already handled", "before any return",
+                  "ticket_id is the record being handled now, into_ticket_id the earlier one", "over 20.00 is amount > 2000"):
+        assert words in builder.SYSTEM, words
 
 
 def test_even_when_the_search_finds_nothing_the_key_from_order_and_item_pays_once(tmp_path):

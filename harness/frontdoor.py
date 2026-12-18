@@ -18,7 +18,7 @@ import hmac
 import json
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -273,6 +273,8 @@ async def t_submit_order(args):
         o = store.order(oid)
         return {"accepted": True, "product_id": o["product_id"], "message": f"{o['kind']} order {oid} accepted; working in background"}
     store.event("order.received", order_id=oid, kind=kind, run_id=args.get("run_id"))
+    if kind == "change":
+        _note_change(oid, args.get("virtual_now"))
     _spawn(worker.run(body | {"order_id": oid}))
     answer = {"accepted": True, "product_id": pid, "message": f"{kind} order {oid} accepted; working in background"}
     store.put(f"order_answer:{oid}", answer)
@@ -289,6 +291,72 @@ async def t_order_status(args):
     return {"state": o["state"], "stage": o["stage"], "note": o["note"], "release": rel}
 
 
+def _note_change(oid, vnow):
+    """A change order's own clock: a ticket opened at or after it follows the change (brief: "Tickets opened after the change follow
+    it"), whichever version happened to be live when the ticket came. The versions deployed now are the ones without the change."""
+    if not vnow:
+        return
+    before = sorted(set(router.apps) | ({router.live} if router.live else set()))
+    store.put("changes", (store.get("changes") or []) + [{"order_id": oid, "virtual_now": vnow, "before": before}])
+    store.event("change.noted", order_id=oid, virtual_now=vnow, before=before)
+
+
+def _when(v):
+    """Aware UTC datetime or None. A time without a zone is read as UTC: comparing naive with aware raises TypeError."""
+    try:
+        t = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def _line(v):
+    """(major, minor) of "1.1.0", or None."""
+    try:
+        a, b = str(v).split(".")[:2]
+        return int(a), int(b)
+    except (TypeError, ValueError):
+        return None
+
+
+def _has_change(live, before) -> bool:
+    """A change bumps the minor version (x.y.0, then maybe x.y.1). A patch of a line that was deployed before the change (1.1.1 after
+    1.1.0, while a second change is built) does not carry that change, so "not deployed before" alone is not enough."""
+    if live in before:
+        return False
+    old = [x for x in map(_line, before) if x]
+    new = _line(live)
+    return new is None or not old or new > max(old)
+
+
+def _change_for(vnow):
+    """The latest change order dated at or before this ticket's virtual time, or None."""
+    t = _when(vnow) if vnow else None
+    if t is None:
+        return None
+    best = None
+    for c in store.get("changes") or []:
+        ct = _when(c.get("virtual_now"))
+        if ct is not None and ct <= t and (best is None or ct >= _when(best["virtual_now"])):
+            best = c
+    return best
+
+
+def _rules_version(virtual_now, version):
+    """(version to run on, None) or (None, "wait" | "failed"). A ticket opened before any change runs on the version that took it (or
+    the one that replaced it, if pulled). One opened after a change runs only on a version made after the change: while that is not
+    live yet it waits, so that no money moves under the old rules. Rehearsal reh-full-1: LK-21 (opened 14:00, change at 13:00) was
+    retried on v1.0.0 84 s after v1.1.0 went live and refunded 37.50 without the approval the change asks for."""
+    c = _change_for(virtual_now)
+    if c is None:
+        return (store.get(f"pulled:{version}") or version) if version else None, None
+    live = router.live
+    if live and live in router.apps and _has_change(live, c["before"]):
+        return live, None
+    o = store.order(c["order_id"]) or {}
+    return None, ("failed" if o.get("state") == "failed" else "wait")
+
+
 def _started_on(payload):
     """Work that waits for an answer belongs to the version that asked: its rules were the ones in force."""
     for v in payload.values() if isinstance(payload, dict) else payload if isinstance(payload, list) else ():
@@ -303,7 +371,11 @@ def _started_on(payload):
 async def _run_delivery(rid, kind, payload, virtual_now, product_id):
     token = CURRENT_REQUEST.set(rid)
     try:
-        async with router.acquire(_started_on(payload)) as live_app:
+        pin = _started_on(payload)
+        target, why = (pin, None) if pin else _rules_version(virtual_now, None)
+        if why:  # opened after a change that is not live: never on the old rules
+            return await _hold_for_change(rid, kind, payload, virtual_now, why)
+        async with router.acquire(target) as live_app:
             version = live_app.version
             store._exec("update deliveries set served_by_version=? where request_id=?", version, rid)
             try:
@@ -322,6 +394,20 @@ async def _run_delivery(rid, kind, payload, virtual_now, product_id):
             return {"request_id": rid, "status": r["status"], "served_by_version": version, "summary": r["summary"]}
     finally:
         CURRENT_REQUEST.reset(token)
+
+
+async def _hold_for_change(rid, kind, payload, virtual_now, why):
+    version = _version()
+    store._exec("update deliveries set served_by_version=? where request_id=?", version, rid)
+    store.event("delivery.held_for_change", request_id=rid, virtual_now=virtual_now, why=why)
+    if why == "failed":  # the change never went live: a person, not the old rules
+        async with router.acquire(None) as live_app:
+            r = await _give_up(live_app, rid, kind, payload, "the change order for this time did not go live", 0) or {
+                "status": "deferred", "summary": "Recorded for a person: the change for this time is not live."}
+        return {"request_id": rid, "status": r["status"], "served_by_version": version, "summary": r["summary"]}
+    _spawn(_retry_later(rid, kind, payload, virtual_now, router.live or version))
+    return {"request_id": rid, "status": "deferred", "served_by_version": version,
+            "summary": "Opened after a change that is not live yet; finishing in background under the new rules."}
 
 
 def _down(e) -> bool:
@@ -369,7 +455,8 @@ async def _give_up(app_, rid, kind, payload, error, tries):
 
 
 async def _retry_later(rid, kind, payload, virtual_now, version, first=None, tries=6):
-    """Same delivery again after a failure, on the version that took it: a ticket opened before a change keeps the old policy.
+    """Same delivery again after a failure. A ticket opened (virtual_now) before a change order keeps the version that took it, and the
+    old policy; one opened at or after it runs only on a version with the change, and waits while that is not live (_rules_version).
     Safe: every side effect has an idempotency key. The last error decides how long this goes on:
     - an outage (_down) is waited out by time, backing off to 60 s, until the run ends (_end_run) or RETRY_MAX_AGE_S has passed;
     - an app error that repeats (_repeats) runs once more only on the version before, if this one is pulled meanwhile;
@@ -399,9 +486,22 @@ async def _retry_later(rid, kind, payload, virtual_now, version, first=None, tri
                 break
             await asyncio.sleep(delay)
             delay = min(delay * 2, 60)
+        pin = _started_on(payload)  # a decision goes to the version that asked for it
+        target, why = (pin, None) if pin else _rules_version(virtual_now, version)
+        if why == "failed":
+            error = "the change order for this time did not go live"
+            break
+        if why == "wait":  # waiting for the change costs no tries; the age limit still holds
+            if time.time() - since >= RETRY_MAX_AGE_S:
+                error = error or "the change for this time did not go live in time"
+                break
+            if not (down and timed) and not repeats:
+                left += 1
+            down, repeats, delay = True, False, min(delay, max(RETRY_FIRST_S, 1.0))
+            continue
         n += 1
         try:
-            async with router.acquire(store.get(f"pulled:{version}") or version) as app_:
+            async with router.acquire(target) as app_:
                 r = await app_.handle(kind, payload or {}, rid, virtual_now)
                 store.drop(f"retry:{rid}")
                 if rid.startswith("hook-"):
