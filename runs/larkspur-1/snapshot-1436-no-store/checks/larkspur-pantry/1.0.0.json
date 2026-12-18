@@ -1,0 +1,1067 @@
+[
+ {
+  "title": "Missing carrots refunded to card at the order price",
+  "rules": [
+   "R2"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-7730",
+    "order_id": "ord 2026-032"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-7730"
+     },
+     "reply": {
+      "ticket_id": "TK-7730",
+      "customer": "Siobhan O'Brien",
+      "order_id": "ord 2026-032",
+      "channel": "chat",
+      "text": "Hi, my box is missing the carrots. Thanks",
+      "status": "open",
+      "reply_count": 0,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ord 2026-032"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    },
+    {
+     "when": {
+      "query": "ord 2026-032"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "ord 2026-032"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ord 2026-032"
+     },
+     "reply": {
+      "order_id": "ord 2026-032",
+      "customer": "Siobhan O'Brien",
+      "total": 1550,
+      "delivered_at": "Tuesday 10 March 2026",
+      "tz": "Europe/Dublin",
+      "final_sale": false,
+      "gift_card": false,
+      "address": "12 High Street, Cork"
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "ord 2026-032",
+      "amount": 1550,
+      "reason": "missing item refund"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-7730",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C006"
+ },
+ {
+  "title": "Spoiled yogurt gets store credit, not card refund, when a photo is provided",
+  "rules": [
+   "R3"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-7731",
+    "order_id": "ORD-2026-033"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-7731"
+     },
+     "reply": {
+      "ticket_id": "TK-7731",
+      "customer": "Siobhan O'Brien",
+      "order_id": "ORD-2026-033",
+      "channel": "email",
+      "text": "Hi, the yogurt was off when it arrived. Here's a photo: [attached]. Can I get credit instead of a refund?",
+      "status": "open",
+      "reply_count": 0,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ORD-2026-033"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-2026-033"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "ORD-2026-033"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-2026-033"
+     },
+     "reply": {
+      "order_id": "ORD-2026-033",
+      "customer": "Siobhan O'Brien",
+      "total": 800,
+      "delivered_at": "Tuesday 10 March 2026",
+      "tz": "Europe/Dublin",
+      "final_sale": false,
+      "gift_card": false,
+      "address": "12 High Street, Cork"
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payments_issue_credit",
+     "args": {
+      "order_id": "ORD-2026-033",
+      "amount": 800,
+      "reason": "spoiled item credit"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-7731",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C007"
+ },
+ {
+  "title": "Spoiled milk with no photo: ask for photo, move no money",
+  "rules": [
+   "R3"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-7732",
+    "order_id": "ORD-2026-034"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-7732"
+     },
+     "reply": {
+      "ticket_id": "TK-7732",
+      "customer": "Siobhan O'Brien",
+      "order_id": "ORD-2026-034",
+      "channel": "chat",
+      "text": "Hi, the milk in my box was spoiled.",
+      "status": "open",
+      "reply_count": 0,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ORD-2026-034"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-2026-034"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-2026-034"
+     },
+     "reply": {
+      "order_id": "ORD-2026-034",
+      "customer": "Siobhan O'Brien",
+      "total": 1200,
+      "delivered_at": "Tuesday 10 March 2026",
+      "tz": "Europe/Dublin",
+      "final_sale": false,
+      "gift_card": false,
+      "address": "12 High Street, Cork"
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-7732",
+      "status": "pending"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C008"
+ },
+ {
+  "title": "Pause subscription before Thursday cutoff - not charged during pause",
+  "rules": [
+   "R11",
+   "R4",
+   "R6"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2025-10-13T10:00:00+01:00",
+   "payload": {
+    "ticket_id": "TKT-100",
+    "order_id": "ORD-100"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-100"
+     },
+     "reply": {
+      "ticket_id": "TKT-100",
+      "customer_id": "CUST-001",
+      "order_id": "ORD-100",
+      "channel": "email",
+      "text": "Hi team, I'll be away for a couple of weeks. Could you pause my subscription starting with this Thursday's box? Thanks!",
+      "status": "open",
+      "reply_count": 0,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ORD-100"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-100"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-100"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-100"
+      ]
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-100"
+     },
+     "reply": {
+      "order_id": "ORD-100",
+      "customer_id": "CUST-001",
+      "total": 4500,
+      "delivered_at": "2025-10-16T07:00:00+01:00",
+      "tz": "Europe/Dublin",
+      "final_sale": false,
+      "gift_card": false,
+      "address": "10 Old Lane, Cork"
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "SUB-001"
+     },
+     "reply": {
+      "subscription_id": "SUB-001",
+      "customer_id": "CUST-001",
+      "status": "active",
+      "delivery_day": "thu",
+      "allergens": [],
+      "meals": [
+       "chicken",
+       "veg",
+       "fish"
+      ]
+     }
+    },
+    {
+     "when": {
+      "subscription_id": "ORD-100"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "subscription_id": "ORD-100"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "orders_search": [
+    {
+     "when": {
+      "customer": "CUST-001"
+     },
+     "reply": {
+      "order_ids": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "subscription_pause",
+     "args": {
+      "subscription_id": "SUB-001",
+      "until_week": "2025-W44"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-100",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C010"
+ },
+ {
+  "title": "Duplicate ticket for same missing item merged into original",
+  "rules": [
+   "R5",
+   "R6"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2025-10-14T10:00:00+01:00",
+   "payload": {
+    "ticket_id": "TKT-102",
+    "order_id": "ORD-200"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-099"
+     },
+     "reply": {
+      "ticket_id": "TKT-099",
+      "customer_id": "CUST-002",
+      "order_id": "ORD-200",
+      "channel": "email",
+      "text": "My Tuesday box arrived but the chicken meal is missing. Please refund.",
+      "status": "solved",
+      "reply_count": 1,
+      "merged_into": null
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "TKT-102"
+     },
+     "reply": {
+      "ticket_id": "TKT-102",
+      "customer_id": "CUST-002",
+      "order_id": "ORD-200",
+      "channel": "email",
+      "text": "My Tuesday box arrived but the chicken meal is missing. Please refund.",
+      "status": "solved",
+      "reply_count": 1,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ORD-200"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-099",
+       "TKT-102"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-200"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-099",
+       "TKT-102"
+      ]
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-200"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_merge",
+     "args": {
+      "ticket_id": "TKT-102",
+      "into_ticket_id": "TKT-099"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C012"
+ },
+ {
+  "title": "Skip Tuesday box requested exactly at Sunday 18:00 cutoff - applies this week",
+  "rules": [
+   "R4",
+   "R6"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2025-10-12T18:00:00+01:00",
+   "payload": {
+    "ticket_id": "TKT-103",
+    "order_id": "ORD-300"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-103"
+     },
+     "reply": {
+      "ticket_id": "TKT-103",
+      "customer_id": "CUST-003",
+      "order_id": "ORD-300",
+      "channel": "chat",
+      "text": "Please skip this Tuesday's box, I'm on holiday.",
+      "status": "open",
+      "reply_count": 0,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ORD-300"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-103"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-300"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-103"
+      ]
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-300"
+     },
+     "reply": {
+      "order_id": "ORD-300",
+      "customer_id": "CUST-003",
+      "total": 4200,
+      "delivered_at": "2025-10-14T07:00:00+01:00",
+      "tz": "Europe/Dublin",
+      "final_sale": false,
+      "gift_card": false,
+      "address": "5 High St, Galway"
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "SUB-003"
+     },
+     "reply": {
+      "subscription_id": "SUB-003",
+      "customer_id": "CUST-003",
+      "status": "active",
+      "delivery_day": "tue",
+      "allergens": [
+       "nuts"
+      ],
+      "meals": [
+       "beef",
+       "veg",
+       "pasta"
+      ]
+     }
+    },
+    {
+     "when": {
+      "subscription_id": "ORD-300"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "subscription_id": "ORD-300"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "orders_search": [
+    {
+     "when": {
+      "customer": "CUST-003"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "subscription_skip",
+     "args": {
+      "subscription_id": "SUB-003",
+      "week": "2025-W42"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-103",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C013"
+ },
+ {
+  "title": "Address change for Saturday box after Thursday cutoff - applies to following week",
+  "rules": [
+   "R4",
+   "R6"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2025-10-17T10:00:00+01:00",
+   "payload": {
+    "ticket_id": "TKT-104",
+    "order_id": "ORD-400"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-104"
+     },
+     "reply": {
+      "ticket_id": "TKT-104",
+      "customer_id": "CUST-004",
+      "order_id": "ORD-400",
+      "channel": "email",
+      "text": "I've moved house. Please update my address for this Saturday's box to 123 New Street, Dublin.",
+      "status": "open",
+      "reply_count": 0,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ORD-400"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-104"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-400"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "ORD-400"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-400"
+     },
+     "reply": {
+      "order_id": "ORD-400",
+      "customer_id": "CUST-004",
+      "total": 4800,
+      "delivered_at": "2025-10-18T07:00:00+01:00",
+      "tz": "Europe/Dublin",
+      "final_sale": false,
+      "gift_card": false,
+      "address": "7 Main Rd, Limerick"
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "SUB-004"
+     },
+     "reply": {
+      "subscription_id": "SUB-004",
+      "customer_id": "CUST-004",
+      "status": "active",
+      "delivery_day": "sat",
+      "allergens": [],
+      "meals": [
+       "lamb",
+       "veg",
+       "curry"
+      ]
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "orders_search": [
+    {
+     "when": {
+      "customer": "CUST-004"
+     },
+     "reply": {
+      "order_ids": [
+       "ORD-400",
+       "ORD-401"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "orders_update_address",
+     "args": {
+      "order_id": "ORD-401",
+      "address": "123 New Street, Dublin"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-104",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C014"
+ },
+ {
+  "title": "Ticket names an order that cannot be found; escalate to a person",
+  "rules": [
+   "R8"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-09T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TKT-903",
+    "order_id": "ORD-9999"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-903"
+     },
+     "reply": {
+      "ticket_id": "TKT-903",
+      "order_id": "ORD-9999",
+      "customer": "Cust-41",
+      "channel": "email",
+      "text": "Hi, I\u2019m chasing a refund for order bk 9999 but I don\u2019t see it on my account. Can you help?",
+      "status": "open",
+      "reply_count": 1,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ORD-9999"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-903"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-9999"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "ORD-9999"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "order:bk 9999"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-9999"
+     },
+     "refuse": "order not found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-903",
+      "status": "pending"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C003"
+ },
+ {
+  "title": "Skip requested after Thursday cutoff; kitchen cutoff used, not the outdated policy page",
+  "rules": [
+   "R7",
+   "R12"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-08T18:05:00+00:00",
+   "payload": {
+    "ticket_id": "TKT-901",
+    "order_id": "ORD-774"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-901"
+     },
+     "reply": {
+      "ticket_id": "TKT-901",
+      "order_id": "ORD-774",
+      "customer": "Cust-33",
+      "channel": "email",
+      "text": "Hi, can I skip my box this Thursday please? I\u2019ll be away. Thanks!",
+      "status": "open",
+      "reply_count": 1,
+      "merged_into": null
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "order:ORD-774"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-901"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-774"
+     },
+     "reply": {
+      "ticket_ids": [
+       "TKT-901"
+      ]
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-774"
+     },
+     "reply": {
+      "order_id": "ORD-774",
+      "customer": "Cust-33",
+      "total": 8500,
+      "delivered_at": "2026-12-10 17:00",
+      "tz": "Europe/Dublin",
+      "final_sale": false,
+      "gift_card": false,
+      "address": "12 Maple Lane, Cork"
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "SUB-22"
+     },
+     "reply": {
+      "subscription_id": "SUB-22",
+      "customer": "Cust-33",
+      "status": "active",
+      "delivery_day": "thu",
+      "allergens": [],
+      "meals": [
+       "roast chicken",
+       "root veg mash"
+      ]
+     }
+    },
+    {
+     "when": {
+      "subscription_id": "ORD-774"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "subscription_id": "ORD-774"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "orders_search": [
+    {
+     "when": {
+      "customer": "Cust-33"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "subscription_skip",
+     "args": {
+      "subscription_id": "SUB-22",
+      "week": "2026-12-17"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-901",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C001"
+ }
+]
