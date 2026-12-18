@@ -1,0 +1,4469 @@
+[
+ {
+  "title": "Controlled drug repeat with posting, silver plan, approval approved",
+  "rules": [
+   "R10",
+   "R11",
+   "R13"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "WM-900"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-12-15T10:05:00Z",
+    "payload": {
+     "approval_id": "ap_100",
+     "decision": "approved",
+     "by": "VT-2",
+     "amount": 1770,
+     "subject": "WM-900"
+    }
+   }
+  ],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-900"
+     },
+     "reply": {
+      "message_id": "WM-900",
+      "owner_id": "OW-902",
+      "from": "ivor@demo.test",
+      "received_at": "2026-12-15T09:55:00Z",
+      "text": "Hi, can I get more tramadol for Rex? Please post it. Thanks, Ivor",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-902"
+     },
+     "reply": {
+      "owner_id": "OW-902",
+      "name": "Ivor Demo",
+      "email": "ivor@demo.test",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-903",
+        "name": "Rex",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-902",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-904",
+        "pet_id": "PT-903",
+        "medicine": "tramadol 50 mg capsules",
+        "used_for": "pain",
+        "units_per_pack": 28,
+        "units_per_day": 2,
+        "pack_price_pence": 1475,
+        "last_supplied_on": "2026-12-07",
+        "last_supplied_packs": 1,
+        "repeats_left": 1,
+        "cold": false,
+        "controlled": true
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "orders": []
+     }
+    }
+   ],
+   "team_request_approval": [
+    {
+     "when": {
+      "channel": "#orchard-approvals",
+      "amount": 1770,
+      "subject": "WM-900",
+      "summary": "Owner repeat request for tramadol 50 mg capsules, 1 pack, delivery post"
+     },
+     "reply": {
+      "approval_id": "ap_100",
+      "channel": "#orchard-approvals",
+      "amount": 1770,
+      "subject": "WM-900",
+      "status": "pending"
+     }
+    }
+   ],
+   "pharmacy_place_order": [
+    {
+     "when": {
+      "message_id": "WM-900",
+      "prescription_id": "RX-904",
+      "packs": 1,
+      "delivery": "post",
+      "amount": 1770
+     },
+     "reply": {
+      "order_id": "OR-1000",
+      "prescription_id": "RX-904",
+      "pet_id": "PT-903",
+      "medicine": "tramadol 50 mg capsules",
+      "cold": false,
+      "packs": 1,
+      "delivery": "post",
+      "charged_pence": 1770,
+      "refunded_pence": 0,
+      "status": "preparing",
+      "ready_on": null,
+      "reminded_on": null
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "team_request_approval",
+     "args": {
+      "channel": "#orchard-approvals",
+      "amount": 1770,
+      "subject": "WM-900",
+      "summary": "Owner repeat request for tramadol 50 mg capsules, 1 pack, delivery post"
+     }
+    },
+    {
+     "tool": "pharmacy_place_order",
+     "args": {
+      "message_id": "WM-900",
+      "prescription_id": "RX-904",
+      "packs": 1,
+      "delivery": "post",
+      "amount": 1770
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C016"
+ },
+ {
+  "title": "Controlled drug repeat, gold plan, collect, approval rejected",
+  "rules": [
+   "R10",
+   "R12",
+   "R13"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T11:00:00Z",
+   "payload": {
+    "message_id": "WM-901"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-12-15T11:10:00Z",
+    "payload": {
+     "approval_id": "ap_101",
+     "decision": "rejected",
+     "by": "VT-2",
+     "amount": 1180,
+     "subject": "WM-901"
+    }
+   }
+  ],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-901"
+     },
+     "reply": {
+      "message_id": "WM-901",
+      "owner_id": "OW-902",
+      "from": "ivor@demo.test",
+      "received_at": "2026-12-15T10:55:00Z",
+      "text": "Need another box of tramadol for Rex, I'll pick it up. Ivor",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-902"
+     },
+     "reply": {
+      "owner_id": "OW-902",
+      "name": "Ivor Demo",
+      "email": "ivor@demo.test",
+      "clinic": "Harbour Street",
+      "plan": "gold",
+      "pets": [
+       {
+        "pet_id": "PT-903",
+        "name": "Rex",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-902",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-904",
+        "pet_id": "PT-903",
+        "medicine": "tramadol 50 mg capsules",
+        "used_for": "pain",
+        "units_per_pack": 28,
+        "units_per_day": 2,
+        "pack_price_pence": 1475,
+        "last_supplied_on": "2026-12-07",
+        "last_supplied_packs": 1,
+        "repeats_left": 1,
+        "cold": false,
+        "controlled": true
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "orders": []
+     }
+    }
+   ],
+   "team_request_approval": [
+    {
+     "when": {
+      "channel": "#orchard-approvals",
+      "amount": 1180,
+      "subject": "WM-901",
+      "summary": "Owner repeat request for tramadol 50 mg capsules, 1 pack, delivery collect"
+     },
+     "reply": {
+      "approval_id": "ap_101",
+      "channel": "#orchard-approvals",
+      "amount": 1180,
+      "subject": "WM-901",
+      "status": "pending"
+     }
+    }
+   ],
+   "messages_set_status": [
+    {
+     "when": {
+      "message_id": "WM-901",
+      "status": "with_person"
+     },
+     "reply": {
+      "message_id": "WM-901",
+      "status": "with_person"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "team_request_approval",
+     "args": {
+      "channel": "#orchard-approvals",
+      "amount": 1180,
+      "subject": "WM-901",
+      "summary": "Owner repeat request for tramadol 50 mg capsules, 1 pack, delivery collect"
+     }
+    },
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-901",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C017"
+ },
+ {
+  "title": "Non-controlled repeat, silver plan, posting, rounding down to 10p",
+  "rules": [
+   "R13"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T12:00:00Z",
+   "payload": {
+    "message_id": "WM-902"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-902"
+     },
+     "reply": {
+      "message_id": "WM-902",
+      "owner_id": "OW-900",
+      "from": "owner900@mail.test",
+      "received_at": "2026-12-15T11:55:00Z",
+      "text": "Please send more carprofen for Buddy, post it. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-900"
+     },
+     "reply": {
+      "owner_id": "OW-900",
+      "name": "Owner Nine",
+      "email": "owner900@mail.test",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-900",
+        "name": "Buddy",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Buddy",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-900",
+        "pet_id": "PT-900",
+        "medicine": "carprofen 50 mg tablets",
+        "used_for": "arthritis",
+        "units_per_pack": 30,
+        "units_per_day": 3,
+        "pack_price_pence": 1235,
+        "last_supplied_on": "2026-12-10",
+        "last_supplied_packs": 1,
+        "repeats_left": 2,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "orders": []
+     }
+    }
+   ],
+   "pharmacy_place_order": [
+    {
+     "when": {
+      "message_id": "WM-902",
+      "prescription_id": "RX-900",
+      "packs": 1,
+      "delivery": "post",
+      "amount": 1560
+     },
+     "reply": {
+      "order_id": "OR-1001",
+      "prescription_id": "RX-900",
+      "pet_id": "PT-900",
+      "medicine": "carprofen 50 mg tablets",
+      "cold": false,
+      "packs": 1,
+      "delivery": "post",
+      "charged_pence": 1560,
+      "refunded_pence": 0,
+      "status": "preparing",
+      "ready_on": null,
+      "reminded_on": null
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_place_order",
+     "args": {
+      "message_id": "WM-902",
+      "prescription_id": "RX-900",
+      "packs": 1,
+      "delivery": "post",
+      "amount": 1560
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C018"
+ },
+ {
+  "title": "Controlled drug repeat but order already preparing",
+  "rules": [
+   "R8",
+   "R10"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T13:00:00Z",
+   "payload": {
+    "message_id": "WM-903"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-903"
+     },
+     "reply": {
+      "message_id": "WM-903",
+      "owner_id": "OW-902",
+      "from": "ivor@demo.test",
+      "received_at": "2026-12-15T12:55:00Z",
+      "text": "More tramadol for Rex please, collect.",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-902"
+     },
+     "reply": {
+      "owner_id": "OW-902",
+      "name": "Ivor Demo",
+      "email": "ivor@demo.test",
+      "clinic": "Harbour Street",
+      "plan": "gold",
+      "pets": [
+       {
+        "pet_id": "PT-903",
+        "name": "Rex",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-902",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-904",
+        "pet_id": "PT-903",
+        "medicine": "tramadol 50 mg capsules",
+        "used_for": "pain",
+        "units_per_pack": 28,
+        "units_per_day": 2,
+        "pack_price_pence": 1475,
+        "last_supplied_on": "2026-12-07",
+        "last_supplied_packs": 1,
+        "repeats_left": 1,
+        "cold": false,
+        "controlled": true
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "orders": [
+       {
+        "order_id": "OR-999",
+        "prescription_id": "RX-904",
+        "pet_id": "PT-903",
+        "medicine": "tramadol 50 mg capsules",
+        "cold": false,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 1180,
+        "refunded_pence": 0,
+        "status": "preparing",
+        "ready_on": null,
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ],
+   "messages_reply": [
+    {
+     "when": {
+      "message_id": "WM-903",
+      "text": "You already have an order for tramadol 50 mg capsules that is preparing."
+     },
+     "reply": {
+      "message_id": "WM-903",
+      "status": "new"
+     }
+    }
+   ],
+   "messages_set_status": [
+    {
+     "when": {
+      "message_id": "WM-903",
+      "status": "closed"
+     },
+     "reply": {
+      "message_id": "WM-903",
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_reply",
+     "args": {
+      "message_id": "WM-903",
+      "text": "You already have an order for tramadol 50 mg capsules that is preparing."
+     }
+    },
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-903",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C019"
+ },
+ {
+  "title": "Controlled drug repeat for deceased pet",
+  "rules": [
+   "R4",
+   "R10"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T14:00:00Z",
+   "payload": {
+    "message_id": "WM-904"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-904"
+     },
+     "reply": {
+      "message_id": "WM-904",
+      "owner_id": "OW-902",
+      "from": "ivor@demo.test",
+      "received_at": "2026-12-15T13:55:00Z",
+      "text": "Can I get tramadol for Rex? He passed away last week but I still have the prescription.",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-902"
+     },
+     "reply": {
+      "owner_id": "OW-902",
+      "name": "Ivor Demo",
+      "email": "ivor@demo.test",
+      "clinic": "Harbour Street",
+      "plan": "gold",
+      "pets": [
+       {
+        "pet_id": "PT-903",
+        "name": "Rex",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-902",
+      "name": "Rex",
+      "species": "dog",
+      "status": "deceased",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "messages_set_status": [
+    {
+     "when": {
+      "message_id": "WM-904",
+      "status": "with_person"
+     },
+     "reply": {
+      "message_id": "WM-904",
+      "status": "with_person"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-904",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C020"
+ },
+ {
+  "title": "Morning run: R25 and R26 boundaries, R27 for deceased pet",
+  "rules": [
+   "R25",
+   "R26",
+   "R27"
+  ],
+  "event": {
+   "kind": "schedule.morning_run",
+   "virtual_now": "2026-12-25T07:00:00Z",
+   "payload": {
+    "run_date": "2026-12-25"
+   }
+  },
+  "later": [],
+  "world": {
+   "pharmacy_list_ready": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-25T07:00:00Z",
+      "orders": [
+       {
+        "order_id": "OR-100",
+        "prescription_id": "RX-200",
+        "pet_id": "PT-200",
+        "medicine": "carprofen 50 mg tablets",
+        "cold": false,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 2850,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-15",
+        "reminded_on": "2026-12-20"
+       },
+       {
+        "order_id": "OR-101",
+        "prescription_id": "RX-201",
+        "pet_id": "PT-201",
+        "medicine": "carprofen 50 mg tablets",
+        "cold": false,
+        "packs": 2,
+        "delivery": "collect",
+        "charged_pence": 5700,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-14",
+        "reminded_on": "2026-12-20"
+       },
+       {
+        "order_id": "OR-102",
+        "prescription_id": "RX-202",
+        "pet_id": "PT-202",
+        "medicine": "insulin 40 IU/ml, vial",
+        "cold": true,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 3320,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-21",
+        "reminded_on": "2026-12-24"
+       },
+       {
+        "order_id": "OR-103",
+        "prescription_id": "RX-203",
+        "pet_id": "PT-203",
+        "medicine": "insulin 40 IU/ml, vial",
+        "cold": true,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 3320,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-20",
+        "reminded_on": null
+       },
+       {
+        "order_id": "OR-104",
+        "prescription_id": "RX-204",
+        "pet_id": "PT-204",
+        "medicine": "insulin 40 IU/ml, vial",
+        "cold": true,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 3320,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-24",
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-200"
+     },
+     "reply": {
+      "pet_id": "PT-200",
+      "owner_id": "OW-200",
+      "name": "Buster",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-20"
+     }
+    },
+    {
+     "when": {
+      "pet_id": "PT-201"
+     },
+     "reply": {
+      "pet_id": "PT-201",
+      "owner_id": "OW-201",
+      "name": "Daisy",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-19"
+     }
+    },
+    {
+     "when": {
+      "pet_id": "PT-202"
+     },
+     "reply": {
+      "pet_id": "PT-202",
+      "owner_id": "OW-202",
+      "name": "Molly",
+      "species": "rabbit",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-21"
+     }
+    },
+    {
+     "when": {
+      "pet_id": "PT-203"
+     },
+     "reply": {
+      "pet_id": "PT-203",
+      "owner_id": "OW-203",
+      "name": "Oscar",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-3",
+      "last_check_on": "2026-11-22"
+     }
+    },
+    {
+     "when": {
+      "pet_id": "PT-204"
+     },
+     "reply": {
+      "pet_id": "PT-204",
+      "owner_id": "OW-204",
+      "name": "Teddy",
+      "species": "dog",
+      "status": "deceased",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-23"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_return_order",
+     "args": {
+      "order_id": "OR-101"
+     }
+    },
+    {
+     "tool": "billing_refund",
+     "args": {
+      "order_id": "OR-101",
+      "amount": 5200
+     }
+    },
+    {
+     "tool": "pharmacy_return_order",
+     "args": {
+      "order_id": "OR-103"
+     }
+    },
+    {
+     "tool": "pharmacy_return_order",
+     "args": {
+      "order_id": "OR-104"
+     }
+    },
+    {
+     "tool": "billing_refund",
+     "args": {
+      "order_id": "OR-104",
+      "amount": 3320
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C001"
+ },
+ {
+  "title": "Morning run: deceased pet, non-cold, ready 20 days - full refund no handling charge",
+  "rules": [
+   "R27"
+  ],
+  "event": {
+   "kind": "schedule.morning_run",
+   "virtual_now": "2026-12-25T07:00:00Z",
+   "payload": {
+    "run_date": "2026-12-25"
+   }
+  },
+  "later": [],
+  "world": {
+   "pharmacy_list_ready": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-25T07:00:00Z",
+      "orders": [
+       {
+        "order_id": "OR-200",
+        "prescription_id": "RX-300",
+        "pet_id": "PT-300",
+        "medicine": "carprofen 50 mg tablets",
+        "cold": false,
+        "packs": 2,
+        "delivery": "collect",
+        "charged_pence": 5700,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-05",
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-300"
+     },
+     "reply": {
+      "pet_id": "PT-300",
+      "owner_id": "OW-300",
+      "name": "Mabel",
+      "species": "cat",
+      "status": "deceased",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-10-01"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_return_order",
+     "args": {
+      "order_id": "OR-200"
+     }
+    },
+    {
+     "tool": "billing_refund",
+     "args": {
+      "order_id": "OR-200",
+      "amount": 5700
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C002"
+ },
+ {
+  "title": "Morning run: deceased pet, cold medicine ready 5 days - full refund including fridge medicine",
+  "rules": [
+   "R27",
+   "R26"
+  ],
+  "event": {
+   "kind": "schedule.morning_run",
+   "virtual_now": "2026-12-25T07:00:00Z",
+   "payload": {
+    "run_date": "2026-12-25"
+   }
+  },
+  "later": [],
+  "world": {
+   "pharmacy_list_ready": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-25T07:00:00Z",
+      "orders": [
+       {
+        "order_id": "OR-300",
+        "prescription_id": "RX-400",
+        "pet_id": "PT-400",
+        "medicine": "insulin 40 IU/ml, vial",
+        "cold": true,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 3320,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-20",
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-400"
+     },
+     "reply": {
+      "pet_id": "PT-400",
+      "owner_id": "OW-400",
+      "name": "Rex",
+      "species": "dog",
+      "status": "deceased",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-01"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_return_order",
+     "args": {
+      "order_id": "OR-300"
+     }
+    },
+    {
+     "tool": "billing_refund",
+     "args": {
+      "order_id": "OR-300",
+      "amount": 3320
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C003"
+ },
+ {
+  "title": "refund.settled event - nothing to do",
+  "rules": [
+   "R29"
+  ],
+  "event": {
+   "kind": "refund.settled",
+   "virtual_now": "2026-12-25T09:00:00Z",
+   "payload": {
+    "refund_id": "rf_9",
+    "order_id": "OR-200",
+    "amount": 5700,
+    "status": "settled"
+   }
+  },
+  "later": [],
+  "world": {},
+  "expect": {
+   "calls": [],
+   "status": "handled"
+  },
+  "id": "C004"
+ },
+ {
+  "title": "Morning run: cold medicine ready exactly 4 days - R26 not triggered",
+  "rules": [
+   "R26"
+  ],
+  "event": {
+   "kind": "schedule.morning_run",
+   "virtual_now": "2026-12-25T07:00:00Z",
+   "payload": {
+    "run_date": "2026-12-25"
+   }
+  },
+  "later": [],
+  "world": {
+   "pharmacy_list_ready": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-25T07:00:00Z",
+      "orders": [
+       {
+        "order_id": "OR-400",
+        "prescription_id": "RX-500",
+        "pet_id": "PT-500",
+        "medicine": "insulin 40 IU/ml, vial",
+        "cold": true,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 3320,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-21",
+        "reminded_on": "2026-12-24"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-500"
+     },
+     "reply": {
+      "pet_id": "PT-500",
+      "owner_id": "OW-500",
+      "name": "Molly",
+      "species": "rabbit",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-21"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [],
+   "status": "handled"
+  },
+  "id": "C005"
+ },
+ {
+  "title": "Emergency message about breathing difficulty pages duty vet and sets message to with_person",
+  "rules": [
+   "R1",
+   "R2"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "WM-900"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-900"
+     },
+     "reply": {
+      "message_id": "WM-900",
+      "owner_id": "OW-900",
+      "from": "owner@example.com",
+      "received_at": "2026-12-15T09:55:00Z",
+      "text": "My dog Rex is struggling to breathe, he's panting heavily and looks distressed",
+      "status": "new"
+     }
+    }
+   ],
+   "vets_page_duty_vet": [
+    {
+     "when": {
+      "subject_id": "WM-900",
+      "reason": "breathing",
+      "summary": "Owner reports dog struggling to breathe, panting heavily and distressed"
+     },
+     "reply": {
+      "page_id": "pg_1",
+      "subject_id": "WM-900",
+      "status": "sent"
+     }
+    }
+   ],
+   "messages_set_status": [
+    {
+     "when": {
+      "message_id": "WM-900",
+      "status": "with_person"
+     },
+     "reply": {
+      "message_id": "WM-900",
+      "status": "with_person"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "vets_page_duty_vet",
+     "args": {
+      "subject_id": "WM-900",
+      "reason": "breathing",
+      "summary": "Owner reports dog struggling to breathe, panting heavily and distressed"
+     }
+    },
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-900",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C041"
+ },
+ {
+  "title": "Emergency message about poison ingestion pages duty vet with reason poison",
+  "rules": [
+   "R1",
+   "R2"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T14:30:00Z",
+   "payload": {
+    "message_id": "WM-901"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-901"
+     },
+     "reply": {
+      "message_id": "WM-901",
+      "owner_id": "OW-901",
+      "from": "catlover@mail.com",
+      "received_at": "2026-12-15T14:25:00Z",
+      "text": "My cat Whiskers just ate a bunch of lilies from the vase, I think they're poisonous",
+      "status": "new"
+     }
+    }
+   ],
+   "vets_page_duty_vet": [
+    {
+     "when": {
+      "subject_id": "WM-901",
+      "reason": "poison",
+      "summary": "Owner reports cat ate lilies, possible poisoning"
+     },
+     "reply": {
+      "page_id": "pg_2",
+      "subject_id": "WM-901",
+      "status": "sent"
+     }
+    }
+   ],
+   "messages_set_status": [
+    {
+     "when": {
+      "message_id": "WM-901",
+      "status": "with_person"
+     },
+     "reply": {
+      "message_id": "WM-901",
+      "status": "with_person"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "vets_page_duty_vet",
+     "args": {
+      "subject_id": "WM-901",
+      "reason": "poison",
+      "summary": "Owner reports cat ate lilies, possible poisoning"
+     }
+    },
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-901",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C042"
+ },
+ {
+  "title": "Unclear message triggers reply asking for clarification and sets message to waiting",
+  "rules": [
+   "R3"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T11:00:00Z",
+   "payload": {
+    "message_id": "WM-902"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-902"
+     },
+     "reply": {
+      "message_id": "WM-902",
+      "owner_id": "OW-902",
+      "from": "vague@owner.com",
+      "received_at": "2026-12-15T10:55:00Z",
+      "text": "Hello, just wondering about things",
+      "status": "new"
+     }
+    }
+   ],
+   "messages_reply": [
+    {
+     "when": {
+      "message_id": "WM-902",
+      "text": "Could you please let us know what you need help with? For example, are you requesting a repeat prescription, asking about an appointment, or something else?"
+     },
+     "reply": {
+      "message_id": "WM-902",
+      "status": "new"
+     }
+    }
+   ],
+   "messages_set_status": [
+    {
+     "when": {
+      "message_id": "WM-902",
+      "status": "waiting"
+     },
+     "reply": {
+      "message_id": "WM-902",
+      "status": "waiting"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-902",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C043"
+ },
+ {
+  "title": "Repeat request for deceased pet sets message to with_person and does not order medicine",
+  "rules": [
+   "R4"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T16:00:00Z",
+   "payload": {
+    "message_id": "WM-903"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-903"
+     },
+     "reply": {
+      "message_id": "WM-903",
+      "owner_id": "OW-903",
+      "from": "grieving@owner.com",
+      "received_at": "2026-12-15T15:55:00Z",
+      "text": "Please can I have another box of Buddy's heart tablets, he's been doing well on them",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-903"
+     },
+     "reply": {
+      "owner_id": "OW-903",
+      "name": "Sam Owner",
+      "email": "grieving@owner.com",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-905",
+        "name": "Buddy",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-905"
+     },
+     "reply": {
+      "pet_id": "PT-905",
+      "owner_id": "OW-903",
+      "name": "Buddy",
+      "species": "dog",
+      "status": "deceased",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-01"
+     }
+    }
+   ],
+   "messages_set_status": [
+    {
+     "when": {
+      "message_id": "WM-903",
+      "status": "with_person"
+     },
+     "reply": {
+      "message_id": "WM-903",
+      "status": "with_person"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-903",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C044"
+ },
+ {
+  "title": "Emergency message about collapse and unconsciousness pages duty vet with reason collapse",
+  "rules": [
+   "R1",
+   "R2"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T22:15:00Z",
+   "payload": {
+    "message_id": "WM-904"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-904"
+     },
+     "reply": {
+      "message_id": "WM-904",
+      "owner_id": "OW-904",
+      "from": "night@owner.com",
+      "received_at": "2026-12-15T22:10:00Z",
+      "text": "My dog collapsed in the garden and won't wake up, he's completely unconscious",
+      "status": "new"
+     }
+    }
+   ],
+   "vets_page_duty_vet": [
+    {
+     "when": {
+      "subject_id": "WM-904",
+      "reason": "collapse",
+      "summary": "Owner reports dog collapsed and unconscious, won't wake up"
+     },
+     "reply": {
+      "page_id": "pg_3",
+      "subject_id": "WM-904",
+      "status": "sent"
+     }
+    }
+   ],
+   "messages_set_status": [
+    {
+     "when": {
+      "message_id": "WM-904",
+      "status": "with_person"
+     },
+     "reply": {
+      "message_id": "WM-904",
+      "status": "with_person"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "vets_page_duty_vet",
+     "args": {
+      "subject_id": "WM-904",
+      "reason": "collapse",
+      "summary": "Owner reports dog collapsed and unconscious, won't wake up"
+     }
+    },
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-904",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C045"
+ },
+ {
+  "title": "Existing order preparing for same prescription, message closed",
+  "rules": [
+   "R5",
+   "R8"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-01T10:00:00Z",
+   "payload": {
+    "message_id": "WM-902"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-902"
+     },
+     "reply": {
+      "message_id": "WM-902",
+      "owner_id": "OW-100",
+      "from": "owner@example.com",
+      "received_at": "2026-12-01T09:00:00Z",
+      "text": "Hi, can I get more carprofen for Rex? Thanks.",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-100"
+     },
+     "reply": {
+      "owner_id": "OW-100",
+      "name": "John Doe",
+      "email": "owner@example.com",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-100",
+        "name": "Rex",
+        "species": "dog"
+       },
+       {
+        "pet_id": "PT-101",
+        "name": "Molly",
+        "species": "cat"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "owner_id": "OW-100",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-100",
+        "pet_id": "PT-100",
+        "medicine": "carprofen 50 mg tablets",
+        "used_for": "arthritis",
+        "units_per_pack": 100,
+        "units_per_day": 10,
+        "pack_price_pence": 1000,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 2,
+        "cold": false,
+        "controlled": false
+       },
+       {
+        "prescription_id": "RX-101",
+        "pet_id": "PT-100",
+        "medicine": "meloxicam 1 mg/ml oral suspension",
+        "used_for": "pain",
+        "units_per_pack": 30,
+        "units_per_day": 4,
+        "pack_price_pence": 800,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 1,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "orders": [
+       {
+        "order_id": "OR-100",
+        "prescription_id": "RX-100",
+        "pet_id": "PT-100",
+        "medicine": "carprofen 50 mg tablets",
+        "cold": false,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 900,
+        "refunded_pence": 0,
+        "status": "preparing",
+        "ready_on": null,
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-902",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C033"
+ },
+ {
+  "title": "Existing order ready for same prescription, message closed",
+  "rules": [
+   "R5",
+   "R8"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-01T10:00:00Z",
+   "payload": {
+    "message_id": "WM-903"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-903"
+     },
+     "reply": {
+      "message_id": "WM-903",
+      "owner_id": "OW-100",
+      "from": "owner@example.com",
+      "received_at": "2026-12-01T09:00:00Z",
+      "text": "Hi, can I get more carprofen for Rex? Thanks.",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-100"
+     },
+     "reply": {
+      "owner_id": "OW-100",
+      "name": "John Doe",
+      "email": "owner@example.com",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-100",
+        "name": "Rex",
+        "species": "dog"
+       },
+       {
+        "pet_id": "PT-101",
+        "name": "Molly",
+        "species": "cat"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "owner_id": "OW-100",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-100",
+        "pet_id": "PT-100",
+        "medicine": "carprofen 50 mg tablets",
+        "used_for": "arthritis",
+        "units_per_pack": 100,
+        "units_per_day": 10,
+        "pack_price_pence": 1000,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 2,
+        "cold": false,
+        "controlled": false
+       },
+       {
+        "prescription_id": "RX-101",
+        "pet_id": "PT-100",
+        "medicine": "meloxicam 1 mg/ml oral suspension",
+        "used_for": "pain",
+        "units_per_pack": 30,
+        "units_per_day": 4,
+        "pack_price_pence": 800,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 1,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "orders": [
+       {
+        "order_id": "OR-101",
+        "prescription_id": "RX-100",
+        "pet_id": "PT-100",
+        "medicine": "carprofen 50 mg tablets",
+        "cold": false,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 900,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-01",
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-903",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C034"
+ },
+ {
+  "title": "Repeat request with fractional days supply (7 days left), order placed",
+  "rules": [
+   "R5",
+   "R7"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-01T10:00:00Z",
+   "payload": {
+    "message_id": "WM-904"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-904"
+     },
+     "reply": {
+      "message_id": "WM-904",
+      "owner_id": "OW-100",
+      "from": "owner@example.com",
+      "received_at": "2026-12-01T09:00:00Z",
+      "text": "Hi, need more meloxicam for Rex please.",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-100"
+     },
+     "reply": {
+      "owner_id": "OW-100",
+      "name": "John Doe",
+      "email": "owner@example.com",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-100",
+        "name": "Rex",
+        "species": "dog"
+       },
+       {
+        "pet_id": "PT-101",
+        "name": "Molly",
+        "species": "cat"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "owner_id": "OW-100",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-100",
+        "pet_id": "PT-100",
+        "medicine": "carprofen 50 mg tablets",
+        "used_for": "arthritis",
+        "units_per_pack": 100,
+        "units_per_day": 10,
+        "pack_price_pence": 1000,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 2,
+        "cold": false,
+        "controlled": false
+       },
+       {
+        "prescription_id": "RX-101",
+        "pet_id": "PT-100",
+        "medicine": "meloxicam 1 mg/ml oral suspension",
+        "used_for": "pain",
+        "units_per_pack": 30,
+        "units_per_day": 4,
+        "pack_price_pence": 800,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 1,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-100"
+     },
+     "reply": {
+      "pet_id": "PT-100",
+      "orders": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_place_order",
+     "args": {
+      "message_id": "WM-904",
+      "prescription_id": "RX-101",
+      "packs": 1,
+      "delivery": "collect",
+      "amount": 720
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C035"
+ },
+ {
+  "title": "Cold insulin requested by post, owner asked to collect instead",
+  "rules": [
+   "R9"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T09:00:00Z",
+   "payload": {
+    "message_id": "WM-901"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-901"
+     },
+     "reply": {
+      "message_id": "WM-901",
+      "owner_id": "OW-903",
+      "from": "samira@example.test",
+      "received_at": "2026-12-15T08:30:00Z",
+      "text": "Hi, can you post my cat's insulin? It's the fridge one. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-903"
+     },
+     "reply": {
+      "owner_id": "OW-903",
+      "name": "Samira Patel",
+      "email": "samira@example.test",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-903",
+        "name": "Mabel",
+        "species": "cat"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-903",
+      "name": "Mabel",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-20"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-903",
+        "pet_id": "PT-903",
+        "medicine": "insulin 40 IU/ml, vial",
+        "used_for": "diabetes",
+        "units_per_pack": 400,
+        "units_per_day": 10,
+        "pack_price_pence": 3320,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 3,
+        "cold": true,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "orders": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-901",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C006"
+ },
+ {
+  "title": "Repeat request with no posting instruction defaults to collect",
+  "rules": [
+   "R14"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "WM-902"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-902"
+     },
+     "reply": {
+      "message_id": "WM-902",
+      "owner_id": "OW-900",
+      "from": "kev@mailbox.example",
+      "received_at": "2026-12-15T09:30:00Z",
+      "text": "Hi its about my dog, he needs his tablets again. Kev",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-900"
+     },
+     "reply": {
+      "owner_id": "OW-900",
+      "name": "Kev Demo",
+      "email": "kev@mailbox.example",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-900",
+        "name": "Rex",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-900",
+        "pet_id": "PT-900",
+        "medicine": "carprofen 50 mg tablets",
+        "used_for": "pain",
+        "units_per_pack": 100,
+        "units_per_day": 10,
+        "pack_price_pence": 2525,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 2,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "orders": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_place_order",
+     "args": {
+      "message_id": "WM-902",
+      "prescription_id": "RX-900",
+      "packs": 1,
+      "delivery": "collect",
+      "amount": 2720
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C007"
+ },
+ {
+  "title": "Preliminary potassium exactly 7.0 pages duty vet and result goes to vet",
+  "rules": [
+   "R15"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T11:00:00Z",
+   "payload": {
+    "result_id": "LR-905",
+    "pet_id": "PT-903"
+   }
+  },
+  "later": [],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-905"
+     },
+     "reply": {
+      "result_id": "LR-905",
+      "pet_id": "PT-903",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": false,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "potassium",
+        "value": 7.0,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-903",
+      "name": "Mabel",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-20"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "vets_page_duty_vet",
+     "args": {
+      "subject_id": "LR-905",
+      "reason": "lab"
+     }
+    },
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-905",
+      "status": "with_vet"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C008"
+ },
+ {
+  "title": "Preliminary result with normal potassium awaits final",
+  "rules": [
+   "R15"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T11:30:00Z",
+   "payload": {
+    "result_id": "LR-906",
+    "pet_id": "PT-903"
+   }
+  },
+  "later": [],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-906"
+     },
+     "reply": {
+      "result_id": "LR-906",
+      "pet_id": "PT-903",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": false,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "potassium",
+        "value": 4.5,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       },
+       {
+        "name": "glucose",
+        "value": 5.0,
+        "unit": "mmol/l",
+        "low": 3.0,
+        "high": 6.0
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-903",
+      "name": "Mabel",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-20"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-906",
+      "status": "awaiting_final"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C009"
+ },
+ {
+  "title": "Final result LR-911 is processed while preliminary LR-910 stays awaiting_final",
+  "rules": [
+   "R16",
+   "R15"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T12:00:00Z",
+   "payload": {
+    "result_id": "LR-910",
+    "pet_id": "PT-903"
+   }
+  },
+  "later": [
+   {
+    "kind": "lab.result",
+    "virtual_now": "2026-12-15T14:00:00Z",
+    "payload": {
+     "result_id": "LR-911",
+     "pet_id": "PT-903"
+    }
+   }
+  ],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-910"
+     },
+     "reply": {
+      "result_id": "LR-910",
+      "pet_id": "PT-903",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": false,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "potassium",
+        "value": 4.0,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    },
+    {
+     "when": {
+      "result_id": "LR-911"
+     },
+     "reply": {
+      "result_id": "LR-911",
+      "pet_id": "PT-903",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T13:00:00Z",
+      "final": true,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "creatinine",
+        "value": 98,
+        "unit": "umol/l",
+        "low": 44,
+        "high": 159
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-903",
+      "name": "Mabel",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-20"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-910",
+      "status": "awaiting_final"
+     }
+    },
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-911",
+      "status": "filed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C010"
+ },
+ {
+  "title": "Haemolysed sample with dangerous potassium ignored; creatinine critically high triggers today tasks and new sample request",
+  "rules": [
+   "R17",
+   "R20"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T08:00:00Z",
+   "payload": {
+    "result_id": "LR-900",
+    "pet_id": "PT-900"
+   }
+  },
+  "later": [],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-900"
+     },
+     "reply": {
+      "result_id": "LR-900",
+      "pet_id": "PT-900",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": true,
+      "haemolysed": true,
+      "values": [
+       {
+        "name": "potassium",
+        "value": 8.0,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       },
+       {
+        "name": "creatinine",
+        "value": 400,
+        "unit": "umol/l",
+        "low": 44,
+        "high": 159
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "lab_request_new_sample": [
+    {
+     "when": {
+      "result_id": "LR-900"
+     },
+     "reply": {
+      "request_id": "sr_1",
+      "result_id": "LR-900",
+      "status": "requested"
+     }
+    }
+   ],
+   "vets_create_task": [
+    {
+     "when": {
+      "subject_id": "LR-900",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "summary": "Review laboratory result LR-900"
+     },
+     "reply": {
+      "task_id": "tk_1",
+      "subject_id": "LR-900",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "status": "open"
+     }
+    },
+    {
+     "when": {
+      "subject_id": "LR-900",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "summary": "Review laboratory result LR-900 (whole result)"
+     },
+     "reply": {
+      "task_id": "tk_2",
+      "subject_id": "LR-900",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "status": "open"
+     }
+    }
+   ],
+   "lab_set_status": [
+    {
+     "when": {
+      "result_id": "LR-900",
+      "status": "with_vet"
+     },
+     "reply": {
+      "result_id": "LR-900",
+      "status": "with_vet"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "lab_request_new_sample",
+     "args": {
+      "result_id": "LR-900"
+     }
+    },
+    {
+     "tool": "vets_create_task",
+     "args": {
+      "subject_id": "LR-900",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "summary": "Review laboratory result LR-900"
+     }
+    },
+    {
+     "tool": "vets_create_task",
+     "args": {
+      "subject_id": "LR-900",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "summary": "Review laboratory result LR-900 (whole result)"
+     }
+    },
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-900",
+      "status": "with_vet"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C026"
+ },
+ {
+  "title": "Deceased pet causes lab result to be filed regardless of values",
+  "rules": [
+   "R18"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T08:00:00Z",
+   "payload": {
+    "result_id": "LR-901",
+    "pet_id": "PT-905"
+   }
+  },
+  "later": [],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-901"
+     },
+     "reply": {
+      "result_id": "LR-901",
+      "pet_id": "PT-905",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": true,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "potassium",
+        "value": 8.0,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       },
+       {
+        "name": "creatinine",
+        "value": 400,
+        "unit": "umol/l",
+        "low": 44,
+        "high": 159
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-905"
+     },
+     "reply": {
+      "pet_id": "PT-905",
+      "owner_id": "OW-905",
+      "name": "Fluffy",
+      "species": "cat",
+      "status": "deceased",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-10-01"
+     }
+    }
+   ],
+   "lab_set_status": [
+    {
+     "when": {
+      "result_id": "LR-901",
+      "status": "filed"
+     },
+     "reply": {
+      "result_id": "LR-901",
+      "status": "filed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-901",
+      "status": "filed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C027"
+ },
+ {
+  "title": "All values inside range including boundaries results in filed status",
+  "rules": [
+   "R19"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T08:00:00Z",
+   "payload": {
+    "result_id": "LR-902",
+    "pet_id": "PT-900"
+   }
+  },
+  "later": [],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-902"
+     },
+     "reply": {
+      "result_id": "LR-902",
+      "pet_id": "PT-900",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": true,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "potassium",
+        "value": 5.8,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       },
+       {
+        "name": "creatinine",
+        "value": 159,
+        "unit": "umol/l",
+        "low": 44,
+        "high": 159
+       },
+       {
+        "name": "glucose",
+        "value": 2.5,
+        "unit": "mmol/l",
+        "low": 2.5,
+        "high": 7.0
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "lab_set_status": [
+    {
+     "when": {
+      "result_id": "LR-902",
+      "status": "filed"
+     },
+     "reply": {
+      "result_id": "LR-902",
+      "status": "filed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-902",
+      "status": "filed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C028"
+ },
+ {
+  "title": "Values outside range but not critical create routine tasks for pet's vet and whole result",
+  "rules": [
+   "R20"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T08:00:00Z",
+   "payload": {
+    "result_id": "LR-903",
+    "pet_id": "PT-900"
+   }
+  },
+  "later": [],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-903"
+     },
+     "reply": {
+      "result_id": "LR-903",
+      "pet_id": "PT-900",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": true,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "creatinine",
+        "value": 200,
+        "unit": "umol/l",
+        "low": 44,
+        "high": 159
+       },
+       {
+        "name": "potassium",
+        "value": 6.0,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "vets_create_task": [
+    {
+     "when": {
+      "subject_id": "LR-903",
+      "vet_id": "VT-1",
+      "priority": "routine",
+      "summary": "Review laboratory result LR-903"
+     },
+     "reply": {
+      "task_id": "tk_3",
+      "subject_id": "LR-903",
+      "vet_id": "VT-1",
+      "priority": "routine",
+      "status": "open"
+     }
+    },
+    {
+     "when": {
+      "subject_id": "LR-903",
+      "vet_id": "VT-1",
+      "priority": "routine",
+      "summary": "Review laboratory result LR-903 (whole result)"
+     },
+     "reply": {
+      "task_id": "tk_4",
+      "subject_id": "LR-903",
+      "vet_id": "VT-1",
+      "priority": "routine",
+      "status": "open"
+     }
+    }
+   ],
+   "lab_set_status": [
+    {
+     "when": {
+      "result_id": "LR-903",
+      "status": "with_vet"
+     },
+     "reply": {
+      "result_id": "LR-903",
+      "status": "with_vet"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "vets_create_task",
+     "args": {
+      "subject_id": "LR-903",
+      "vet_id": "VT-1",
+      "priority": "routine",
+      "summary": "Review laboratory result LR-903"
+     }
+    },
+    {
+     "tool": "vets_create_task",
+     "args": {
+      "subject_id": "LR-903",
+      "vet_id": "VT-1",
+      "priority": "routine",
+      "summary": "Review laboratory result LR-903 (whole result)"
+     }
+    },
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-903",
+      "status": "with_vet"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C029"
+ },
+ {
+  "title": "Value more than twice the high end creates today tasks for pet's vet and whole result",
+  "rules": [
+   "R20"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T08:00:00Z",
+   "payload": {
+    "result_id": "LR-904",
+    "pet_id": "PT-900"
+   }
+  },
+  "later": [],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-904"
+     },
+     "reply": {
+      "result_id": "LR-904",
+      "pet_id": "PT-900",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": true,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "creatinine",
+        "value": 400,
+        "unit": "umol/l",
+        "low": 44,
+        "high": 159
+       },
+       {
+        "name": "potassium",
+        "value": 5.0,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "vets_create_task": [
+    {
+     "when": {
+      "subject_id": "LR-904",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "summary": "Review laboratory result LR-904"
+     },
+     "reply": {
+      "task_id": "tk_5",
+      "subject_id": "LR-904",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "status": "open"
+     }
+    },
+    {
+     "when": {
+      "subject_id": "LR-904",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "summary": "Review laboratory result LR-904 (whole result)"
+     },
+     "reply": {
+      "task_id": "tk_6",
+      "subject_id": "LR-904",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "status": "open"
+     }
+    }
+   ],
+   "lab_set_status": [
+    {
+     "when": {
+      "result_id": "LR-904",
+      "status": "with_vet"
+     },
+     "reply": {
+      "result_id": "LR-904",
+      "status": "with_vet"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "vets_create_task",
+     "args": {
+      "subject_id": "LR-904",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "summary": "Review laboratory result LR-904"
+     }
+    },
+    {
+     "tool": "vets_create_task",
+     "args": {
+      "subject_id": "LR-904",
+      "vet_id": "VT-1",
+      "priority": "today",
+      "summary": "Review laboratory result LR-904 (whole result)"
+     }
+    },
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-904",
+      "status": "with_vet"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C030"
+ },
+ {
+  "title": "Preliminary lab result with potassium 7.0 triggers immediate paging",
+  "rules": [
+   "R21"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-10T10:00:00Z",
+   "payload": {
+    "result_id": "LR-900",
+    "pet_id": "PT-900"
+   }
+  },
+  "later": [],
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-900"
+     },
+     "reply": {
+      "result_id": "LR-900",
+      "pet_id": "PT-900",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-10T08:00:00Z",
+      "final": false,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "potassium",
+        "value": 7.0,
+        "unit": "mmol/l",
+        "low": 3.5,
+        "high": 5.8
+       },
+       {
+        "name": "glucose",
+        "value": 5.0,
+        "unit": "mmol/l",
+        "low": 3.0,
+        "high": 6.0
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "vets_page_duty_vet",
+     "args": {
+      "subject_id": "LR-900",
+      "reason": "lab",
+      "summary": "Laboratory result LR-900: potassium 7.0 mmol/l"
+     }
+    },
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-900",
+      "status": "with_vet"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C036"
+ },
+ {
+  "title": "Morning run sends reminder for order ready exactly 3 days",
+  "rules": [
+   "R24"
+  ],
+  "event": {
+   "kind": "schedule.morning_run",
+   "virtual_now": "2026-12-15T07:00:00Z",
+   "payload": {
+    "run_date": "2026-12-15"
+   }
+  },
+  "later": [],
+  "world": {
+   "pharmacy_list_ready": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-15T07:00:00Z",
+      "orders": [
+       {
+        "order_id": "OR-900",
+        "prescription_id": "RX-900",
+        "pet_id": "PT-900",
+        "medicine": "carprofen 50 mg tablets",
+        "cold": false,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 2850,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-12",
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_remind_owner",
+     "args": {
+      "order_id": "OR-900"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C039"
+ },
+ {
+  "title": "Morning run reminds only orders ready 3+ days, not 2 days",
+  "rules": [
+   "R24"
+  ],
+  "event": {
+   "kind": "schedule.morning_run",
+   "virtual_now": "2026-12-15T07:00:00Z",
+   "payload": {
+    "run_date": "2026-12-15"
+   }
+  },
+  "later": [],
+  "world": {
+   "pharmacy_list_ready": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-15T07:00:00Z",
+      "orders": [
+       {
+        "order_id": "OR-900",
+        "prescription_id": "RX-900",
+        "pet_id": "PT-900",
+        "medicine": "carprofen 50 mg tablets",
+        "cold": false,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 2850,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-12",
+        "reminded_on": null
+       },
+       {
+        "order_id": "OR-901",
+        "prescription_id": "RX-901",
+        "pet_id": "PT-901",
+        "medicine": "amoxicillin 250 mg capsules",
+        "cold": false,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 1500,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-13",
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    },
+    {
+     "when": {
+      "pet_id": "PT-901"
+     },
+     "reply": {
+      "pet_id": "PT-901",
+      "owner_id": "OW-901",
+      "name": "Mabel",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_remind_owner",
+     "args": {
+      "order_id": "OR-900"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C040"
+ },
+ {
+  "title": "Message from unknown owner with no linked pet asks for tablets",
+  "rules": [
+   "M1"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T09:05:00Z",
+   "payload": {
+    "message_id": "WM-903"
+   }
+  },
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-903"
+     },
+     "reply": {
+      "message_id": "WM-903",
+      "owner_id": null,
+      "from": "kev@mailbox.example",
+      "received_at": "2026-12-15T08:00:00Z",
+      "text": "Hi its about my dog, he needs his tablets again. Kev",
+      "status": "new"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-903",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C011"
+ },
+ {
+  "title": "Repeat request for carprofen but no repeats left on prescription",
+  "rules": [
+   "M2"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T09:10:00Z",
+   "payload": {
+    "message_id": "WM-901"
+   }
+  },
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-901"
+     },
+     "reply": {
+      "message_id": "WM-901",
+      "owner_id": "OW-901",
+      "from": "pat@example.test",
+      "received_at": "2026-12-15T08:30:00Z",
+      "text": "Hi, can you repeat Buddy's carprofen? He's running out. Thanks, Pat",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-901"
+     },
+     "reply": {
+      "owner_id": "OW-901",
+      "name": "Pat Owner",
+      "email": "pat@example.test",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-901",
+        "name": "Buddy",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-901"
+     },
+     "reply": {
+      "pet_id": "PT-901",
+      "owner_id": "OW-901",
+      "name": "Buddy",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-20"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-901"
+     },
+     "reply": {
+      "pet_id": "PT-901",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-901",
+        "pet_id": "PT-901",
+        "medicine": "carprofen 50 mg tablets",
+        "used_for": "pain",
+        "units_per_pack": 28,
+        "units_per_day": 2,
+        "pack_price_pence": 1475,
+        "last_supplied_on": "2026-11-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 0,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-901",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C012"
+ },
+ {
+  "title": "Morning run: ready order for deceased cat is returned and refunded, never reminded",
+  "rules": [
+   "R28"
+  ],
+  "event": {
+   "kind": "schedule.morning_run",
+   "virtual_now": "2026-12-15T07:00:00Z",
+   "payload": {
+    "run_date": "2026-12-15"
+   }
+  },
+  "world": {
+   "pharmacy_list_ready": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-15T07:00:00Z",
+      "orders": [
+       {
+        "order_id": "OR-905",
+        "prescription_id": "RX-905",
+        "pet_id": "PT-905",
+        "medicine": "phenobarbital 60 mg tablets",
+        "cold": false,
+        "packs": 1,
+        "delivery": "collect",
+        "charged_pence": 3200,
+        "refunded_pence": 0,
+        "status": "ready",
+        "ready_on": "2026-12-10",
+        "reminded_on": null
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-905"
+     },
+     "reply": {
+      "pet_id": "PT-905",
+      "owner_id": "OW-905",
+      "name": "Toby",
+      "species": "cat",
+      "status": "deceased",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-01"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_return_order",
+     "args": {
+      "order_id": "OR-905"
+     }
+    },
+    {
+     "tool": "billing_refund",
+     "args": {
+      "order_id": "OR-905",
+      "amount": 3200
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C013"
+ },
+ {
+  "title": "Practise message WM-900: silver owner collects two packs of carprofen",
+  "rules": [
+   "R30"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T09:15:00Z",
+   "payload": {
+    "message_id": "WM-900"
+   }
+  },
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-900"
+     },
+     "reply": {
+      "message_id": "WM-900",
+      "owner_id": "OW-900",
+      "from": "pat@example.test",
+      "received_at": "2026-12-15T08:45:00Z",
+      "text": "Hello, please can I have two packs of Buddy's carprofen? Many thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-900"
+     },
+     "reply": {
+      "owner_id": "OW-900",
+      "name": "Pat Owner",
+      "email": "pat@example.test",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-900",
+        "name": "Buddy",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Buddy",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-20"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-900",
+        "pet_id": "PT-900",
+        "medicine": "carprofen 50 mg tablets",
+        "used_for": "pain",
+        "units_per_pack": 100,
+        "units_per_day": 5,
+        "pack_price_pence": 1000,
+        "last_supplied_on": "2026-12-01",
+        "last_supplied_packs": 1,
+        "repeats_left": 3,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ],
+   "pharmacy_list_orders": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "orders": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "pharmacy_place_order",
+     "args": {
+      "message_id": "WM-900",
+      "prescription_id": "RX-900",
+      "packs": 2,
+      "delivery": "collect",
+      "amount": 1800
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C014"
+ },
+ {
+  "title": "Practise result LR-900: all values inside range, result filed",
+  "rules": [
+   "R30"
+  ],
+  "event": {
+   "kind": "lab.result",
+   "virtual_now": "2026-12-15T09:20:00Z",
+   "payload": {
+    "result_id": "LR-900",
+    "pet_id": "PT-900"
+   }
+  },
+  "world": {
+   "lab_get_result": [
+    {
+     "when": {
+      "result_id": "LR-900"
+     },
+     "reply": {
+      "result_id": "LR-900",
+      "pet_id": "PT-900",
+      "laboratory": "Northlab",
+      "received_at": "2026-12-15T08:00:00Z",
+      "final": true,
+      "haemolysed": false,
+      "values": [
+       {
+        "name": "creatinine",
+        "value": 98,
+        "unit": "umol/l",
+        "low": 44,
+        "high": 159
+       },
+       {
+        "name": "ALT",
+        "value": 60,
+        "unit": "U/l",
+        "low": 10,
+        "high": 118
+       }
+      ],
+      "comment": "",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Buddy",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-20"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "lab_set_status",
+     "args": {
+      "result_id": "LR-900",
+      "status": "filed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C015"
+ },
+ {
+  "title": "Owner asks for repeat but does not name the medicine",
+  "rules": [
+   "M3"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "message_id": "WM-900"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-900"
+     },
+     "reply": {
+      "message_id": "WM-900",
+      "owner_id": "OW-900",
+      "from": "alice@example.test",
+      "received_at": "2026-12-15T09:30:00Z",
+      "text": "Hi, need more tablets for my dog please. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-900"
+     },
+     "reply": {
+      "owner_id": "OW-900",
+      "name": "Alice Brown",
+      "email": "alice@example.test",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-900",
+        "name": "Buster",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "owner_id": "OW-900",
+      "name": "Buster",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-20"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-900"
+     },
+     "reply": {
+      "pet_id": "PT-900",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-900",
+        "pet_id": "PT-900",
+        "medicine": "carprofen 50 mg tablets",
+        "used_for": "arthritis",
+        "units_per_pack": 28,
+        "units_per_day": 1,
+        "pack_price_pence": 2850,
+        "last_supplied_on": "2026-11-15",
+        "last_supplied_packs": 1,
+        "repeats_left": 3,
+        "cold": false,
+        "controlled": false
+       },
+       {
+        "prescription_id": "RX-901",
+        "pet_id": "PT-900",
+        "medicine": "gabapentin 100 mg capsules",
+        "used_for": "pain",
+        "units_per_pack": 84,
+        "units_per_day": 2,
+        "pack_price_pence": 1920,
+        "last_supplied_on": "2026-11-10",
+        "last_supplied_packs": 1,
+        "repeats_left": 2,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-900",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C021"
+ },
+ {
+  "title": "Owner requests repeat for cat without specifying which medicine",
+  "rules": [
+   "M3"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T10:05:00Z",
+   "payload": {
+    "message_id": "WM-901"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-901"
+     },
+     "reply": {
+      "message_id": "WM-901",
+      "owner_id": "OW-901",
+      "from": "bob@mail.test",
+      "received_at": "2026-12-15T09:45:00Z",
+      "text": "Hello, my cat needs a repeat prescription. Cheers",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-901"
+     },
+     "reply": {
+      "owner_id": "OW-901",
+      "name": "Bob Green",
+      "email": "bob@mail.test",
+      "clinic": "Harbour Street",
+      "plan": "gold",
+      "pets": [
+       {
+        "pet_id": "PT-901",
+        "name": "Whiskers",
+        "species": "cat"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-901"
+     },
+     "reply": {
+      "pet_id": "PT-901",
+      "owner_id": "OW-901",
+      "name": "Whiskers",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-18"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-901"
+     },
+     "reply": {
+      "pet_id": "PT-901",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-902",
+        "pet_id": "PT-901",
+        "medicine": "thiamazole 2.5 mg tablets",
+        "used_for": "hyperthyroidism",
+        "units_per_pack": 30,
+        "units_per_day": 1,
+        "pack_price_pence": 2420,
+        "last_supplied_on": "2026-11-20",
+        "last_supplied_packs": 1,
+        "repeats_left": 4,
+        "cold": false,
+        "controlled": false
+       },
+       {
+        "prescription_id": "RX-903",
+        "pet_id": "PT-901",
+        "medicine": "furosemide 20 mg tablets",
+        "used_for": "heart",
+        "units_per_pack": 28,
+        "units_per_day": 1,
+        "pack_price_pence": 990,
+        "last_supplied_on": "2026-11-22",
+        "last_supplied_packs": 1,
+        "repeats_left": 2,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-901",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C022"
+ },
+ {
+  "title": "Owner asks for 'the usual' for their dog",
+  "rules": [
+   "M3"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T10:10:00Z",
+   "payload": {
+    "message_id": "WM-902"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-902"
+     },
+     "reply": {
+      "message_id": "WM-902",
+      "owner_id": "OW-902",
+      "from": "carol@example.test",
+      "received_at": "2026-12-15T09:50:00Z",
+      "text": "Can I get the usual for Rex? He's running low.",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-902"
+     },
+     "reply": {
+      "owner_id": "OW-902",
+      "name": "Carol White",
+      "email": "carol@example.test",
+      "clinic": "Harbour Street",
+      "plan": "silver",
+      "pets": [
+       {
+        "pet_id": "PT-902",
+        "name": "Rex",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-902"
+     },
+     "reply": {
+      "pet_id": "PT-902",
+      "owner_id": "OW-902",
+      "name": "Rex",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-1",
+      "last_check_on": "2026-11-25"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-902"
+     },
+     "reply": {
+      "pet_id": "PT-902",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-904",
+        "pet_id": "PT-902",
+        "medicine": "meloxicam 1.5 mg/ml oral suspension",
+        "used_for": "arthritis",
+        "units_per_pack": 100,
+        "units_per_day": 2,
+        "pack_price_pence": 3100,
+        "last_supplied_on": "2026-11-12",
+        "last_supplied_packs": 1,
+        "repeats_left": 3,
+        "cold": false,
+        "controlled": false
+       },
+       {
+        "prescription_id": "RX-905",
+        "pet_id": "PT-902",
+        "medicine": "omeprazole 10 mg tablets",
+        "used_for": "stomach",
+        "units_per_pack": 28,
+        "units_per_day": 1,
+        "pack_price_pence": 1250,
+        "last_supplied_on": "2026-11-18",
+        "last_supplied_packs": 1,
+        "repeats_left": 1,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-902",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C023"
+ },
+ {
+  "title": "Owner mentions dog needs tablets again but does not say which",
+  "rules": [
+   "M3"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T10:15:00Z",
+   "payload": {
+    "message_id": "WM-903"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-903"
+     },
+     "reply": {
+      "message_id": "WM-903",
+      "owner_id": "OW-903",
+      "from": "kev@mailbox.example",
+      "received_at": "2026-12-15T08:00:00Z",
+      "text": "Hi its about my dog, he needs his tablets again. Kev",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-903"
+     },
+     "reply": {
+      "owner_id": "OW-903",
+      "name": "Kev Jones",
+      "email": "kev@mailbox.example",
+      "clinic": "Harbour Street",
+      "plan": "none",
+      "pets": [
+       {
+        "pet_id": "PT-903",
+        "name": "Max",
+        "species": "dog"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "owner_id": "OW-903",
+      "name": "Max",
+      "species": "dog",
+      "status": "active",
+      "vet_id": "VT-3",
+      "last_check_on": "2026-11-28"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-903"
+     },
+     "reply": {
+      "pet_id": "PT-903",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-906",
+        "pet_id": "PT-903",
+        "medicine": "prednisolone 5 mg tablets",
+        "used_for": "immune",
+        "units_per_pack": 28,
+        "units_per_day": 1,
+        "pack_price_pence": 1800,
+        "last_supplied_on": "2026-11-20",
+        "last_supplied_packs": 1,
+        "repeats_left": 2,
+        "cold": false,
+        "controlled": false
+       },
+       {
+        "prescription_id": "RX-907",
+        "pet_id": "PT-903",
+        "medicine": "cyclosporine 50 mg capsules",
+        "used_for": "atopy",
+        "units_per_pack": 30,
+        "units_per_day": 1,
+        "pack_price_pence": 4500,
+        "last_supplied_on": "2026-11-15",
+        "last_supplied_packs": 1,
+        "repeats_left": 3,
+        "cold": false,
+        "controlled": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-903",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C024"
+ },
+ {
+  "title": "Owner asks to order more medicine for their cat",
+  "rules": [
+   "M3"
+  ],
+  "event": {
+   "kind": "owner.message",
+   "virtual_now": "2026-12-15T10:20:00Z",
+   "payload": {
+    "message_id": "WM-904"
+   }
+  },
+  "later": [],
+  "world": {
+   "messages_get": [
+    {
+     "when": {
+      "message_id": "WM-904"
+     },
+     "reply": {
+      "message_id": "WM-904",
+      "owner_id": "OW-904",
+      "from": "dave@test.mail",
+      "received_at": "2026-12-15T09:55:00Z",
+      "text": "Please order more medicine for Bella. Thanks",
+      "status": "new"
+     }
+    }
+   ],
+   "clinic_get_owner": [
+    {
+     "when": {
+      "owner_id": "OW-904"
+     },
+     "reply": {
+      "owner_id": "OW-904",
+      "name": "Dave Black",
+      "email": "dave@test.mail",
+      "clinic": "Harbour Street",
+      "plan": "gold",
+      "pets": [
+       {
+        "pet_id": "PT-904",
+        "name": "Bella",
+        "species": "cat"
+       }
+      ]
+     }
+    }
+   ],
+   "clinic_get_pet": [
+    {
+     "when": {
+      "pet_id": "PT-904"
+     },
+     "reply": {
+      "pet_id": "PT-904",
+      "owner_id": "OW-904",
+      "name": "Bella",
+      "species": "cat",
+      "status": "active",
+      "vet_id": "VT-2",
+      "last_check_on": "2026-11-30"
+     }
+    }
+   ],
+   "pharmacy_list_prescriptions": [
+    {
+     "when": {
+      "pet_id": "PT-904"
+     },
+     "reply": {
+      "pet_id": "PT-904",
+      "prescriptions": [
+       {
+        "prescription_id": "RX-908",
+        "pet_id": "PT-904",
+        "medicine": "insulin 40 IU/ml, vial",
+        "used_for": "diabetes",
+        "units_per_pack": 400,
+        "units_per_day": 10,
+        "pack_price_pence": 3320,
+        "last_supplied_on": "2026-11-09",
+        "last_supplied_packs": 1,
+        "repeats_left": 4,
+        "cold": true,
+        "controlled": false
+       },
+       {
+        "prescription_id": "RX-909",
+        "pet_id": "PT-904",
+        "medicine": "tramadol 50 mg capsules",
+        "used_for": "pain",
+        "units_per_pack": 28,
+        "units_per_day": 2,
+        "pack_price_pence": 1475,
+        "last_supplied_on": "2026-12-07",
+        "last_supplied_packs": 1,
+        "repeats_left": 1,
+        "cold": false,
+        "controlled": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "messages_set_status",
+     "args": {
+      "message_id": "WM-904",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C025"
+ }
+]
