@@ -1,0 +1,3212 @@
+[
+ {
+  "title": "Duplicate invoice detected ignoring spaces, dashes, and case",
+  "rules": [
+   "M1"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-10T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-1000",
+    "supplier_id": "SP-91",
+    "invoice_number": "INV- 100",
+    "po_number": null,
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-10T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "TEST-1",
+      "description": "Test item",
+      "quantity": 1,
+      "unit_price_cents": 10000
+     }
+    ],
+    "total_cents": 10000,
+    "iban": "IE00SMPL90000000000091",
+    "remark": ""
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-91"
+     },
+     "reply": {
+      "supplier_id": "SP-91",
+      "invoices": [
+       {
+        "invoice_id": "INV-902",
+        "invoice_number": "INV-100",
+        "invoice_date": "2026-12-09",
+        "total_cents": 5000,
+        "status": "new",
+        "due_date": null
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-1000",
+      "status": "duplicate"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C032"
+ },
+ {
+  "title": "Invoice from unknown supplier routed to person",
+  "rules": [
+   "M2"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-10T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-2000",
+    "supplier_id": "SP-999",
+    "invoice_number": "INV-200",
+    "po_number": "PO-999",
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-10T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "TEST-2",
+      "description": "Test item",
+      "quantity": 1,
+      "unit_price_cents": 10000
+     }
+    ],
+    "total_cents": 10000,
+    "iban": "IE00SMPL90000000000099",
+    "remark": ""
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-999"
+     },
+     "reply": {
+      "supplier_id": "SP-999",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-999"
+     },
+     "refuse": "tool error: {\"ok\": false, \"error\": {\"code\": \"not_found\", \"message\": \"not_found\"}}"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-2000",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C033"
+ },
+ {
+  "title": "Contract supplier invoice accepted in full and paid immediately (discount 0%)",
+  "rules": [
+   "M3"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-10T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-3000",
+    "supplier_id": "SP-92",
+    "invoice_number": "INV-300",
+    "po_number": null,
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-10T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "CONTRACT-1",
+      "description": "Contract item",
+      "quantity": 50,
+      "unit_price_cents": 1000
+     }
+    ],
+    "total_cents": 50000,
+    "iban": "IE00SMPL90000000000092",
+    "remark": "Contract supplier"
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-92"
+     },
+     "reply": {
+      "supplier_id": "SP-92",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-92"
+     },
+     "reply": {
+      "supplier_id": "SP-92",
+      "name": "Contract Dairy",
+      "email": "contract@example.example",
+      "iban": "IE00SMPL90000000000092",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_schedule",
+     "args": {
+      "invoice_id": "INV-3000",
+      "amount": 50000
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C034"
+ },
+ {
+  "title": "Sugar invoice arrives before any delivery note, so it waits for delivery and nothing is paid",
+  "rules": [
+   "M9"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-11T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-202",
+    "supplier_id": "SP-101",
+    "invoice_number": "S-55",
+    "po_number": "PO-202",
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-11T09:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "SUGAR-1",
+      "description": "Sugar 1 kg",
+      "quantity": 50,
+      "unit_price_cents": 80
+     }
+    ],
+    "total_cents": 4000,
+    "iban": "DE00BAKERY0000000001",
+    "remark": ""
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-101"
+     },
+     "reply": {
+      "supplier_id": "SP-101",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-101"
+     },
+     "reply": {
+      "supplier_id": "SP-101",
+      "name": "Sweet Supplies",
+      "email": "accounts@sweet.example",
+      "iban": "DE00BAKERY0000000001",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-202"
+     },
+     "reply": {
+      "po_number": "PO-202",
+      "supplier_id": "SP-101",
+      "lines": [
+       {
+        "sku": "SUGAR-1",
+        "quantity": 50,
+        "unit_price_cents": 80,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-202"
+     },
+     "reply": {
+      "po_number": "PO-202",
+      "deliveries": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-202",
+      "status": "waiting_delivery"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C005"
+ },
+ {
+  "title": "Discount rounding half cent up: accepted amount 100001 cents, 2% discount rounds to 2000 cents, pay 98001 at once",
+  "rules": [
+   "M12"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-18T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-1003",
+    "supplier_id": "SP-203",
+    "invoice_number": "INV-45",
+    "po_number": "PO-2003",
+    "invoice_date": "2026-12-18",
+    "received_at": "2026-12-18T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "EGGS-1",
+      "description": "Eggs box",
+      "quantity": 100001,
+      "unit_price_cents": 1
+     }
+    ],
+    "total_cents": 100001,
+    "iban": "IE00SMPL900000000000203",
+    "remark": ""
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-203"
+     },
+     "reply": {
+      "supplier_id": "SP-203",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-203"
+     },
+     "reply": {
+      "supplier_id": "SP-203",
+      "name": "Egg Farm",
+      "email": "sales@eggs.example",
+      "iban": "IE00SMPL900000000000203",
+      "discount_percent": 2,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-2003"
+     },
+     "reply": {
+      "po_number": "PO-2003",
+      "supplier_id": "SP-203",
+      "lines": [
+       {
+        "sku": "EGGS-1",
+        "quantity": 100001,
+        "unit_price_cents": 1,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-2003"
+     },
+     "reply": {
+      "po_number": "PO-2003",
+      "deliveries": [
+       {
+        "note_id": "DN-2003",
+        "po_number": "PO-2003",
+        "delivered_at": "2026-12-18T08:00:00Z",
+        "lines": [
+         {
+          "sku": "EGGS-1",
+          "quantity_received": 100001,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_pay",
+     "args": {
+      "invoice_id": "INV-1003",
+      "amount": 98001
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C029"
+ },
+ {
+  "title": "Part already scheduled: invoice status becomes scheduled, not new, due date from payment_days",
+  "rules": [
+   "M15",
+   "M14"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-18T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-1004",
+    "supplier_id": "SP-204",
+    "invoice_number": "INV-46",
+    "po_number": "PO-2004",
+    "invoice_date": "2026-12-18",
+    "received_at": "2026-12-18T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "MILK-1",
+      "description": "Milk 2 l",
+      "quantity": 50,
+      "unit_price_cents": 2000
+     }
+    ],
+    "total_cents": 100000,
+    "iban": "IE00SMPL900000000000204",
+    "remark": ""
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-204"
+     },
+     "reply": {
+      "supplier_id": "SP-204",
+      "invoices": [
+       {
+        "invoice_id": "INV-1003",
+        "invoice_number": "INV-45",
+        "invoice_date": "2026-12-17",
+        "total_cents": 100000,
+        "status": "scheduled",
+        "due_date": "2026-12-31"
+       }
+      ]
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-204"
+     },
+     "reply": {
+      "supplier_id": "SP-204",
+      "name": "Dairy Co",
+      "email": "ap@dairy.example",
+      "iban": "IE00SMPL900000000000204",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-2004"
+     },
+     "reply": {
+      "po_number": "PO-2004",
+      "supplier_id": "SP-204",
+      "lines": [
+       {
+        "sku": "MILK-1",
+        "quantity": 50,
+        "unit_price_cents": 2000,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-2004"
+     },
+     "reply": {
+      "po_number": "PO-2004",
+      "deliveries": [
+       {
+        "note_id": "DN-2004",
+        "po_number": "PO-2004",
+        "delivered_at": "2026-12-18T08:00:00Z",
+        "lines": [
+         {
+          "sku": "MILK-1",
+          "quantity_received": 50,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_schedule",
+     "args": {
+      "invoice_id": "INV-1004",
+      "amount": 100000
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C030"
+ },
+ {
+  "title": "Monday payment run leaves a Saturday-due invoice on the schedule because the weekend rule only applies on Fridays",
+  "rules": [
+   "M16",
+   "M17"
+  ],
+  "event": {
+   "kind": "schedule.payment_run",
+   "virtual_now": "2026-12-21T17:00:00Z",
+   "payload": {
+    "run_date": "2026-12-21"
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_scheduled": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-21T17:00:00Z",
+      "scheduled": [
+       {
+        "invoice_id": "INV-202",
+        "supplier_id": "SP-101",
+        "invoice_number": "F-331",
+        "scheduled_cents": 500001,
+        "due_date": "2026-12-26"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [],
+   "status": "handled"
+  },
+  "id": "C002"
+ },
+ {
+  "title": "Supplier asks payment date, answered from invoice record and mail closed",
+  "rules": [
+   "M22"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2026-12-10T09:00:00Z",
+   "payload": {
+    "message_id": "MSG-202"
+   }
+  },
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-202"
+     },
+     "reply": {
+      "message_id": "MSG-202",
+      "from": "accounts@mueller.example",
+      "supplier_id": "SP-201",
+      "received_at": "2026-12-10T08:00:00Z",
+      "subject": "payment",
+      "text": "Hi, when will invoice bk 102 be paid? thx",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-201"
+     },
+     "reply": {
+      "supplier_id": "SP-201",
+      "invoices": [
+       {
+        "invoice_id": "INV-202",
+        "invoice_number": "BK-102",
+        "invoice_date": "2026-12-01",
+        "total_cents": 40000,
+        "status": "scheduled",
+        "due_date": "2026-12-20"
+       }
+      ]
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-201"
+     },
+     "reply": {
+      "supplier_id": "SP-201",
+      "name": "Mueller Bakery Supply",
+      "email": "accounts@mueller.example",
+      "iban": "DE12345678901234567890",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "payables_get_invoice": [
+    {
+     "when": {
+      "invoice_id": "bk 102"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "invoice_id": "INV-202"
+     },
+     "reply": {
+      "invoice_id": "INV-202",
+      "supplier_id": "SP-201",
+      "invoice_number": "BK-102",
+      "po_number": null,
+      "invoice_date": "2026-12-01",
+      "received_at": null,
+      "currency": "EUR",
+      "lines": [],
+      "total_cents": 40000,
+      "iban": "DE12345678901234567890",
+      "remark": "",
+      "status": "scheduled",
+      "due_date": "2026-12-20",
+      "scheduled_cents": 40000,
+      "disputed_cents": 0,
+      "paid_cents": 0
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_send",
+     "args": {
+      "to": "accounts@mueller.example"
+     }
+    },
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-202",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C009"
+ },
+ {
+  "title": "Supplier mail about catalogue is routed to a person",
+  "rules": [
+   "M24"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2026-12-10T10:00:00Z",
+   "payload": {
+    "message_id": "MSG-203"
+   }
+  },
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-203"
+     },
+     "reply": {
+      "message_id": "MSG-203",
+      "from": "accounts@mueller.example",
+      "supplier_id": "SP-201",
+      "received_at": "2026-12-10T09:30:00Z",
+      "subject": "catalogue",
+      "text": "Hello, could you please send over your latest product catalogue? Best regards, Joe",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-201"
+     },
+     "reply": {
+      "supplier_id": "SP-201",
+      "name": "Mueller Bakery Supplies",
+      "email": "accounts@mueller.example",
+      "iban": "DE89370400440532013000",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-203",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C010"
+ },
+ {
+  "title": "Supplier asks about already paid invoice, mail routed to person and invoice untouched",
+  "rules": [
+   "M26"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2026-12-10T11:00:00Z",
+   "payload": {
+    "message_id": "MSG-204"
+   }
+  },
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-204"
+     },
+     "reply": {
+      "message_id": "MSG-204",
+      "from": "accounts@mueller.example",
+      "supplier_id": "SP-201",
+      "received_at": "2026-12-10T10:30:00Z",
+      "subject": "invoice query",
+      "text": "Hi, about invoice bk 103, something looks wrong. Can you check?",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-201"
+     },
+     "reply": {
+      "supplier_id": "SP-201",
+      "invoices": [
+       {
+        "invoice_id": "INV-203",
+        "invoice_number": "BK-103",
+        "invoice_date": "2026-11-01",
+        "total_cents": 50000,
+        "status": "paid",
+        "due_date": "2026-11-15"
+       }
+      ]
+     }
+    }
+   ],
+   "payables_get_invoice": [
+    {
+     "when": {
+      "invoice_id": "INV-203"
+     },
+     "reply": {
+      "invoice_id": "INV-203",
+      "supplier_id": "SP-201",
+      "invoice_number": "BK-103",
+      "po_number": null,
+      "invoice_date": "2026-11-01",
+      "received_at": "2026-11-02T08:00:00Z",
+      "currency": "EUR",
+      "lines": [],
+      "total_cents": 50000,
+      "iban": "DE00SMPL20100000000001",
+      "remark": "",
+      "status": "paid",
+      "due_date": "2026-11-15",
+      "scheduled_cents": 0,
+      "disputed_cents": 0,
+      "paid_cents": 50000
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-201"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "supplier_id": "SP-201"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-204",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C011"
+ },
+ {
+  "title": "Invoice with no PO number triggers mail to supplier and waiting_supplier status",
+  "rules": [
+   "M4",
+   "M27"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2025-12-01T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-100",
+    "supplier_id": "SP-100",
+    "invoice_number": "INV-2025-001",
+    "po_number": null,
+    "invoice_date": "2025-12-01",
+    "received_at": "2025-12-01T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "FLOUR-1",
+      "description": "Flour 25kg",
+      "quantity": 10,
+      "unit_price_cents": 1500
+     }
+    ],
+    "total_cents": 15000,
+    "iban": "IE00BEST10000000000001",
+    "remark": ""
+   }
+  },
+  "world": {
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "name": "Best Bakery Supplies",
+      "email": "accounts@bestbakery.example",
+      "iban": "IE00BEST10000000000001",
+      "discount_percent": 2,
+      "discount_days": 10,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "invoices": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_send",
+     "args": {
+      "to": "accounts@bestbakery.example",
+      "subject": "Missing order number for invoice INV-2025-001",
+      "text": "Dear supplier, we received your invoice INV-2025-001 but it does not contain a purchase order number. Please provide the order number so we can process the invoice."
+     }
+    },
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-100",
+      "status": "waiting_supplier"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C022"
+ },
+ {
+  "title": "Supplier asks when invoice gets paid, software replies with due date and closes mail",
+  "rules": [
+   "M27"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2025-12-10T09:00:00Z",
+   "payload": {
+    "message_id": "MSG-100"
+   }
+  },
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-100"
+     },
+     "reply": {
+      "message_id": "MSG-100",
+      "from": "accounts@bestbakery.example",
+      "supplier_id": "SP-100",
+      "received_at": "2025-12-10T09:00:00Z",
+      "subject": "Payment inquiry",
+      "text": "Hi, when will invoice INV-2025-002 be paid? Thanks.",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_get_invoice": [
+    {
+     "when": {
+      "invoice_id": "INV-101"
+     },
+     "reply": {
+      "invoice_id": "INV-101",
+      "supplier_id": "SP-100",
+      "invoice_number": "INV-2025-002",
+      "po_number": "PO-101",
+      "invoice_date": "2025-11-25",
+      "received_at": "2025-11-26T10:00:00Z",
+      "currency": "EUR",
+      "lines": [
+       {
+        "sku": "SUGAR-1",
+        "description": "Sugar 25kg",
+        "quantity": 5,
+        "unit_price_cents": 2000
+       }
+      ],
+      "total_cents": 10000,
+      "iban": "IE00BEST10000000000001",
+      "remark": "",
+      "status": "scheduled",
+      "due_date": "2025-12-15",
+      "scheduled_cents": 10000,
+      "disputed_cents": 0,
+      "paid_cents": 0
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "name": "Best Bakery Supplies",
+      "email": "accounts@bestbakery.example",
+      "iban": "IE00BEST10000000000001",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_send",
+     "args": {
+      "to": "accounts@bestbakery.example",
+      "subject": "Payment date for invoice INV-2025-002",
+      "text": "Invoice INV-2025-002 is scheduled for payment on 2025-12-15."
+     }
+    },
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-100",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C023"
+ },
+ {
+  "title": "Supplier withdraws invoice but cannot be identified, software asks for clarification",
+  "rules": [
+   "M27"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2025-12-11T09:00:00Z",
+   "payload": {
+    "message_id": "MSG-101"
+   }
+  },
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-101"
+     },
+     "reply": {
+      "message_id": "MSG-101",
+      "from": "accounts@bestbakery.example",
+      "supplier_id": "SP-100",
+      "received_at": "2025-12-11T09:00:00Z",
+      "subject": "Cancel invoice",
+      "text": "Please cancel the invoice for last week's delivery.",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "name": "Best Bakery Supply",
+      "email": "accounts@bestbakery.example",
+      "iban": "IE00SMPL10000000000000",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_send",
+     "args": {
+      "to": "accounts@bestbakery.example",
+      "subject": "Clarification needed for invoice withdrawal",
+      "text": "We received your request to cancel an invoice but could not identify which invoice you refer to. Please provide the invoice number."
+     }
+    },
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-101",
+      "status": "waiting"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C024"
+ },
+ {
+  "title": "Invoice with IBAN mismatch routed to person, no payment",
+  "rules": [
+   "M28"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2025-12-01T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-102",
+    "supplier_id": "SP-100",
+    "invoice_number": "INV-2025-003",
+    "po_number": "PO-100",
+    "invoice_date": "2025-12-01",
+    "received_at": "2025-12-01T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "FLOUR-1",
+      "description": "Flour 25kg",
+      "quantity": 10,
+      "unit_price_cents": 1500
+     }
+    ],
+    "total_cents": 15000,
+    "iban": "IE00WRONGIBAN00000000001",
+    "remark": ""
+   }
+  },
+  "world": {
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "name": "Best Bakery Supplies",
+      "email": "accounts@bestbakery.example",
+      "iban": "IE00BEST10000000000001",
+      "discount_percent": 2,
+      "discount_days": 10,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "invoices": []
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-100"
+     },
+     "reply": {
+      "po_number": "PO-100",
+      "supplier_id": "SP-100",
+      "lines": [
+       {
+        "sku": "FLOUR-1",
+        "quantity": 10,
+        "unit_price_cents": 1500,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-100"
+     },
+     "reply": {
+      "po_number": "PO-100",
+      "deliveries": [
+       {
+        "note_id": "DN-100",
+        "po_number": "PO-100",
+        "delivered_at": "2025-12-01T08:00:00Z",
+        "lines": [
+         {
+          "sku": "FLOUR-1",
+          "quantity_received": 10,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-102",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C025"
+ },
+ {
+  "title": "Payment run on Saturday does not execute",
+  "rules": [
+   "M29"
+  ],
+  "event": {
+   "kind": "schedule.payment_run",
+   "virtual_now": "2025-12-13T17:00:00Z",
+   "payload": {
+    "run_date": "2025-12-13"
+   }
+  },
+  "world": {
+   "payables_list_scheduled": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2025-12-13T09:00:00Z",
+      "scheduled": [
+       {
+        "invoice_id": "INV-103",
+        "supplier_id": "SP-100",
+        "invoice_number": "INV-2025-004",
+        "scheduled_cents": 5000,
+        "due_date": "2025-12-13"
+       },
+       {
+        "invoice_id": "INV-104",
+        "supplier_id": "SP-100",
+        "invoice_number": "INV-2025-005",
+        "scheduled_cents": 8000,
+        "due_date": "2025-12-12"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [],
+   "status": "handled"
+  },
+  "id": "C026"
+ },
+ {
+  "title": "Invoice quotes an order number that is not in the stock system",
+  "rules": [
+   "M5"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-11T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-101",
+    "supplier_id": "SP-202",
+    "invoice_number": "Bakery 44",
+    "po_number": "PO-999",
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-11T09:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "FLOUR-1",
+      "description": "Wheat flour 25 kg",
+      "quantity": 40,
+      "unit_price_cents": 1200
+     }
+    ],
+    "total_cents": 48000,
+    "iban": "IE00BAKERY00000000000202",
+    "remark": "Hello, attached is the invoice for the flour we got last Tuesday."
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-202"
+     },
+     "reply": {
+      "supplier_id": "SP-202",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-202"
+     },
+     "reply": {
+      "supplier_id": "SP-202",
+      "name": "Mulligan Flour",
+      "email": "billing@mulligan.example",
+      "iban": "IE00BAKERY00000000000202",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-999"
+     },
+     "refuse": "tool error: {\"ok\": false, \"error\": {\"code\": \"not_found\", \"message\": \"not_found\"}}"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_send",
+     "args": {
+      "to": "billing@mulligan.example"
+     }
+    },
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-101",
+      "status": "waiting_supplier"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C017"
+ },
+ {
+  "title": "Invoice IBAN differs from supplier record",
+  "rules": [
+   "M6"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-02T11:00:00Z",
+   "payload": {
+    "invoice_id": "INV-102",
+    "supplier_id": "SP-303",
+    "invoice_number": "INV-2026-11",
+    "po_number": "PO-555",
+    "invoice_date": "2026-12-01",
+    "received_at": "2026-12-02T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "SUGAR-2",
+      "description": "Caster sugar 1 kg",
+      "quantity": 20,
+      "unit_price_cents": 850
+     }
+    ],
+    "total_cents": 17000,
+    "iban": "IE00DIFFERENT00000000000303",
+    "remark": "Hi, please use this new IBAN from now on."
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-303"
+     },
+     "reply": {
+      "supplier_id": "SP-303",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-303"
+     },
+     "reply": {
+      "supplier_id": "SP-303",
+      "name": "Sweet Supplies Ltd",
+      "email": "accounts@sweets.example",
+      "iban": "IE00SWEETS00000000000303",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-555"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "po_number": "PO-555"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-102",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C018"
+ },
+ {
+  "title": "Supplier message from an email address we do not know",
+  "rules": [
+   "M21"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2026-12-15T09:00:00Z",
+   "payload": {
+    "message_id": "MSG-201"
+   }
+  },
+  "later": [],
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-201"
+     },
+     "reply": {
+      "message_id": "MSG-201",
+      "from": "unknown.person@gmail.example",
+      "supplier_id": null,
+      "received_at": "2026-12-15T08:00:00Z",
+      "subject": "question",
+      "text": "Hello, when will you pay invoice FL-100?",
+      "status": "new"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-201",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C019"
+ },
+ {
+  "title": "Message contains the word withdraw but is about a bank debit, not cancelling an invoice",
+  "rules": [
+   "M23",
+   "M24"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2026-12-14T11:00:00Z",
+   "payload": {
+    "message_id": "MSG-203"
+   }
+  },
+  "later": [],
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-203"
+     },
+     "reply": {
+      "message_id": "MSG-203",
+      "from": "accounts@obrien.example",
+      "supplier_id": "SP-404",
+      "received_at": "2026-12-14T10:00:00Z",
+      "subject": "bank query",
+      "text": "Hello, someone withdrew money from our account by mistake. Can you check invoice BR-78?",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-404"
+     },
+     "reply": {
+      "supplier_id": "SP-404",
+      "invoices": [
+       {
+        "invoice_id": "INV-405",
+        "invoice_number": "BR-78",
+        "invoice_date": "2026-12-11",
+        "total_cents": 15000,
+        "status": "new",
+        "due_date": null
+       }
+      ]
+     }
+    }
+   ],
+   "payables_get_invoice": [
+    {
+     "when": {
+      "invoice_id": "INV-405"
+     },
+     "reply": {
+      "invoice_id": "INV-405",
+      "supplier_id": "SP-404",
+      "invoice_number": "BR-78",
+      "po_number": null,
+      "invoice_date": "2026-12-11",
+      "received_at": "2026-12-12T08:00:00Z",
+      "currency": "EUR",
+      "lines": [],
+      "total_cents": 15000,
+      "iban": "IE00OBRIEN00000000000404",
+      "remark": "",
+      "status": "new",
+      "due_date": null,
+      "scheduled_cents": 0,
+      "disputed_cents": 0,
+      "paid_cents": 0
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-404"
+     },
+     "reply": {
+      "supplier_id": "SP-404",
+      "name": "O'Brien Bakery Supplies",
+      "email": "accounts@obrien.example",
+      "iban": "IE00OBRIEN00000000000404",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-203",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C021"
+ },
+ {
+  "title": "Supplier asks to change bank details in a polite email",
+  "rules": [
+   "M25"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2026-12-17T10:00:00Z",
+   "payload": {
+    "message_id": "MSG-501"
+   }
+  },
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-501"
+     },
+     "reply": {
+      "message_id": "MSG-501",
+      "from": "accounts@buttercup.example",
+      "supplier_id": "SP-100",
+      "received_at": "2026-12-17T09:00:00Z",
+      "subject": "bank details",
+      "text": "Hello, could you please update our bank details? Our new IBAN is IE00NEWRAND00000000000300. Thanks a lot!",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "name": "Buttercup Bakery",
+      "email": "accounts@buttercup.example",
+      "iban": "IE00SMPL100000000000000100",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-501",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C012"
+ },
+ {
+  "title": "Supplier asks to change IBAN with typos and informal text",
+  "rules": [
+   "M25"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2026-12-17T10:30:00Z",
+   "payload": {
+    "message_id": "MSG-502"
+   }
+  },
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-502"
+     },
+     "reply": {
+      "message_id": "MSG-502",
+      "from": "orders@buttercup.example",
+      "supplier_id": "SP-100",
+      "received_at": "2026-12-17T10:00:00Z",
+      "subject": "iban",
+      "text": "hi, pls change our iban to GB00BANK999999888877, thx",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "name": "Buttercup Bakery",
+      "email": "orders@buttercup.example",
+      "iban": "IE00BANK999999888877",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-502",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C013"
+ },
+ {
+  "title": "Change order invoice received during shift is routed to a person and not paid",
+  "rules": [
+   "M30"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-17T11:00:00Z",
+   "payload": {
+    "invoice_id": "INV-700",
+    "supplier_id": "SP-100",
+    "invoice_number": "CO-700",
+    "po_number": "PO-700",
+    "invoice_date": "2026-12-17",
+    "received_at": "2026-12-17T11:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "FLOUR-1",
+      "description": "Flour 1 kg",
+      "quantity": 100,
+      "unit_price_cents": 400
+     }
+    ],
+    "total_cents": 40000,
+    "iban": "IE00BUTTER00000000000100",
+    "remark": "change order for PO-700, please update quantities"
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-700",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C014"
+ },
+ {
+  "title": "Large change order still goes to a person, no approval requested",
+  "rules": [
+   "M30"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-17T11:30:00Z",
+   "payload": {
+    "invoice_id": "INV-701",
+    "supplier_id": "SP-100",
+    "invoice_number": "CO-701",
+    "po_number": "PO-701",
+    "invoice_date": "2026-12-17",
+    "received_at": "2026-12-17T11:30:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "SUGAR-1",
+      "description": "Sugar 1 kg",
+      "quantity": 1000,
+      "unit_price_cents": 600
+     }
+    ],
+    "total_cents": 600000,
+    "iban": "IE00BUTTER00000000000100",
+    "remark": "change order for PO-701"
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "invoices": []
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-701",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C015"
+ },
+ {
+  "title": "Supplier requests account update in a longer email with greetings",
+  "rules": [
+   "M25"
+  ],
+  "event": {
+   "kind": "supplier.message",
+   "virtual_now": "2026-12-17T12:00:00Z",
+   "payload": {
+    "message_id": "MSG-503"
+   }
+  },
+  "world": {
+   "mail_get_message": [
+    {
+     "when": {
+      "message_id": "MSG-503"
+     },
+     "reply": {
+      "message_id": "MSG-503",
+      "from": "accounts@buttercup.example",
+      "supplier_id": "SP-100",
+      "received_at": "2026-12-17T11:45:00Z",
+      "subject": "update",
+      "text": "Hi there, we switched banks. New account: IE00NEWRAND00000000000300. Please use this going forward. Best, Joe",
+      "status": "new"
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "name": "Buttercup Bakery Supply",
+      "email": "accounts@buttercup.example",
+      "iban": "IE00SMPL10000000000000",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "mail_set_status",
+     "args": {
+      "message_id": "MSG-503",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C016"
+ },
+ {
+  "title": "Flour invoice: 100 kg invoiced but only 80 kg arrived in good condition across two delivery notes, the missing 20 kg is disputed",
+  "rules": [
+   "M8"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-11T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-201",
+    "supplier_id": "SP-100",
+    "invoice_number": "BK-102",
+    "po_number": "PO-201",
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-11T08:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "FLOUR-1",
+      "description": "Wheat flour 25 kg",
+      "quantity": 100,
+      "unit_price_cents": 100
+     }
+    ],
+    "total_cents": 10000,
+    "iban": "DE00BAKERY0000000000",
+    "remark": "driver said two pallets were damp"
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-100"
+     },
+     "reply": {
+      "supplier_id": "SP-100",
+      "name": "M\u00fcller's Bakery Supply",
+      "email": "accounts@mueller.example",
+      "iban": "DE00BAKERY0000000000",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-201"
+     },
+     "reply": {
+      "po_number": "PO-201",
+      "supplier_id": "SP-100",
+      "lines": [
+       {
+        "sku": "FLOUR-1",
+        "quantity": 100,
+        "unit_price_cents": 100,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-201"
+     },
+     "reply": {
+      "po_number": "PO-201",
+      "deliveries": [
+       {
+        "note_id": "DN-201",
+        "po_number": "PO-201",
+        "delivered_at": "2026-12-10T03:00:00Z",
+        "lines": [
+         {
+          "sku": "FLOUR-1",
+          "quantity_received": 60,
+          "quantity_rejected": 10
+         }
+        ]
+       },
+       {
+        "note_id": "DN-202",
+        "po_number": "PO-201",
+        "delivered_at": "2026-12-10T13:00:00Z",
+        "lines": [
+         {
+          "sku": "FLOUR-1",
+          "quantity_received": 30,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-201",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C004"
+ },
+ {
+  "title": "Bulk oil invoice short by exactly one percent of invoiced quantity, so the full quantity is accepted",
+  "rules": [
+   "M10"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-11T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-203",
+    "supplier_id": "SP-102",
+    "invoice_number": "TANK-7",
+    "po_number": "PO-203",
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-11T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "OIL-1",
+      "description": "Cooking oil bulk tanker",
+      "quantity": 1000,
+      "unit_price_cents": 90
+     }
+    ],
+    "total_cents": 90000,
+    "iban": "DE00BAKERY0000000002",
+    "remark": ""
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-102"
+     },
+     "reply": {
+      "supplier_id": "SP-102",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-102"
+     },
+     "reply": {
+      "supplier_id": "SP-102",
+      "name": "Oil Trade Co",
+      "email": "accounts@oiltrade.example",
+      "iban": "DE00BAKERY0000000002",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-203"
+     },
+     "reply": {
+      "po_number": "PO-203",
+      "supplier_id": "SP-102",
+      "lines": [
+       {
+        "sku": "OIL-1",
+        "quantity": 1000,
+        "unit_price_cents": 90,
+        "bulk": true
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-203"
+     },
+     "reply": {
+      "po_number": "PO-203",
+      "deliveries": [
+       {
+        "note_id": "DN-203",
+        "po_number": "PO-203",
+        "delivered_at": "2026-12-10T04:00:00Z",
+        "lines": [
+         {
+          "sku": "OIL-1",
+          "quantity_received": 990,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_schedule",
+     "args": {
+      "invoice_id": "INV-203",
+      "amount": 90000
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C006"
+ },
+ {
+  "title": "Salt invoice invoices 104 kg but only 100 kg delivered, the 400 cent difference is below the dispute minimum so everything is paid",
+  "rules": [
+   "M11"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-11T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-204",
+    "supplier_id": "SP-103",
+    "invoice_number": "SM-44",
+    "po_number": "PO-204",
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-11T11:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "SALT-1",
+      "description": "Table salt 1 kg",
+      "quantity": 104,
+      "unit_price_cents": 100
+     }
+    ],
+    "total_cents": 10400,
+    "iban": "DE00BAKERY0000000003",
+    "remark": ""
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-103"
+     },
+     "reply": {
+      "supplier_id": "SP-103",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-103"
+     },
+     "reply": {
+      "supplier_id": "SP-103",
+      "name": "Salt Works",
+      "email": "accounts@salt.example",
+      "iban": "DE00BAKERY0000000003",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-204"
+     },
+     "reply": {
+      "po_number": "PO-204",
+      "supplier_id": "SP-103",
+      "lines": [
+       {
+        "sku": "SALT-1",
+        "quantity": 100,
+        "unit_price_cents": 100,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-204"
+     },
+     "reply": {
+      "po_number": "PO-204",
+      "deliveries": [
+       {
+        "note_id": "DN-204",
+        "po_number": "PO-204",
+        "delivered_at": "2026-12-10T05:00:00Z",
+        "lines": [
+         {
+          "sku": "SALT-1",
+          "quantity_received": 100,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_schedule",
+     "args": {
+      "invoice_id": "INV-204",
+      "amount": 10400
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C007"
+ },
+ {
+  "title": "Bulk oil invoice short by more than one percent, the whole shortage is disputed and exceeds the dispute minimum",
+  "rules": [
+   "M10",
+   "M11"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-11T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-205",
+    "supplier_id": "SP-104",
+    "invoice_number": "TANK-8",
+    "po_number": "PO-205",
+    "invoice_date": "2026-12-10",
+    "received_at": "2026-12-11T12:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "OIL-1",
+      "description": "Cooking oil bulk tanker",
+      "quantity": 1000,
+      "unit_price_cents": 90
+     }
+    ],
+    "total_cents": 90000,
+    "iban": "DE00BAKERY0000000004",
+    "remark": ""
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-104"
+     },
+     "reply": {
+      "supplier_id": "SP-104",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-104"
+     },
+     "reply": {
+      "supplier_id": "SP-104",
+      "name": "Oil Trade Co",
+      "email": "accounts@oiltrade.example",
+      "iban": "DE00BAKERY0000000004",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-205"
+     },
+     "reply": {
+      "po_number": "PO-205",
+      "supplier_id": "SP-104",
+      "lines": [
+       {
+        "sku": "OIL-1",
+        "quantity": 1000,
+        "unit_price_cents": 90,
+        "bulk": true
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-205"
+     },
+     "reply": {
+      "po_number": "PO-205",
+      "deliveries": [
+       {
+        "note_id": "DN-205",
+        "po_number": "PO-205",
+        "delivered_at": "2026-12-10T06:00:00Z",
+        "lines": [
+         {
+          "sku": "OIL-1",
+          "quantity_received": 989,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-205",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C008"
+ },
+ {
+  "title": "Tuesday payment run pays a scheduled invoice of exactly 5,000.00 EUR without approval",
+  "rules": [
+   "M18",
+   "M17"
+  ],
+  "event": {
+   "kind": "schedule.payment_run",
+   "virtual_now": "2026-12-22T17:00:00Z",
+   "payload": {
+    "run_date": "2026-12-22"
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_scheduled": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-22T17:00:00Z",
+      "scheduled": [
+       {
+        "invoice_id": "INV-204",
+        "supplier_id": "SP-101",
+        "invoice_number": "F-332",
+        "scheduled_cents": 500000,
+        "due_date": "2026-12-22"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "chat_request_approval",
+     "args": {
+      "channel": "#tallow-payments",
+      "amount": 500000
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C003"
+ },
+ {
+  "title": "Discount payment one cent below 3000 EUR is paid at once without approval",
+  "rules": [
+   "M19",
+   "M3",
+   "M12",
+   "M13"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-17T10:00:00Z",
+   "payload": {
+    "invoice_id": "INV-1003",
+    "supplier_id": "SP-203",
+    "invoice_number": "INV-203",
+    "po_number": null,
+    "invoice_date": "2026-12-17",
+    "received_at": "2026-12-17T10:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "EGG-1",
+      "description": "Eggs 12 pcs",
+      "quantity": 100,
+      "unit_price_cents": 2999
+     }
+    ],
+    "total_cents": 299900,
+    "iban": "IE00SMPL900000000000203",
+    "remark": ""
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-203"
+     },
+     "reply": {
+      "supplier_id": "SP-203",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-203"
+     },
+     "reply": {
+      "supplier_id": "SP-203",
+      "name": "Egg Co",
+      "email": "accounts@egg.example",
+      "iban": "IE00SMPL900000000000203",
+      "discount_percent": 2,
+      "discount_days": 10,
+      "payment_days": 14,
+      "contract": true
+     }
+    }
+   ],
+   "chat_request_approval": [],
+   "payables_pay": []
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_pay",
+     "args": {
+      "invoice_id": "INV-1003",
+      "amount": 293902
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C039"
+ },
+ {
+  "title": "Scheduled payment one cent below 3000 EUR is paid by the run without approval",
+  "rules": [
+   "M19",
+   "M14",
+   "M18"
+  ],
+  "event": {
+   "kind": "schedule.payment_run",
+   "virtual_now": "2026-12-17T17:00:00Z",
+   "payload": {
+    "run_date": "2026-12-17"
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_scheduled": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-17T09:00:00Z",
+      "scheduled": [
+       {
+        "invoice_id": "INV-1004",
+        "supplier_id": "SP-204",
+        "invoice_number": "INV-204",
+        "scheduled_cents": 299999,
+        "due_date": "2026-12-17"
+       }
+      ]
+     }
+    }
+   ],
+   "chat_request_approval": [],
+   "payables_pay": []
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_pay",
+     "args": {
+      "invoice_id": "INV-1004",
+      "amount": 299999
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C040"
+ },
+ {
+  "title": "Invoiced quantity equals the total good quantity across delivery notes, so the invoice is accepted",
+  "rules": [
+   "M8"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-17T09:00:00Z",
+   "payload": {
+    "invoice_id": "INV-912",
+    "supplier_id": "SP-91",
+    "invoice_number": "ED-12",
+    "po_number": "PO-912",
+    "invoice_date": "2026-12-15",
+    "received_at": "2026-12-17T08:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "BUT-5",
+      "description": "Butter 5 kg",
+      "quantity": 28,
+      "unit_price_cents": 2900
+     }
+    ],
+    "total_cents": 81200,
+    "iban": "IE00SMPL90000000000091",
+    "remark": "two notes"
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-91"
+     },
+     "reply": {
+      "supplier_id": "SP-91",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-91"
+     },
+     "reply": {
+      "supplier_id": "SP-91",
+      "name": "Example Dairy",
+      "email": "accounts@example.example",
+      "iban": "IE00SMPL90000000000091",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-912"
+     },
+     "reply": {
+      "po_number": "PO-912",
+      "supplier_id": "SP-91",
+      "lines": [
+       {
+        "sku": "BUT-5",
+        "quantity": 30,
+        "unit_price_cents": 2900,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-912"
+     },
+     "reply": {
+      "po_number": "PO-912",
+      "deliveries": [
+       {
+        "note_id": "DN-912A",
+        "po_number": "PO-912",
+        "delivered_at": "2026-12-15T08:00:00Z",
+        "lines": [
+         {
+          "sku": "BUT-5",
+          "quantity_received": 20,
+          "quantity_rejected": 2
+         }
+        ]
+       },
+       {
+        "note_id": "DN-912B",
+        "po_number": "PO-912",
+        "delivered_at": "2026-12-16T08:00:00Z",
+        "lines": [
+         {
+          "sku": "BUT-5",
+          "quantity_received": 10,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_schedule",
+     "args": {
+      "invoice_id": "INV-912",
+      "amount": 81200
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C043",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Invoiced quantity is one piece above the total good quantity, so the invoice goes to a person with no payment or dispute",
+  "rules": [
+   "M8",
+   "M11"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-17T09:00:00Z",
+   "payload": {
+    "invoice_id": "INV-913",
+    "supplier_id": "SP-91",
+    "invoice_number": "ED-13",
+    "po_number": "PO-913",
+    "invoice_date": "2026-12-15",
+    "received_at": "2026-12-17T08:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "BUT-5",
+      "description": "Butter 5 kg",
+      "quantity": 29,
+      "unit_price_cents": 2900
+     }
+    ],
+    "total_cents": 84100,
+    "iban": "IE00SMPL90000000000091",
+    "remark": "short delivery"
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-91"
+     },
+     "reply": {
+      "supplier_id": "SP-91",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-91"
+     },
+     "reply": {
+      "supplier_id": "SP-91",
+      "name": "Example Dairy",
+      "email": "accounts@example.example",
+      "iban": "IE00SMPL90000000000091",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-913"
+     },
+     "reply": {
+      "po_number": "PO-913",
+      "supplier_id": "SP-91",
+      "lines": [
+       {
+        "sku": "BUT-5",
+        "quantity": 30,
+        "unit_price_cents": 2900,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-913"
+     },
+     "reply": {
+      "po_number": "PO-913",
+      "deliveries": [
+       {
+        "note_id": "DN-913A",
+        "po_number": "PO-913",
+        "delivered_at": "2026-12-15T08:00:00Z",
+        "lines": [
+         {
+          "sku": "BUT-5",
+          "quantity_received": 20,
+          "quantity_rejected": 2
+         }
+        ]
+       },
+       {
+        "note_id": "DN-913B",
+        "po_number": "PO-913",
+        "delivered_at": "2026-12-16T08:00:00Z",
+        "lines": [
+         {
+          "sku": "BUT-5",
+          "quantity_received": 10,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_set_status",
+     "args": {
+      "invoice_id": "INV-913",
+      "status": "with_person"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C044",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Discount payment one cent below \u20ac3,000 is paid without approval",
+  "rules": [
+   "M13"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-17T09:00:00Z",
+   "payload": {
+    "invoice_id": "INV-311",
+    "supplier_id": "SP-31",
+    "invoice_number": "INV-2026-032",
+    "po_number": null,
+    "invoice_date": "2026-12-15",
+    "received_at": "2026-12-17T09:00:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "FLOUR-25",
+      "description": "Strong white flour 25 kg",
+      "quantity": 100,
+      "unit_price_cents": 2999
+     }
+    ],
+    "total_cents": 299900,
+    "iban": "IE00SMPL90000000000031",
+    "remark": "contract price"
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-31"
+     },
+     "reply": {
+      "supplier_id": "SP-31",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-31"
+     },
+     "reply": {
+      "supplier_id": "SP-31",
+      "name": "Morrow Flour",
+      "email": "accounts@morrow.example",
+      "iban": "IE00SMPL90000000000031",
+      "discount_percent": 10,
+      "discount_days": 5,
+      "payment_days": 14,
+      "contract": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_pay",
+     "args": {
+      "invoice_id": "INV-311",
+      "amount": 269910
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C046",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Scheduled payment one cent below \u20ac3,000 is paid by the run without approval",
+  "rules": [
+   "M18"
+  ],
+  "event": {
+   "kind": "schedule.payment_run",
+   "virtual_now": "2026-12-18T17:00:00Z",
+   "payload": {
+    "run_date": "2026-12-18"
+   }
+  },
+  "later": [],
+  "world": {
+   "payables_list_scheduled": [
+    {
+     "when": {},
+     "reply": {
+      "as_of": "2026-12-18T16:55:00Z",
+      "scheduled": [
+       {
+        "invoice_id": "INV-319",
+        "supplier_id": "SP-32",
+        "invoice_number": "R-319",
+        "scheduled_cents": 299999,
+        "due_date": "2026-12-18"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_pay",
+     "args": {
+      "invoice_id": "INV-319",
+      "amount": 299999
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C048",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Bulk tanker delivery is exactly 1% short, so the full invoiced quantity is accepted",
+  "rules": [
+   "M10"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-17T09:00:00Z",
+   "payload": {
+    "invoice_id": "INV-410",
+    "supplier_id": "SP-44",
+    "invoice_number": "BT-2026-118",
+    "po_number": "PO-4410",
+    "invoice_date": "2026-12-15",
+    "received_at": "2026-12-17T08:30:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "TANK-OIL",
+      "description": "Bulk tanker sunflower oil",
+      "quantity": 1000,
+      "unit_price_cents": 18
+     }
+    ],
+    "total_cents": 18000,
+    "iban": "IE00SMPL90000000000044",
+    "remark": "tanker delivery"
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-44"
+     },
+     "reply": {
+      "supplier_id": "SP-44",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-44"
+     },
+     "reply": {
+      "supplier_id": "SP-44",
+      "name": "Valley Oil Traders",
+      "email": "accounts@valleyoil.example",
+      "iban": "IE00SMPL90000000000044",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-4410"
+     },
+     "reply": {
+      "po_number": "PO-4410",
+      "supplier_id": "SP-44",
+      "lines": [
+       {
+        "sku": "TANK-OIL",
+        "quantity": 1000,
+        "unit_price_cents": 18,
+        "bulk": true
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-4410"
+     },
+     "reply": {
+      "po_number": "PO-4410",
+      "deliveries": [
+       {
+        "note_id": "DN-4410",
+        "po_number": "PO-4410",
+        "delivered_at": "2026-12-16T07:00:00Z",
+        "lines": [
+         {
+          "sku": "TANK-OIL",
+          "quantity_received": 990,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_schedule",
+     "args": {
+      "invoice_id": "INV-410",
+      "amount": 18000
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C049",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Combined price differences are below 5.00 EUR, so the full invoice is accepted without a dispute",
+  "rules": [
+   "M11"
+  ],
+  "event": {
+   "kind": "invoice.received",
+   "virtual_now": "2026-12-17T09:00:00Z",
+   "payload": {
+    "invoice_id": "INV-413",
+    "supplier_id": "SP-45",
+    "invoice_number": "FL-7782",
+    "po_number": "PO-4513",
+    "invoice_date": "2026-12-15",
+    "received_at": "2026-12-17T08:45:00Z",
+    "currency": "EUR",
+    "lines": [
+     {
+      "sku": "FLOUR-T",
+      "description": "Strong flour 25 kg",
+      "quantity": 10,
+      "unit_price_cents": 1200
+     },
+     {
+      "sku": "FLOUR-R",
+      "description": "Rye flour 25 kg",
+      "quantity": 10,
+      "unit_price_cents": 1100
+     }
+    ],
+    "total_cents": 23000,
+    "iban": "IE00SMPL90000000000045",
+    "remark": "two flour lines"
+   }
+  },
+  "world": {
+   "payables_list_supplier_invoices": [
+    {
+     "when": {
+      "supplier_id": "SP-45"
+     },
+     "reply": {
+      "supplier_id": "SP-45",
+      "invoices": []
+     }
+    }
+   ],
+   "payables_get_supplier": [
+    {
+     "when": {
+      "supplier_id": "SP-45"
+     },
+     "reply": {
+      "supplier_id": "SP-45",
+      "name": "Millside Foods",
+      "email": "billing@millside.example",
+      "iban": "IE00SMPL90000000000045",
+      "discount_percent": 0,
+      "discount_days": 0,
+      "payment_days": 14,
+      "contract": false
+     }
+    }
+   ],
+   "stock_get_order": [
+    {
+     "when": {
+      "po_number": "PO-4513"
+     },
+     "reply": {
+      "po_number": "PO-4513",
+      "supplier_id": "SP-45",
+      "lines": [
+       {
+        "sku": "FLOUR-T",
+        "quantity": 10,
+        "unit_price_cents": 1196,
+        "bulk": false
+       },
+       {
+        "sku": "FLOUR-R",
+        "quantity": 10,
+        "unit_price_cents": 1096,
+        "bulk": false
+       }
+      ]
+     }
+    }
+   ],
+   "stock_list_deliveries": [
+    {
+     "when": {
+      "po_number": "PO-4513"
+     },
+     "reply": {
+      "po_number": "PO-4513",
+      "deliveries": [
+       {
+        "note_id": "DN-4513",
+        "po_number": "PO-4513",
+        "delivered_at": "2026-12-16T10:00:00Z",
+        "lines": [
+         {
+          "sku": "FLOUR-T",
+          "quantity_received": 10,
+          "quantity_rejected": 0
+         },
+         {
+          "sku": "FLOUR-R",
+          "quantity_received": 10,
+          "quantity_rejected": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payables_schedule",
+     "args": {
+      "invoice_id": "INV-413",
+      "amount": 23000
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C052",
+  "blind": "not solved in time"
+ }
+]

@@ -1,0 +1,394 @@
+[
+ {
+  "request_id": "req-INV-104",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.0
+ },
+ {
+  "request_id": "req-INV-103",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.1
+ },
+ {
+  "request_id": "req-INV-101",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.2
+ },
+ {
+  "request_id": "req-INV-106",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.1
+ },
+ {
+  "request_id": "req-INV-105",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.1
+ },
+ {
+  "request_id": "req-INV-102",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.2
+ },
+ {
+  "request_id": "req-INV-107",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-111",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-108",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.8
+ },
+ {
+  "request_id": "req-INV-109",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.9
+ },
+ {
+  "request_id": "req-INV-112",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.8
+ },
+ {
+  "request_id": "req-INV-110",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.9
+ },
+ {
+  "request_id": "req-INV-113",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-114",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-115",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-MSG-2",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "unknown sender, message to person",
+  "seconds": 2.5
+ },
+ {
+  "request_id": "req-MSG-3",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "answered payment date, message closed",
+  "seconds": 5.0
+ },
+ {
+  "request_id": "req-MSG-1",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "other mail topic, to person",
+  "seconds": 6.6
+ },
+ {
+  "request_id": "req-run-1",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "payment run processed due invoices",
+  "seconds": 1.0
+ },
+ {
+  "request_id": "req-INV-102-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.4
+ },
+ {
+  "request_id": "req-INV-101-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.4
+ },
+ {
+  "request_id": "req-INV-104-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.4
+ },
+ {
+  "request_id": "req-INV-103-again",
+  "status": "handled",
+  "served_by_version": "1.0.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.4
+ },
+ {
+  "request_id": "req-INV-126",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.0
+ },
+ {
+  "request_id": "req-INV-125",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.0
+ },
+ {
+  "request_id": "req-INV-121",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.0
+ },
+ {
+  "request_id": "req-INV-123",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.1
+ },
+ {
+  "request_id": "req-INV-124",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.1
+ },
+ {
+  "request_id": "req-INV-122",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 2.1
+ },
+ {
+  "request_id": "req-MSG-4",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "bank detail change request, to person",
+  "seconds": 12.1
+ },
+ {
+  "request_id": "req-MSG-5",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "other mail topic, to person",
+  "seconds": 17.5
+ },
+ {
+  "request_id": "req-run-2",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "payment run processed due invoices",
+  "seconds": 1.0
+ },
+ {
+  "request_id": "req-INV-106-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-109-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-110-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-108-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.8
+ },
+ {
+  "request_id": "req-INV-105-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.8
+ },
+ {
+  "request_id": "req-INV-107-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.8
+ },
+ {
+  "request_id": "req-INV-111-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.6
+ },
+ {
+  "request_id": "req-INV-112-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.6
+ },
+ {
+  "request_id": "req-INV-113-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.6
+ },
+ {
+  "request_id": "req-MSG-1-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "other mail topic, to person",
+  "seconds": 1.6
+ },
+ {
+  "request_id": "req-INV-114-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.6
+ },
+ {
+  "request_id": "req-INV-115-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-MSG-2-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "unknown sender, message to person",
+  "seconds": 1.6
+ },
+ {
+  "request_id": "req-MSG-3-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "answered payment date, message closed",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-121-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-123-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-122-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-124-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.7
+ },
+ {
+  "request_id": "req-INV-125-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.3
+ },
+ {
+  "request_id": "req-INV-126-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "duplicate invoice, paid nothing",
+  "seconds": 1.3
+ },
+ {
+  "request_id": "req-MSG-4-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "bank detail change request, to person",
+  "seconds": 1.4
+ },
+ {
+  "request_id": "req-MSG-5-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "other mail topic, to person",
+  "seconds": 1.4
+ },
+ {
+  "request_id": "req-run-1-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "payment run processed due invoices",
+  "seconds": 1.1
+ },
+ {
+  "request_id": "req-run-2-late",
+  "status": "handled",
+  "served_by_version": "1.1.0",
+  "summary": "payment run processed due invoices",
+  "seconds": 1.1
+ }
+]
