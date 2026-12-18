@@ -604,4 +604,6 @@ async def records(req: Request):
 @app.get("/health")
 async def health():
     return {"ok": True, "router": router.status(), "secrets_configured": len(SECRETS),
-            "webhook_secrets": len(store.get("webhook_secrets") or []), "version": HARNESS_VERSION}
+            "webhook_secrets": len(store.get("webhook_secrets") or []), "version": HARNESS_VERSION,
+            # Yes or no only: whether the factory has a model key. Without one every order fails at its first call.
+            "model_key": bool(os.environ.get("SIMHOURS_MODEL_API_KEY") or os.environ.get("NVIDIA_API_KEY"))}

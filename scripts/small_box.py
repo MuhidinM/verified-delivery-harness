@@ -2,11 +2,14 @@
 import asyncio
 import pathlib
 import resource
+import sys
 import tempfile
 import time
 
-from harness.factory.process import AppProcess
-from harness.factory.targets import FakeTarget
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))  # run as a file, the repo is not on the path
+
+from harness.factory.process import AppProcess  # noqa: E402
+from harness.factory.targets import FakeTarget  # noqa: E402
 
 
 async def main():
