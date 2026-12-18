@@ -1,0 +1,30 @@
+sha256:3f81885df6e0001016d3dce3697f4064820d8f0671ebf508e437f917e59974c5
+linux/amd64 88457725 bytes, user 1000
+== all tests, inside the image
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+...................................................................      [100%]
+211 passed in 13.16s
+== the Halden shift, end to end, inside the image
+   router: 1.0.0 [{'at': 1797579856.5567386, 'from': None, 'to': '1.0.0', 'reason': 'first release for order O1', 'inflight_on_old_at_switch': 0}]
+
+ALL E2E CHECKS PASSED
+== a box as small as Render's free plan: a tenth of a processor, 512 MB
+1 started and answered in 1.4 s
+9 started and answered in 18.2 s
+a running one answers in 5 ms
+memory.current 128536576
+memory.max 536870912
+largest app process: 36 MB
+== a sandbox: no internet, a working folder that belongs to root, only SIMHOURS_ settings
+200 {'ok': True, 'router': {'live': None, 'deployed': [], 'inflight': {}, 'switches': []}, 'secrets_configured': 1, 'webhook_secrets': 0, 'version': '0.6.0', 'model_key': False}
+SIMHOURS_WORKDIR /tmp/work is not writable, using our own folder
+INFO:     Started server process [7]
+INFO:     Waiting for application startup.
+release commit in the remote: commit None
+200 {'ok': True, 'router': {'live': None, 'deployed': [], 'inflight': {}, 'switches': []}, 'secrets_configured': 1, 'webhook_secrets': 0, 'version': '0.6.0', 'model_key': False}
+INFO:     Started server process [8]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+release commit in the remote: commit None
+IMAGE OK
