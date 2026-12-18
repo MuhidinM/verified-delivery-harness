@@ -9,11 +9,13 @@ Run: REHEARSAL_CLIENT=pedalworks python -m uvicorn rehearsal.engine:app --port 8
 """
 from __future__ import annotations
 
+import asyncio
 import importlib
 import itertools
 import json
 import os
 import re
+import time
 from collections import Counter
 
 from fastapi import FastAPI, Request
@@ -173,12 +175,27 @@ async def call(token, name, a):
     return r
 
 
+def _blacked_out(method) -> bool:
+    if method in ("tools/list", "tools/call"):
+        return True
+    if method == "initialize":  # every init_ok_every-th initialize still answers (0: none does)
+        ST["inits"] = ST.get("inits", 0) + 1
+        every = ST.get("init_ok_every", 3)
+        return not every or ST["inits"] % every != 0
+    return False
+
+
 @app.post("/mcp")
 async def mcp(req: Request):
     token = (req.headers.get("authorization") or "").removeprefix("Bearer ")
     m = await req.json()
     if token not in ("ft", "at"):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
+    if time.time() < ST.get("blackout_until", 0) and _blacked_out(m["method"]):
+        # Larkspur run 1, 14:10-14:36 UTC: tools/list and tools/call hung (ReadTimeout) or got HTTP 502; initialize answered only now
+        # and then (factory_calls + world_calls 14:20-14:39: 38 of 95 initialize calls answered), so a change build stuck on it
+        await asyncio.sleep(min(ST.get("hang_s", 0), max(0.0, ST["blackout_until"] - time.time())))
+        return Response(status_code=502)
     if m["method"] == "initialize":
         res = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "rehearsal", "version": "1"}}
     elif m["method"] == "tools/list":
@@ -189,6 +206,8 @@ async def mcp(req: Request):
             r = await call(token, p["name"], dict(p.get("arguments") or {}))
             if isinstance(r, dict) and r.get("__down__"):
                 body = {"ok": True, "data": {"status": "unavailable", "tool": p["name"], "response": {"error": "service_unavailable", "status": 503}}}
+            elif isinstance(r, dict) and "__error__" in r:  # a service's own refusal, as Sim Hours sends it (run 1: channel_unknown)
+                body = {"ok": True, "data": {"status": "error", "replayed": False, "tool": p["name"], "response": {"error": r["__error__"]}}}
             else:
                 body = {"ok": True, "data": {"status": "ok", "tool": p["name"], "response": r}} if p["name"] in CLIENT.SERVICES else r
         except No as e:
@@ -215,6 +234,12 @@ async def control(req: Request):
     for k in ("outage", "clock"):
         if k in b:
             ST[k] = b[k]
+    if "blackout_s" in b:  # every tools/list and tools/call fails for this many seconds, each after hang_s
+        ST["blackout_until"], ST["hang_s"] = time.time() + float(b["blackout_s"]), float(b.get("hang_s", 0))
+        ST["init_ok_every"], ST["inits"] = int(b.get("init_ok_every", 3)), 0
+    for a in ST["approvals"]:  # decisions, so the approval tool shows them as well as the webhook
+        if a["approval_id"] in b.get("decided", {}):
+            a["status"] = b["decided"][a["approval_id"]]
     return {"ok": True}
 
 

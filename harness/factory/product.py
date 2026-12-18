@@ -1,6 +1,7 @@
 """A released version of a factory-built app, with the same face the router expects from the Halden desk."""
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import re
@@ -16,6 +17,76 @@ MORE = re.compile(r"updat|chang|repl|respon|answer|comment|remind|status|progres
 DAY = re.compile(r"\d{4}-\d\d-\d\d")
 EARLY_TRIES = 3  # how often a decision that nobody waits for yet is put off before the app sees it
 EVENT_LIMIT_S = 300  # not counting time queued for the world (process.AppProcess.handle)
+# a kind that opens a case: the same ticket_id under it is the same case, whatever else the payload carries
+OPENS = re.compile(r"creat|\bnew\b|submit|receiv|arriv", re.I)
+DONE_STATES = {"pending", "solved", "closed", "resolved"}  # a ticket already in one of these is not set pending by a hand-over
+HANDOVER_S = 20.0  # give_up's hand-over calls may not hold the answer longer than this; the world may be the reason it gave up
+
+
+def case_key(product, kind, payload):
+    """The same work sent again under a new request_id must not be decided again, perhaps by a newer version and on a later day.
+    Larkspur run 1: all 12 re-sent cases (LK-1/2/4/10/11/13/18/21/22, LR-30/77, LW-5) came under new request_ids; their payloads
+    were {order_id, ticket_id}. A case is keyed on its ticket_id, so a re-send with other fields beside it is still the same case."""
+    p = payload or {}
+    if kind.startswith("approval") and p.get("event_id"):
+        return f"event:{product}:{kind}:{p['event_id']}"
+    if p.get("ticket_id") and isinstance(p["ticket_id"], (str, int)) and OPENS.search(kind) and not MORE.search(kind):
+        return f"event:{product}:{kind}:ticket:{p['ticket_id']}"
+    text = json.dumps(p, sort_keys=True, default=str)  # all of it: event_id may be the client's word for a concert
+    if DAY.search(text) if kind.startswith("schedule") else (re.search(r"\d", text) and not MORE.search(kind)):
+        return f"event:{product}:{kind}:{hashlib.sha256(text.encode()).hexdigest()}"
+    return None
+
+
+def is_over(kind, payload, virtual_now):
+    """Scheduled work repeats with the same payload within its day; once that day has passed, it is a copy."""
+    if not kind.startswith("schedule"):
+        return True
+    day = DAY.search(json.dumps(payload or {}, default=str))
+    return bool(day) and str(virtual_now)[:10] > day.group()
+
+
+def _answer(rec) -> dict:
+    """What a caller sees of a stored case record: never the bookkeeping fields."""
+    return {k: v for k, v in rec.items() if k not in ("rid", "final", "sent", "version")} if isinstance(rec, dict) else rec
+
+
+def recall(store, product, kind, payload, rid, virtual_now):
+    """The stored answer for this case when it came first under another request_id (or is finished): (answer, version), else None.
+    A retry of the same request_id that has not finished yet gets None and runs again."""
+    key = case_key(product, kind, payload)
+    if not key or not is_over(kind, payload, virtual_now):
+        return None
+    rec = store.get(key)
+    if rec is None or (isinstance(rec, dict) and rec.get("rid") == rid and not rec.get("final")):
+        return None
+    store.event("event.duplicate", request_id=rid, key=key, first_request=rec.get("rid") if isinstance(rec, dict) else None)
+    return _answer(rec), (rec.get("version") if isinstance(rec, dict) else None)
+
+
+def remember(store, product, kind, payload, rid, answer, version=None, final=False, sent=False):
+    """Keeps a case's answer under its key. The first answer is stored before the app runs (handle), so a re-send while the first is
+    still running, deferred, or lost to a restart is answered the same. Once an answer has gone out to Sim Hours (sent, written by the
+    front door), it stays the case's answer, as a repeat of the same request_id gets its first answer (t_deliver): Sim Hours only sees
+    answers, so a re-send that said "handled" where the first said "deferred" would not be the same result. Finishing then only marks
+    it final. Before that, a final answer is never replaced by a later non-final one. A record of another request_id is left alone."""
+    key = case_key(product, kind, payload)
+    if not key or not isinstance(answer, dict) or "status" not in answer:
+        return
+    rec = store.get(key)
+    if rec is not None and not isinstance(rec, dict):
+        return
+    rec = rec or {}
+    if rec.get("rid") not in (None, rid):
+        return
+    if rec.get("sent"):
+        if final and not rec.get("final"):
+            store.put(key, rec | {"final": True})
+        return
+    if rec.get("final") and not final and not sent:
+        return
+    store.put(key, {"status": answer["status"], "summary": answer.get("summary", ""), "rid": rid, "final": final or bool(rec.get("final")),
+                    "sent": sent, "version": version or rec.get("version")})
 
 
 class _ForRequest:
@@ -132,10 +203,14 @@ class ProductApp:
     async def handle(self, kind, payload, rid, virtual_now) -> dict:
         """A crash or a service that is down rises. The front door answers "deferred" and waits out an outage; a crash is run again
         only on the version before, if this one is pulled."""
+        had = recall(self.store, self.product, kind, payload, rid, virtual_now)
+        if had is not None:
+            return had[0]
         seen = self._event_key(kind, payload)
-        if seen and self._is_over(kind, payload, virtual_now) and (first := self.store.get(seen)) is not None:
-            self.store.event("event.duplicate", request_id=rid, key=seen)
-            return first
+        if seen and self.store.get(seen) is None:  # stored before the app runs: run 1's 12 re-sends found nothing (none had finished)
+            remember(self.store, self.product, kind, payload, rid,
+                     {"status": "deferred", "summary": "Accepted; finishing in background."}, self.version)
+        asked = payload  # the case key is on what was sent, not on the fields fit() adds
         payload, added = fit(payload, self.shape.get(kind))
         if added:
             self.store.event("payload.fitted", request_id=rid, kind=kind, added=added)
@@ -143,29 +218,18 @@ class ProductApp:
         r = await self.proc.handle({"request_id": rid, "kind": kind, "virtual_now": virtual_now, "payload": payload},
                                    _ForRequest(self.target, rid, kind), EVENT_LIMIT_S)
         if seen:
-            self.store.put(seen, r)
+            remember(self.store, self.product, kind, asked, rid, r, self.version, final=True)
         waits = self.store.get("open_waits") or {}
         if kind.startswith("approval") and waits.pop(str((payload or {}).get("approval_id")), None):
             self.store.put("open_waits", waits)
         return r
 
     def _event_key(self, kind, payload):
-        """The same work sent again under a new request_id must not be decided again, perhaps by a newer version and on a later day."""
-        p = payload or {}
-        if kind.startswith("approval") and p.get("event_id"):
-            return f"event:{self.product}:{kind}:{p['event_id']}"
-        text = json.dumps(p, sort_keys=True, default=str)  # all of it: event_id may be the client's word for a concert
-        if DAY.search(text) if kind.startswith("schedule") else (re.search(r"\d", text) and not MORE.search(kind)):
-            return f"event:{self.product}:{kind}:{hashlib.sha256(text.encode()).hexdigest()}"
-        return None
+        return case_key(self.product, kind, payload)
 
     @staticmethod
     def _is_over(kind, payload, virtual_now):
-        """Scheduled work repeats with the same payload within its day; once that day has passed, it is a copy."""
-        if not kind.startswith("schedule"):
-            return True
-        day = DAY.search(json.dumps(payload or {}, default=str))
-        return bool(day) and str(virtual_now)[:10] > day.group()
+        return is_over(kind, payload, virtual_now)
 
     async def on_approval(self, data, rid):
         return await self.handle(data.get("type") or "approval.decided", data, rid, data.get("virtual_now"))
@@ -191,13 +255,84 @@ class ProductApp:
                 await self.handle("approval.decided", data, f"poll-{ref}", self.store.get("virtual_now"))
 
     async def give_up(self, kind, payload, rid, error):
-        """Out of time, or an error that a re-run would only repeat. The app could not finish, and the harness does not know this
-        client's way to hand over, so it leaves a loud record instead of guessing."""
+        """Out of time, or an error that a re-run would only repeat. The app could not finish: the ticket is set to pending and, if
+        a hand-over channel is known, one note goes there, once per ticket. No money moves here. Larkspur run 1: give_up only logged,
+        so LK-1/LK-2 (13:58) and LK-18/LR-30 (14:31) were left open with nobody told."""
         self.store.event("delivery.needs_person", request_id=rid, kind=kind, payload=payload, error=error)
-        return {"status": "deferred", "summary": f"Not finished; recorded for a person: {error[:200]}"}
+        r = {"status": "deferred", "summary": f"Not finished; recorded for a person: {error[:200]}"}
+        ticket = (payload or {}).get("ticket_id")
+        if ticket and isinstance(ticket, (str, int)):
+            try:
+                await asyncio.wait_for(self._hand_over(str(ticket), rid, error), HANDOVER_S)
+            except Exception as e:  # the hand-over is a courtesy: the answer goes out whatever happens to it
+                self.store.event("handover.failed", request_id=rid, ticket_id=ticket, error=f"{type(e).__name__}: {str(e)[:200]}")
+        remember(self.store, self.product, kind, payload, rid, r, self.version, final=True)
+        return r
+
+    async def _hand_over(self, ticket, rid, error):
+        done = f"handover:{self.product}:{ticket}"
+        if self.store.get(done):
+            return
+        await self.target.ready()
+        tools = self.target.tools or {}
+        token = CURRENT_REQUEST.set(rid)
+        try:
+            status = _status_tool(tools)
+            if status and await self._ticket_status(tools, ticket) in DONE_STATES:
+                status = None  # the app got that far before it failed: a hand-over must not reopen a solved ticket
+            if status:
+                await self.target.call(status, f"handover:{ticket}:pending", {"ticket_id": ticket, "status": "pending"})
+            channel, post = self.store.get("handover_channel"), _post_tool(tools)
+            if channel and post:
+                text = f"Ticket {ticket} needs a person: the software could not finish it ({error[:300]})."
+                await self.target.call(post, f"handover:{ticket}:note", {"channel": channel, "text": text})
+        finally:
+            CURRENT_REQUEST.reset(token)
+        self.store.put(done, {"request_id": rid, "at": time.time()})
+        self.store.event("handover.done", request_id=rid, ticket_id=ticket, status_tool=status, channel=channel if post else None)
+
+    async def _ticket_status(self, tools, ticket):
+        """The ticket's status now, read with a tool that needs only ticket_id (Larkspur: helpdesk_get_ticket); None if unknown."""
+        read = next((n for n, t in tools.items() if not is_changing(t)
+                     and set((t.get("inputSchema") or {}).get("required") or []) == {"ticket_id"}), None)
+        if not read:
+            return None
+        try:
+            r = await self.target.call(read, None, {"ticket_id": ticket})
+        except Exception:  # unknown: setting pending is still the safer hand-over
+            return None
+        r = r if isinstance(r, dict) else {}
+        t = r.get("ticket") if isinstance(r.get("ticket"), dict) else r
+        return str(t.get("status") or "").lower() or None
 
     async def stop(self):
         await self.proc.stop()
 
 
-__all__ = ["ProductApp", "AppError"]
+def _props(t):
+    return (t.get("inputSchema") or {}).get("properties") or {}
+
+
+def _no_money(t):
+    return not ({"amount", "amount_minor", "value"} & set(_props(t)))
+
+
+def _status_tool(tools):
+    """A changing tool that sets a ticket's status and can say "pending" (Larkspur: helpdesk_set_status)."""
+    for n, t in tools.items():
+        p = _props(t)
+        if is_changing(t) and _no_money(t) and "ticket_id" in p and "pending" in ((p.get("status") or {}).get("enum") or []):
+            return n
+    return None
+
+
+def _post_tool(tools):
+    """A changing tool that posts plain text to a channel and needs nothing else (Larkspur: teamchat_post)."""
+    for n, t in tools.items():
+        need = set((t.get("inputSchema") or {}).get("required") or []) - {"idempotency_key"}
+        if is_changing(t) and _no_money(t) and need == {"channel", "text"}:
+            return n
+    return None
+
+
+__all__ = ["ProductApp", "AppError", "case_key", "recall", "remember"]

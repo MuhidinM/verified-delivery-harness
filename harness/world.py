@@ -335,6 +335,7 @@ class World:
         return out
 
     async def call(self, role_or_name: str, args: dict, *, retries: int = 7, fit: bool = True) -> Any:
+        """One tool call. A number under the schema's minimum is refused here, before any request (see below_minimum)."""
         if self.breaker:
             self.breaker.check()  # while open: no request at all, not even a handshake
         await self.initialize(retries)  # returns at once when the session is open
@@ -342,6 +343,10 @@ class World:
         if not name:
             raise WorldError(f"world offers no tool for {role_or_name!r}; has {sorted(self.tools)}", refused=True)
         a = self.fit(name, args) if fit else args
+        low = below_minimum(self.props(name), a)
+        if low:  # the world's own answer, without asking it: run 1 sent amount 0 to payments_refund 113 times and was refused each time
+            self._log({"op": "call", "tool": name, "args": a, "attempt": 0, "error": low, "transient": False, "local": True})
+            raise WorldError(f"{name}: {low}", refused=True, data={"error": {"code": "invalid_args", "message": f"{name}: {low}", "local": True}})
         delay = 0.5
         for attempt in range(retries + 1):
             t0 = time.time()
@@ -386,6 +391,17 @@ class World:
 _OUTAGE = re.compile(r"""-32603|(http|status|code|error)\W{0,4}(429|500|502|503|504)(?![\w-])|^\W*(429|500|502|503|504)(?![\w-])
     |service[ _]unavailable|temporarily[ _](unavailable|down|out[ _]of[ _]service)|^\W*unavailable\W*$|["']unavailable["']
     |time[d]?[ _-]?out|overloaded|internal[ _](server[ _])?error|rate[ _]limit|too[ _]many[ _]requests""", re.I | re.X)
+
+
+def below_minimum(props: dict, args: dict) -> str | None:
+    """Why a numeric argument is under its schema "minimum", or None. Larkspur run 1: payments_refund and payments_issue_credit say
+    "amount": {"type": "integer", "minimum": 1}; every refund and credit went out with amount 0 (LK-1, LK-2, ...) and came back invalid_args.
+    A limit that is not a number is not ours to read."""
+    for k, v in (args or {}).items():
+        lo = (props.get(k) or {}).get("minimum") if isinstance(props.get(k), dict) else None
+        if isinstance(v, (int, float, Decimal)) and not isinstance(v, bool) and isinstance(lo, (int, float)) and not isinstance(lo, bool) and v < lo:
+            return f"invalid_args: {k} {v} is below the minimum {lo}"
+    return None
 
 
 def _is_transient(text: str) -> bool:

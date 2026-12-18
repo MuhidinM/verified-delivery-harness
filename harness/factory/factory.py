@@ -27,8 +27,13 @@ approval.decided: {"approval_id": "ap_1", "decision": "approved" | "rejected", "
 refund.settled: {"refund_id": "rf_1", "order_id": "HO-131", "amount": 1600, "status": "settled", "event_id": "..."}: usually nothing to do."""
 
 NEW_MINUTES = float(os.environ.get("BUILD_MINUTES", "90"))
-CHANGE_MINUTES = float(os.environ.get("CHANGE_MINUTES", "9"))
-CHANGE_CHECKS_S = float(os.environ.get("CHANGE_CHECKS_SECONDS", "150"))  # for writing new checks while customers wait
+# Larkspur run 1: LK-21 came 84 s after the change order and LK-25 at about 3.6 min, while rehearsals took 5.7-12 min to go live.
+# So a change is gated on the checks we already hold, released, and checked with new ones afterwards (a x.y.1 if they fail).
+CHANGE_MINUTES = float(os.environ.get("CHANGE_MINUTES", "4"))
+CHANGE_CHECKS_S = float(os.environ.get("CHANGE_CHECKS_SECONDS", "150"))  # for writing new checks; they now run after the release
+CHANGE_AGAIN_S = float(os.environ.get("CHANGE_AGAIN_SECONDS", "60"))  # for working out again the old checks on altered rules, before it
+CHANGE_FIX_MINUTES = float(os.environ.get("CHANGE_FIX_MINUTES", "9"))  # for a x.y.1 when the new checks fail on the released x.y.0
+CHANGE_ASK = os.environ.get("CHANGE_ASK") == "1"  # no interview by default: the client is waiting, and run 1's world did not answer
 SHIFT_MINUTES = float(os.environ.get("SHIFT_MINUTES", "50"))  # kept free between the first release and the end of the order's tokens
 
 
@@ -180,7 +185,10 @@ class Factory:
                     s.calls.append(rec)
                     trace({"product": product, "order_id": order["order_id"], "stage": name, **rec})
                 s.old, f.llm.record = f.llm.record, note
-                f.store.set_order(order["order_id"], state=state, stage=name)
+                # a live order stays live: after a change goes out, its new checks and any x.y.1 run as stages too, and order_status
+                # must not fall back to "testing" while the change serves traffic
+                live = (f.store.order(order["order_id"]) or {}).get("state") == "live"
+                f.store.set_order(order["order_id"], state=None if live else state, stage=name)
                 return s
 
             async def __aexit__(s, et, e, tb):
@@ -246,6 +254,7 @@ class Factory:
                             await got
                     except Exception as e:  # a probe is a lesson, not a condition of the build
                         d.log({"type": "probe_failed", "error": f"{type(e).__name__}: {e}"[:300]})
+                self._keep_handover(d)
                 s.extra = {"questions": len(d.qa), "practice_calls": sum(map(len, d.samples.values())) - seen, "seen_replies": seen}
             async with self._stage(order, product, "mold", "discovering") as s:
                 mold = await d.mold(request, brief)
@@ -366,7 +375,7 @@ class Factory:
         d.log({"type": "order", "kind": "change", "request_text": request})
 
         async with self._stage(order, product, "read-change", "discovering") as s:
-            if people:
+            if people and CHANGE_ASK:  # off by default: questions wait on the world, and run 1's world stopped answering at 14:10
                 await d.interview(f"A change to the live app:\n{request}", "The app's rules today:\n" + json.dumps(mold["rules"]),
                                   people,
                                   "\nAsk only what the change leaves open and the app has to know, at most 3 questions; none is fine. Never ask whether something is "
@@ -381,31 +390,83 @@ class Factory:
 
         changed = set(new["changed_rules"])
         examiner = Examiner(self.llm, tools, samples, self._log(self._checks_dir(product) / "examiner.jsonl"), start=have["check_count"])
-        examiner.until = time.time() + min((deadline - time.time()) * 0.6, CHANGE_CHECKS_S)
+        examiner.until = time.time() + CHANGE_CHECKS_S  # new checks: they gate the x.y.1, not the release
+        quick = Examiner(self.llm, tools, samples, examiner.log)  # the old checks on altered rules, worked out again before the release
+        quick.until = time.time() + min(CHANGE_AGAIN_S, max(10.0, (deadline - time.time()) * 0.4))
         old_code = (self._deployed(product, old_version) / "app.py").read_text(encoding="utf-8")
         async with self._stage(order, product, "build", "building") as s:
             fresh = asyncio.create_task(self._checks(order, product, examiner, new, changed))
             touched = [c for c in have["cases"] if changed & set(map(str, c["rules"]))]
-            again = asyncio.create_task(examiner.resettle(new, touched))
+            again = asyncio.create_task(quick.resettle(new, touched))
             try:
                 code = await builder.revise(self.llm, new, tools, samples, old_code,
                                             f"The client ordered a change: {request}\nRules altered: {sorted(changed)}. Bring the code in line "
                                             "with the mold. Leave everything the change does not touch exactly as it is.")
+                kept = [c for c in have["cases"] if not changed & set(map(str, c["rules"]))]
+                cases = kept + await again
+                if not cases:  # nothing to gate on: then the new checks must come first, as before
+                    cases = await fresh
             except BaseException:
                 fresh.cancel(), again.cancel()
                 raise
-            kept = [c for c in have["cases"] if not changed & set(map(str, c["rules"]))]
-            cases = kept + await again + await fresh
-            tested = {str(r) for c in cases for r in c["rules"]}
-            bare = sorted(changed & {str(r["id"]) for r in new["rules"]} - tested)
-            new["known_gaps"] = [f"No check covers the altered rule {r}" for r in bare]
-            s.extra = {"checks_kept": len(kept), "checks_retired": len(touched), "checks_now": len(cases), "altered_rules_without_check": bare}
+            s.extra = {"checks_kept": len(kept), "checks_retired": len(touched), "checks_now": len(cases), "new_checks": "after the release"}
         self._save_cases(product, version, cases, oid, order.get("run_id"))
         self._write_mold(home, product, new, version, oid)
         home.write("app.py", code)
         await home.save(issue, f"first build of {version}", oid, order.get("run_id"), push=False)
-        code, cases, waived = await self._loop(order, product, home, issue, new, tools, samples, examiner, code, cases, deadline, version)
-        return await self._release(order, product, home, issue, new, code, cases, waived, version, fw, "report_change_live")
+        try:
+            code, cases, waived = await self._loop(order, product, home, issue, new, tools, samples, examiner, code, cases, deadline, version)
+            # the report goes out right after the swap and does not hold up the new checks: run 1's world did not answer for 26 minutes
+            release, old, told = await self._release(order, product, home, issue, new, code, cases, waived, version, fw, "report_change_live",
+                                                     wait=False)
+        except BaseException:
+            fresh.cancel()
+            raise
+        patched = None
+        try:
+            patched = await self._after_change(order, product, home, new, tools, samples, examiner, code, cases, fresh, version, changed)
+        except Exception as e:  # the release stands on the checks that gated it; what the new ones found is told, not hidden
+            home.write("app.py", code)  # the home copy matches what is live, not a half-done patch
+            self.store.event("change.after.failed", order_id=oid, version=version, error=f"{type(e).__name__}: {e}"[:500])
+        await told
+        # the x.y.0 report may finish after a x.y.1 went live (a slow world): order_status names what serves traffic
+        now = patched or release
+        self.store.set_order(oid, state="live", stage="live", note=f"v{now['version']} live", release=now)
+        return release, old
+
+    async def _after_change(self, order, product, home, mold, tools, samples, examiner, code, cases, fresh, version, changed):
+        """The new checks, after x.y.0 is live. If x.y.0 fails them, a x.y.1 that does better (and nothing unsafe) replaces it."""
+        oid, run_id = order["order_id"], order.get("run_id")
+        new = [c for c in await fresh if c["id"] not in {k["id"] for k in cases}]
+        if not new:
+            return None
+        everything = cases + new
+        async with self._stage(order, product, "after-change", "testing") as s:
+            gate = await run_gate(home.dir, everything, tools, Reader(self.llm, self.cache), samples, mold["tool_class"],
+                                  fill=lambda c, h: examiner.fill(mold, c, h))
+            s.outcome = "pass" if gate["ok"] else "fail"
+            s.extra = {"version": version, "new_checks": len(new), "failed": [r["id"] for r in gate["failed"]], "unsafe": gate["unsafe"]}
+        tested = {str(r) for c in everything for r in c["rules"]}
+        mold["known_gaps"] = [f"No check covers the altered rule {r}" for r in sorted(changed & {str(r["id"]) for r in mold["rules"]} - tested)]
+        if gate["ok"]:
+            self._save_cases(product, version, everything, oid, run_id)
+            return None
+        a, b, c = version.split(".")
+        patch = f"{a}.{b}.{int(c) + 1}"
+        issue = home.issue(f"Patch {patch}", f"{len(gate['failed'])} new checks fail on {version}")
+        better, fixed, waived = await self._loop(order, product, home, issue, mold, tools, samples, examiner, code, everything,
+                                                 time.time() + CHANGE_FIX_MINUTES * 60, patch)
+        if len(waived) >= len(gate["failed"]) + len(gate["unsafe"]):  # _loop only hands back a version with nothing unsafe
+            home.write("app.py", code)  # no better than what is live: it stays
+            self.store.event("change.patch.kept", order_id=oid, version=version, failed=len(gate["failed"]), patch_failed=len(waived))
+            return None
+        release, old, told = await self._release(order, product, home, issue, mold, better, fixed, waived, patch, None, None, wait=False)
+        await told
+        if old and old != patch:
+            t0 = time.time()
+            left = await self.router.drain(old)
+            self.ledger(product, oid, "drain", "ok" if not left else "timeout", t0, harness="factory", version=old, inflight_left=left)
+        return release
 
     # ------------------------------------------------------------ build <-> gate
     async def _loop(self, order, product, home, issue, mold, tools, samples, examiner, code, cases, deadline, version, patience=12):
@@ -601,7 +662,8 @@ class Factory:
         return {"rules": sorted(ids), "checks": [r["id"] for r in stuck]}
 
     # ------------------------------------------------------------ release
-    async def _release(self, order, product, home, issue, mold, code, cases, waived, version, fw, tell):
+    async def _release(self, order, product, home, issue, mold, code, cases, waived, version, fw, tell, wait=True):
+        """Deploy, switch, report. wait=False: the report runs in a task, handed back as a third value. tell None: no report (a x.y.1)."""
         oid, run_id = order["order_id"], order.get("run_id")
         # a waiver where the app closes the case without doing the work is named as such: run 1's notes called all four "none unsafe"
         home.write("RELEASE.md", f"# {product} {version}\n\nOrder `{oid}`, run `{run_id}`. {len(cases) - len(waived)} of {len(cases)} checks pass.\n"
@@ -629,10 +691,17 @@ class Factory:
         release = {"product_id": product, "version": version, "repo_url": self.repo_url(product), "commit_sha": sha,
                    "notes": f"{len(cases) - len(waived)} of {len(cases)} checks pass" + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")
                    + (f"; of those, closes the case without doing it: {closed}" if closed else "")}
-        self.store.put(f"release:{oid}", {"release": release, "tell": tell})
-        await self.report(fw, tell, order, release)
-        self.store.set_order(oid, state="live", stage="live", note=f"v{version} live" + (f"; push: {home.push_error}" if home.push_error else ""), release=release)
-        return release, old
+        if tell:
+            self.store.put(f"release:{oid}", {"release": release, "tell": tell})
+
+        async def told():
+            if tell:
+                await self.report(fw, tell, order, release)
+            self.store.set_order(oid, state="live", stage="live", note=f"v{version} live" + (f"; push: {home.push_error}" if home.push_error else ""), release=release)
+        if wait:
+            await told()
+            return release, old
+        return release, old, asyncio.create_task(told())
 
     async def only_the_report(self, order, fw) -> bool:
         """After a restart: this order's version is live already and only the report may be missing. Building again would make a second one."""
@@ -671,6 +740,18 @@ class Factory:
             self.store.event("release.pulled", version=version, back_to=before, deliveries=sorted(seen), error=str(error)[:300])
             switch = self.router.switch(before, f"{version} crashed on {len(seen)} deliveries in a row: {str(error)[:200]}")
             self.ledger(self.store.get("factory_product"), None, "roll-back", f"{version} -> {before}", time.time(), harness="factory", switch=switch)
+
+    def _keep_handover(self, d):
+        """The channel spelling practice accepted, where give_up's hand-over reads it (product._hand_over). Without it a hand-over only
+        sets the ticket pending: run 1 posted to "#accounts" 330 times and every post was refused channel_unknown."""
+        try:
+            ch = d.handover_channel() if hasattr(d, "handover_channel") else None
+        except Exception as e:  # a lesson, not a condition of the build
+            d.log({"type": "handover_channel_failed", "error": f"{type(e).__name__}: {e}"[:300]})
+            return
+        if ch:
+            self.store.put("handover_channel", ch)
+        d.log({"type": "handover_channel", "channel": ch})
 
     # ------------------------------------------------------------ state on disk
     def _deployed(self, product, version) -> Path:

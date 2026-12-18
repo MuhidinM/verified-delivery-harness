@@ -72,6 +72,30 @@ TOPICS = {  # asked of every client, whatever the request says: these are what p
 TROUBLE = re.compile(r"missing|spoil\w*|damaged?|broken|late|lost|wrong|faulty|stolen|leak\w*|expired|allergen\w*")
 
 
+# Topics a keyword persona answers only when its word is in the question. Larkspur run 1 surfaced 4 of 7 hidden requirements; no question
+# said office, allergen, extra, invoice or credit (verified-discovery). Each is asked only when the client's own material raises it:
+# (word the question must hold, what in the request, documents, replies or answers raises it, questions; {box} and {meal} are the client's nouns)
+KEYWORDS = [
+    ("office", r"\boffice|business customer|\binvoice", ["What is different for an office customer?", "How are office customers invoiced?"]),
+    ("allerg", r"allerg", ["What do we do when a {meal} held a customer's allergen?"]),
+    ("extra", r'"kind": "extra"|\bextras?\b|\badd-?ons?\b', ["What are the rules for extras next to the {meal}s?"]),
+    ("whole", r"\bmissing\b|never arrived", ["What do we do when a whole {box} never arrived?"]),
+    ("fee", r'"kind": "fee"|delivery fee|packing fee', ["Do we pay back the delivery fee?"]),
+    ("again", r"complain", ["What do we do when a customer writes again about the same problem?"]),
+    ("days", r"\d+ days", ["How many days after delivery may a customer still complain?"]),
+]
+
+
+def said(word, text) -> bool:
+    """The keyword as a word of its own, plural allowed: "fee" is not in "feedback", nor "days" in "Sundays" (a stock line of
+    Roisin's would have marked the complaint window as heard)."""
+    return bool(re.search(rf"\b{word}" + ("" if word == "allerg" else r"s?\b"), str(text), re.I))
+
+
+HANDOVER_WORDS = re.compile(r"escalat|hand(ed|s)? (it |them |this )?over|\ba person\b|\bhuman\b|\bsupport\b|\burgent", re.I)
+KEYWORD_ASKS = 10  # at most this many keyword questions, so field and work questions (skip, pause, cutoff in run 1) keep their room
+
+
 def work_kinds(request, tools) -> list[str]:
     """The kinds of work the request names: a word that is also the verb of a changing service ("skip" for subscription_skip,
     "addresses" for orders_update_address), or a kind of trouble. Larkspur run 1: the request named skip, pause, cancel, address change,
@@ -83,6 +107,13 @@ def work_kinds(request, tools) -> list[str]:
         if k and k not in out:
             out.append(k)
     return out
+
+
+def _found(reply) -> bool:
+    """A search reply that holds at least one record: a list somewhere in it that is not empty."""
+    if isinstance(reply, list):
+        return bool(reply)
+    return isinstance(reply, dict) and "refused" not in reply and any(_found(v) for v in reply.values() if isinstance(v, (list, dict)))
 
 
 def _class(name, tool, said) -> str:
@@ -157,7 +188,9 @@ DUNNO = re.compile(r"\b(do(n't| not| n't) (really )?(know|have (any|that|the|a )
 # the colon after the time is the mark of the clock line: "At 18:00 on Sunday the Tuesday boxes close." is a rule
 AMBIENT = re.compile(r"^\s*at \d{1,2}:\d{2}:", re.I)
 FILLER = re.compile(r"\bask me about\b|what would you like to know|\bask me (about )?anything\b", re.I)
-HINT = re.compile(r"\b(?:ask me about|I look after)\s+(.+?)(?:[.?!;:]|$)", re.I)  # "I look after refunds; ..." names refunds only
+# "I look after refunds; ..." names refunds only. Larkspur run 1: Roisin's "Most tickets are skips, pauses and address changes; a few are
+# complaints." was read as an answer, and skip, pause and address were never put to her
+HINT = re.compile(r"\b(?:ask me about|I look after|most \w+ are)\s+(.+?)(?:[.?!;:]|$)", re.I)
 
 
 def filler(answer: str) -> bool:
@@ -183,7 +216,7 @@ def hints(answer: str) -> list[str]:
     for m in HINT.finditer(str(answer).replace("\u2019", "'")):
         for h in re.split(r",\s*(?:or\s+|and\s+)?|\s+(?:or|and)\s+", m.group(1)):
             h = h.strip(" '\"")
-            if h and len(h.split()) <= 6 and not re.match(r"(any|some|every|what)thing|whatever", h, re.I) and not re.search(r"\b(i|i'll|i'm|you|me|we)\b", h, re.I):
+            if h and len(h.split()) <= 6 and not re.search(r"\d", h) and not re.match(r"(any|some|every|what)thing|whatever", h, re.I) and not re.search(r"\b(i|i'll|i'm|you|me|we)\b", h, re.I):
                 out.append(h)
     return out
 
@@ -203,6 +236,7 @@ class Discovery:
         # services that answered on the practice copy. Not the same as having a sample: factory.new_product also puts in the real replies
         # of earlier runs, and run 1 shipped only refusals for teamchat_post
         self.practised: set[str] = set()
+        self.searched: dict | None = None  # what probe_search learned: per search service, the id forms that found records
 
     def late(self):
         return self.until is not None and time.time() > self.until
@@ -249,7 +283,36 @@ class Discovery:
         # Larkspur's request and are also what Declan said he can be asked about
         used = {w for i, x in enumerate(self.qa) if x["person"] == person and self._missed(i) for w in _words(x["question"])}
         topics = _words(" ".join(self.hints(person))) - used
-        return self.misses(person) >= 2 and not (_words(question) & topics)
+        return self.misses(person) >= 2 and not (_words(question) & topics) and not self.untried(person, question)
+
+    def untried(self, person, question) -> bool:
+        """The question holds a keyword (KEYWORDS) never put to this person. Run 1: Declan was "tired" for the allergen question after two
+        set lines, though no question to him had said allergen (verified-discovery M2)."""
+        sent = " ".join(x["question"].lower() for x in self.qa if x["person"] == person)
+        return any(said(w, question) and not said(w, sent) for w, _, _ in KEYWORDS)
+
+    def _material(self, request="", brief="") -> str:
+        return " ".join([request, brief, self.documents(), json.dumps(self.samples, default=str), *(x["answer"] for x in self.qa)])
+
+    def _heard_word(self, word) -> bool:
+        return any(said(word, x["answer"]) and not dunno(x["answer"]) and not self._repeat(i) for i, x in enumerate(self.qa))
+
+    async def keyword_questions(self, known, request="", brief=""):
+        """Plain questions holding the word a keyword persona answers to, for each topic the client's material raises, put first to whoever
+        named it in a set line. A topic already answered is not asked."""
+        text = self._material(request, brief)
+        nouns = {"box": "box" if re.search(r"\bbox", request, re.I) else "order", "meal": "meal" if re.search(r"\bmeals?\b", text, re.I) else "item"}
+        start = len(self.qa)
+        for word, raises, questions in KEYWORDS:
+            if not re.search(raises, text, re.I) or self._heard_word(word):
+                continue
+            for q in questions:
+                if len(self.qa) >= self.limit - 12 or len(self.qa) - start >= KEYWORD_ASKS or self.late():
+                    return
+                q = q.format(**nouns)
+                named = [p for p in sorted(known) if word in " ".join(self.hints(p)).lower()]
+                line = named + [p for p in dict.fromkeys(x["person"] for x in self.qa) if p in known and p not in named] + sorted(known - set(named))
+                await self._ask_until_heard({"people": list(dict.fromkeys(line)), "question": q, "word": word}, known, self.limit - 12)
 
     async def _follow_hints(self, known):
         """A person who says "ask me about refunds, credits or invoices" answers a question with that word in it, and nothing else. So each
@@ -265,7 +328,8 @@ class Discovery:
 
     async def ask(self, person, question):
         try:
-            r = await self.fw.call("ask", {"persona_id": person, "question": question[:500]}, retries=3)
+            # no retry: Sim Hours counted a timed-out ask and its retry as two questions (run 1, seqs 100 and 102, "repeat")
+            r = await self.fw.call("ask", {"persona_id": person, "question": question[:500]}, retries=0)
             a = (r.get("reply") or r.get("answer") or json.dumps(r)) if isinstance(r, dict) else str(r)
         except Exception as e:
             a = f"(no answer: {e})"
@@ -306,7 +370,8 @@ class Discovery:
             w = _words(q["question"])
             if not w or TECHNICAL.search(q["question"]):
                 continue
-            if any(p == q["person"] and len(w & a) >= 0.7 * min(len(w), len(a)) and not (w ^ a) & (TURNS | self.values) for p, a in asked):
+            # "a and": a question of stop words only ("Who are you?") made every later question to that person look like a repeat
+            if any(p == q["person"] and a and len(w & a) >= 0.7 * min(len(w), len(a)) and not (w ^ a) & (TURNS | self.values) for p, a in asked):
                 continue
             asked.append((q["person"], w))
             out.append(q)
@@ -429,6 +494,7 @@ class Discovery:
             return v
         if fields:  # a new client; a change order has a few questions only, and none to spare
             await self._follow_hints(known)
+            await self.keyword_questions(known, request, brief)
         if fields and (self.fields() or work_kinds(request, self.fw.tools)):
             try:
                 await self.field_questions(context, known)
@@ -462,6 +528,10 @@ class Discovery:
                 if not self.late():
                     await self._ask_until_heard(q, known, self.limit)
         if fields:  # a probe is a lesson, not a condition of the interview: the factory guards its own call to it the same way
+            try:
+                await self.probe_search()
+            except Exception as e:
+                self.log({"type": "probe_failed", "what": "search", "error": f"{type(e).__name__}: {e}"[:300]})
             try:
                 await self.probe_channels()
             except Exception as e:
@@ -653,7 +723,8 @@ class Discovery:
 
     async def probe_channels(self):
         """Every channel name people said, tried on the practice copy as said and without or with its "#". Larkspur run 1: Aoife said
-        "approval in #accounts", the app posted to "#accounts" 371 times live and 177 came back channel_unknown; nobody had tried it."""
+        "approval in #accounts" and nobody had tried it; the app posted there 371 times live (our log: 177 channel_unknown, the rest timed
+        out), and the world's debrief shows 330 of 330 posts that reached it refused channel_unknown."""
         names = list(dict.fromkeys(n.lower() for x in self.qa for n in re.findall(r"#([a-z][\w-]*)", x["answer"], re.I)))[:3]
         tools = {n: t for n, t in service_tools(self.fw.tools).items() if is_changing(t) and "channel" in ((t.get("inputSchema") or {}).get("properties") or {})}
         if not names or not tools or self.channels.get("heard") == names:  # once: the factory may call it after interview() did
@@ -681,6 +752,60 @@ class Discovery:
                 await self.fw.call("practice_reset", {"idempotency_key": "practice-reset-channels"})
             except Exception as e:
                 self.log({"type": "practice_reset_failed", "error": str(e)})
+
+    def handover_channel(self) -> str | None:
+        """The spelling of a channel that the plain post service accepted on practice, for give_up's hand-over note
+        (product._hand_over reads it from the store as "handover_channel"). A channel named in an answer about hand-overs comes first.
+        None when no channel worked: run 1's "#accounts" was refused 330 of 330 times, so a guessed spelling posts nowhere."""
+        posts = {n for n, t in service_tools(self.fw.tools).items() if is_changing(t)
+                 and set((t.get("inputSchema") or {}).get("required") or []) - {"idempotency_key"} == {"channel", "text"}}
+        forms = [w.split(" ", 1)[1] for w in self.channels.get("worked") or [] if w.split(" ", 1)[0] in posts]
+        if not forms:
+            return None
+        named = [n.lower() for x in self.qa if HANDOVER_WORDS.search(x["answer"]) for n in re.findall(r"#([a-z][\w-]*)", x["answer"], re.I)]
+        return next((f for n in named for f in forms if f.lstrip("#").lower() == n), forms[0])
+
+    async def probe_search(self):
+        """Each search service tried on the practice copy with an id as the services write it and with a "kind:" prefix; the form that finds
+        records goes into the mold. Larkspur run 1: all 209 helpdesk_search calls asked "order:LKO-15" and got []; a bare id was never tried,
+        so LK-16 was never merged into LK-15."""
+        if self.searched is not None:
+            return
+        self.searched, history, ids = {}, [], self._ids()
+        kinds = [k for k in ids if k.endswith("_id") or k == "customer"][:3]
+        for n, t in service_tools(self.fw.tools).items():
+            sch = t.get("inputSchema") or {}
+            req = [r for r in sch.get("required") or [] if r != "idempotency_key"]
+            if is_changing(t) or "search" not in n or len(req) != 1 or req[0].endswith("_id") or ((sch.get("properties") or {}).get(req[0]) or {}).get("type", "string") != "string":
+                continue
+            got = self.searched.setdefault(n, {"arg": req[0], "bare": [], "prefixed": [], "empty": []})
+            for k in kinds:
+                v = str(ids[k][0])
+                for form, where in ((v, "bare"), (f"{k.removesuffix('_id')}:{v}", "prefixed")):
+                    ok = await self._practice(n, {req[0]: form}, history, "practice-search-")
+                    if ok:
+                        (got[where] if _found(history[-1]["reply"]) else got["empty"]).append(form)
+            # a probe that found nothing is no example: run 1's shipped "order:LRO-1" -> [] taught the builder the prefix that never worked
+            if n in self.samples:
+                self.samples[n] = [x for x in self.samples[n] if not (isinstance(x[1], dict) and "refused" not in x[1] and not _found(x[1]))]
+        self.log({"type": "search_forms", **self.searched})
+
+    def _search_rules(self, m):
+        """What probe_search learned, as a number the builder reads."""
+        for n, got in (self.searched or {}).items():
+            if got["bare"] and not got["prefixed"]:
+                m["numbers"][f"{n} {got['arg']}"] = f"an id exactly as the services write it, e.g. {got['bare'][0]!r}: the practice copy found records that way, and none with a prefix"
+            elif got["prefixed"] and not got["bare"]:
+                m["numbers"][f"{n} {got['arg']}"] = f"written like {got['prefixed'][0]!r}: the practice copy found records only that way"
+        return m
+
+    def _approval_rules(self, m):
+        """Larkspur run 1: approvals went out as 330 plain teamchat_post messages (all channel_unknown) and teamchat_request_approval, whose
+        decision comes back as an event, was never called."""
+        tools = [n for n, t in service_tools(self.fw.tools).items() if is_changing(t) and re.search(r"request\w*_approval|approval_request|request_approval", n)]
+        if tools:
+            m["numbers"]["how to ask for an approval"] = f"call {tools[0]} (its decision comes back as an event), never a plain chat post"
+        return m
 
     def _channel_rules(self, m):
         """What the channel probe learned, where the builder and the check writer read it: the spelling that worked as a number, or, when
@@ -741,7 +866,7 @@ class Discovery:
         if extra:
             m["rules"] += extra
             self.log({"type": "doc_defaults", "rules": extra})
-        m = self._channel_rules(m)
+        m = self._approval_rules(self._search_rules(self._channel_rules(m)))
         # Larkspur run 1: the build never learned which replies were guesses (describe_tools now says so beside each service)
         m["never_seen_working"] = self._blind(service_tools(self.fw.tools))
         # kept beside the rules: whoever checks the checks reads the client's words, not our account of them

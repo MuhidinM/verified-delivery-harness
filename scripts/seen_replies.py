@@ -9,7 +9,7 @@ Kept by world (the tools/list of each world_calls.jsonl): runs/ also holds Halde
 and a build takes only the samples of a world that is its own (factory.load_seen).
 
 Per tool: at most 8 samples, one of each shape, replies that worked first, then refusals the world gave for good (as
-{"refused": text}); timeouts and outages are left out.
+{"refused": text}); timeouts, outages and searches that found nothing are left out.
 
 Usage: .venv/Scripts/python scripts/seen_replies.py [run folder ...]   (default: every run under runs/)
 """
@@ -32,12 +32,25 @@ def files(folders) -> list[Path]:
     return out
 
 
+def found_nothing(reply) -> bool:
+    """A reply whose every field is an empty list: {"ticket_ids": []}. It shows no record's shape, only a question that found nothing.
+    Larkspur run 1: the shipped sample helpdesk_search "order:LRO-1" -> [] taught the builder the "order:" prefix, which never found a
+    ticket (209 calls, all [])."""
+    return isinstance(reply, dict) and bool(reply) and "refused" not in reply and all(isinstance(v, list) and not v for v in reply.values())
+
+
+def kept(samples: dict) -> dict:
+    """The samples without those that found nothing; a tool left with none is left out."""
+    out = {tool: [x for x in xs if not found_nothing(x[1])] for tool, xs in samples.items()}
+    return {tool: xs for tool, xs in out.items() if xs}
+
+
 def worlds(found) -> list[dict]:
     """One entry per world: its services, and the samples of every run in it."""
     by: dict[tuple, list] = {}
     for f in found:
         by.setdefault(tuple(world_tools(f)), []).append(f)
-    return [{"tools": list(names), "samples": real_replies(fs)} for names, fs in by.items() if names]
+    return [{"tools": list(names), "samples": kept(real_replies(fs))} for names, fs in by.items() if names]
 
 
 def main(argv):

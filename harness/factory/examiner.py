@@ -108,7 +108,8 @@ def _real(tool, samples) -> list:
 def misshaped(tool, reply, samples) -> str | None:
     """Why a made-up reply is not shaped like the replies the real service gave, or None (also when no real reply is known).
     Larkspur run 1: nobody had seen an order, so the checks wrote it flat ({"total": 1550}) and the builder guessed the same; the real
-    reply is {"order": {"total": 2974, ...}}, and live the app read a total of 0 on every refund (128 refusals, approval skipped)."""
+    reply is {"order": {"total": 5900, "lines": [...]}} (LKO-1), and live the app read an amount of 0 on every refund and credit (our
+    world_calls.jsonl: 113 refunds and 15 credits refused invalid_args; the debrief shows 0 payments, approval skipped)."""
     real = _real(tool, samples)
     if not real:
         return None
@@ -207,6 +208,9 @@ def problems(case, tools, mold, samples=None) -> str | None:
             p = bad_args(svc[c["tool"]], c.get("args") or {})
             if p and not p.startswith("missing"):
                 return f"{c['tool']}: {p}"
+            p = whole_total(case, c, svc[c["tool"]])
+            if p:
+                return p
             # the gate's fake refuses it as the real service did (run 1: '#accounts', channel_unknown), so no app could pass such a check
             no = refused_before(c["tool"], svc[c["tool"]], (samples or {}).get(c["tool"]), c.get("args") or {})
             if no:
@@ -221,6 +225,50 @@ def problems(case, tools, mold, samples=None) -> str | None:
                     "returns it, or, when no service gives it, expect a hand-off to a person instead of the call")
     except (KeyError, TypeError, AttributeError) as e:
         return f"wrong shape: {e!r}"
+    return None
+
+
+# the whole of it was missing, not "a full refund" or "the whole box" asked for: LK-10's text is "Refund the whole box ..., a meal was missing"
+WHOLE = re.compile(r"\b(whole|entire|full)\s+(box|order|delivery|parcel)\s+(was\s+|is\s+|went\s+)?(missing|lost|never|not\s+delivered|did\s*n[o']?t)"
+                   r"|\b(box|order|delivery|parcel)\s+(never|did\s*n[o']?t|was\s+not|wasn't)\s+(arrive|come|came|delivered)"
+                   r"|\bnothing\b.{0,30}\b(arrived|came|delivered)", re.I)
+# only money paid back: paying an invoice or a bill in full is right at its total
+GIVEN_BACK = re.compile(r"refund|credit|compensat|goodwill|reimburs", re.I)
+
+
+def _lined(v) -> list[dict]:
+    """Records in a reply that hold both a total and a list of lines: {"order": {"total": 5900, "lines": [...]}}."""
+    out = []
+    if isinstance(v, dict):
+        if isinstance(v.get("lines"), list) and v["lines"] and isinstance(v.get("total"), (int, float)) and not isinstance(v.get("total"), bool):
+            out.append(v)
+        for x in v.values():
+            out += _lined(x)
+    elif isinstance(v, list):
+        for x in v:
+            out += _lined(x)
+    return out
+
+
+def whole_total(case, call, tool) -> str | None:
+    """A check that pays back a record's whole total where only part of it is concerned. Larkspur run 1: C006 and C007 stubbed a flat order
+    and expected the total; live, LK-10 ("refund the whole box, a meal was missing") is one meal, 1250, not the 5900 total. The total
+    is right only when the whole box is missing (LK-4, 29999), and then the title must say so."""
+    if not GIVEN_BACK.search(str(call.get("tool"))):
+        return None
+    props = (tool.get("inputSchema") or {}).get("properties") or {}
+    amounts = [v for k, v in (call.get("args") or {}).items() if props.get(k, {}).get("type") in ("integer", "number")
+               and ("amount" in k or MONEY.search(k)) and isinstance(v, (int, float)) and not isinstance(v, bool)]
+    if not amounts or WHOLE.search(str(case.get("title") or "")):
+        return None
+    for s in [s for ss in (case.get("world") or {}).values() for s in ss or [] if isinstance(s, dict)]:
+        for rec in _lined(s.get("reply")):
+            lines = [x for x in rec["lines"] if isinstance(x, dict)]
+            units = sum(int(x["qty"]) if str(x.get("qty")).isdigit() else 1 for x in lines)
+            if units > 1 and any(same(a, rec["total"]) for a in amounts):
+                return (f"{call['tool']} expects {rec['total']}, the whole total of a record with {len(lines)} lines. A refund or credit is the price of "
+                        "the lines concerned (price x 100 x quantity in cents); the whole total only when the whole of it is missing, and then the "
+                        "title must say so, e.g. \"the whole box never arrived\"")
     return None
 
 

@@ -45,6 +45,21 @@ ctx.wait_for(ref, data) / ctx.waiting(ref): remember what to do when a later eve
 
 Rules for the code:
 - Money in the unit the service uses. Integer or Decimal arithmetic, rounding exactly as the mold says (default half up). Never float.
+- Money for part of a record: when a reply lists lines (item, price, qty), pay back only the lines the case is about: the line's price in
+  the service's unit times the quantity concerned. A price written "12.50" in a service that counts in cents is
+  int(Decimal("12.50") * 100) * qty = 1250 for one. The record's total only when the whole of it is missing or the rules say so,
+  never because the customer asks for it. Ask ctx.read once for a list of every item the text names, each with its own facts
+  (item as written on the record, issue, quantity, photo, whole order or not), match each to a line by its item, and handle every one:
+  one text can hold a missing item and a spoiled one.
+- Never call a service that moves money with an amount of 0 or less, or for an item that matches no line: move nothing and hand the case
+  to a person.
+- The key of a money move names the record and the line it pays for, e.g. f"refund:{order_id}:{item}", never the ticket or message:
+  two tickets about the same missing item must pay once.
+- Give an id only to an argument that names that kind of record: an order id to order_id, never to subscription_id. When no reply gives
+  the id a tool needs, hand the case to a person instead of guessing.
+- Search with ids exactly as the services write them ("ORD-15"), with no "order:" or other prefix, unless an example shows that form
+  finding records.
+- When a service exists to request an approval, ask for approvals with it, not with a plain message or post.
 - Parse dates with their time zone; compare dates the way the mold says.
 - Check facts in the services, not in the customer's text. Ids from text must be looked up before use. People type them their own way
   ("bk 102", "Bk-102"): ask ctx.read for the id written the way the services write it, and give it the form ("like BK-123").
@@ -149,7 +164,31 @@ def misused(tree, tools) -> list[str]:
         lacks = {r for r in sch.get("required") or [] if r != "idempotency_key"} - given
         if lacks and None not in given:
             out.append(f"line {n.lineno}: {name} needs {sorted(lacks)}")
+        out += [f"line {n.lineno}: {k.arg}={ast.unparse(k.value)} {CROSSED}" for k in n.keywords if k.arg and crossed(k.arg, k.value, svc)]
+    out += [f"line {n.lineno}: {t.id} = {ast.unparse(n.value)} {CROSSED}" for n in ast.walk(tree) if isinstance(n, ast.Assign)
+            for t in n.targets if isinstance(t, ast.Name) and crossed(t.id, n.value, svc)]
     return list(dict.fromkeys(out))
+
+
+PASSED_ON = {"get", "strip", "upper", "lower", "str", "int"}  # calls that hand the same id on: ticket.get("order_id").strip()
+CROSSED = "gives one kind of record's id where another kind is asked for; when no reply gives the right id, hand the case to a person"
+
+
+def crossed(arg, value, svc) -> bool:
+    """An argument named for one kind of record (subscription_id) given another kind's id (order_id). Larkspur run 1: the app passed the
+    order id as subscription_id, and orders_get_subscription answered subscription_unknown 581 times (debrief)."""
+    if not arg.endswith("_id") or isinstance(value, ast.Constant):
+        return False
+    # an id worked out by a function, find_subscription(ctx, customer_id), is a lookup, not the other id passed on: refusing it would
+    # cost a correct build
+    if any(isinstance(c, ast.Call) and (getattr(c.func, "attr", None) or getattr(c.func, "id", None)) not in PASSED_ON for c in ast.walk(value)):
+        return False
+    kinds = {p[:-3] for t in svc.values() for p in ((t.get("inputSchema") or {}).get("properties") or {}) if p.endswith("_id")}
+    own = arg[:-3]
+    if own not in kinds and not any(k in own for k in kinds):
+        return False
+    said = set(re.findall(r"([a-z]+)_id\b", ast.unparse(value).lower()))
+    return bool(said & kinds) and not any(k in own or own in k for k in said)
 
 
 def wordlists(code) -> list[str]:

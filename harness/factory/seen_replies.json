@@ -79,16 +79,6 @@
       }
      ]
     ],
-    "helpdesk_search": [
-     [
-      {
-       "query": "order:LRO-1"
-      },
-      {
-       "ticket_ids": []
-      }
-     ]
-    ],
     "helpdesk_set_status": [
      [
       {

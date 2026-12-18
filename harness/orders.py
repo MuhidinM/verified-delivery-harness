@@ -24,7 +24,7 @@ from pathlib import Path
 from products.halden_trail.app import DeskApp
 from products.halden_trail.policy import POLICY_V1, POLICY_V2
 
-from .factory.factory import Factory, slug
+from .factory.factory import CHANGE_ASK, Factory, slug
 from .world import World, WorldError
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -134,6 +134,7 @@ def run_gate(select: str | None = None) -> tuple[bool, str]:
 
 
 VITAL_RETRIES = 40  # about 5 minutes: 0.5 s doubling to 8 s between tries
+CHANGE_WAIT_S = float(os.environ.get("CHANGE_WAIT_SECONDS", "30"))  # what a change order waits on the factory world before building
 
 
 async def _must_report(fw: World, tool: str, args: dict):
@@ -145,6 +146,24 @@ async def _must_report(fw: World, tool: str, args: dict):
         if e.refused and "already" in str(e).lower():
             return {"already_reported": str(e)[:300]}
         raise
+
+
+REPORT_PATIENCE_S = float(os.environ.get("REPORT_PATIENCE_SECONDS", "1800"))
+
+
+async def _report_patiently(fw: World, tool: str, args: dict, store=None):
+    """A change is now built and live before the world answers, so its report must outlast the outage, not only _must_report's
+    ~5 minutes: run 1's factory world was down 14:21:57-14:36:41 (about 15 min). Only a transient error is tried again."""
+    t0 = time.time()
+    while True:
+        try:
+            return await _must_report(fw, tool, args)
+        except WorldError as e:
+            if not e.transient or time.time() - t0 > REPORT_PATIENCE_S:
+                raise
+            if store is not None:
+                store.event("report.waiting", tool=tool, order_id=args.get("order_id"), error=str(e)[:300])
+            await asyncio.sleep(15)
 
 
 PUBLIC_URL = (os.environ.get("PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
@@ -198,7 +217,7 @@ class OrderWorker:
         else:
             args = {"order_id": oid, "version": release["version"], "commit_sha": release["commit_sha"],
                     **({"endpoints": _endpoints()["endpoints"]} if _endpoints() else {})}
-        res = await _must_report(fw, tool, args)
+        res = await (_report_patiently(fw, tool, args, self.store) if tool == "report_change_live" else _must_report(fw, tool, args))
         ledger(release["product_id"], oid, tool, "ok", t0, world_reply=res)
         _append_release(release, order.get("run_id"), oid)
 
@@ -207,16 +226,23 @@ class OrderWorker:
         self._remember_webhook_secret(order)
         fw = self._factory(order)
         self._set_app_world(order)
-        await fw.initialize(VITAL_RETRIES)
+        change = order.get("kind") == "change"
+        if change:
+            await self._open_quickly(fw, order)
+        else:
+            await fw.initialize(VITAL_RETRIES)
         if resumed and await self.factory.only_the_report(order, fw):
             return
-        view, people, change = {}, [], order.get("kind") == "change"
-        for again in range(1 if change else 4):  # without people there is nobody to ask, and every rule would be a guess
+        view, people = {}, []
+        for again in range(0 if change and not CHANGE_ASK else 1 if change else 4):  # without people there is nobody to ask
             try:
-                view = await fw.call("brief", {}, retries=7 if change else VITAL_RETRIES)
+                if change:  # run 1: the factory world hung 15 min on the change order (factory_calls.jsonl, 26 failed handshakes)
+                    view = await asyncio.wait_for(fw.call("brief", {}, retries=2), CHANGE_WAIT_S)
+                else:
+                    view = await fw.call("brief", {}, retries=VITAL_RETRIES)
                 people = _people(view, guess=False)
-            except WorldError as e:
-                view = {"error": str(e)}
+            except (WorldError, asyncio.TimeoutError) as e:
+                view = {"error": f"{type(e).__name__}: {e}"}
             if people:
                 break
             self.store.event("people.none", order_id=order["order_id"], attempt=again + 1, view=str(view)[:500])
@@ -234,9 +260,23 @@ class OrderWorker:
             ledger(release["product_id"], order["order_id"], "drain", "ok" if not left else "timeout", t0, version=old, inflight_left=left)
 
     def _factory(self, order) -> World:
+        """One factory World per (mcp_url, token): a change order reuses the session the first order opened."""
         w = order["world"]
-        log = DATA / "deliveries" / (order.get("run_id") or "no-run") / "factory_calls.jsonl"
-        return World(w["mcp_url"], w["factory_token"], log, label="factory")
+        worlds = self.ctx.setdefault("factory_worlds", {})
+        key = (w["mcp_url"], w["factory_token"])
+        if key not in worlds:
+            log = DATA / "deliveries" / (order.get("run_id") or "no-run") / "factory_calls.jsonl"
+            worlds[key] = World(w["mcp_url"], w["factory_token"], log, label="factory")
+        return worlds[key]
+
+    async def _open_quickly(self, fw, order):
+        """A change is built from what we stored, not from the world: the handshake gets CHANGE_WAIT_S, then the build goes on without it.
+        Run 1: initialize failed 26 times from 14:21:57 to 14:36:41 and the change never left "queued". The final report still waits
+        the outage out (_must_report), after the new version is live."""
+        try:
+            await asyncio.wait_for(fw.initialize(VITAL_RETRIES), CHANGE_WAIT_S)
+        except (WorldError, asyncio.TimeoutError) as e:
+            self.store.event("change.world_slow", order_id=order["order_id"], error=f"{type(e).__name__}: {e}"[:300])
 
     def _remember_webhook_secret(self, order):
         sec = (order.get("world") or {}).get("webhook_secret")

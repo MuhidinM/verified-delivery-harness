@@ -31,6 +31,7 @@ from products.halden_trail.policy import POLICIES
 from .orders import DATA, PRODUCT_ID, WORKDIR, OrderWorker, product_for, real_world, seen_at
 from .factory.llm import ROUTES
 from .factory.process import AppError
+from .factory.product import recall, remember
 from .factory.targets import Down
 from .router import Router
 from .store import Store
@@ -59,7 +60,12 @@ RETRY_FIRST_S = float(os.environ.get("RETRY_FIRST_SECONDS", "5"))  # background 
 # services came back; from +1800 s to +2671 s no call at all succeeded.
 RETRY_MAX_AGE_S = float(os.environ.get("RETRY_MAX_AGE_S", "5400"))
 PULL_WAIT_S = 195.0  # how long a crashed delivery waits for its version to be pulled: as long as the old 6 tries waited
-DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "50"))  # brief: default scenario deadline 60 s
+# brief: default scenario deadline 60 s. Larkspur run 1: LR-47's retry came about 59 s after our t0, so our clock starts late (body
+# read and auth on a busy loop); 25 s leaves room for that.
+DELIVER_BUDGET = float(os.environ.get("DELIVER_BUDGET_SECONDS", "25"))
+# the version named when nothing is live (a restart that lost its apps): never null. Larkspur run 1: 44 output_schema misses
+# (seq 2561-2655 and 2760-2792) came from the restarted, empty instance, which answered served_by_version null.
+LIVE_VERSION_FALLBACK = os.environ.get("LIVE_VERSION_FALLBACK", "1.0.0")
 
 # in the sandbox everything that is written goes to its working folder, whatever the image says
 STORE_FILE = str(DATA / "state" / "harness.db") if WORKDIR else os.environ.get("STORE_PATH", str(ROOT / "state" / "harness.db"))
@@ -322,7 +328,10 @@ def _down(e) -> bool:
     """An outage, not an answer: the services or the app's process were not there, so the same event can still finish later."""
     if isinstance(e, AppError):
         return e.down
-    return isinstance(e, (Down, httpx.TransportError)) or bool(getattr(e, "transient", False))
+    # router.acquire with nothing live: _no_live's retry waits for a restored version by time, not 6 quick tries (~3 min), since
+    # a restart may take longer to bring its apps back (Larkspur run 1, 14:38)
+    no_live = isinstance(e, RuntimeError) and str(e) == "no live version"
+    return no_live or isinstance(e, (Down, httpx.TransportError)) or bool(getattr(e, "transient", False))
 
 
 def _repeats(e) -> bool:
@@ -431,7 +440,56 @@ def _later(a, b) -> bool:
 
 
 def _run_ended(rid):
-    return {"request_id": rid, "status": "rejected", "served_by_version": None, "summary": "This run has ended."}
+    return {"request_id": rid, "status": "rejected", "served_by_version": _version(), "summary": "This run has ended."}
+
+
+def _version(rid=None) -> str:
+    """The version to name in an answer, never None: the one that took the delivery, the live one, the last one live, then the env."""
+    return ((store.delivery_version(rid) if rid else None) or router.live or store.get("last_live_version") or store.get("live_version")
+            or LIVE_VERSION_FALLBACK)
+
+
+def _product():
+    return store.get("factory_product")
+
+
+def _same_case(rid, kind, payload, vnow):
+    """A case already answered under another request_id gets that answer again, with no app run (see product.recall)."""
+    product = _product()
+    had = recall(store, product, kind, payload, rid, vnow) if product else None
+    if had is None:
+        return None
+    answer, version = had
+    version = version or _version()
+    result = {"request_id": rid, "status": answer.get("status", "deferred"), "served_by_version": version,
+              "summary": answer.get("summary", "")}
+    store.start_delivery(rid, product, kind, vnow, payload, version)
+    store.finish_delivery(rid, result)
+    _log_delivery(result | {"note": "same case as an earlier request_id: its answer again"}, kind, vnow, 0)
+    return result
+
+
+def _remember(rid, kind, payload, result):
+    """The answer Sim Hours got first is what a re-send under a new request_id gets, for good (product.remember): run 1 scored
+    0 of 12 re-sent cases consistent (LK-1, LK-2, ...), and a later "handled" against a first "deferred" is not the same result."""
+    if _product() and isinstance(result, dict):
+        remember(store, _product(), kind, payload, rid, result, result.get("served_by_version"), sent=True)
+
+
+def _no_live(rid, kind, payload, vnow):
+    """Nothing live (a restart that lost its apps, or before the first release): a valid answer with a version, and the work is kept
+    for a person and tried again in the background, should a version come back."""
+    version = _version()
+    result = {"request_id": rid, "status": "deferred", "served_by_version": version,
+              "summary": "No live version right now; recorded for a person and retried in the background."}
+    store.event("delivery.no_live_version", request_id=rid, kind=kind, payload=payload)
+    store.start_delivery(rid, _product(), kind, vnow, payload, version)
+    store.finish_delivery(rid, result)
+    _log_delivery(result, kind, vnow, 0)
+    if _product():
+        _remember(rid, kind, payload, result)
+        _spawn(_retry_later(rid, kind, payload, vnow, version))
+    return result
 
 
 async def t_deliver(args):
@@ -448,14 +506,19 @@ async def t_deliver(args):
         try:
             return await asyncio.wait_for(asyncio.shield(task), DELIVER_BUDGET)
         except asyncio.TimeoutError:
-            return {"request_id": rid, "status": "deferred", "served_by_version": store.delivery_version(rid),
+            return {"request_id": rid, "status": "deferred", "served_by_version": _version(rid),
                     "summary": "Still processing the first copy of this request."}
         except asyncio.CancelledError:
             if not task.cancelled():
                 raise
             return _run_ended(rid)
-    if router.live is None:
-        return {"request_id": rid, "status": "rejected", "served_by_version": None, "summary": "No live version yet."}
+    again = _same_case(rid, kind, payload, vnow)
+    if again is not None:
+        return again
+    if router.live is None or router.live not in router.apps:
+        return _no_live(rid, kind, payload, vnow)
+    if store.get("last_live_version") != router.live:
+        store.put("last_live_version", router.live)
     if vnow and _later(vnow, store.get("virtual_now")):
         store.put("virtual_now", vnow)  # the shift's clock, for events that come without one
     store.start_delivery(rid, args.get("product_id"), kind, vnow, payload, router.live)
@@ -469,6 +532,7 @@ async def t_deliver(args):
         if not t.cancelled() and t.exception() is None:
             final = t.result()
             if store.delivery(rid) is None:
+                _remember(rid, kind, payload, final)
                 store.finish_delivery(rid, final)
                 _log_delivery(final, kind, vnow, int((time.time() - t0) * 1000))
             else:
@@ -479,13 +543,14 @@ async def t_deliver(args):
     try:
         result = await asyncio.wait_for(asyncio.shield(task), DELIVER_BUDGET)
     except asyncio.TimeoutError:
-        result = {"request_id": rid, "status": "deferred", "served_by_version": store.delivery_version(rid),
+        result = {"request_id": rid, "status": "deferred", "served_by_version": _version(rid),
                   "summary": "Accepted; world services slow, finishing in background."}
     except asyncio.CancelledError:
         if not task.cancelled():
             raise
         return _run_ended(rid)
     if store.delivery(rid) is None:
+        _remember(rid, kind, payload, result)
         store.finish_delivery(rid, result)
         _log_delivery(result, kind, vnow, int((time.time() - t0) * 1000))
     return store.delivery(rid)
@@ -541,18 +606,20 @@ async def mcp(req: Request):
         return JSONResponse({"error": "unauthorized", "reason": problem}, status_code=401)
     seen_at(f"{req.headers.get('x-forwarded-proto') or req.url.scheme}://{req.headers.get('host')}")
     wid = req.headers.get("webhook-id")
+    try:
+        msg = json.loads(raw)
+    except json.JSONDecodeError:
+        msg = None
     first = store.get(f"wh:{wid}")
     if first is not None:  # same webhook-id again: the first answer, nothing runs twice
         store.event("webhook_id.duplicate", webhook_id=wid)
-        return JSONResponse(first["body"]) if first["body"] is not None else Response(status_code=202)
+        return _replay(first["body"], msg)
     lock = _wid_locks.setdefault(wid, asyncio.Lock())
     async with lock:
         first = store.get(f"wh:{wid}")
         if first is not None:
-            return JSONResponse(first["body"]) if first["body"] is not None else Response(status_code=202)
-        try:
-            msg = json.loads(raw)
-        except json.JSONDecodeError:
+            return _replay(first["body"], msg)
+        if msg is None:
             return JSONResponse(_err(None, -32700, "parse error"), status_code=400)
         if isinstance(msg, list):
             out = [r for r in [await _dispatch(m) for m in msg] if r is not None] or None
@@ -564,6 +631,19 @@ async def mcp(req: Request):
 
 
 _wid_locks: dict[str, asyncio.Lock] = {}
+
+
+def _replay(body, msg):
+    """The first answer again, under the JSON-RPC id of the message that came now. Larkspur run 1: LR-47's retry (same webhook-id,
+    14:14:38) got the cached body with the old id, and was counted a protocol_error."""
+    if body is None:
+        return Response(status_code=202)
+    if isinstance(body, dict) and isinstance(msg, dict) and "id" in msg:
+        body = body | {"id": msg["id"]}
+    elif isinstance(body, list) and isinstance(msg, list):
+        ids = [m.get("id") for m in msg if isinstance(m, dict) and "id" in m and not str(m.get("method") or "").startswith("notifications/")]
+        body = [r | {"id": ids[i]} if isinstance(r, dict) and i < len(ids) else r for i, r in enumerate(body)]
+    return JSONResponse(body)
 
 
 @app.post("/hooks")
