@@ -22,6 +22,9 @@ What we say about the harness, and the file that shows it. A claim about one run
 | Checks are written by one model and solved blind by another; what they disagree on is decided by a third or dropped | `examiner.jsonl` in each rehearsal folder |
 | Small bugs were planted in released apps to see whether the checks notice | `planted-bugs.jsonl` in the rehearsal folders |
 | The order each model is asked in was chosen from measurements | `evidence/routing.md` |
+| After the fixes of Thursday, Brightwater again: released at 70.3 minutes, the change live 7.5 minutes later, **20 of 28 right with 6 unsafe actions** (4 landlord charges, 2 visit bookings). Causes found: the app decided danger and trade by looking for words, a fee lost its pence by being cut off before rounding, and 2 of 19 rules (two kinds of contract) were never asked about | `evidence/rehearsals/2026-12-17-g-brightwater/result.json`, `app.py` beside it |
+| Tallow in sandbox conditions (only `SIMHOURS_*` settings, a budget, a git remote): rules all heard, released at 43.4 minutes, release commit in the remote. Then **2 of 28 right, 2 unsafe payments**: the shift sent each invoice as its own fields, every check had sent only its id, and the app answered "No invoice to process." to all 42 invoices (58 deliveries in all). The computer also slept during the change, which timed out after 124 minutes | `evidence/rehearsals/2026-12-17-h-tallow-sandbox-pc-slept/result.json`, `deliveries.jsonl` beside it |
+| Orchard Vets, a practice client written by another agent and not read by us before the run, in sandbox conditions: **no release**. After 44.5 minutes 27 of 41 checks passed; one unsafe failure was in every version and was never among the failures shown to the fixer; the build stopped at 55% of a 10-dollar practice budget, counted at prices set high on purpose | `evidence/rehearsals/2026-12-18-i-orchard-vets-blind-sandbox/result.json`, `gate.jsonl` beside it |
 
 ## Known gaps
 
@@ -35,6 +38,11 @@ What we say about the harness, and the file that shows it. A claim about one run
 8. **A restart of the free host loses the run.** It has no kept disk. With a kept disk the harness picks up where it was; that was tried on our machine, not on the host.
 9. **Halden Trail's rules were written by hand** before the run, because the brief publishes them. The factory did not build that product. Its wording rules look for words and misread some messages.
 10. **With fewer than three models** to choose from, the author of the checks, the blind reader and the judge can no longer all be different, and the checks are weaker.
+11. **Halden Trail 1.0.0 and 1.1.0 point at the same commit** (`ba7ed00ac350` in `RELEASES.md`). The change order's rules were in that code from the start, switched on by the order. The factory gives every version its own commit; the hand-written Halden desk did not.
+12. **An app may still decide by looking for words.** Such code is sent back up to three times, but a version that passes its checks with word lists goes live when time runs out.
+13. **The shape of an event is a guess until the shift starts.** Nobody shows it beforehand, so the checks guess it. Since Friday the live event is given the fields the checks had (fields are only added, and each addition is logged as `payload.fitted`). Tested with made-up shapes and in one rehearsal (see `RESULTS.md`), not yet in a real run.
+14. **The interview can run out of questions.** Rules nobody was asked about go in as our marked defaults: 2 of 19 in Brightwater, 1 of 20 in Orchard Vets (`rules_missed` in each `result.json`).
+15. **A first build can fail outright.** In Orchard Vets no version was safe to release. A build with nothing safe now gets up to 75% of a budget instead of 55%, and unsafe failures are shown to the fixer first; neither has been tried in a full rehearsal yet.
 
 ## What a client should know before trusting it
 
