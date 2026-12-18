@@ -403,7 +403,9 @@ class Factory:
                 continue
             # work on from the best version, not from a worse last attempt
             try:
-                if stale == 9 and not self.llm.hurry:  # patching leads nowhere: one clean start, kept only if it does better
+                # patching leads nowhere: one clean start, kept only if it does better. Four drafts take ten minutes on a busy morning, and one that
+                # began 3.5 minutes before the deadline put a release 8 minutes past it
+                if stale == 9 and not self.llm.hurry and deadline - time.time() > 900:
                     async with self._stage(order, product, "rebuild", "building"):
                         code = await builder.write(self.llm, mold, tools, samples)
                 else:
