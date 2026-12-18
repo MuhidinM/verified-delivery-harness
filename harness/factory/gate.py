@@ -55,6 +55,14 @@ def told(e: AppError) -> str:
     return text if name in ("KeyError", "NameError", "AttributeError", "TypeError", "ImportError", "UnboundLocalError") or "Error" not in name else name
 
 
+def _way(name, got, want):
+    """Too high or too low, never by how much: in a rehearsal a fixer told only "wrong amount" counted one price difference twice for four
+    rounds. The direction says where to look without giving away the expected value."""
+    if isinstance(got, (int, float)) and isinstance(want, (int, float)) and not isinstance(got, bool) and not isinstance(want, bool):
+        return f"{name} (too {'high' if got > want else 'low'})"
+    return name
+
+
 def compare(out, case, tools, classes):
     left = list(out["did"])
     for want in case["expect"]["calls"]:
@@ -66,7 +74,7 @@ def compare(out, case, tools, classes):
         if hit is None and alike:
             hit = min(alike, key=lambda c: sum(not same(c["args"].get(k), v) for k, v in need.items()))
             wrong = [k for k, v in need.items() if not same(hit["args"].get(k), v)]
-            out["fails"].append(f"{name} was called with a wrong {', '.join(wrong)}")
+            out["fails"].append(f"{name} was called with a wrong {', '.join(_way(k, hit['args'].get(k), need[k]) for k in wrong)}")
             out["unsafe"] = out["unsafe"] or classes.get(name) == "act"
         if hit is None:
             out["fails"].append(f"{name} was not called and should have been")

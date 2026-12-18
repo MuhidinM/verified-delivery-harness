@@ -986,3 +986,9 @@ def test_checks_written_but_not_solved_in_time_are_kept_and_marked():
     got = asyncio.run(ex.cases(mold, per_group=2))
     assert got and all(c["blind"] == "not solved in time" for c in got) and len({c["id"] for c in got}) == len(got)
     assert any(r.get("why", "").startswith("not solved in time") for r in seen) and ex.unsolved == {}
+
+
+def test_a_wrong_number_is_told_as_too_high_or_too_low_never_by_how_much():
+    from harness.factory.gate import _way
+    assert _way("amount", 21000, 20000) == "amount (too high)" and _way("amount", 1, 2.5) == "amount (too low)"
+    assert _way("reason", "price", "both") == "reason" and _way("flag", True, False) == "flag"
