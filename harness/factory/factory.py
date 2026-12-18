@@ -409,7 +409,8 @@ class Factory:
                 else:
                     async with self._stage(order, product, "fix", "building"):
                         code = await builder.revise(self.llm, mold, tools, samples, best[1], verdicts(best[2], cases, mold, 8 - 3 * min(stuck + stale, 2), stale),
-                                                    think=stale % 3 == 2)
+                                                    think=stale == 2)  # once in a stuck streak: on a busy morning 1 of 14 fix calls with
+                    # thinking answered, against 20 of 22 without (evidence/rehearsals/2026-12-18-k-tallow/model-calls.jsonl)
                 stuck = 0
             except BudgetSpent as e:  # what is left belongs to the change and to live traffic
                 self.store.event("fix.budget", order_id=oid, round=rnd, error=str(e)[:300])
