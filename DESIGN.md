@@ -31,7 +31,10 @@ submit_order -> discover -> mold -> build <-> gate -> release -> live
 - **The change order wins** over what people say after it. Every number in it must appear in an altered rule, or the analyst is asked again. A second model then compares the new rules with the order, sentence by sentence.
 - **A release that crashes on three live deliveries in a row is pulled**, and the version before it takes over.
 - **Reading text uses a model; amounts, dates and limits do not.** `ctx.read` returns fields; the code decides.
-- **Gate.** All checks must pass. When the time budget ends with failures left, a first release may go out only if no failing check is an unsafe action, and the waiver is written to the ledger. A change that fails leaves the old version live.
+- **A live event gets the shape the checks had.** Nobody shows an event's shape before the shift, so the checks guess it. In a rehearsal the guess was `{"invoice": "INV-1"}`, the shift sent the invoice's own fields, and the app answered "No invoice to process." to all 42 invoices. Now each released version knows the payload fields its checks used, and a live payload without them gets them from the payload itself (the whole payload, its id, a field inside, or the one field with a word in common). Fields are only added, never removed, and each addition is logged as `payload.fitted`.
+- **The fixer sees unsafe failures first**, and the others in turns while it is stuck. In a blind rehearsal one unsafe check was never among the eight failures shown, and every version kept the unsafe call.
+- **Apps that decide by word lists are sent back.** "contains 'gas'" passes the check that says gas and fails the tenant who writes "I smell something". Meaning comes from `ctx.read`.
+- **Gate.** All checks must pass. When the time budget ends with failures left, a first release may go out only if no failing check is an unsafe action, and the waiver is written to the ledger. Under a money budget a first build stops fixing at 55% of it, so that a change can follow; if no version is safe to release by then, it may go on to 75%. A change that fails leaves the old version live.
 
 ## Model routing
 
