@@ -88,6 +88,9 @@ class LLM:
         self.tokens = 0
         self._client: httpx.AsyncClient | None = None
         self._sem = asyncio.Semaphore(int(os.environ.get("MODEL_PARALLEL", "6")))
+        # the authors of checks get places of their own: on a busy morning their long answers, raced by two models each, held all six
+        # places for minutes, and the blind solvers waited until the time for checks was over (8 checks kept of some 80 written)
+        self._write = asyncio.Semaphore(int(os.environ.get("MODEL_PARALLEL_EXAMINER", "4")))
         self._offered: list[str] | None = None
         self._listing = asyncio.Lock()
         self.hurry = False
@@ -151,7 +154,7 @@ class LLM:
         self.calls += 1
         t0, rec = time.time(), {"role": role, "model": model, "think": think, "outcome": "error", "tokens_in": 0, "tokens_out": 0}
         try:
-            async with self._sem if role not in ("reader", "person", "builder", "fixer") else _Free():  # a crowd of checks must not keep the app waiting
+            async with (_Free() if role in ("reader", "person", "builder", "fixer") else self._write if role == "examiner" else self._sem):  # a crowd of checks must not keep the app waiting
                 t0 = time.time()
                 text, reason, u = await asyncio.wait_for(self._stream(model, messages, max_tokens, temperature, think), timeout)
             if not u:  # the service did not count: an estimate is better than "free"

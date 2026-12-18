@@ -965,3 +965,24 @@ def test_the_fixer_hears_of_unsafe_failures_first_and_of_the_others_in_turns():
     assert first.index("fail 8") < first.index("fail 0") and "fail 2" not in first
     later = verdicts({"started": True, "failed": failed}, cases, mold, 3, 1)
     assert "fail 8" in later and "fail 2" in later and "fail 0" not in later
+
+
+def test_checks_written_but_not_solved_in_time_are_kept_and_marked():
+    """A busy morning: the blind solvers never got a turn before the time for checks ran out, and 8 checks were kept of some 80 written."""
+    import time as _t
+
+    class Slow(FakeLLM):
+        async def json(self, role, system, user, check=None, **kw):
+            if role == "solver":
+                await asyncio.sleep(5)
+            import copy
+            q = self.by[role]
+            return check(copy.deepcopy(q[0])) if check else copy.deepcopy(q[0])  # each group writes cases of its own
+    c1, c2 = case("X", 50, [refund(50)]), case("Y", 20, [])
+    mold = {**MOLD, "rules": [{"id": "M1", "text": "Refund in full.", "default": False}]}
+    seen = []
+    ex = examiner.Examiner(Slow(examiner=[{"cases": [c1, c2]}], solver=[{"answers": []}]), TOOLS, {}, seen.append)
+    ex.until = _t.time() + 0.5
+    got = asyncio.run(ex.cases(mold, per_group=2))
+    assert got and all(c["blind"] == "not solved in time" for c in got) and len({c["id"] for c in got}) == len(got)
+    assert any(r.get("why", "").startswith("not solved in time") for r in seen) and ex.unsolved == {}

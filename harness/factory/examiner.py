@@ -168,6 +168,7 @@ class Examiner:
         self.until: float | None = None  # when checks must be ready
         self.tried: dict[str, list] = {}  # check -> what it was asked to add
         self.disputes: list[tuple] = []  # (check, what the specification led its author to expect) where the client's words demand something else
+        self.unsolved: dict[str, dict] = {}  # written, not yet answered by the blind solver
 
     def _spec(self, mold):
         return (f"Specification:\n{json.dumps({k: mold.get(k) for k in ('summary', 'rules', 'work', 'numbers', 'tool_class')}, indent=1)}\n\n"
@@ -186,6 +187,7 @@ class Examiner:
     async def cases(self, mold, only=None, per_group=5) -> list[dict]:
         """Accepted checks for these rules. A rule left without one is named in the log."""
         rules = [r for r in mold["rules"] if only is None or str(r["id"]) in only]
+        self.unsolved = {}
         got = await self._groups(mold, rules, 2 if self.llm.hurry else 4, 4 if self.llm.hurry else per_group)
         if only is None:
             kinds = [w["kind"] for w in mold["work"]]
@@ -196,6 +198,13 @@ class Examiner:
             return [r for r in rules if str(r["id"]) not in seen]
         if missing() and (self.until is None or time.time() < self.until):
             got += await self._groups(mold, missing(), 3, 4)
+        # written, but the time for checks ran out before a blind solver could answer: kept on our rules alone, and marked. Without them a
+        # busy morning left 8 checks for 43 rules. A wrong one is still settled in the gate, where a check that fails twice goes to the arbiter
+        kept = [c | {"blind": "not solved in time"} for c in self.unsolved.values() if not any(g["id"] == c["id"] for g in got)]
+        for c in kept:
+            self.log({"type": "check", "accepted": True, "why": "not solved in time: our rules only", "case": c, "first_expected": c["expect"]})
+        got += kept
+        self.unsolved = {}
         self.log({"type": "coverage", "checks": len(got), "unchecked_rules": [r["id"] for r in missing()]})
         return got
 
@@ -254,6 +263,7 @@ class Examiner:
         for c in cases:
             self.n += 1
             c["id"] = f"C{self.n:03d}"
+            self.unsolved[c["id"]] = c
         return await self.resettle(mold, cases)
 
     async def resettle(self, mold, cases):
@@ -271,6 +281,8 @@ class Examiner:
                 _bad("an answer with calls for every case id")
             return got
         answers = await self.llm.json("solver", SOLVE, f"{self._words(mold)}\n\nCases:\n{json.dumps(blind, indent=1)}", check)
+        for c in cases:
+            self.unsolved.pop(c["id"], None)  # answered: from now on it is accepted, settled or dropped, not kept unseen
         return [c for c in await asyncio.gather(*[self._settle(mold, c, answers[c["id"]]) for c in cases]) if c]
 
     async def _settle(self, mold, c, a):

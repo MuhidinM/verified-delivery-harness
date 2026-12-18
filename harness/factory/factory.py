@@ -303,7 +303,8 @@ class Factory:
                 # a check and the app disagree: is the check wrong? Each one is asked about once, and not while the app is plainly unfinished:
                 # 18 such questions took three minutes in a round in which the app was wrong every time
                 odd = [r for r in gate["failed"] if r["status"] and not any("crashed" in f for f in r["fails"])]
-                doubt = [r for r in odd if r["id"] not in judged and (r["id"] in again or len(gate["failed"]) <= 4)]
+                unseen = {c["id"] for c in cases if c.get("blind")}  # nobody but its author has looked at it: doubted at its first failure
+                doubt = [r for r in odd if r["id"] not in judged and (r["id"] in again or r["id"] in unseen or len(gate["failed"]) <= 4)]
                 again |= {r["id"] for r in odd}
                 by = {c["id"]: c for c in cases}
                 said = await asyncio.gather(*[examiner.judge(mold, by[r["id"]], by[r["id"]]["expect"],
