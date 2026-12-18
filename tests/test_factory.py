@@ -938,3 +938,19 @@ def test_every_value_of_a_choice_is_asked_about_and_the_limit_is_respected():
     d.samples = {"get": [({}, {"contract": "let_only", "paid": 5, "city": "Bonn"}), ({}, {"contract": "basic", "paid": 7, "city": "Bonn"})]}
     asyncio.run(d.field_questions("", {"ann", "bo"}))
     assert [q.split()[-2] for q in asked] == ["something", "only", "basic", "paid"] and log[-1]["type"] == "limit_reached" and d.limit == 3
+
+
+@pytest.mark.parametrize("live, want, out", [
+    ({"invoice_id": "INV-1", "total_cents": 5}, {"invoice": "str"}, {"invoice": "INV-1"}),
+    ({"invoice_id": "INV-1", "total_cents": 5}, {"invoice": "dict"}, {"invoice": {"invoice_id": "INV-1", "total_cents": 5}}),
+    ({"invoice": {"invoice_id": "INV-1"}}, {"invoice_id": "str"}, {"invoice_id": "INV-1"}),
+    ({"invoice": {"id": "INV-1"}}, {"invoice": "str"}, {"invoice": "INV-1"}),
+    ({"id": "M-1"}, {"message_id": "str"}, {"message_id": "M-1"}),
+    ({"date": "2026-12-18"}, {"run_date": "str"}, {"run_date": "2026-12-18"}),
+    ({"booking_id": "B-1"}, {"booking_id": "str"}, {}),
+])
+def test_a_live_payload_is_given_the_shape_the_checks_had(live, want, out):
+    from harness.factory.product import fit, shapes
+    p, notes = fit(live, want)
+    assert {k: p[k] for k in out} == out and len(notes) == len(out) and all(p[k] == v for k, v in live.items() if k not in out)
+    assert shapes([{"event": {"kind": "a", "payload": {"x": "1"}}, "later": [{"kind": "b", "payload": {"y": {}}}]}]) == {"a": {"x": "str"}, "b": {"y": "dict"}}

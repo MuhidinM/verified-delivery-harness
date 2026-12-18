@@ -18,7 +18,7 @@ from .gate import run_gate, verdicts
 from .home import Home
 from .llm import LLM, BudgetSpent, LLMError
 from .process import AppError
-from .product import ProductApp
+from .product import ProductApp, shapes
 from .targets import Reader
 
 EVENTS = """Events that come back from the services have these shapes (seen in an earlier run; other kinds are described by the client):
@@ -541,8 +541,10 @@ class Factory:
         return self.data / "state" / "deployed" / product / version
 
     def _app(self, product, version) -> ProductApp:
+        p = self._checks_dir(product) / f"{version}.json"
+        cases = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
         return ProductApp(product, version, self._deployed(product, version), self.store, lambda: self.ctx["app_world"],
-                          Reader(self.live_llm, self.cache), self.limits)
+                          Reader(self.live_llm, self.cache), self.limits, shapes(cases))
 
     def _save_cases(self, product, version, cases, oid, run_id):
         h = Home(self._checks_dir(product))

@@ -60,9 +60,62 @@ class _ForRequest:
         return reply
 
 
+def shapes(cases) -> dict:
+    """What the payload of each kind looked like in the checks the app passed: {kind: {field: "str" | "dict" | ...}}."""
+    out: dict = {}
+    for c in cases or []:
+        for ev in [c.get("event") or {}] + list(c.get("later") or []):
+            if isinstance(ev.get("payload"), dict):
+                for k, v in ev["payload"].items():
+                    out.setdefault(ev.get("kind"), {}).setdefault(k, type(v).__name__)
+    return out
+
+
+def _parts(name):
+    return set(re.split(r"[_\W]+", name.lower())) - {"", "id"}
+
+
+def fit(payload, want: dict) -> tuple:
+    """The live payload in the shape the checks had. Nobody shows the shape of an event before the shift, so the checks guess it; in a
+    rehearsal the guess was {"invoice": "INV-1"} and the shift sent the invoice's own fields, and the app answered "nothing to do" to every
+    invoice. Fields are only added, never taken away: (payload, what was added)."""
+    if not isinstance(payload, dict) or not want or all(type(payload.get(k)).__name__ == t for k, t in want.items()):
+        return payload, []
+    p, notes = dict(payload), []
+    inner = {k2: v2 for v in payload.values() if isinstance(v, dict) for k2, v2 in v.items()}
+    for k, t in want.items():
+        v = p.get(k)
+        if v is not None and type(v).__name__ == t:
+            continue
+        got, how = None, ""
+        if t == "dict" and v is None and (f"{k}_id" in p or "id" in p):
+            got, how = dict(payload), "the payload itself"
+        elif t == "str" and isinstance(v, dict):
+            got, how = v.get(f"{k}_id") or v.get("id"), f"the id in {k}"
+        elif v is None:
+            for name in (f"{k}_id", k[:-3] if k.endswith("_id") else None, "id" if k.endswith("_id") else None):
+                if name and name in p and not isinstance(p[name], dict):
+                    got, how = p[name], name
+                    break
+                if name and name in inner and not isinstance(inner[name], dict):
+                    got, how = inner[name], f"{name} inside"
+                    break
+            if got is None and k in inner:
+                got, how = inner[k], f"{k} inside"
+            if got is None:  # run_date for date: one field with a word in common, of the same kind
+                like = [n for n in payload if n not in want and _parts(n) & _parts(k) and type(payload[n]).__name__ == t]
+                if len(like) == 1:
+                    got, how = payload[like[0]], like[0]
+        if got is not None:
+            p[k] = got
+            notes.append(f"{k} <- {how}")
+    return p, notes
+
+
 class ProductApp:
-    def __init__(self, product, version, app_dir: Path, store, get_world, reader, limits):
+    def __init__(self, product, version, app_dir: Path, store, get_world, reader, limits, shape=None):
         self.product, self.version, self.store = product, version, store
+        self.shape = shape or {}
         self.proc = AppProcess(app_dir)
         self.target = LiveTarget(product, version, store, get_world, reader, limits)
         self._healthy = False
@@ -81,6 +134,9 @@ class ProductApp:
         if seen and self._is_over(kind, payload, virtual_now) and (first := self.store.get(seen)) is not None:
             self.store.event("event.duplicate", request_id=rid, key=seen)
             return first
+        payload, added = fit(payload, self.shape.get(kind))
+        if added:
+            self.store.event("payload.fitted", request_id=rid, kind=kind, added=added)
         try:
             r = await asyncio.wait_for(self.proc.handle({"request_id": rid, "kind": kind, "virtual_now": virtual_now, "payload": payload},
                                                         _ForRequest(self.target, rid, kind)), EVENT_LIMIT_S)
