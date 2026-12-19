@@ -135,3 +135,40 @@ def test_db_path_and_empty_dir_degrade(tmp_path):
 def test_check_html_catches_problems():
     assert any("unclosed" in p or "unbalanced" in p for p in fr.check_html("<div><span></div>"))
     assert "abcdefghijklmnop1234" not in fr.redact("Authorization: Bearer abcdefghijklmnop1234")
+
+
+def test_round_reset_matches_ledger_by_time_and_resend_is_not_outage(tmp_path):
+    """Rounds restart in a new build cycle: the ledger entry of cycle 2 round 1 must not lend its counts or struck checks to
+    cycle 1 round 1. A late resend that repeats an old 'world slow' answer must not stretch the outage band."""
+    root = make_records(tmp_path / "rec")
+    p = "demo-pantry"
+    led = root / "ledger" / f"{p}.jsonl"
+    rows = [json.loads(x) for x in led.read_text(encoding="utf-8").splitlines()]
+    rows.insert(4, {"at": _iso(T0 + 250), "stage": "gate", "seconds": 5, "outcome": "fail", "round": 1, "version": "1.0.0", "checks": 9,
+                    "failed": ["C2"], "unsafe": [], "struck": ["C1"]})
+    _w(led, rows)
+    gate = root / "checks" / p / "gate.jsonl"
+    g = [json.loads(x) for x in gate.read_text(encoding="utf-8").splitlines()]
+    g.insert(1, {"at": _iso(T0 + 250), "version": "1.0.0", "round": 1, "ok": False, "failed": [{"id": "C2", "fails": ["x"]}]})
+    _w(gate, g)
+    dl = root / "deliveries" / "run-1" / "deliveries.jsonl"
+    d = [json.loads(x) for x in dl.read_text(encoding="utf-8").splitlines()]
+    d.append({"at": _iso(T0 + 2000), "kind": "ticket.created", "ms": 1, "request_id": "LK-6-resend", "status": "deferred",
+              "served_by_version": "1.0.0", "summary": "World error, finishing in background", "note": "same case"})
+    _w(dl, d)
+    run = fr.Run(fr.Records(root))
+    r1, r1b = run.rounds[0], run.rounds[1]
+    assert (r1["checks"], r1["struck"], r1["cycle"]) == (2, [], 1)
+    assert (r1b["checks"], r1b["struck"], r1b["cycle"]) == (9, ["C1"], 2)
+    assert run.outage and run.outage[1] < T0 + 1000
+    resend = next(x for x in run.deliveries if x["rid"] == "LK-6-resend")
+    assert "outage, not finished" not in resend["tags"]
+    page = fr.render(fr.Records(root))
+    assert ">2.1<" in page  # cycle-2 column label
+
+
+def test_missing_sources_show_a_dash_not_zero(tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    page = fr.render(fr.Records(empty))
+    assert "\u20ac0.00" not in page and "(no records)" in page

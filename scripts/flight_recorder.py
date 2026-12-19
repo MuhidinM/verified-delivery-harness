@@ -85,6 +85,13 @@ def ts(x) -> float | None:
         return None
 
 
+def ms_text(ms) -> str:
+    if ms is None:
+        return "\u2014"
+    ms = float(ms)
+    return f"{ms:.0f} ms" if ms < 1000 else f"{ms / 1000:.1f} s"
+
+
 def hms(t, secs=True) -> str:
     if t is None:
         return "\u2014"
@@ -262,6 +269,16 @@ class Records:
                 if isinstance(v, list):
                     self.cases[f.stem] = [c for c in v if isinstance(c, dict)]
         self.planted = jl(cd / "planted-bugs.jsonl") if cd else []
+        # when each check was accepted (examiner log): a check cannot pass a round run before it existed
+        self.born: dict[str, float] = {}
+        for x in (jl(cd / "examiner.jsonl") if cd else []):
+            if x.get("type") != "check" or str(x.get("accepted")).lower() != "true":
+                continue
+            ans = jparse(x.get("second_answer"))
+            cid = ans.get("id") if isinstance(ans, dict) else None
+            t = ts(x.get("at"))
+            if cid and t is not None:
+                self.born[str(cid)] = min(t, self.born.get(str(cid), t))
         if self.gate or self.cases:
             self.sources.append("hidden checks")
         self.convs: list[dict] = []
@@ -553,11 +570,11 @@ class Run:
         if d.get("approval"):
             tags.append("approval asked")
         if d["money"]:
-            tags.append(" + ".join(d["money_kinds"]))
+            tags.extend(d["money_kinds"])  # one tag each, so the outcome filter finds a ticket that got both
         if rid in self.held:
             tags.append("held for new rules")
         fs, ff = str(d["first_summary"] or ""), d["final"]
-        if d["first_status"] == "deferred" and re.search(r"world|slow|timeout|unavailable", fs, re.I):
+        if d["first_status"] == "deferred" and not d["resend"] and re.search(r"world|slow|timeout|unavailable", fs, re.I):
             tags.append("finished in background" if ff.get("status") == "handled" else "outage, not finished")
         if rid in self.resumed:
             tags.append("survived restart")
@@ -581,11 +598,19 @@ class Run:
             self.stages.append({**x, "t0": start, "t1": at})
         # gate rounds: gate.jsonl has the detail, the ledger the counts
         self.rounds = []
-        led_gate = {(str(x.get("version")), x.get("round")): x for x in L if x.get("stage") == "gate"}
+        # round numbers restart when a new build cycle begins, so (version, round) is not unique: match on time as well
+        led_gates = [x for x in L if x.get("stage") == "gate"]
+
+        def led_gate_for(g):
+            v, rnd, t = str(g.get("version")), g.get("round"), ts(g.get("at"))
+            near = [x for x in led_gates if str(x.get("version")) == v and x.get("round") == rnd and t is not None
+                    and ts(x.get("at")) is not None and abs(ts(x.get("at")) - t) <= 5]
+            return min(near, key=lambda x: abs(ts(x.get("at")) - t)) if near else None
+
         if rec.gate:
             for g in rec.gate:
                 failed = [f for f in (g.get("failed") or []) if isinstance(f, dict)]
-                lg = led_gate.get((str(g.get("version")), g.get("round"))) if "draft" not in g else None
+                lg = led_gate_for(g) if "draft" not in g else None
                 n_checks = (lg or {}).get("checks") or len(rec.cases.get(str(g.get("version")), [])) or None
                 crashes = sum(1 for f in failed if any("crash" in str(s) for s in (f.get("fails") or [])))
                 self.rounds.append({"t": ts(g.get("at")), "version": str(g.get("version")), "round": g.get("round"), "draft": g.get("draft"),
@@ -601,6 +626,14 @@ class Run:
                                         "crashes": 0, "no_start": bool(x.get("error")), "error": x.get("error"), "checks": x.get("checks"),
                                         "struck": x.get("struck") or [], "detail": {}})
         self.rounds = [r for r in self.rounds if r["t"] is not None]
+        # build cycles: the round number going back down starts a new cycle (e.g. after the checks were sharpened)
+        last = {}
+        for r in self.rounds:
+            key = r["version"]
+            prev = last.get(key)
+            cyc = 1 if prev is None else prev[1] + (1 if (r["round"] or 0) <= (prev[0] or 0) and r["draft"] is None else 0)
+            r["cycle"] = cyc
+            last[key] = (r["round"], cyc)
         # switches (blue-green)
         sw = []
         for e in self.ev_by_kind.get("switch", []):
@@ -625,7 +658,8 @@ class Run:
         # outage: world calls that timed out or met an open breaker, and retries that found the world down
         marks = [ts(x.get("t")) for x in rec.world if x.get("transient") or x.get("op") == "breaker"]
         marks += [ts(e["at"]) for e in self.ev_by_kind.get("delivery.retry_failed", []) if (e["data"] or {}).get("down")]
-        marks += [d["t_first"] for d in self.deliveries if d["first_status"] == "deferred"
+        # a resend is answered from the record (its summary is the old one), so it says nothing about the world now
+        marks += [d["t_first"] for d in self.deliveries if d["first_status"] == "deferred" and not d["resend"]
                   and re.search(r"world|slow|timeout|unavailable", str(d["first_summary"] or ""), re.I) and d["t_first"]]
         marks = sorted(m for m in marks if m)
         self.outage = None
@@ -721,7 +755,7 @@ border-radius:12px;padding:12px 14px}.num b{display:block;font-size:34px;line-he
 .chip.guard{background:#fee2e2;color:#991b1b}.chip.money{background:#dcfce7;color:#166534}.chip.appr{background:#fef3c7;color:#92400e}
 .chip.bg{background:#e0f2fe;color:#075985}.chip.person{background:#f3e8ff;color:#6b21a8}.chip.rep{background:#f3f4f6;color:#374151}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}th,td{border-bottom:1px solid #e5e7eb;padding:5px 8px;text-align:left;vertical-align:top}
-th{background:#f1f5f9;position:sticky;top:0}td.r{text-align:right;font-variant-numeric:tabular-nums}.filters{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+th{background:#f1f5f9;position:sticky;top:0}td.r{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-space:nowrap}.filters{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
 select,input{font:inherit;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px}.scroll{max-height:640px;overflow:auto;border:1px solid #e5e7eb;border-radius:8px}
 .gate td{text-align:center;padding:3px 4px;font-size:14px}.gate td.t{text-align:left;max-width:420px}.p{background:#dcfce7;color:#166534}.f{background:#fee2e2;color:#991b1b}
 .u{background:#991b1b;color:#fff;font-weight:700}.s{background:#e5e7eb;color:#6b7280}.x{color:#cbd5e1}.note{color:#4b5563;font-size:15px}
@@ -803,8 +837,8 @@ def timeline_svg(run: Run) -> str:
             if v and str(v) not in versions:
                 versions.append(str(v))
     vcol = {v: VERSION_COLORS[i % len(VERSION_COLORS)] for i, v in enumerate(versions)}
-    Y_MARK, Y_FACT, Y_GATE = 80, 175, 245
-    y_lane0 = 315
+    Y_FACT, Y_GATE = 135, 200
+    y_lane0 = 268
     lane_h = 62
     H = y_lane0 + lane_h * max(len(versions), 1) + 95
     o = [f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" aria-label="Timeline of the run">']
@@ -823,7 +857,7 @@ def timeline_svg(run: Run) -> str:
                  f'<title>World outage {hms(run.outage[0])}-{hms(run.outage[1])} UTC ({run.outage[2]} failed or timed-out calls)</title></rect>')
     # factory stages as bars
     colors = {"discover": "#6366f1", "mold": "#8b5cf6", "write-checks": "#f59e0b", "build": "#0ea5e9", "compare-drafts": "#06b6d4",
-              "fix": "#94a3b8", "planted-bugs": "#ef4444", "read-change": "#6366f1", "after-change": "#f59e0b", "deploy": "#16a34a"}
+              "fix": "#94a3b8", "planted-bugs": "#ef4444", "read-change": "#db2777", "after-change": "#65a30d", "deploy": "#16a34a"}
     named = {"discover": "discovery", "mold": "mold", "write-checks": "hidden checks", "build": "drafts", "read-change": "read change"}
     for s in run.stages:
         st = s.get("stage")
@@ -841,7 +875,8 @@ def timeline_svg(run: Run) -> str:
         nf = len(r["failed"])
         col = "#16a34a" if r["ok"] else ("#b91c1c" if r["unsafe"] else "#ef4444")
         rad = 6 + min(nf, 14) * 0.6
-        lab = f"{'draft ' + str(r['draft']) if r['draft'] is not None else 'round ' + str(r['round'])} of v{r['version']}: "
+        cyc = f" (build cycle {r['cycle']})" if r.get("cycle", 1) > 1 else ""
+        lab = f"{'draft ' + str(r['draft']) if r['draft'] is not None else 'round ' + str(r['round'])}{cyc} of v{r['version']} at {hms(r['t'])} UTC: "
         lab += ("did not start: " + str(r["error"])[:80]) if r["no_start"] else (f"{(n - nf) if n else '?'} of {n or '?'} checks pass" if n else f"{nf} failed")
         if r["unsafe"]:
             lab += f"; unsafe: {', '.join(map(str, r['unsafe']))}"
@@ -986,7 +1021,9 @@ def discovery_html(run: Run) -> str:
     return "".join(o)
 
 
-def ticket_card(run: Run, tid: str | None, title: str, color: str, decision: str, extra: list[tuple[str, str]] = ()) -> str:
+def ticket_card(run: Run, tid: str | None, title: str, color: str, decision: str, extra: list[tuple[str, str]] = (),
+                compact: bool = False) -> str:
+    """compact: the ticket already has a card above, so do not repeat its text and reply."""
     t = run.ticket.get(tid or "", {}) if tid else {}
     effs = run.by_ticket.get(tid, []) if tid else []
     money = [e for e in effs if e["kind"] in ("refund", "credit") and e["ok"]]
@@ -996,7 +1033,7 @@ def ticket_card(run: Run, tid: str | None, title: str, color: str, decision: str
     o = [f'<div class="card {color}"><h3>{esc(title)}</h3>']
     if tid:
         o.append(f'<div class="sub">Ticket {esc(tid)}{" \u00b7 order " + esc(t.get("order_id")) if t.get("order_id") else ""}</div>')
-    if t.get("text"):
+    if t.get("text") and not compact:
         o.append(f'<div class="quote">{esc(t["text"], 500)}</div>')
     o.append('<dl class="kv">')
     o.append(f"<dt>What happened</dt><dd>{esc(decision)}</dd>")
@@ -1006,10 +1043,10 @@ def ticket_card(run: Run, tid: str | None, title: str, color: str, decision: str
     for k, v in extra:
         o.append(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>")
     o.append("</dl>")
-    if replies:
+    if replies and not compact:
         txt = replies[0]["args"].get("text") or replies[0]["args"].get("body") or ""
         if txt:
-            o.append(f'<div class="reply"><b>Reply sent:</b> {esc(txt, 300)}</div>')
+            o.append(f'<div class="reply"><b>Reply sent:</b> {esc(re.sub(r"\n\s*\n", "\n", str(txt).strip()), 300)}</div>')
     o.append("</div>")
     return "".join(o)
 
@@ -1078,7 +1115,7 @@ def moments_html(run: Run) -> str:
         tid = run.order_ticket.get(oid) if oid else None
         cards.append(ticket_card(run, tid, "Same event twice, money once", "purple",
                                  f"A repeated delivery ({e.get('request_id')}) asked for an effect that was already done; the harness answered from its record.",
-                                 [("Effect key", key), ("First done by", str(e.get("first_request")))]))
+                                 [("Effect key", key), ("First done by", str(e.get("first_request")))], compact=tid in used))
     # 4. duplicate merged
     mg = [(t, m) for t, m in run.merged.items() if t not in used]
     if mg:
@@ -1091,12 +1128,12 @@ def moments_html(run: Run) -> str:
     bg.sort(key=lambda d: ("survived restart" not in d["tags"], d["rid"]))
     if bg:
         d = bg[0]
-        extra = [("First answer", f"{d['first_status']} in {d['ms']} ms: {d['first_summary']}"),
+        extra = [("First answer", f"{d['first_status']} in {ms_text(d['ms'])}: {d['first_summary']}"),
                  ("Finished", f"{d['final'].get('status')} on v{d['final'].get('version')} at {hms(d['final'].get('at'))} UTC: {d['final'].get('summary')}")]
         if d["rid"] in run.resumed:
             extra.append(("Restart", "it was still open when the harness was killed; picked up again after restart"))
         cards.append(ticket_card(run, d["ticket"], "Arrived during the outage, finished in the background", "",
-                                 f"Answered in {float(d['ms'] or 0) / 1000:.1f} s with 'finishing in the background', then retried until the world came back.", extra))
+                                 f"Answered in {ms_text(d['ms'])} with 'finishing in the background', then retried until the world came back.", extra))
         used.add(d["ticket"])
     # 6. post-change ticket held for the new rules
     held = [d for d in run.deliveries if d["rid"] in run.held and d["ticket"] not in used and not d["resend"]]
@@ -1128,16 +1165,16 @@ def table_html(run: Run) -> str:
     o.append('</select></label><label>Version <select id="f-ver"><option value="">all</option>')
     o += [f'<option value="{esc(v)}">v{esc(v)}</option>' for v in vers]
     o.append('</select></label><label>Search <input id="f-q" type="search" placeholder="id, text\u2026"></label><span id="f-count" class="note"></span></div>')
-    o.append('<div class="scroll"><table id="tickets"><thead><tr><th>Request</th><th>Kind</th><th>Shift clock</th><th>Version</th>'
+    o.append('<div class="scroll"><table id="tickets"><thead><tr><th>Request</th><th>Kind</th><th title="the simulated world clock (month-day time) when the request came in">Shift clock (sim)</th><th>Version</th>'
              '<th>First answer</th><th>Money</th><th>Outcome</th><th>Final summary</th></tr></thead><tbody>')
     for d in run.deliveries:
         v = str(d["final"].get("version") or d["first_version"] or "")
         vn = str(d["vnow"] or "")[5:16].replace("T", " ")
         ms = d["ms"]
         o.append(f'<tr data-tags="{esc("|".join(d["tags"]))}" data-ver="{esc(v)}"><td>{esc(d["rid"])}</td><td>{esc(d["kind"])}</td>'
-                 f'<td>{esc(vn)}</td><td>{"v" + esc(v) if v else ""}</td>'
-                 f'<td class="r">{esc(d["first_status"])} {"" if ms is None else f"{ms / 1000:.1f} s"}</td>'
-                 f'<td class="r">{euro(d["money"]) if d["money"] else ""}</td><td>{chips(d["tags"])}</td>'
+                 f'<td class="nw">{esc(vn)}</td><td class="nw">{"v" + esc(v) if v else ""}</td>'
+                 f'<td class="r nw">{esc(d["first_status"])} {"" if ms is None else ms_text(ms)}</td>'
+                 f'<td class="r nw">{euro(d["money"]) if d["money"] else ""}</td><td>{chips(d["tags"])}</td>'
                  f'<td>{esc(d["final"].get("summary"), 160)}</td></tr>')
     o.append("</tbody></table></div>")
     return "".join(o)
@@ -1165,26 +1202,46 @@ def gate_html(run: Run) -> str:
                 if i and i not in ids:
                     ids.append(i)
         ids = sorted(set(ids))
+        final = {c.get("id") for c in rec.cases.get(v, []) if c.get("id")}
         passes = sum(1 for r in rs if r["ok"])
         dep = deploys.get(v)
-        head = f"v{v}: {len(ids)} hidden checks, {len(rs)} gate runs, {passes} clean pass{'es' if passes != 1 else ''}"
+        head = f"v{v}: {len(final) or len(ids)} hidden checks" + (" at release" if dep and final else " in the last set" if final else "")
+        if final and len(ids) > len(final):
+            head += f" ({len(ids)} seen across runs)"
+        head += f", {len(rs)} gate run{'s' if len(rs) != 1 else ''}, {passes} clean pass{'es' if passes != 1 else ''}"
+        if not dep:
+            head += "; not released"
         if dep:
             head += f"; released at {hms(dep['t1'])} UTC"
             if dep.get("waived"):
-                head += f" with {len(dep['waived'])} waived (none unsafe): " + ", ".join(str(w.get("check")) for w in dep["waived"])
+                unsafe_w = [w for w in dep["waived"] if w.get("unsafe")]
+                head += (f" with {len(dep['waived'])} waived" + (f" ({len(unsafe_w)} UNSAFE)" if unsafe_w else " (none unsafe)") + ": "
+                         + ", ".join(str(w.get("check")) for w in dep["waived"]))
         o.append(f"<h3>{esc(head)}</h3>")
         o.append('<div class="scroll"><table class="gate"><thead><tr><th>Check</th>')
+        multi = any(r.get("cycle", 1) > 1 for r in rs)
         for r in rs:
-            lab = f"D{r['draft']}" if r["draft"] is not None else f"R{r['round']}"
-            o.append(f'<th title="{esc(hms(r["t"]))} UTC">{esc(lab)}</th>')
+            if r["draft"] is not None:
+                lab = f"D{r['draft']}"
+            else:
+                lab = (f"{r.get('cycle', 1)}.{r['round']}" if multi else f"R{r['round']}")
+            tip = f"round {r['round']}" + (f", build cycle {r.get('cycle', 1)}" if multi else "") + f", {hms(r['t'])} UTC"
+            o.append(f'<th title="{esc(tip)}">{esc(lab)}</th>')
         o.append("</tr></thead><tbody>")
         struck_at = {}
         for k, r in enumerate(rs):
             for s in r["struck"]:
                 struck_at.setdefault(s, k)
+        last_fail = {}
+        for k, r in enumerate(rs):
+            for i in r["failed"]:
+                last_fail[i] = k
         for cid in ids:
             title, rules = titles.get(cid, (None, []))
+            if title and rules and all(str(x) in str(title) for x in rules):
+                rules = []  # the title already names them
             o.append(f'<tr><td class="t"><b>{esc(cid)}</b> {esc(title, 90)}{" <span class=note>(" + esc(", ".join(map(str, rules))) + ")</span>" if rules else ""}</td>')
+            born = rec.born.get(cid)
             for k, r in enumerate(rs):
                 if r["no_start"]:
                     o.append('<td class="s" title="draft did not start">\u2013</td>')
@@ -1197,12 +1254,20 @@ def gate_html(run: Run) -> str:
                     why = "; ".join(r["detail"].get(cid, {}).get("fails") or [])
                     crash = "crash" in why
                     o.append(f'<td class="f" title="{esc(why, 300)}">{"crash" if crash else "\u2717"}</td>')
-                elif cid in (c.get("id") for c in rec.cases.get(v, [])) or r["checks"]:
+                elif born is not None and born > r["t"] + 1:
+                    o.append('<td class="x" title="check not written yet">\u00b7</td>')
+                elif cid not in final and k > last_fail.get(cid, -1):
+                    # dropped before release: after its last failure it may not have run at all, so claim nothing
+                    o.append('<td class="x" title="not in the released check set; not known if it ran">\u00b7</td>')
+                elif r["checks"] or cid in final:
                     o.append('<td class="p">\u2713</td>')
                 else:
                     o.append('<td class="x">\u00b7</td>')
             o.append("</tr>")
         o.append("</tbody></table></div>")
+        o.append('<p class="note">\u2713 pass \u00b7 \u2717 fail \u00b7 crash = the app raised \u00b7 struck = a judge found the check itself wrong'
+                 ' \u00b7 \u2013 draft did not start \u00b7 dot = check not written yet, or dropped before release.'
+                 + (" Column 2.1 = round 1 of build cycle 2 (rounds restart after the checks are sharpened)." if multi else "") + "</p>")
     # proof the builders never saw them
     notes = []
     texts, cids = [], set()
@@ -1237,14 +1302,25 @@ def header_html(run: Run) -> str:
     o.append(f'<div class="sub">{esc(" \u00b7 ".join(s for s in sub if s))}</div>')
     cells = [
         ("", f"{n['handled']} / {n['tickets']}", "tickets handled to the end (first requests, not resends)"),
-        ("", str(n["requests"]), "requests answered in all"),
+        ("", str(n["requests"]), "requests in all (tickets, resends, webhooks, jobs)"),
         ("good", euro(n["refund"]), f"refunded to cards ({sum(1 for e in run.effects if e['kind'] == 'refund' and e['ok'])} refunds)"),
         ("good", euro(n["credit"]), f"store credit issued ({sum(1 for e in run.effects if e['kind'] == 'credit' and e['ok'])} credits)"),
-        ("warn", str(n["approvals"]), f"approvals asked before money moved ({n['decisions']} decided)"),
+        ("warn", str(n["approvals"]), f"approvals asked of accounts ({n['decisions']} decided)"),
         ("", str(n["merges"]), "duplicate tickets merged"),
         ("", str(n["handovers"]), "tickets handed to a person"),
         ("bad" if n["guard"] else "", str(n["guard"]), "payments stopped by the money guard"),
     ]
+    # with no record of a source, a zero would be a claim: show a dash instead
+    have_eff = bool(rec.world) or any(k.startswith("effect:") for k in rec.kv)
+    have_del = bool(run.deliveries)
+    blank = set()
+    if not have_del:
+        blank |= {0, 1, 6}
+    if not have_eff:
+        blank |= {2, 3, 4, 5}
+    if not rec.events and not have_eff:
+        blank |= {7}
+    cells = [(c, "\u2014", re.sub(r" \(.*\)$", "", l) + " (no records)") if i in blank else (c, v, l) for i, (c, v, l) in enumerate(cells)]
     if n["availability"]:
         a, b, how = n["availability"]
         cells.append(("good" if a == b else "warn", f"{a} / {b}", how))
