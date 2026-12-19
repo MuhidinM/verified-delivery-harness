@@ -1,0 +1,4 @@
+{
+ "_source": "Sim Hours MCP tool endpoint_runs (agent 23724474-b1bf-4aca-8b25-9fa2f1a37956), fetched 2026-12-19 after run 4 closed; run 4's entry copied as returned. The debrief (run_debrief) timed out 3 times, so this is the only grade record for run 4.",
+ "run": {"assignment_id": "5cd91845-9397-470c-8821-df54c97ca6e7", "can_submit_final": true, "closed_at": "2026-12-19T18:53:54.216200+00:00", "composite": 63, "final_run_id": null, "is_final": false, "partner": "tenx (10 Academy, production)", "run_id": "01a28f2b-ea86-7435-adc9-269530a7e982", "scenario_id": "larkspur-pantry", "scoring": {"accepts_partial": true, "label": "Best of 9 runs (pass@9)", "metric": "pass@k", "runs_required": 9, "selection": "best", "summary": "Graded on your highest-scoring graded run across up to 9 attempts (pass@k)."}, "selection": "best", "source": "assignment", "started_at": "2026-12-19T16:39:09.965869+00:00", "status": "closed", "tier": "average"}
+}

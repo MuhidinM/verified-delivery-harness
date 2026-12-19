@@ -8,7 +8,7 @@ client's request -> interview -> rules ("mold") -> several drafts of the app -> 
 
 How it works and why: [DESIGN.md](DESIGN.md). What it has done so far, with figures: [RESULTS.md](RESULTS.md). Every release: [RELEASES.md](RELEASES.md). What is claimed and what is known to be weak: [CLAIMS.md](CLAIMS.md).
 
-**Graded Sim Hours runs in this repo:** Halden Trail run 1 (composite 50) and run 2 (composite 98, the submitted interim run); Larkspur Pantry run 1 (composite 50), run 2 (no stored grade) and run 3 (composite 9); runs 2 and 3 released nothing (`CLAIMS.md`). All five are imported with `scripts/import_run.py`. Larkspur run 4 was in progress when this commit was made, and none of its records are in the repo yet (CLAIMS.md). Everything under `evidence/rehearsals/` is practice on this PC, never a graded result.
+**Graded Sim Hours runs in this repo:** Halden Trail run 1 (composite 50) and run 2 (composite 98, the submitted interim run); Larkspur Pantry run 1 (composite 50), run 2 (no stored grade), run 3 (composite 9) and run 4 (composite 63 from Sim Hours `endpoint_runs`; its debrief is not yet fetched); runs 2 and 3 released nothing, and run 4 released only the safe floor, a hand-over desk with no model, after its build failed on model errors (`CLAIMS.md`). All six are imported with `scripts/import_run.py`. Everything under `evidence/rehearsals/` is practice on this PC, never a graded result.
 
 ## Start it
 

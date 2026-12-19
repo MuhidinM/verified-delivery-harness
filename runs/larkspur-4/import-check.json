@@ -1,0 +1,29 @@
+{
+ "label": "larkspur-4",
+ "kind": "graded",
+ "run_ids": [
+  "01a28f2b-ea86-7435-adc9-269530a7e982"
+ ],
+ "releases": [
+  {
+   "time": "2026-12-19 17:58:28",
+   "product": "larkspur-pantry",
+   "version": "1.0.0",
+   "commit": "7f2943e9ae0c",
+   "in_ledger": true
+  },
+  {
+   "time": "2026-12-19 18:36:36",
+   "product": "larkspur-pantry",
+   "version": "1.1.0",
+   "commit": "464dedf9adf3",
+   "in_ledger": true
+  }
+ ],
+ "problems": [],
+ "notes": [],
+ "ledger_lines": {
+  "larkspur-pantry.jsonl": 12,
+  "model-calls.jsonl": 92
+ }
+}

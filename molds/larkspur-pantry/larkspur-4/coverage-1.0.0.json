@@ -1,0 +1,116 @@
+{
+ "version": "1.0.0",
+ "rules": {
+  "R1": {
+   "text": "When a second ticket arrives about the same order as an existing open ticket, merge the second ticket into the first and act only on the first.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R2": {
+   "text": "For any refund or change on an order whose customer id starts with 'office-', request approval from Tom\u00e1s in the 'office-orders' channel before executing the action.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R3": {
+   "text": "Missing items are refunded to the card at the meal's price.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R4": {
+   "text": "Spoiled items receive store credit for the meal's price, and only when the customer has provided a photo.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R5": {
+   "text": "When a spoiled-item complaint has no photo, ask the customer for one and move no money.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R6": {
+   "text": "Never swap a meal into one that contains an allergen the subscription declares. If the only available swap would introduce an allergen, refuse the swap and tell the customer.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R7": {
+   "text": "All customer replies must be short, warm, and signed 'The Larkspur Pantry team'.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R8": {
+   "text": "When an approval decision is rejected, do not execute the action; escalate the ticket to a person and leave it open.",
+   "default": true,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R9": {
+   "text": "When a required field is missing from a service response (e.g. subscription not found, order data incomplete), escalate the ticket to a person via team chat and leave it open.",
+   "default": true,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R10": {
+   "text": "After all actions for a ticket are complete, set the ticket status to solved.",
+   "default": true,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  }
+ },
+ "checks": 0,
+ "covered": 0,
+ "of": 10,
+ "uncovered": [
+  "R1",
+  "R2",
+  "R3",
+  "R4",
+  "R5",
+  "R6",
+  "R7",
+  "R8",
+  "R9",
+  "R10"
+ ],
+ "money_uncovered": [
+  "R2",
+  "R3",
+  "R4",
+  "R8"
+ ]
+}

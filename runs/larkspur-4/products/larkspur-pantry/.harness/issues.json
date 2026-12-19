@@ -1,0 +1,82 @@
+{
+ "1": {
+  "title": "Build larkspur-pantry 1.0.0",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "2": {
+  "title": "R1: When a second ticket arrives about the same order as an existing open ticket, merge the se",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "3": {
+  "title": "R2: For any refund or change on an order whose customer id starts with 'office-', request appr",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "4": {
+  "title": "R3: Missing items are refunded to the card at the meal's price.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "5": {
+  "title": "R4: Spoiled items receive store credit for the meal's price, and only when the customer has pr",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "6": {
+  "title": "R5: When a spoiled-item complaint has no photo, ask the customer for one and move no money.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "7": {
+  "title": "R6: Never swap a meal into one that contains an allergen the subscription declares. If the onl",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "8": {
+  "title": "R7: All customer replies must be short, warm, and signed 'The Larkspur Pantry team'.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "9": {
+  "title": "R8: When an approval decision is rejected, do not execute the action; escalate the ticket to a",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "10": {
+  "title": "R9: When a required field is missing from a service response (e.g. subscription not found, ord",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "11": {
+  "title": "R10: After all actions for a ticket are complete, set the ticket status to solved.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T17:26:31Z"
+ },
+ "12": {
+  "title": "Safe floor 1.0.0",
+  "html_url": null,
+  "state": "closed",
+  "opened": "2026-12-19T17:57:54Z",
+  "closed": "2026-12-19T17:57:54Z"
+ },
+ "13": {
+  "title": "Safe floor 1.1.0",
+  "html_url": null,
+  "state": "closed",
+  "opened": "2026-12-19T18:29:41Z",
+  "closed": "2026-12-19T18:29:41Z"
+ }
+}
