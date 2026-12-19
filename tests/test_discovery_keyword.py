@@ -45,14 +45,14 @@ PAGES = {"policy_read": [
                                          "text": "Tell us your allergens in your account; we never pack a meal containing one of them."}})]}
 # R1-R7 of run 1's mold, word for word; R7 retired the whole page although Declan retired only its 48 hours
 RULES = [
-    {"id": "R1", "text": "Refunds of \u20ac300.00 (30000 minor units) or more require approval from Aoife in #accounts before any money moves.", "why": ""},
-    {"id": "R2", "text": "Missing items are refunded to the customer's card at the meal's price (the price of that meal as recorded on the order).", "why": ""},
+    {"id": "R1", "text": "Refunds of \u20ac300.00 (30000 minor units) or more require approval from Aoife in #accounts before any money moves.", "why": "the client said so", "source": "q1"},
+    {"id": "R2", "text": "Missing items are refunded to the customer's card at the meal's price (the price of that meal as recorded on the order).", "why": "the client said so", "source": "q1"},
     {"id": "R3", "text": "Spoiled items receive store credit (not a card refund) for the meal's price, and only when the customer has provided a photo.",
-     "why": "The 'Changing your box' policy page says damaged items are refunded to card, but that page is out of date (per R7)."},
+     "source": "q1", "why": "The 'Changing your box' policy page says damaged items are refunded to card, but that page is out of date (per R7)."},
     {"id": "R4", "text": "Packing cutoffs in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 18:00, Saturday boxes close "
-                         "Thursday 18:00.", "why": ""},
+                         "Thursday 18:00.", "why": "the client said so", "source": "q1"},
     {"id": "R7", "text": "The 'Changing your box' policy page (48-hour rule) is out of date. Do not rely on it; use the packing cutoffs from R4 instead.",
-     "why": "Declan confirmed the policy page is stale."},
+     "source": "q1", "why": "Declan confirmed the policy page is stale."},
 ]
 
 

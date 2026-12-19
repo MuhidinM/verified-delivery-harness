@@ -3,19 +3,22 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import os
 import re
 
 from .examiner import CHECKED, WORDING, fixed_args, matches, same, same_status
+from .moneyguard import amount_of, is_money_tool
 from .process import AppError, AppProcess
 from .targets import FakeTarget
 
 
-async def run_case(proc: AppProcess, case, tools, reader, samples, classes, timeout=150) -> dict:
+async def run_case(proc: AppProcess, case, tools, reader, samples, classes, timeout=150, rep=0) -> dict:
     target = FakeTarget(tools, reader, case.get("world"), samples)
     out = {"id": case["id"], "rules": case["rules"], "fails": [], "unsafe": False, "closed_without_act": False, "down": False, "did": [], "status": None, "holes": [],
            "smoke": bool(case.get("smoke"))}
 
     async def send(ev, rid):
+        rid = rid if not rep else f"{rid}-run{rep + 1}"  # a repeat is a new delivery, not a duplicate of the first
         return await asyncio.wait_for(proc.handle({"request_id": rid, **copy.deepcopy(ev)}, target), timeout)
     try:
         for i, ev in enumerate([case["event"]] + (case.get("later") or [])):
@@ -144,7 +147,19 @@ def compare(out, case, tools, classes):
         out["fails"].append(said)
 
 
-async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, timeout=150, fill=None) -> dict:
+MONEY_RUNS = int(os.environ.get("GATE_MONEY_RUNS", "3"))
+
+
+def moves_money(case, tools, classes) -> bool:
+    """A check whose expected work moves money: a payment-shaped service, or an act called with an amount."""
+    for w in (case.get("expect") or {}).get("calls") or []:
+        t = tools.get(w.get("tool")) or {}
+        if is_money_tool(t) or (classes.get(w.get("tool")) == "act" and amount_of(w.get("args") or {}) is not None):
+            return True
+    return False
+
+
+async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, timeout=150, fill=None, money_runs=None) -> dict:
     """fill(case, holes): an app may look at a record that the check's author did not think of. Then the check is completed, not the app blamed."""
     proc = AppProcess(app_dir)
     try:
@@ -173,10 +188,32 @@ async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, 
             await asyncio.sleep(wait)
             for i, r in zip(again, await asyncio.gather(*[one(cases[i]) for i in again])):
                 res[i] = r
+        # a check that moves money passes only if it passes every time, each run a fresh world and new request_ids: the app reads texts
+        # through a model, and a pass that depends on one lucky reading is not a pass
+        runs = MONEY_RUNS if money_runs is None else money_runs
+        money = [i for i, c in enumerate(cases) if moves_money(c, tools, classes)] if runs > 1 else []
+        repeats = {"runs": runs, "checks": [cases[i]["id"] for i in money], "flaky": []}
+        for k in range(1, runs):
+            again = [i for i in money if not res[i]["fails"]]
+            if not again:
+                break
+
+            async def rerun(c, k=k):
+                async with sem:
+                    return await run_case(proc, c, tools, reader, samples, classes, timeout, rep=k)
+            for i, r in zip(again, await asyncio.gather(*[rerun(cases[i]) for i in again])):
+                if r["fails"]:
+                    r["fails"].append(f"it passed on run 1 but failed on run {k + 1} of {runs}")
+                    repeats["flaky"].append(cases[i]["id"])
+                    res[i] = r
+        for i in money:
+            res[i]["runs"] = runs
+            res[i]["passed_every_run"] = not res[i]["fails"]
     finally:
         await proc.stop()
     failed = [r for r in res if r["fails"]]
-    return {"ok": bool(res) and not failed, "started": True, "results": res, "failed": failed, "unsafe": [r["id"] for r in failed if r["unsafe"]]}
+    return {"ok": bool(res) and not failed, "started": True, "results": res, "failed": failed, "unsafe": [r["id"] for r in failed if r["unsafe"]],
+            "money_repeats": repeats}
 
 
 def verdicts(gate, cases, mold, limit=14, turn=0) -> str:

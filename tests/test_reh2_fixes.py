@@ -220,5 +220,5 @@ def test_a_change_without_services_keeps_the_classes_of_the_live_mold():
         tools = {}
     d = discovery.Discovery.__new__(discovery.Discovery)
     d.fw = Fw()
-    m = d._check_mold({"rules": [{"id": "R1", "text": "x"}], "work": [{"kind": "k"}], "tool_class": {"refund": "act"}})
+    m = d._check_mold({"rules": [{"id": "R1", "text": "x", "source": "change", "why": "y"}], "work": [{"kind": "k"}], "tool_class": {"refund": "act"}})
     assert m["tool_class"] == {"refund": "act"}

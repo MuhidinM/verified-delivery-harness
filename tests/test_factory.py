@@ -664,7 +664,8 @@ def test_the_sandbox_folder_is_used_when_it_can_be_written(tmp_path):
 
 def test_a_reviewed_mold_is_corrected_in_parts():
     from harness.factory.discovery import Discovery
-    first = {"rules": [{"id": "M1", "text": "free above $50", "source": "q1"}, {"id": "M2", "text": "invented", "source": "default"}, {"id": "M3", "text": "kept"}],
+    first = {"rules": [{"id": "M1", "text": "free above $50", "source": "q1", "why": "ann"}, {"id": "M2", "text": "invented", "source": "default", "why": "a gap"},
+                       {"id": "M3", "text": "kept", "source": "brief", "why": "the brief"}],
              "work": [{"kind": "order"}], "numbers": {"free": 50}}
     answers = {"analyst": [first, {"rules": [{"id": "M1", "text": "free from $50 up", "source": "q1"}], "removed": ["M2"]}], "solver": [{"answers": [{"q": 1, "client": "50 is free too", "specification": "above 50", "same": False, "rule": "M1", "fix": "free from $50 up"}]}]}
 
@@ -818,7 +819,7 @@ def test_the_rules_are_compared_with_the_answers_a_few_at_a_time():
             return check({"answers": []})
     d = Discovery(L(), type("FW", (), {"tools": TOOLS}), lambda r: None)
     d.qa = [{"person": "ann", "question": f"What about {i}?", "answer": f"We do {i}."} for i in range(19)] + [{"person": "bo", "question": "?", "answer": "I do not know."}]
-    mold = {"rules": [{"id": "M1", "text": "Put the invoice on the list.", "default": False}], "work": [{"kind": "a"}], "tool_class": {}}
+    mold = {"rules": [{"id": "M1", "text": "Put the invoice on the list.", "default": False, "source": "q1", "why": "ann"}], "work": [{"kind": "a"}], "tool_class": {}}
     new = asyncio.run(d._reviewed(mold, "(none)", "..."))
     assert [r for r, _ in seen] == ["solver"] * 3 + ["analyst"] and new["rules"][0]["text"] == "Pay at once."
     assert "puts it on the list" in seen[-1][1] and "practise with 9" not in seen[-1][1] and "q4" not in seen[-1][1] and not any("I do not know" in u for _, u in seen[:3])

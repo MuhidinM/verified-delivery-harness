@@ -47,9 +47,11 @@ Never write rules about retries, backoff, outages, idempotency keys, duplicate d
 already does all of that.
 A rule about a text says what the writer means ("asks to cancel"), never which words to look for: a model reads the texts.
 When nobody said what follows a declined approval: nothing moves, and a person takes the case. It is not closed.
-"why" is the client's reason, or the reason for the default.
+"why" is the client's reason, or the reason for the default; never empty. "source" is never empty either.
 work: every delivery kind the app will receive, including decisions that come back later (approval.decided) and scheduled
-work; steps name the services to call, in order, and how the record is closed.
+work; steps name the services to call, in order, and how the record is closed. End each step with where it comes from in square
+brackets: the rule ids it carries out ("[R3]", "[R3, M2]"), or "[default: the reason]" when the step decides something no client
+rule says (for example what follows a declined approval). A step with no bracket is read as having no source.
 tool_class: "act" moves or promises money, books, moves or cancels something, changes a business record, asks for an approval, or sends
 a message that is itself the work (an alert, a page to the person on duty, a reminder, a notice). "case" only sets the status or the
 owner of the message, ticket or report that is being worked on. "talk" is a reply or a note that goes along with other work.
@@ -908,6 +910,16 @@ class Discovery:
         m["numbers"] = m["numbers"] if isinstance(m.get("numbers"), dict) else {}
         for r in m["rules"]:
             r["default"] = bool(r.get("default")) or r.get("source") == "default"
+        # a change order's mold keeps the live mold's rules as they were (q numbers of the first conversation, or none in a mold written
+        # before sources were required): only a first mold is held to this
+        change = "changed_rules" in m
+        asked = len(getattr(self, "qa", None) or [])
+        bad = [str(r["id"]) for r in m["rules"] if not _sourced(r.get("source"), asked)]
+        if bad and not change:
+            _bad(f"a source for every rule: q<n> (n up to {asked}), d<n>, brief, doc:<tool>, change or default. Missing or wrong on {bad}")
+        bare = [str(r["id"]) for r in m["rules"] if not str(r.get("why") or "").strip()]
+        if bare and not change:
+            _bad(f"a why for every rule: the client's reason, or the reason for the default. Missing on {bare}")
         given = m.get("tool_class") or {}
         given = given if isinstance(given, dict) else {}
         svc = service_tools(getattr(self.fw, "tools", None) or {})
@@ -956,13 +968,17 @@ class Discovery:
             def check(v):
                 if not isinstance(v, dict) or not isinstance(v.get("rules"), list) or not all(isinstance(r, dict) and r.get("id") and r.get("text") for r in v["rules"]):
                     _bad('{"rules": [each corrected or added rule, in full], ...}')
-                return self._merged(m, v, "default")
+                merged = self._merged(m, v, "default")
+                merged["review"] = _review_record(gaps, v, merged)
+                return merged
             # only what is different: writing all of it again took as long as the first time
             m = await self.llm.json(
                 "analyst", MOLD_SYSTEM, user + f"\n\nYour first version:\n{json.dumps(m)}\n\nA reviewer found:\n{json.dumps(gaps, indent=1)}\n"
                 "Correct what is right in this; the reviewer may be wrong. Do not return the mold again. Return only what is different: "
                 '{"rules": [each corrected rule in full under its own id, each added rule under a new id], "removed": [rule ids], '
-                '"work": [entries to replace or add, in full, only if they change], "numbers": {changed or new}}. "rules" may be empty.', check, hedge_after=60, others_think=False)
+                '"work": [entries to replace or add, in full, only if they change], "numbers": {changed or new}, '
+                '"decisions": [{"problem": the number of the finding, counted from 1, "rule": the id you changed or added for it, or null when you '
+                'did not adopt it, "why": why you adopted it or not}]}. "rules" may be empty; "decisions" names every finding.', check, hedge_after=60, others_think=False)
         return m
 
     async def _compared(self, m, docs, user) -> list[str]:
@@ -1008,7 +1024,14 @@ class Discovery:
         """The mold with some of its parts replaced. The rest is copied by code, so a model cannot drift it."""
         gone = {str(x) for x in (v.get("removed") if isinstance(v.get("removed"), list) else [])}
         rules = {str(r["id"]): dict(r) for r in m["rules"] if str(r["id"]) not in gone}
-        rules |= {str(r["id"]): {"source": source, "default": False, "why": "", **r} for r in v["rules"]}
+        # a corrected rule keeps where it came from and why, unless the correction gives them: before, a client rule the reviewer corrected
+        # came back as source "default" with an empty why, and lost its link to the conversation
+        rules |= {str(r["id"]): {**(rules.get(str(r["id"])) or {"source": source, "default": source == "default", "why": ""}),
+                                 **{k: x for k, x in r.items() if x not in (None, "")}} for r in v["rules"]}
+        for r in v["rules"]:
+            old = rules[str(r["id"])]
+            if "default" not in r and old.get("source") != "default":
+                old["default"] = False
         work = {w["kind"]: w for w in m["work"]} | {w["kind"]: w for w in v.get("work") or [] if isinstance(w, dict) and w.get("kind")}
         numbers = {**(m.get("numbers") or {}), **(v["numbers"] if isinstance(v.get("numbers"), dict) else {})}
         return self._check_mold(m | {"rules": list(rules.values()), "work": list(work.values()), "numbers": numbers} | more)
@@ -1200,6 +1223,49 @@ def numbers_in(text) -> set[str]:
     return out
 
 
+SOURCE = re.compile(r"^(q(\d+)|d\d+|brief|doc:\S+|change|default)$")
+
+
+def _sourced(source, asked: int) -> bool:
+    got = SOURCE.match(str(source or "").strip())
+    return bool(got) and (not got.group(2) or 1 <= int(got.group(2)) <= max(asked, 1))
+
+
+def _review_record(gaps, v, m) -> list[dict]:
+    """Every finding of the mold review with what became of it: the rule it changed, or not adopted and why. A finding nobody
+    answered is kept as such, not dropped: Larkspur run 1's 7-day contact window was found and then went nowhere."""
+    said = {}
+    for d in v.get("decisions") or []:
+        try:
+            said[int(d.get("problem"))] = d
+        except (TypeError, ValueError, AttributeError):
+            continue
+    ids = {str(r["id"]) for r in m["rules"]}
+    out = []
+    for i, g in enumerate(gaps, 1):
+        d = said.get(i) or {}
+        rule = str(d["rule"]) if d.get("rule") not in (None, "", "null") else None
+        out.append({"finding": g, "rule": rule if rule in ids else None,
+                    "adopted": rule in ids, "why": str(d.get("why") or ("" if rule in ids else "the mold writer gave no decision on it"))})
+    return out
+
+
+STEP_SOURCE = re.compile(r"\[([^\[\]]+)\]\s*$")
+
+
+def step_source(step) -> tuple[str, str, bool]:
+    """(text, source, default) of one work step: "Pay it [R3]" or "Post to #ops [default: nobody said who]"."""
+    if isinstance(step, dict):
+        text = str(step.get("text") or "")
+        src = str(step.get("source") or ", ".join(map(str, step.get("rules") or [])))
+        return text, src or "not given", bool(step.get("default")) or src.startswith("default")
+    got = STEP_SOURCE.search(str(step))
+    if not got:
+        return str(step), "not given", False
+    src = got.group(1).strip()
+    return str(step)[:got.start()].rstrip(), src, src.lower().startswith("default")
+
+
 def mold_md(m, version, order_id) -> str:
     def cell(s):
         return str(s or "").replace("|", "/").replace("\n", " ")
@@ -1211,12 +1277,22 @@ def mold_md(m, version, order_id) -> str:
               for r in m["rules"]]
     lines += ["", "## Work"]
     for w in m["work"]:
-        lines += ["", f"### {w.get('kind')}", "", str(w.get("what", "")), "", *[f"1. {s}" for s in w.get("steps") or []]]
+        lines += ["", f"### {w.get('kind')}", "", str(w.get("what", "")), ""]
+        for st in w.get("steps") or []:
+            text, src, dflt = step_source(st)
+            lines.append(f"1. {text} ({'**DEFAULT** ' if dflt else ''}source: {src})")
     if m.get("never_seen_working"):
         lines += ["", "## Never seen working on the practice copy", "", "The app reads these without one real reply to go by: "
                   + ", ".join(f"`{t}`" for t in m["never_seen_working"]) + "."]
     if m.get("withdrawn"):
         lines += ["", "## Defaults taken back", "", *[f"- {r['id']}: {r.get('text')}" for r in m["withdrawn"]]]
+    if m.get("review"):
+        lines += ["", "## Mold review findings and what became of them", "", "| # | Finding | Decision | Why |", "|---|---|---|---|"]
+        lines += [f"| {i} | {cell(x['finding'])[:400]} | {'rule ' + x['rule'] if x['adopted'] else 'not adopted'} | {cell(x['why'])} |"
+                  for i, x in enumerate(m["review"], 1)]
+    unsourced = sum(step_source(st)[1] == "not given" for w in m["work"] for st in w.get("steps") or [])
+    if unsourced:
+        lines += ["", f"{unsourced} work step(s) above carry no source: read them as the mold writer's own choice, not the client's."]
     if m.get("changed_rules"):
         lines += ["", "## Changed in this version", "", f"Rules {', '.join(map(str, m['changed_rules']))}. {m.get('changed_why', '')}"]
     return "\n".join(lines) + "\n"

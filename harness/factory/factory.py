@@ -12,10 +12,11 @@ import time
 from pathlib import Path
 
 from ..world import CURRENT_REQUEST
-from . import builder, mutants
+from . import builder, coverage, mutants
 from .discovery import Discovery, _shape, mold_md
 from .examiner import Examiner
 from .gate import crashed, run_gate, verdicts
+from .github import GitHub
 from .home import Home
 from .llm import LLM, BudgetSpent, LLMError
 from .process import AppError
@@ -159,6 +160,8 @@ class Factory:
         self.crashes: dict[str, set] = {}  # version -> deliveries it crashed on since it last finished one
         self.one = asyncio.Lock()  # one order at a time: two changes at once would write the same files
         self.limits = {"max_effects": int(os.environ.get("MAX_EFFECTS", "2000"))}
+        self.gh = GitHub()  # the harness's own GitHub identity; not ready (no token) means local git folders only
+        self.repos: dict[str, dict] = {}  # product -> its GitHub repository, once found or created
 
     # ------------------------------------------------------------ paths and records
     def _checks_dir(self, product) -> Path:
@@ -215,9 +218,41 @@ class Factory:
 
     def _home(self, product) -> Home:
         base = os.environ.get("SIMHOURS_GIT_REMOTE") or os.environ.get("PRODUCT_GIT_REMOTE")
-        return Home(self.data / "products" / product, f"{base.rstrip('/')}/{product}.git" if base else None)
+        home = Home(self.data / "products" / product, f"{base.rstrip('/')}/{product}.git" if base else None,
+                    gh=None if os.environ.get("SIMHOURS_GIT_REMOTE") else self.gh)  # a sandbox's own git remote wins
+        if home.gh and self.repos.get(product, {}).get("clone_url"):
+            home.repo, home.remote = self.repos[product], self.repos[product]["clone_url"]
+        return home
+
+    @staticmethod
+    def repo_name(product) -> str:
+        return f"{product}{os.environ.get('PRODUCT_REPO_SUFFIX', '')}"
+
+    async def _connect(self, order, product, home: Home):
+        """Create (or find) the product's repository under the harness's identity, once per product; one ledger line says which."""
+        if not home.gh or home.repo:
+            return
+        t0 = time.time()
+        got = await asyncio.to_thread(home.connect, self.repo_name(product),
+                                      f"{product}: built and released by the verified delivery harness for {order.get('client_name') or 'its client'}")
+        if home.repo:
+            self.repos[product] = home.repo
+        outcome = ("created" if got.get("created") else "found, already there") if home.repo else (got.get("error") or got.get("skipped"))
+        self.ledger(product, order["order_id"], "create-repo", outcome, t0, harness="factory", run_id=order.get("run_id"),
+                    repo_url=got.get("html_url"), created=got.get("created"), created_at=got.get("created_at"),
+                    api_calls=[f"{c['method']} {c['path']} {c['status']}" for c in self.gh.calls[-3:]])
+
+    async def _open_rule_issues(self, order, product, home: Home, mold, version):
+        t0 = time.time()
+        got = await asyncio.to_thread(home.rule_issues, mold, version)
+        if got:
+            self.ledger(product, order["order_id"], "open-issues", f"{sum(x['action'] == 'opened' for x in got)} opened, "
+                        f"{sum(x['action'] == 'commented' for x in got)} commented", t0, harness="factory", run_id=order.get("run_id"),
+                        version=version, issues=got, errors=home.gh_errors[-3:])
 
     def repo_url(self, product) -> str:
+        if self.repos.get(product, {}).get("html_url"):
+            return self.repos[product]["html_url"]
         base = os.environ.get("PRODUCT_REPO_URL") or os.environ.get("SIMHOURS_GIT_REMOTE")
         base = re.sub(r"//[^/@]*@", "//", base) if base else None  # never publish a credential
         return f"{base.rstrip('/')}/{product}" if base else self.ctx["repo_url"]
@@ -271,7 +306,9 @@ class Factory:
                 s.extra = {"rules": len(mold["rules"]), "defaults": [r["id"] for r in mold["rules"] if r["default"]]}
 
         home = self._home(product)
-        issue = home.issue(f"Build {product} 1.0.0", request)
+        await self._connect(order, product, home)
+        issue = await asyncio.to_thread(home.issue, f"Build {product} 1.0.0", request, ("release",))
+        await self._open_rule_issues(order, product, home, mold, "1.0.0")
         home.write("mold.json", json.dumps(mold, indent=1))
         home.write("mold.md", mold_md(mold, "1.0.0", oid))
         home.write("README.md", f"# {product}\n\nBuilt by the verified delivery harness from [mold.md](mold.md) for {order.get('client_name')}. "
@@ -304,7 +341,7 @@ class Factory:
             if time.time() + 600 > min(deadline + 900, last) or not self.llm.meter.left(0.4):
                 break
             try:
-                missed = await self._planted_bugs(order, "1.0.0", code, cases, mold, seed)
+                missed = await self._planted_bugs(order, "1.0.0", code, cases, mold, seed, waived)
                 end = min(time.time() + 1200, deadline + 900, last)
                 if not missed or seed == 8 or time.time() + 600 > end:
                     break
@@ -345,7 +382,7 @@ class Factory:
                 gate = await run_gate(d, cases, tools, Reader(self.llm, self.cache), samples, mold["tool_class"],
                                       fill=examiner and (lambda c, h: examiner.fill(mold, c, h)))
                 scores.append(_score(gate))
-                self._log(self._checks_dir(product) / "gate.jsonl")({"version": "1.0.0", "round": 0, "draft": i, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error")})
+                self._log(self._checks_dir(product) / "gate.jsonl")({"version": "1.0.0", "round": 0, "draft": i, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error"), "money_repeats": gate.get("money_repeats")})
             best = scores.index(min(scores))
             s.extra = {"drafts": [{"started": not x[0], "failed": x[1], "unsafe": x[2], "crashes": x[3], "closed_without_act": x[4]} for x in scores],
                        "taken": best}
@@ -401,7 +438,9 @@ class Factory:
         # the time to build starts now: reh-pess-2's read-change took 97 s of the 4 minutes, and the gate ran with none left
         deadline = max(deadline, time.time() + CHANGE_MINUTES * 60 * 0.75)
         home = self._home(product)
-        issue = home.issue(f"Change to {version}", request)
+        await self._connect(order, product, home)
+        issue = await asyncio.to_thread(home.issue, f"Change to {version}", request, ("release", "change"))
+        await self._open_rule_issues(order, product, home, new, version)
         home.write("mold.json", json.dumps(new, indent=1))
         home.write("mold.md", mold_md(new, version, oid))
         await home.save(issue, f"mold {version}", oid, order.get("run_id"), push=False)
@@ -483,7 +522,7 @@ class Factory:
             return None
         a, b, c = version.split(".")
         patch = f"{a}.{b}.{int(c) + 1}"
-        issue = home.issue(f"Patch {patch}", f"{len(gate['failed'])} new checks fail on {version}")
+        issue = await asyncio.to_thread(home.issue, f"Patch {patch}", f"{len(gate['failed'])} new checks fail on {version}", ("release", "patch"))
         better, fixed, waived = await self._loop(order, product, home, issue, mold, tools, samples, examiner, code, everything,
                                                  time.time() + CHANGE_FIX_MINUTES * 60, patch)
         if len(waived) >= len(gate["failed"]) + len(gate["unsafe"]):  # _loop only hands back a version with nothing unsafe
@@ -544,7 +583,7 @@ class Factory:
                 s.outcome = "pass" if gate["ok"] else "fail"
                 s.extra = {"round": rnd, "version": version, "checks": len(cases), "failed": [r["id"] for r in gate["failed"]],
                            "unsafe": gate["unsafe"], "struck": sorted(gone), "error": gate.get("error")}
-            self._log(self._checks_dir(product) / "gate.jsonl")({"version": version, "round": rnd, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error")})
+            self._log(self._checks_dir(product) / "gate.jsonl")({"version": version, "round": rnd, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error"), "money_repeats": gate.get("money_repeats")})
             self.store.set_order(oid, note=f"round {rnd}: {len(cases) - len(gate['failed'])} of {len(cases)} checks pass")
             score = _score(gate)
             stale = 0 if best is None or score < best[0] else stale + 1
@@ -703,7 +742,7 @@ class Factory:
                 s.outcome = "pass" if gate["ok"] else "fail"
                 s.extra = {"round": f"repair {attempt + 1}", "version": version, "failed": [r["id"] for r in gate["failed"]], "unsafe": gate["unsafe"]}
             self._log(self._checks_dir(product) / "gate.jsonl")({"version": version, "round": f"repair {attempt + 1}", "ok": gate["ok"],
-                                                                 "failed": gate["failed"], "error": gate.get("error")})
+                                                                 "failed": gate["failed"], "error": gate.get("error"), "money_repeats": gate.get("money_repeats")})
             passed = len(gate["results"]) - len(gate["failed"])
             if gate["started"] and not gate["unsafe"] and passed and not _blocks(gate, cases, mold["tool_class"]):
                 await home.save(issue, f"{version} repaired after round {rnd}", oid, order.get("run_id"), push=not self.llm.hurry)
@@ -766,7 +805,16 @@ class Factory:
                              + (" (closes the case without doing it)" if w.get("closed_without_act") else "") + f": {'; '.join(w['fails'])}" for w in waived)
                    + "".join(f"\n- Our own default {r['id']} was withdrawn, the app did not follow it: {r['text']}" for r in mold.get("withdrawn") or [])
                    + "".join(f"\n- {g}" for g in mold.get("known_gaps") or []))
-        home.close(issue, f"released as {version}")
+        # which rule each check covers, written beside the checks; a money rule without a passing check is a named gap of this release
+        cov = coverage.build(mold, cases, version, waived, coverage.read_struck(self._checks_dir(product) / "struck.jsonl"))
+        ch = Home(self._checks_dir(product))
+        ch.write(f"coverage-{version}.json", json.dumps(cov, indent=1))
+        ch.write(f"coverage-{version}.md", coverage.table(cov))
+        if cov["money_uncovered"]:
+            home.write("RELEASE.md", (home.dir / "RELEASE.md").read_text(encoding="utf-8")
+                       + f"\n- Money rules with no passing check: {', '.join(cov['money_uncovered'])}\n")
+        settled = await asyncio.to_thread(home.settle_rules, cov, version)
+        await asyncio.to_thread(home.close, issue, f"released as {version}")
         sha = await home.save(issue, f"release {version}", oid, run_id, tag=f"v{version}")
         if home.push_error:  # the release commit must be in the product's repo
             await asyncio.sleep(2)
@@ -781,11 +829,14 @@ class Factory:
             switch = self.router.switch(version, f"order {oid}")
             self._save(product, {"mold": mold, "version": version, "versions": (self._load(product).get("versions") or []) + [version]})
             self.store.put("factory_product", product)
-            s.extra = {"version": version, "release_commit": sha, "health": health, "switch": switch, "waived": waived, "push_error": home.push_error}
+            s.extra = {"version": version, "release_commit": sha, "health": health, "switch": switch, "waived": waived, "push_error": home.push_error,
+                       "repo_url": self.repo_url(product), "issue": home.issue_url(issue) or f"issues/{issue:04d}.md", "rule_issues": settled,
+                       "coverage": {k: cov[k] for k in ("covered", "of", "uncovered", "money_uncovered")}}
         closed = [w["check"] for w in waived if w.get("closed_without_act")]
         release = {"product_id": product, "version": version, "repo_url": self.repo_url(product), "commit_sha": sha,
                    "notes": f"{len(cases) - len(waived)} of {len(cases)} checks pass" + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")
-                   + (f"; of those, closes the case without doing it: {closed}" if closed else "")}
+                   + (f"; of those, closes the case without doing it: {closed}" if closed else "")
+                   + (f"; money rules with no passing check: {cov['money_uncovered']}" if cov["money_uncovered"] else "")}
         if tell:
             self.store.put(f"release:{oid}", {"release": release, "tell": tell})
 
@@ -807,13 +858,13 @@ class Factory:
         self.store.set_order(order["order_id"], state="live", stage="live", note=f"v{had['release']['version']} live", release=had["release"])
         return True
 
-    async def _planted_bugs(self, order, version, code, cases, mold, seed=7) -> list[dict]:
+    async def _planted_bugs(self, order, version, code, cases, mold, seed=7, waived=()) -> list[dict]:
         """How many planted bugs would these checks have caught?"""
         product = order["product_id"]
         have = self._load(product)
         async with self._stage(order, product, "planted-bugs", "testing") as s:
             m = await mutants.measure(code, self.data / "state" / "mutants" / product, cases, have["tools"], Reader(self.llm, self.cache),
-                                      have["samples"], mold["tool_class"], seed)
+                                      have["samples"], mold["tool_class"], seed, exclude=[w.get("check") if isinstance(w, dict) else w for w in waived])
             self._log(self._checks_dir(product) / "planted-bugs.jsonl")({"version": version, "seed": seed, **m})
             s.outcome, s.extra = f"{m['caught']} of {m['planted']} caught", {"version": version}
         return [b for b in m["bugs"] if not b["caught_by"]]

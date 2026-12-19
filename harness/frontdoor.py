@@ -600,6 +600,10 @@ async def t_deliver(args):
     first = store.delivery(rid)
     if first is not None:
         store.event("delivery.duplicate", request_id=rid)
+        try:  # a record that the repeat was seen: the answer is the stored first one, unchanged, and no app ran
+            _log_delivery(dict(first) | {"note": "repeat of request_id: first answer returned"}, kind, vnow, 0)
+        except Exception:
+            pass
         return first
     if rid in inflight:  # Sim Hours retried while we are still working: answer with the same result
         task = inflight[rid]

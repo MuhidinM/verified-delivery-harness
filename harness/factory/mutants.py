@@ -53,25 +53,29 @@ def plant(code: str, limit=12, seed=7) -> list[dict]:
     return out
 
 
-async def measure(code, work_dir: Path, cases, tools, reader, samples, classes, seed=7) -> dict:
+async def measure(code, work_dir: Path, cases, tools, reader, samples, classes, seed=7, exclude=()) -> dict:
     """A bug counts as caught only by a check that passes on the code as it is. Rehearsal reh-full-2 scored 12 of 12 on a build that already
     failed 7 checks: every planted bug was "caught" by a check that failed anyway, and the sharpening step was skipped."""
     sem = asyncio.Semaphore(3)
     base_dir = Path(work_dir) / "base"
     base_dir.mkdir(parents=True, exist_ok=True)
     (base_dir / "app.py").write_text(code, encoding="utf-8")
-    base = await run_gate(base_dir, cases, tools, reader, samples, classes, timeout=25)
+    base = await run_gate(base_dir, cases, tools, reader, samples, classes, timeout=25, money_runs=1)
     shutil.rmtree(base_dir, ignore_errors=True)
     failing = {r["id"] for r in base["failed"]} if base["started"] else {c["id"] for c in cases}
+    # a check the release waived failed in the gate, whatever this base run says: it catches nothing (Larkspur run 1 counted
+    # 11 of 12 bugs as caught by its 4 waived checks)
+    failing |= {str(x) for x in exclude if x}
 
     async def one(k, m):
         d = Path(work_dir) / f"m{k}"
         d.mkdir(parents=True, exist_ok=True)
         (d / "app.py").write_text(m["code"], encoding="utf-8")
         async with sem:
-            g = await run_gate(d, cases, tools, reader, samples, classes, timeout=25)  # a planted bug may well loop for ever
+            g = await run_gate(d, cases, tools, reader, samples, classes, timeout=25, money_runs=1)  # a planted bug may well loop for ever
         shutil.rmtree(d, ignore_errors=True)
         return {k2: v for k2, v in m.items() if k2 != "code"} | {
             "caught_by": [r["id"] for r in g["failed"] if r["id"] not in failing][:5] if g["started"] else ["does not start"]}
     bugs = list(await asyncio.gather(*[one(k, m) for k, m in enumerate(plant(code, seed=seed))]))
-    return {"planted": len(bugs), "caught": sum(bool(b["caught_by"]) for b in bugs), "bugs": bugs, "already_failing": sorted(failing)}
+    return {"planted": len(bugs), "caught": sum(bool(b["caught_by"]) for b in bugs), "bugs": bugs, "already_failing": sorted(failing),
+            "excluded_as_waived": sorted({str(x) for x in exclude if x})}

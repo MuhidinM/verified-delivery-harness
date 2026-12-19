@@ -347,3 +347,18 @@ def test_give_up_answers_even_when_the_world_is_down(tmp_path):
         assert r["status"] == "deferred" and a.store.get(f"handover:{PRODUCT}:LK-6") is None  # tried again next time, same keys
         assert not any(n.startswith("payments") for n, _ in w.calls)
     asyncio.run(go())
+
+
+def test_a_repeated_request_id_is_answered_from_store_and_leaves_a_row(door, tmp_path):
+    """The same request_id twice: the first answer again, the app runs once, and deliveries.jsonl shows the repeat."""
+    async def go():
+        app = FakeApp(door)
+        go_live(door, app)
+        door.ctx["run_id"] = "run-x"
+        first = await door.t_deliver(ticket("LK-9", "LK-9"))
+        again = await door.t_deliver(ticket("LK-9", "LK-9"))
+        assert again == first and app.runs == ["LK-9"]
+        rows = [json.loads(x) for x in (tmp_path / "deliveries" / "run-x" / "deliveries.jsonl").read_text(encoding="utf-8").splitlines()]
+        rows = [r for r in rows if r["request_id"] == "LK-9"]
+        assert rows[-1]["note"] == "repeat of request_id: first answer returned" and rows[-1]["served_by_version"] == first["served_by_version"]
+    asyncio.run(go())
