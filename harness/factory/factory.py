@@ -303,7 +303,7 @@ class Factory:
             mold["known_gaps"].append(f"Change ordered but not built: {request[:300]}")
         code = floor.code(tools, mold, self.store.get("handover_channel"), order.get("client_name"))
         home = self._home(product)
-        issue = home.issue(f"Safe floor {version}", why)
+        issue = await asyncio.to_thread(home.issue, f"Safe floor {version}", why)  # a GitHub stall must not hold the loop: Sim Hours drops a change unanswered in 10 s
         home.write("app.py", code)
         home.write("FLOOR.md", f"# {floor.MARK} {version}\n\nReleased because: {why}\n\nServices used: {json.dumps(floor.tools_used(tools))}\n")
         self._save(product, {"tools": tools, "mold": have.get("mold") or mold})
@@ -579,7 +579,7 @@ class Factory:
         waived = json.loads((pre / "waived.json").read_text(encoding="utf-8")) if (pre / "waived.json").exists() else []
         home = self._home(product)
         async with self._stage(order, product, "replay-prebuilt", "building") as s:
-            issue = home.issue(f"Change to {version}", request)
+            issue = await asyncio.to_thread(home.issue, f"Change to {version}", request)
             self._write_mold(home, product, mold, version, oid)
             home.write("app.py", code)
             if (pre / "gate.jsonl").exists():

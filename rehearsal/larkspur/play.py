@@ -258,8 +258,10 @@ class Live:
     def submit_change(self, vnow, text):
         print("  CHANGE order sent", flush=True)
         httpx.post(self.W + "/control", json={"new_order": True})  # the question limit counts per order, as in rehearsal/play.py
-        self.call("submit_order", {"order_id": CHANGE_ID, "kind": "change", "product_id": self.product, "request_text": text,
-                                   "virtual_now": vnow, "run_id": self.run_id, "client_name": client.NAME, "world": self.cfg})
+        t0 = time.time()  # Sim Hours drops a change order with no answer in 10 s and never re-sends it (#all-tenx-support, 2026-12-19)
+        code, got = self.call("submit_order", {"order_id": CHANGE_ID, "kind": "change", "product_id": self.product, "request_text": text,
+                                               "virtual_now": vnow, "run_id": self.run_id, "client_name": client.NAME, "world": self.cfg}, timeout=10.0)
+        print(f"  CHANGE order answered in {time.time() - t0:.2f}s: {code} {got}", flush=True)
 
     def change_state(self):
         s = self.call("order_status", {"order_id": CHANGE_ID})[1] or {}
