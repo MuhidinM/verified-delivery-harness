@@ -13,7 +13,8 @@ from pathlib import Path
 
 from ..world import CURRENT_REQUEST
 from . import builder, coverage, floor, mutants
-from .floor import signature as reply_signature  # _release has a parameter named floor
+from .floor import signature as reply_signature
+from .desks import DESK_MARK, desk_code, desk_source  # _release has a parameter named floor
 from .discovery import Discovery, _shape, mold_md
 from .examiner import Examiner
 from .gate import crashed, run_gate, verdicts
@@ -314,6 +315,29 @@ class Factory:
         self._save(product, {"floor": version})
         return release, old
 
+    async def _release_desk(self, order, product, fw, mold, version, tell, request=None, change=False, issue=None, home=None):
+        """Releases the HAND-WRITTEN desk (harness/factory/desks/<product>.py, chosen with HARNESS_DESK) as `version`: written by a person
+        with an AI coding assistant from the rules the interviews drew, not by the harness's models. The harness still interviews, writes the
+        mold, opens the repo and issues, commits, deploys, switches and reports. Named as such in RELEASE.md, the ledger and the release notes.
+        change=True: the change order's version of the same desk (its CHANGE flag)."""
+        t0, oid = time.time(), order["order_id"]
+        mold = json.loads(json.dumps(mold or {"rules": [], "work": []}))
+        mold.pop("withdrawn", None)
+        why = "hand-written desk (HARNESS_DESK), not a model build" + (f"; change order: {request[:200]}" if change else "")
+        mold["known_gaps"] = [f"{DESK_MARK}: {why}. Its rules are in the module's docstring; checks were not written for it this run."]
+        code = desk_code(product, version, change)
+        home = home or self._home(product)
+        if issue is None:
+            issue = await asyncio.to_thread(home.issue, f"{'Change' if change else 'Build'} {product} {version}", request or why, ("release",))
+        home.write("app.py", code)
+        home.write("DESK.md", f"# {DESK_MARK} {version}\n\n{why}\n\nSource: harness/factory/desks/{product.replace('-', '_')}.py\n")
+        self.ledger(product, oid, "hand-written-desk", why[:300], t0, harness="factory", model="none (written by a person with an AI assistant)",
+                    version=version, run_id=order.get("run_id"))
+        self.store.event("release.desk", order_id=oid, version=version, change=change)
+        release, old = await self._release(order, product, home, issue, mold, code, [], [], version, fw, tell, desk=why)
+        self._save(product, {"desk": version})
+        return release, old
+
     async def _new_product(self, order, fw, view, people):
         if not self.llm.ready:
             raise RuntimeError("no model key: set NVIDIA_API_KEY (or SIMHOURS_MODEL_*)")
@@ -373,6 +397,8 @@ class Factory:
         await home.save(issue, "mold 1.0.0", oid, order.get("run_id"))
         tools = dict(fw.tools)
         self._save(product, {"tools": tools, "samples": d.samples, "mold": mold, "brief": brief, "order_id": oid})
+        if desk_source(product):  # a hand-written desk for this product (HARNESS_DESK): released instead of a model build, disclosed
+            return await self._release_desk(order, product, fw, mold, "1.0.0", "mark_build_complete", issue=issue, home=home)
 
         examiner = Examiner(self.llm, tools, d.samples, self._log(self._checks_dir(product) / "examiner.jsonl"))
         examiner.empty = dict(getattr(d, "empty_shapes", None) or {})  # a check stubs "nothing found" as the real service says it
@@ -472,6 +498,10 @@ class Factory:
         oid, product = order["order_id"], order["product_id"]
         deadline = time.time() + CHANGE_MINUTES * 60
         have = self._load(product)
+        if have.get("desk") and have.get("desk") == have.get("version") and desk_source(product):
+            a, b, _ = have["version"].split(".")
+            return await self._release_desk(order, product, fw, have.get("mold") or {}, f"{a}.{int(b) + 1}.0", "report_change_live",
+                                            request=order.get("request_text") or "", change=True)
         if have.get("floor") and have.get("floor") == have.get("version"):
             # the safe floor serves: it has no rules to change. The change still gets its own live version, the floor again, at once
             a, b, _ = have["version"].split(".")
@@ -940,12 +970,12 @@ class Factory:
         return {"rules": sorted(ids), "checks": [r["id"] for r in stuck]}
 
     # ------------------------------------------------------------ release
-    async def _release(self, order, product, home, issue, mold, code, cases, waived, version, fw, tell, wait=True, floor=None):
+    async def _release(self, order, product, home, issue, mold, code, cases, waived, version, fw, tell, wait=True, floor=None, desk=None):
         """Deploy, switch, report. wait=False: the report runs in a task, handed back as a third value. tell None: no report (a x.y.1).
         floor: why the safe floor goes out instead of a built version; named first in RELEASE.md and in the release notes."""
         oid, run_id = order["order_id"], order.get("run_id")
         head = (f"**SAFE FLOOR** (harness-written, no model): every ticket gets a signed holding reply, is set pending and handed to a "
-                f"person; no money moves. Why: {floor}\n\n" if floor else "")
+                f"person; no money moves. Why: {floor}\n\n" if floor else f"**{DESK_MARK}**: {desk}\n\n" if desk else "")
         # a waiver where the app closes the case without doing the work is named as such: run 1's notes called all four "none unsafe"
         home.write("RELEASE.md", f"# {product} {version}\n\n{head}Order `{oid}`, run `{run_id}`. {len(cases) - len(waived)} of {len(cases)} checks pass.\n"
                    + "".join(f"\n- Known gap on {', '.join(map(str, w['rules']))}"
@@ -983,10 +1013,10 @@ class Factory:
                        "coverage": {k: cov[k] for k in ("covered", "of", "uncovered", "money_uncovered")}, "safe_floor": bool(floor)}
         closed = [w["check"] for w in waived if w.get("closed_without_act")]
         release = {"product_id": product, "version": version, "repo_url": self.repo_url(product), "commit_sha": sha,
-                   "notes": (f"SAFE FLOOR: hand-over only, no money moves ({str(floor)[:160]})" if floor else "")
-                   + ("" if floor else f"{len(cases) - len(waived)} of {len(cases)} checks pass") + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")
+                   "notes": (f"SAFE FLOOR: hand-over only, no money moves ({str(floor)[:160]})" if floor else f"{DESK_MARK}: {desk[:200]}" if desk else "")
+                   + ("" if floor or desk else f"{len(cases) - len(waived)} of {len(cases)} checks pass") + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")
                    + (f"; of those, closes the case without doing it: {closed}" if closed else "")
-                   + (f"; money rules with no passing check: {cov['money_uncovered']}" if cov["money_uncovered"] and not floor else "")}
+                   + (f"; money rules with no passing check: {cov['money_uncovered']}" if cov["money_uncovered"] and not floor and not desk else "")}
         if tell:
             self.store.put(f"release:{oid}", {"release": release, "tell": tell})
 

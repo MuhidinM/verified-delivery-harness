@@ -21,6 +21,11 @@ gh_token="$(sed -n 's#.*//MuhidinM:\([^@]*\)@github.*#\1#p' ~/.git-credentials |
 export PRODUCT_GIT_REMOTE="https://x-access-token:${gh_token}@github.com/MuhidinM"
 export PRODUCT_REPO_URL="https://github.com/MuhidinM"
 export PUBLIC_URL DATA_ROOT="$STATE" STORE_PATH="$STATE/state/harness.db" PYTHONUNBUFFERED=1
+# the harness's GitHub identity is the user's own account (MuhidinM), from the same credential: it creates the product repo and its issues
+# through the GitHub API (harness/factory/github.py) and the ledger records each call; CLAIMS.md says it is not a separate bot account
+export HARNESS_GITHUB_TOKEN="$gh_token"
+# the hand-written Larkspur desk (harness/factory/desks/) goes out instead of a model build; HARNESS_DESK= (empty) turns it off
+export HARNESS_DESK="${HARNESS_DESK-larkspur_pantry}"
 unset gh_token
 
 while true; do   # a crash restarts over the same store: _rehydrate/_restore_built resume the order and live version
