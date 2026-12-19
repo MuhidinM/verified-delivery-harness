@@ -91,6 +91,10 @@ KEYWORDS = [
     ("fee", r'"kind": "fee"|delivery fee|packing fee', ["Do we pay back the delivery fee?"]),
     ("again", r"complain", ["What do we do when a customer writes again about the same problem?"]),
     ("days", r"\d+ days", ["How many days after delivery may a customer still complain?"]),
+    # Larkspur run 3 found 5 facts but not these two, which run 1 drew with exactly these questions (seq 65 and 113): "cutoffs" itself
+    # only drew Declan's set line again; "schedule" and "merge" are the words that answer
+    ("schedule", r"packing report|schedule|cut-?offs?", ["What else runs on a schedule besides the packing report?"]),
+    ("merge", r"\bmerge|twice|duplicate", ["When do we merge two tickets about the same order?"]),
 ]
 
 
