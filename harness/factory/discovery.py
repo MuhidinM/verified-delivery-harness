@@ -84,6 +84,10 @@ TROUBLE = re.compile(r"missing|spoil\w*|damaged?|broken|late|lost|wrong|faulty|s
 KEYWORDS = [
     ("office", r"\boffice|business customer|\binvoice|account-manager", ["What is different for an office customer?", "How are office customers invoiced?"]),
     ("allerg", r"allerg|\bmeals?\b|\bfood\b|kitchen", ["What do we do when a {meal} held a customer's allergen?"]),
+    # Larkspur run 3 found 5 facts but not these two (and asked them last, after KEYWORD_ASKS ran out), which run 1 drew with exactly these questions (seq 65 and 113): "cutoffs" itself
+    # only drew Declan's set line again; "schedule" and "merge" are the words that answer
+    ("schedule", r"packing report|schedule|cut-?offs?", ["What else runs on a schedule besides the packing report?"]),
+    ("merge", r"merge|twice|duplicate", ["When do we merge two tickets about the same order?"]),
     ("extra", r'"kind": "extra"|\bextras?\b|\badd-?ons?\b|goes in a box|\bbox(es)?\b', ["What are the rules for extras next to the {meal}s?"]),
     ("whole", r"\bmissing\b|never arrived", ["What do we do when a whole {box} never arrived?"]),
     ("credit", r"\bcredits?\b|\bspoil|\brefund", ["When do we give a credit instead of a refund?"]),
@@ -91,11 +95,12 @@ KEYWORDS = [
     ("fee", r'"kind": "fee"|delivery fee|packing fee', ["Do we pay back the delivery fee?"]),
     ("again", r"complain", ["What do we do when a customer writes again about the same problem?"]),
     ("days", r"\d+ days", ["How many days after delivery may a customer still complain?"]),
-    # Larkspur run 3 found 5 facts but not these two, which run 1 drew with exactly these questions (seq 65 and 113): "cutoffs" itself
-    # only drew Declan's set line again; "schedule" and "merge" are the words that answer
-    ("schedule", r"packing report|schedule|cut-?offs?", ["What else runs on a schedule besides the packing report?"]),
-    ("merge", r"merge|twice|duplicate", ["When do we merge two tickets about the same order?"]),
 ]
+
+
+# The person a keyword question goes to first when the word itself is in no set line: run 1 drew the cutoff rule from Declan, whose set
+# line names "cutoffs", with a "schedule" question.
+ROUTE = {"schedule": "cutoff"}
 
 
 def said(word, text) -> bool:
@@ -112,7 +117,7 @@ ASK_PAUSE_S = float(os.environ.get("ASK_PAUSE_S", "20"))
 
 
 HANDOVER_WORDS = re.compile(r"escalat|hand(ed|s)? (it |them |this )?over|\ba person\b|\bhuman\b|\bsupport\b|\burgent", re.I)
-KEYWORD_ASKS = 12  # at most this many keyword questions, so field and work questions (skip, pause, cutoff in run 1) keep their room
+KEYWORD_ASKS = 16  # at most this many keyword questions, so field and work questions (skip, pause, cutoff in run 1) keep their room
 
 
 def work_kinds(request, tools) -> list[str]:
@@ -348,7 +353,7 @@ class Discovery:
                 if len(self.qa) >= self.limit - 12 or len(self.qa) - start >= KEYWORD_ASKS or self.late():
                     return
                 q = q.format(**nouns)
-                named = list(dict.fromkeys([p for p in self.owners(word) if p in known] + [p for p in sorted(known) if word in " ".join(self.hints(p)).lower()]))
+                named = list(dict.fromkeys([p for p in self.owners(word) if p in known] + [p for p in sorted(known) if ROUTE.get(word, word) in " ".join(self.hints(p)).lower()]))
                 line = named + [p for p in dict.fromkeys(x["person"] for x in self.qa) if p in known and p not in named] + sorted(known - set(named))
                 await self._ask_until_heard({"people": list(dict.fromkeys(line)), "question": q, "word": word}, known, self.limit - 12)
 

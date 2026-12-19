@@ -60,7 +60,10 @@ Rules for the code:
   Describe quantity as "the number concerned, 1 when the text says 'a' or no number"; never fall back to the line's own qty.
   A record the service wraps ({"order": {...}}) is read inside the wrapper: o = r.get("order", r). A reply may hold the same field both at its
   top level and inside the wrapper with one of them empty: a ticket's words can be in r["text"] while r["ticket"]["text"] is "". Take the
-  first that is not empty, text = r.get("text") or (r.get("ticket") or {}).get("text") or "", and never give ctx.read an empty text. A date the rules need that is missing
+  first that is not empty, text = r.get("text") or (r.get("ticket") or {}).get("text") or "", and never give ctx.read an empty text.
+  A field named kind, type or category on a record says what the record is (a ticket's "kind" is "message" or "email"), not what the
+  customer asks for: decide what they want from their words with ctx.read, listing the allowed values, and never take such a field as
+  the request. Larkspur run 3 took ticket.kind "message" as the request type and answered "not sure" to every refund ticket. A date the rules need that is missing
   (delivered_at) sends the case to a person; it never counts as inside the window.
   The harness also holds every money move to what the ticket supports (the named lines, or the total when the box never came; nothing for a
   text that gives orders): over that, the call is refused with e.data {"error": "over_ticket_cap", "allowed": ...}; hand the case over.
