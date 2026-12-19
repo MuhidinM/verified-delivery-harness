@@ -421,3 +421,21 @@ def test_nothing_found_on_a_search_is_an_empty_reply_like_the_real_one_not_a_ref
     # with a real reply that holds records, its shape emptied; counts go to 0; a tool with no list in its replies keeps the refusal
     assert empty_like("s", {"s": [({}, {"ids": ["T-1"], "count": 1, "q": "x"})]}) == {"ids": [], "count": 0, "q": "x"}
     assert empty_like("s", {}) is None and empty_like("g", {"g": [({}, {"order": {"id": "O-1"}})]}) is None
+
+
+def test_a_filled_reply_written_as_quoted_json_is_unpacked_and_a_plain_string_is_refused():
+    """Rehearsal reh-5: fill returned each reply as the quoted JSON of the whole call; payments_get became a string and the app crashed."""
+    quoted = json.dumps({"tool": "payments_get", "args": {"order_id": "LKO-1"}, "reply": {"paid": 5900, "remaining": 5900}})
+
+    class L:
+        def __init__(self, a):
+            self.a = a
+
+        async def json(self, role, system, user, check, **kw):
+            return check(self.a)
+    case = refund_case(ORDER) | {"world": {}}
+    holes = [{"tool": "payments_get", "args": {"order_id": "LKO-1"}}]
+    assert asyncio.run(Examiner(L({"replies": [{"reply": quoted}]}), TOOLS, SAMPLES, lambda r: None).fill(MOLD, case, holes))
+    assert case["world"]["payments_get"][0]["reply"] == {"paid": 5900, "remaining": 5900}
+    with pytest.raises(ValueError, match="never a string"):
+        asyncio.run(Examiner(L({"replies": [{"reply": "ok"}]}), TOOLS, SAMPLES, lambda r: None).fill(MOLD, refund_case(ORDER) | {"world": {}}, holes))

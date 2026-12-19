@@ -107,6 +107,21 @@ def _real(tool, samples) -> list:
     return [r for _, r in (samples or {}).get(tool, []) if isinstance(r, dict) and "refused" not in r]
 
 
+def _unquote(reply):
+    """A reply written as a JSON string, or as the whole call record ({"tool", "args", "reply"}), back to the reply itself."""
+    for _ in range(3):
+        if isinstance(reply, str):
+            try:
+                reply = json.loads(reply)
+            except ValueError:
+                return reply
+        if isinstance(reply, dict) and "reply" in reply and set(reply) <= {"tool", "args", "reply", "when"}:
+            reply = reply["reply"]
+        else:
+            break
+    return reply
+
+
 def empty_like(tool, samples, shapes=None):
     """What a search or list tool really answers when nothing matches: its own reply shape with every list empty, never a refusal.
     Rehearsal reh-6: fill stubbed helpdesk_search {"query": "LKO-1"} as refused not_found; the real service answers {"ticket_ids": []}
@@ -220,6 +235,10 @@ def problems(case, tools, mold, samples=None) -> str | None:
                     return f"{n} answers to an empty id: no service holds such a record"
                 if _is_transient(str(s.get("refuse") or "")):
                     return "outages are tested elsewhere"
+                if "reply" in s:  # a service answers an object or a list, never a string (rehearsal reh-5: a quoted reply crashed a sound app)
+                    s["reply"] = _unquote(s["reply"])
+                    if not isinstance(s["reply"], (dict, list)):
+                        return f"{n} reply is a string; write the object or list the service answers, or refuse for a record that does not exist"
                 p = misshaped(n, s["reply"], samples) if "reply" in s else None
                 if p:
                     return p
@@ -789,6 +808,11 @@ class Examiner:
             v = v.get("replies") if isinstance(v, dict) else v
             if not isinstance(v, list) or len(v) != len(holes) or not all(isinstance(x, dict) and ("reply" in x or x.get("not_found")) for x in v):
                 _bad(f'{{"replies": [...]}} with {len(holes)} entries in the order asked, each {{"reply": ...}} or {{"not_found": true}}')
+            for x in v:  # rehearsal reh-5: replies came back as quoted JSON of the whole call ("{\"tool\": ..., \"reply\": {...}}"), and the app crashed on str.get
+                if "reply" in x:
+                    x["reply"] = _unquote(x["reply"])
+                    if not isinstance(x["reply"], (dict, list)):
+                        _bad("each reply is a JSON object or list, as a service answers, never a string")
             for h, x in zip(holes, v):  # a filled reply goes into the check as much as a written one: the same shape rule
                 p = None if x.get("not_found") else misshaped(h["tool"], x["reply"], self.samples)
                 if p:
