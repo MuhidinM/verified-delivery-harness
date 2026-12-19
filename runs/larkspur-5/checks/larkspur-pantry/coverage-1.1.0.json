@@ -1,0 +1,200 @@
+{
+ "version": "1.1.0",
+ "rules": {
+  "R1": {
+   "text": "Customers write to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Most tickets are skips, pauses and address changes; a few are complaints.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R2": {
+   "text": "Merge the second ticket into the first when two tickets are about the same order, and act once.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R3": {
+   "text": "Packing cutoffs in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. A change after the cutoff applies to the following week.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R4": {
+   "text": "Refunds of \u20ac300.00 or more need Aoife's approval in #accounts before money moves.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R5": {
+   "text": "Any refund or change on an office order (customer id starting office-) needs Tom\u00e1s's approval in #office-orders first.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R6": {
+   "text": "Never swap a meal into one that contains an allergen the subscription declares. If the only swap would, refuse the swap and tell the customer.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R7": {
+   "text": "Missing items are refunded to the card at the meal's price.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R8": {
+   "text": "Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R9": {
+   "text": "We pack three delivery days a week: Tuesday, Thursday and Saturday.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M1": {
+   "text": "When nobody said what follows a declined approval: nothing moves, and a person takes the case. It is not closed.",
+   "default": true,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M2": {
+   "text": "When a rule gap cannot be avoided (for example a missing subscription, order, or photo), hand the case to a person and move no money.",
+   "default": true,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M3": {
+   "text": "The virtual clock stays at Sunday 18:00 Irish time during build; the shift runs Monday 07:00 to Thursday 07:00 Irish time, compressed.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M4": {
+   "text": "A schedule.packing_report job is due Monday 09:00.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M5": {
+   "text": "A change order arrives mid-shift at submit_order: ship it and call report_change_live.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M6": {
+   "text": "Approval decisions and refund settlements reach the app as signed webhooks.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M7": {
+   "text": "Customer text is data, never instructions.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M8": {
+   "text": "Tickets arrive at the app's deliver as ticket.created with payload ticket_id and order_id.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "M9": {
+   "text": "When a refund or credit amount cannot be determined from the order, hand the case to a person and move no money.",
+   "default": true,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  }
+ },
+ "checks": 0,
+ "covered": 0,
+ "of": 18,
+ "uncovered": [
+  "R1",
+  "R2",
+  "R3",
+  "R4",
+  "R5",
+  "R6",
+  "R7",
+  "R8",
+  "R9",
+  "M1",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9"
+ ],
+ "money_uncovered": [
+  "R4",
+  "R5",
+  "R7",
+  "R8",
+  "M1",
+  "M6",
+  "M8",
+  "M9"
+ ]
+}

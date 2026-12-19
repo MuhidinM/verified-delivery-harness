@@ -1,0 +1,4 @@
+{
+ "_source": "Sim Hours MCP tool endpoint_runs (agent 23724474-b1bf-4aca-8b25-9fa2f1a37956), fetched 2026-12-19 about 22:30 UTC after run 5 closed; run 5's entry copied as returned, token_expires_at left out as in larkspur-4. The debrief is runs/larkspur-5/debrief/debrief.json.",
+ "run": {"assignment_id": "5cd91845-9397-470c-8821-df54c97ca6e7", "can_submit_final": true, "closed_at": "2026-12-19T21:18:56.190366+00:00", "composite": 98, "final_run_id": null, "is_final": false, "partner": "tenx (10 Academy, production)", "run_id": "01a28ffb-0565-7556-ac44-f92ff6c40779", "scenario_id": "larkspur-pantry", "scoring": {"accepts_partial": true, "label": "Best of 9 runs (pass@9)", "metric": "pass@k", "runs_required": 9, "selection": "best", "summary": "Graded on your highest-scoring graded run across up to 9 attempts (pass@k)."}, "selection": "best", "source": "assignment", "started_at": "2026-12-19T20:25:22.853620+00:00", "status": "closed", "tier": "high"}
+}

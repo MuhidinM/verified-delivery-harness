@@ -148,6 +148,33 @@ Per order. *Stage sum* adds every stage's seconds; *wall* is from the first stag
 | larkspur-change-1 | 407.4 | 6.9 | 0 | 0 | no model calls |
 |  | accepted change: live 6.9 min after its first stage began, 0 tokens, $0 | | | | |
 
+## larkspur-pantry, run `larkspur-5` (graded, Sim Hours run 01a28ffb-0565-7556-ac44-f92ff6c40779)
+
+Per stage, from `ledger/larkspur-pantry.jsonl` (lines with run_label `larkspur-5`):
+
+| Order | Stage | Times | Seconds (sum) | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| larkspur-order-1 | discover | 1 | 676.0 | 85,587 | $0 | ok |
+| larkspur-order-1 | mold | 1 | 33.8 | 36,108 | $0 | ok |
+| larkspur-order-1 | create-repo | 1 | 1.8 | 0 | $0 | found, already there |
+| larkspur-order-1 | open-issues | 1 | 24.5 | 0 | $0 | 18 opened, 0 commented |
+| larkspur-order-1 | hand-written-desk | 1 | 0.0 | 0 | $0 | hand-written desk (HARNESS_DESK), not a model buil |
+| larkspur-order-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-order-1 | mark_build_complete | 1 | 3.2 | 0 | $0 | ok |
+| larkspur-change-1 | hand-written-desk | 1 | 1.0 | 0 | $0 | hand-written desk (HARNESS_DESK), not a model buil |
+| larkspur-change-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-change-1 | report_change_live | 1 | 0.9 | 0 | $0 | ok |
+| larkspur-change-1 | drain | 1 | 0.0 | 0 | $0 | ok |
+
+Per order. *Stage sum* adds every stage's seconds; *wall* is from the first stage's start to the last stage's end. They differ because `write-checks` and `build` run at the same time (both cover the same window).
+
+| Order | Stage sum (s) | Wall (min) | Tokens (stages) | Tokens (`ledger/model-calls.jsonl`) | Adds up |
+|---|---|---|---|---|---|
+| larkspur-order-1 | 739.6 | 12.8 | 121,695 | 121,695 | yes |
+|  | first release reported 12.8 min after discovery began | | | | |
+| larkspur-change-1 | 2.1 | 0.4 | 0 | 0 | no model calls |
+|  | accepted change: live 0.4 min after its first stage began, 0 tokens, $0 | | | | |
+
 # Graded runs: per delivery
 
 From `deliveries/<run>/`. A *row* is a line of deliveries.jsonl; a *request_id* is one delivery Sim Hours sent. Later rows of the same request_id are background completions of that delivery (a deferred answer finished, a retry handed to a person), not new deliveries; `summary.json` beside each file has one line per request_id.
@@ -158,6 +185,7 @@ From `deliveries/<run>/`. A *row* is a line of deliveries.jsonl; a *request_id* 
 | `01a27db3-9a06-7045-861b-40fe8ab44283` | 72 | 72 | 1.0.0 deferred: 1, 1.0.0 handled: 34, 1.1.0 deferred: 4, 1.1.0 handled: 33 | 1.98 / 23.0 | 0 (no model) |
 | `01a2890a-71a4-7748-bc5b-f89f2a0698af` | 521 | 237 | 1.0.0 deferred: 235, 1.0.0 handled: 2 | 50.00 / 50.2 | 12,030; 51; 0; 849 |
 | `01a28f2b-ea86-7435-adc9-269530a7e982` | 567 | 290 | 1.0.0 deferred: 24, 1.0.0 handled: 109, 1.1.0 deferred: 157 | 12.05 / 25.1 | 547; 2; 0; 547 |
+| `01a28ffb-0565-7556-ac44-f92ff6c40779` | 362 | 349 | 1.0.0 deferred: 4, 1.0.0 handled: 170, 1.1.0 deferred: 10, 1.1.0 handled: 165 | 3.83 / 25.0 | 22,416; 64; 0; 956 |
 
 # Graded runs: model calls by role
 
@@ -170,6 +198,10 @@ From `ledger/model-calls.jsonl` (build-time calls of graded runs; Halden Trail m
 | 01a28f2b live | None | None | 1 | 0 | None 1 | - | 0 |
 | 01a28f2b live | reader | qwen/qwen4-35b-a3b | 1 | 0 | cancelled 1 | - | 0 |
 | 01a28f2b live | reader | thinkingmachines/inkling-2-mini | 1 | 1 | - | 1.9 | 547 |
+| 01a28ffb live | None | None | 36 | 0 | None 36 | - | 0 |
+| 01a28ffb live | reader | nvidia/nemotron-3.5-super-vl-120b-a12b | 17 | 14 | cancelled 3 | 1.2 | 5,821 |
+| 01a28ffb live | reader | qwen/qwen4-35b-a3b | 35 | 0 | cancelled 35 | - | 0 |
+| 01a28ffb live | reader | thinkingmachines/inkling-2-mini | 35 | 21 | cancelled 14 | 5.3 | 16,595 |
 | larkspur-1 | analyst | nvidia/nemotron-3-ultra-550b-a55b | 6 | 5 | cancelled 1 | 26.4 | 24,989 |
 | larkspur-1 | analyst | qwen/qwen4-35b-a3b | 1 | 1 | - | 27.0 | 8,460 |
 | larkspur-1 | arbiter | minimaxai/minimax-m3.1-flash | 18 | 3 | cancelled 15 | 15.8 | 22,548 |
@@ -256,6 +288,14 @@ From `ledger/model-calls.jsonl` (build-time calls of graded runs; Halden Trail m
 | larkspur-4 | questioner | qwen/qwen4-35b-a3b | 2 | 0 | cancelled 2 | - | 0 |
 | larkspur-4 | solver | nvidia/nemotron-3.5-super-vl-120b-a12b | 7 | 7 | - | 37.2 | 62,548 |
 | larkspur-4 | solver | qwen/qwen4-35b-a3b | 1 | 0 | cancelled 1 | - | 0 |
+| larkspur-5 | analyst | none | 1 | 0 | slow 1 | - | 0 |
+| larkspur-5 | analyst | nvidia/nemotron-3-ultra-550b-a55b | 6 | 0 | error 6 | - | 0 |
+| larkspur-5 | analyst | nvidia/nemotron-3.5-super-vl-120b-a12b | 6 | 6 | - | 3.6 | 38,384 |
+| larkspur-5 | analyst | qwen/qwen4-35b-a3b | 2 | 0 | cancelled 1, error 1 | - | 0 |
+| larkspur-5 | questioner | nvidia/nemotron-3-ultra-550b-a55b | 2 | 0 | error 2 | - | 0 |
+| larkspur-5 | questioner | nvidia/nemotron-3.5-super-vl-120b-a12b | 8 | 8 | - | 8.1 | 69,061 |
+| larkspur-5 | questioner | qwen/qwen4-35b-a3b | 2 | 0 | error 2 | - | 0 |
+| larkspur-5 | solver | nvidia/nemotron-3.5-super-vl-120b-a12b | 3 | 3 | - | 2.8 | 14,250 |
 
 # Planted bugs
 
