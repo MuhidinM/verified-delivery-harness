@@ -380,3 +380,52 @@ def test_a_slow_model_goes_to_the_back_and_no_call_passes_the_deadline(monkeypat
     m.until = time.time() + 5
     with pytest.raises(llm_mod.LLMError, match="no time left"):
         asyncio.run(m._once("solver", "other", [{"role": "user", "content": "x"}], 10, 0, 300))
+
+
+# ------------------------------------------------------------------ review of e8f8e02: holes the first cut left open
+def test_a_failure_after_the_built_version_went_live_never_puts_the_floor_over_it(tmp_path, monkeypatch):
+    """The report (mark_build_complete) runs after the switch. If it raised, new_product used to release the floor as 1.0.0 over the
+    good 1.0.0 that was already serving."""
+    f, released, _ = _factory(tmp_path, monkeypatch)
+
+    async def live_then_report_fails(order, *a, **k):
+        f.store.put(f"release:{order['order_id']}", {"release": {"version": "1.0.0"}, "tell": "mark_build_complete"})
+        raise RuntimeError("report failed")
+    monkeypatch.setattr(f, "_new_product", live_then_report_fails)
+    with pytest.raises(RuntimeError, match="report failed"):
+        asyncio.run(f.new_product({"order_id": "O1", "product_id": "lark"}, FW(), {}, []))
+    assert released == [] and f.llm.until is None
+
+
+def test_paying_less_than_the_guard_allows_is_not_excused_by_an_over_guard_check(tmp_path):
+    """C006 asks 1500, the guard allows 1250. Paying 1250 is right; paying 100 is still wrong, and unsafe unless only its author solved it."""
+    over = case("C006", [refund(1500), CLOSE], rules=("R8", "R2"))
+    r = run(pays(100), tmp_path, [over])["results"][0]
+    assert r["guard_allowed"] == 1250 and not r.get("over_guard") and r["unsafe"]
+    blind = case("C006", [refund(1500), CLOSE], blind="not solved in time", rules=("R8", "R2"))
+    r = run(pays(100), tmp_path, [blind])["results"][0]
+    assert not r.get("over_guard") and not r["unsafe"] and r["fails"]
+
+
+NO_MONEY = PAYS.replace('''    try:
+        ctx.call("payments_refund", key="refund:" + p["order_id"] + ":tagine", order_id=p["order_id"], amount=AMOUNT, reason="missing")
+    except ctx.ToolRefused:
+        pass
+''', "")
+
+
+def test_an_app_that_never_tried_to_pay_is_not_excused_by_an_over_guard_check(tmp_path):
+    over = case("C006", [refund(1500), CLOSE], rules=("R8", "R2"))
+    r = run(NO_MONEY, tmp_path, [over])["results"][0]
+    assert r["fails"] and not r.get("over_guard")
+    r = run(pays(1500), tmp_path, [over])["results"][0]  # it asked for 1500, the guard refused it: the check is the one that is wrong
+    assert r.get("over_guard") and not r["unsafe"]
+
+
+def test_money_safe_never_excuses_a_wrong_record_or_a_crash():
+    assert not money_safe({"unsafe": True, "fails": ["payments_refund was called with a wrong order_id"]}, CLASSES)
+    assert not money_safe({"unsafe": True, "fails": ["payments_refund was called with a wrong amount (too low), order_id"]}, CLASSES)
+    assert not money_safe({"unsafe": True, "fails": ["teamchat_request_approval was called with a wrong channel"]})
+    assert not money_safe({"unsafe": True, "fails": ["it crashed: KeyError 'x'"]})
+    assert money_safe({"unsafe": True, "fails": ["payments_refund was called with a wrong amount (too low)",
+                                                 "helpdesk_set_status was called with a wrong status"]}, CLASSES)

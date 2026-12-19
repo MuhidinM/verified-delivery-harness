@@ -233,9 +233,14 @@ class Factory:
     async def new_product(self, order, fw, view, people):
         """Never ends with nothing live: when no model-built version may go live (gate closed, repair failed, deadline passed, model
         service down), the safe floor is released instead (floor.py). Larkspur run 2 ended in order.failed and served nothing all shift."""
+        oid = order.get("order_id")
+        had, live = self.store.get(f"release:{oid}"), getattr(self.router, "live", None)
         try:
             return await self._new_product(order, fw, view, people)
         except Exception as e:
+            if self.store.get(f"release:{oid}") != had or getattr(self.router, "live", None) != live:
+                # the built version went live and what failed came after the switch (the report): never put the floor over it
+                raise
             why = f"{type(e).__name__}: {e}"[:400]
             self.store.event("build.failed_floor_next", order_id=order.get("order_id"), error=why)
             return await self._release_floor(order, order["product_id"], fw, why, "1.0.0", "mark_build_complete")
@@ -603,7 +608,7 @@ class Factory:
                     for i in gate["unsafe"]:
                         unsafe_runs[i] = unsafe_runs.get(i, 0) + 1
                 always = [r for r in gate["failed"] if r["id"] in gate["unsafe"] and r["id"] not in gone and r["id"] in by and r["id"] not in rejudged
-                          and started_rounds >= 2 and unsafe_runs.get(r["id"]) == started_rounds and not by[r["id"]].get("practice") and money_safe(r)]
+                          and started_rounds >= 2 and unsafe_runs.get(r["id"]) == started_rounds and not by[r["id"]].get("practice") and money_safe(r, classes)]
                 said = await asyncio.gather(*[examiner.judge(mold, by[r["id"]], by[r["id"]]["expect"], {"calls": r["did"], "status": r["status"]},
                                                              always_unsafe_note(by[r["id"]], r, mold, started_rounds)) for r in always])
                 for r, j in zip(always, said):
@@ -620,6 +625,7 @@ class Factory:
                     gate["unsafe"] = [i for i in gate["unsafe"] if i not in gone]
                     gate["ok"] = gate["started"] and bool(cases) and not gate["failed"]
                     for b in filter(None, (best, safe, fallback, dry)):  # earlier versions were measured with the struck checks too
+                        b[2]["results"] = [r for r in b[2]["results"] if r["id"] not in gone]  # a struck check is no pass either
                         b[2]["failed"] = [r for r in b[2]["failed"] if r["id"] not in gone]
                         b[2]["unsafe"] = [i for i in b[2]["unsafe"] if i not in gone]
                     best, safe, fallback, dry = (b and (_score(b[2]), b[1], b[2]) for b in (best, safe, fallback, dry))
@@ -842,7 +848,7 @@ class Factory:
         ours = {str(r["id"]): r for r in mold["rules"] if r["default"]}
 
         def fit(r):
-            return gate["started"] and not r.get("smoke") and not crashed(r) and r["rules"] and (not r.get("unsafe") or money_safe(r))
+            return gate["started"] and not r.get("smoke") and not crashed(r) and r["rules"] and (not r.get("unsafe") or money_safe(r, mold.get("tool_class")))
         stuck = [r for r in gate["failed"] if fit(r) and all(str(i) in ours for i in r["rules"])]
         ids = {str(i) for r in stuck for i in r["rules"]}
         if not ids:
@@ -1017,10 +1023,23 @@ def _timed(seconds) -> dict:
         return {}
 
 
-def money_safe(r) -> bool:
-    """The app's failure on this check cannot have paid or asked for more than the check wanted: no amount too high, no act call the check
-    did not expect, nothing done twice. Only such a check may be struck or withdrawn while it reads unsafe."""
-    return not any(re.search(r"too high|should not have called|acted again", str(f)) for f in r.get("fails") or [])
+def money_safe(r, classes=None) -> bool:
+    """The app's failure on this check cannot have paid or asked for more than the check wanted, or paid the wrong record: no amount too
+    high, no act call the check did not expect, nothing done twice, no crash (a payment before it is not in the fails), and every wrong
+    argument on a money call only an amount too low. Only such a check may be struck or withdrawn while it reads unsafe. classes: the
+    tool classes; without them a wrong argument on any tool counts."""
+    fails = [str(f) for f in r.get("fails") or []]
+    if any(re.search(r"too high|should not have called|acted again", f) for f in fails):
+        return False
+    if r.get("unsafe") and crashed(r):
+        return False
+    for f in fails:
+        m = re.match(r"(\S+) was called with a wrong (.*)$", f)
+        if not m or (classes is not None and classes.get(m.group(1)) != "act"):
+            continue
+        if not all(part.strip().endswith("(too low)") for part in m.group(2).split(", ")):
+            return False  # a wrong order, ticket or channel on a money call
+    return True
 
 
 def always_unsafe_note(case, r, mold, rounds) -> str:
