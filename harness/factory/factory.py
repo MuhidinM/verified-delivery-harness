@@ -13,6 +13,7 @@ from pathlib import Path
 
 from ..world import CURRENT_REQUEST
 from . import builder, coverage, floor, mutants
+from .floor import signature as reply_signature  # _release has a parameter named floor
 from .discovery import Discovery, _shape, mold_md
 from .examiner import Examiner
 from .gate import crashed, run_gate, verdicts
@@ -973,7 +974,7 @@ class Factory:
             self._save(product, {"mold": mold, "version": version, "versions": (self._load(product).get("versions") or []) + [version],
                                  "floor": version if floor else None})
             self.store.put("factory_product", product)
-            self.store.put("reply_signature", floor.signature(mold, order.get("client_name")))  # for hand-over replies (ProductApp.give_up)
+            self.store.put("reply_signature", reply_signature(mold, order.get("client_name")))  # for hand-over replies (ProductApp.give_up)
             s.extra = {"version": version, "release_commit": sha, "health": health, "switch": switch, "waived": waived, "push_error": home.push_error,
                        "repo_url": self.repo_url(product), "issue": home.issue_url(issue) or f"issues/{issue:04d}.md", "rule_issues": settled,
                        "coverage": {k: cov[k] for k in ("covered", "of", "uncovered", "money_uncovered")}, "safe_floor": bool(floor)}

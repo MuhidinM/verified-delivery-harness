@@ -121,10 +121,51 @@ def test_a_version_that_crashes_is_repaired_before_it_can_go_live(tmp_path):
     assert "Only these" in asked[0] and "crashed" in asked[0]
 
 
-def test_a_version_that_still_crashes_after_the_repair_never_goes_live(tmp_path, monkeypatch):
+def test_a_first_version_that_still_crashes_after_the_repair_goes_live_with_the_crash_waived(tmp_path, monkeypatch):
+    """Rehearsal reh-5: with the crash blocking every version the safe floor went out and handed every money ticket to a person. The
+    first version now goes live instead (release.crash_allowed); a ticket it crashes on is handed over (ProductApp.give_up)."""
     monkeypatch.setattr("harness.factory.factory.REPAIR_S", 5)
+    (code, cases, waived), _ = loop(tmp_path, [CRASHY])
+    assert code.strip() == CRASHY.strip() and waived and any("crashed" in str(w["fails"]) for w in waived)
+
+
+def test_a_change_that_still_crashes_after_the_repair_never_goes_live(tmp_path, monkeypatch):
+    """A change never replaces the live version with one that crashes: the live one keeps serving."""
+    monkeypatch.setattr("harness.factory.factory.REPAIR_S", 5)
+    st = Store(tmp_path / "s.db")
+    f = Factory(st, Router(st), {}, tmp_path, lambda *a, **k: None, None)
+    f._checks_dir("shop").mkdir(parents=True)
+
+    async def text(role, system, user, *, check=None, **kw):
+        return check("```python\n" + CRASHY + "```")
+    f.llm.text = text
+
+    class H:
+        dir = tmp_path / "home"
+
+        def write(self, name, s):
+            self.dir.mkdir(exist_ok=True)
+            (self.dir / name).write_text(s, encoding="utf-8")
+
+        async def save(self, *a, **k):
+            pass
+
+    class E:
+        async def judge(self, *a):
+            return {"right": "A", "why": "x"}
+
+        async def fill(self, *a):
+            return False
+
+        async def mend(self, *a):
+            return []
+
+        async def correct(self, *a):
+            return {}
+    H().write("app.py", CRASHY)
+    mold = {**MOLD, "rules": [r | {"default": False} for r in MOLD["rules"]]}
     with pytest.raises(RuntimeError, match="gate closed"):
-        loop(tmp_path, [CRASHY])
+        asyncio.run(f._loop({"order_id": "o2"}, "shop", H(), 1, mold, TOOLS, {}, E(), CRASHY, CASES, time.time() - 1, "1.1.0"))
 
 
 def test_a_crash_counts_like_an_unsafe_failure_and_blocks_a_release():
