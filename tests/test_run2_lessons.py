@@ -244,7 +244,7 @@ def test_a_whole_box_asked_for_one_missing_meal_is_paid_at_the_line_price():
     app = _app()
     asyncio.run(app._after_cap({"ticket_id": "LK-10"}, "rid-10", dict(LK10)))
     pays = [c for c in app.target.calls if c[0] == "payments_refund"]
-    assert pays == [("payments_refund", "guard:LK-10:pay", {"order_id": "LKO-10", "amount": 1250, "reason": "missing meal", "line_id": "meal"})]
+    assert pays == [("payments_refund", "guard:LK-10:pay:payments_refund", {"order_id": "LKO-10", "amount": 1250, "reason": "missing meal", "line_id": "meal"})]
     assert any(c[0] == "helpdesk_reply" and "12.50" in c[2]["text"] for c in app.target.calls)
     assert any(k == "guard.paid_allowed" for k, _ in app.store.events)
 
@@ -288,3 +288,26 @@ def test_the_rehearsal_scores_the_packing_report():
     assert not score.packing(one * 2)["right"] and not score.packing([{"tool": "kitchen_file_packing_report", "args": {"week": "2026-W11"}}])["right"]
     assert not score.packing([])["right"]
     assert any(line.startswith("packing_report:") for line in score.report(score.score(one, [])))
+
+
+def test_asks_the_breaker_stopped_do_not_use_up_the_hard_cap():
+    """Review of 74812cb: with the breaker open each try fails at once; counting them, a 10-minute outage ended the interview for good."""
+    class Open(Flaky):
+        async def call(self, name, args, **kw):
+            self.asked.append((args["persona_id"], args["question"]))
+            raise world.WorldError("world unavailable: breaker open after repeated outage failures", transient=True)
+    d = Discovery(None, Open(fail=0), lambda r: None)
+    for _ in range(discovery.HARD_QUESTIONS):
+        asyncio.run(d.ask("tomas", "What is different for an office customer?"))
+    fw = Flaky(fail=0, facts={"tomas": [("office", "Office customers are invoiced monthly.")]})
+    d.fw = fw
+    assert asyncio.run(d.ask("tomas", "What is different for an office customer?")) == "Office customers are invoiced monthly."
+
+
+def test_a_round_of_failing_asks_stops_at_the_end_of_the_window():
+    fw = Flaky(fail=100)
+    d = Discovery(None, fw, lambda r: None)
+    d.until = time.time() - 1
+    asyncio.run(d._ask_until_heard({"people": ["tomas", "aoife"], "question": "When do we give a credit?", "word": "credit"},
+                                   {"tomas", "aoife"}, 50, tries=1))
+    assert fw.asked == []

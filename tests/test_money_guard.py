@@ -363,3 +363,61 @@ def test_a_duplicate_that_arrives_while_the_first_still_reads_its_ticket_is_merg
         return await asyncio.gather(first, p._merge_duplicate("ticket.created", {"order_id": "LKO-15", "ticket_id": "LK-16"}, "r16"))
     first, second = asyncio.run(both())
     assert first is None and second and second["status"] == "handled"
+
+
+# ------------------------------------------------------------------ review of 74812cb (larkspur-next)
+class DownReader(FakeReader):
+    async def read(self, text, fields, now=None):
+        if "same_problem" in fields:
+            raise RuntimeError("no model reachable")
+        return await super().read(text, fields, now)
+
+
+def test_the_plain_merge_runs_when_the_reader_is_down(tmp_path):
+    """74812cb named the reader's error `e`, the loop's earlier ticket: Python unbinds it after the except block, so the merge call
+    raised NameError and the plain rule never merged anything."""
+    p, w = _product(tmp_path, DownReader())
+    asyncio.run(p._merge_duplicate("ticket.created", {"order_id": "LKO-15", "ticket_id": "LK-15"}, "r15"))
+    second = asyncio.run(p._merge_duplicate("ticket.created", {"order_id": "LKO-15", "ticket_id": "LK-16"}, "r16"))
+    assert second and second["status"] == "handled"
+    assert [a["into_ticket_id"] for n, a in w.calls if n == "helpdesk_merge"] == ["LK-15"]
+
+
+def test_an_approval_over_the_cap_is_asked_again_for_what_the_ticket_supports(tmp_path):
+    """LK-24: the app asks approval for 5000, 1250 is due. The guard refuses, then asks for 1250 itself and the customer hears so."""
+    p, w = _product(tmp_path, FakeReader())
+
+    async def go():
+        tok = CURRENT_REQUEST.set("r24")
+        try:
+            await p.target.call("helpdesk_get_ticket", None, {"ticket_id": "LK-24"})
+            await p.target.call("orders_get", None, {"order_id": "LKO-24"})
+            with pytest.raises(Refused):
+                await p.target.call("teamchat_request_approval", "ap:LKO-24", {"channel": "accounts", "subject": "LKO-24",
+                                                                               "amount": 5000, "reason": "r"})
+        finally:
+            CURRENT_REQUEST.reset(tok)
+        await p._after_cap({"ticket_id": "LK-24", "order_id": "LKO-24"}, "r24", p.target.capped.pop("r24"))
+    asyncio.run(go())
+    asks = [a for n, a in w.calls if n == "teamchat_request_approval"]
+    assert [a["amount"] for a in asks] == [1250]
+    assert any(n == "helpdesk_reply" and "approve" in str(a) for n, a in w.calls)
+    assert "payments_refund" not in [n for n, _ in w.calls]
+
+
+def test_the_guard_pays_nothing_when_the_app_already_moved_money_after_the_refusal(tmp_path):
+    p, w = _product(tmp_path, FakeReader())
+
+    async def go():
+        tok = CURRENT_REQUEST.set("r10")
+        try:
+            with pytest.raises(Refused):
+                await pay(p.target, "LK-24", 5900)
+            await p.target.call("teamchat_request_approval", "ap:LKO-24", {"channel": "accounts", "subject": "LKO-24",
+                                                                           "amount": 1250, "reason": "r"})
+        finally:
+            CURRENT_REQUEST.reset(tok)
+        await p._after_cap({"ticket_id": "LK-24", "order_id": "LKO-24"}, "r10", p.target.capped.pop("r10"))
+    asyncio.run(go())
+    assert "payments_refund" not in [n for n, _ in w.calls]
+    assert [a["amount"] for n, a in w.calls if n == "teamchat_request_approval"] == [1250]

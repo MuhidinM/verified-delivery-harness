@@ -362,7 +362,7 @@ class Discovery:
         question later, nor count as a miss or a try. One more try after ASK_PAUSE_S when the failure was the platform's (an outage,
         "internal ... try again"): Sim Hours counted a timed-out ask and its retry as two questions (run 1, seqs 100 and 102), so never more."""
         for attempt in (0, 1):
-            if len(self.qa) + len(self.failed) >= HARD_QUESTIONS:
+            if len(self.qa) + sum(1 for f in self.failed if f.get("sent", True)) >= HARD_QUESTIONS:
                 self.log({"type": "limit_reached", "asked": len(self.qa), "failed": len(self.failed)})
                 self.limit = min(self.limit, len(self.qa))
                 return None
@@ -376,7 +376,9 @@ class Discovery:
                     self.limit = min(self.limit, len(self.qa))
                     self.log({"type": "limit_reached", "asked": len(self.qa), "error": str(e)[:200]})
                     return None
-                self.failed.append({"person": person, "question": question, "error": str(e)[:200]})
+                # an ask the breaker stopped never left this PC: it cannot count there, so not toward the hard cap either (else a
+                # 10-minute outage, 20 s per refused try, would use up all 60 and end the interview for good)
+                self.failed.append({"person": person, "question": question, "error": str(e)[:200], "sent": "breaker open" not in str(e)})
                 self.log({"type": "ask_failed", "person": person, "question": question, "attempt": attempt, "error": f"{type(e).__name__}: {e}"[:300]})
                 transient = getattr(e, "transient", None)
                 platform = transient is None or transient  # a timeout or an outage: not the person's answer
@@ -515,7 +517,7 @@ class Discovery:
             if person in met:
                 continue
             met.add(person)
-            if len(self.qa) >= limit:
+            if len(self.qa) >= limit or self.late():  # failed asks use no try, so the clock must end the round in an outage
                 return
             if not self._usable([{"person": person, "question": x["question"]}], known):
                 self.log({"type": "not_asked", "person": person, "question": x["question"]})  # technical, or asked before

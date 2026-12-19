@@ -4,11 +4,13 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import re
 import time
 from pathlib import Path
 
 from ..world import CURRENT_REQUEST, QUEUE_CLOCK, QueueClock
+from . import moneyguard as mg
 from .process import AppError, AppProcess
 from .targets import Down, LiveTarget, Refused, is_changing
 
@@ -243,10 +245,13 @@ class ProductApp:
         did = [json.loads(w) for w in (self.target.did.get(rid) or {})]
         token = CURRENT_REQUEST.set(rid)
         try:
-            if await self._pay_allowed(ticket, rid, capped):
+            # the app moved money or asked for an approval itself after the refusal: it found its own way, nothing more is paid
+            if not any(isinstance(a, dict) and mg.amount_of(a) is not None for _, a in did) and await self._pay_allowed(ticket, rid, capped):
                 if reply and not any(n == reply and str(a.get("ticket_id")) == ticket for n, a in did):
+                    said = (f"we have asked a colleague to approve paying back {_money_text(capped['allowed'])}" if capped.get("approval")
+                            else f"we have paid back {_money_text(capped['allowed'])}")
                     await self.target.call(reply, f"guard:{ticket}:reply", {"ticket_id": ticket, reply_text_arg(tools[reply]): (
-                        f"Thank you for your message. We have paid back {_money_text(capped['allowed'])} for the item(s) you told us about.")})
+                        f"Thank you for your message: {said} for the item(s) you told us about.")})
                 return
             if reply and not any(n == reply and str(a.get("ticket_id")) == ticket for n, a in did):
                 await self.target.call(reply, f"guard:{ticket}:reply", {"ticket_id": ticket, reply_text_arg(tools[reply]): (
@@ -269,6 +274,8 @@ class ProductApp:
         moves what the ticket does support, under the same service and the app's own arguments. Only when the cap came from the lines the
         text names (less than the order total, so not a box that never came), the text holds no orders to the system, and the amount is
         smaller than what the app was ready to move by itself: an approval limit the app kept for the larger amount holds for this one."""
+        if os.environ.get("GUARD_PAYS", "1") == "0":  # off: every stopped move goes to a person, as before 74812cb
+            return False
         args, allowed, amount = capped.get("args"), capped.get("allowed"), capped.get("amount")
         tool = capped.get("tool")
         if not (isinstance(args, dict) and isinstance(allowed, int) and not isinstance(allowed, bool) and allowed > 0
@@ -281,7 +288,9 @@ class ProductApp:
         if not field:
             return False
         try:
-            await self.target.call(tool, f"guard:{ticket}:pay", args | {field: allowed})
+            # its own key per service: an approval asked by the guard and the payment after it must not share one (once() would answer the
+            # payment with the approval's stored reply and pay nothing)
+            await self.target.call(tool, f"guard:{ticket}:pay:{tool}", args | {field: allowed})
         except Exception as e:
             self.store.event("guard.pay_failed", request_id=rid, ticket_id=ticket, error=f"{type(e).__name__}: {str(e)[:200]}")
             return False
@@ -323,10 +332,11 @@ class ProductApp:
                     continue
                 try:
                     said = await reader.read(f"First message:\n{other.get('text') or ''}\n\nSecond message:\n{me.get('text') or ''}", SAME_PROBLEM)
-                except Exception as e:  # reh-3a/3b: no model, no merge. The plain rule: same customer, same order, same kind of problem
+                except Exception as err:  # reh-3a/3b: no model, no merge. The plain rule: same customer, same order, same kind of problem
+                    # (not "as e": e is the earlier ticket, and Python unbinds an except name when the block ends)
                     said = {"same_problem": _same_plainly(me, other), "different_request": False}
                     self.store.event("harness.merge_plain", request_id=rid, ticket_id=tid, into=e, same=said["same_problem"],
-                                     error=f"{type(e).__name__}: {str(e)[:120]}")
+                                     error=f"{type(err).__name__}: {str(err)[:120]}")
                 if not (isinstance(said, dict) and said.get("same_problem") is True and said.get("different_request") is not True):
                     continue
                 await self.target.call(merge, f"merge:{tid}", {"ticket_id": tid, "into_ticket_id": e})

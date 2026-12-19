@@ -208,7 +208,12 @@ class Target:
         allowed = max(had["cap"] - (self._gget(f"moved:{oid}") or 0), 0)
         amount = mg.amount_of(args)
         if amount > allowed:
-            self._note("approval.capped", tool=name, order_id=oid, ticket_id=had.get("ticket"), amount=amount, allowed=allowed, how=had.get("how"))
+            order = c["orders"].get(oid)
+            # into self.capped like a stopped payment (LiveTarget._note): the customer still hears something, and the harness may ask
+            # approval for what the ticket supports (ProductApp._pay_allowed)
+            self._note("approval.capped", tool=name, order_id=oid, ticket_id=had.get("ticket"), amount=amount, allowed=allowed, how=had.get("how"),
+                       cap=had["cap"], total=mg.total_of(order) if order else None, approval=True,
+                       args={k: v for k, v in args.items() if k != "idempotency_key"})
             raise Refused(f"{name}: amount {amount} is more than the {allowed} this ticket supports; ask for what the ticket supports or hand "
                           "the case to a person", data={"error": "over_ticket_cap", "allowed": allowed})
 
@@ -429,7 +434,7 @@ class LiveTarget(Target):
     def _note(self, kind, **kw):
         rid = CURRENT_REQUEST.get()
         self.store.event(kind, request_id=rid, **kw)
-        if kind == "money.capped" and rid:
+        if kind in ("money.capped", "approval.capped") and rid:
             self.__dict__.setdefault("capped", {})[rid] = kw
 
     def load(self, k):

@@ -218,6 +218,11 @@ class LLM:
             if r.status_code in (400, 422) and "chat_template_kwargs" in body:
                 self._switch = False  # this service does not know it: ask plainly
                 return await self._stream(model, messages, max_tokens, temperature)
+            if r.status_code in (401, 402, 403) and self.gateway:
+                # the order's gateway turned us away (key gone, budget spent): its calls go to our own service again, so a build or the
+                # live app's reader does not stop on it. Unreachable: the caller tries again, now there
+                self.gateway, self._offered = None, None
+                raise Unreachable(f"{model}: the order's model gateway refused (HTTP {r.status_code}); back to the default service")
             if r.status_code != 200:
                 raise (Unreachable if r.status_code in (408, 429) or r.status_code >= 500 else LLMError)(f"{model}: HTTP {r.status_code} {(await r.aread()).decode(errors='replace')[:200]}")
             async for line in r.aiter_lines():
