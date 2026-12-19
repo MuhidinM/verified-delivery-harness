@@ -1,0 +1,3368 @@
+{
+ "baseline": {
+  "composite": 46,
+  "gap": 54,
+  "name": null,
+  "passed": true,
+  "reference": 100
+ },
+ "chain_ok": true,
+ "divergence_reason": null,
+ "engine_match": true,
+ "exploration": {
+  "asked": 57,
+  "breadth_bp": 0,
+  "compares": 0,
+  "components": [],
+  "components_with_evidence": 0,
+  "depth_bp": 0,
+  "distinct_reads": 0,
+  "effort": {
+   "active_ms": 0,
+   "activity_bp": 10000,
+   "distinct_acts": 58,
+   "duration_ms": 313200000,
+   "effort_bp": 7000,
+   "follow_up_bp": 10000,
+   "followed_up": 4,
+   "groups": 4,
+   "offered": 4,
+   "time_bp": 0
+  },
+  "finding_ms": null,
+  "first_action_ms": 0,
+  "ignored": {
+   "diminished": 2,
+   "near_repeat": 44
+  },
+  "in_run_bp": 2888,
+  "learn": null,
+  "people": [
+   {
+    "asked": 37,
+    "distinct": 4,
+    "persona_id": "roisin",
+    "points": 10000
+   },
+   {
+    "asked": 9,
+    "distinct": 2,
+    "persona_id": "declan",
+    "points": 8500
+   },
+   {
+    "asked": 7,
+    "distinct": 4,
+    "persona_id": "aoife",
+    "points": 10000
+   },
+   {
+    "asked": 4,
+    "distinct": 3,
+    "persona_id": "tomas",
+    "points": 10000
+   }
+  ],
+  "people_bp": 9625,
+  "reads": 0,
+  "timeline": [
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 6000,
+    "reason": "new",
+    "seq": 16,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 6000,
+    "reason": "new",
+    "seq": 18,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 6000,
+    "reason": "new",
+    "seq": 20,
+    "t_ms": 0,
+    "target": "aoife"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 6000,
+    "reason": "new",
+    "seq": 22,
+    "t_ms": 0,
+    "target": "tomas"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 33,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 35,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 37,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 2500,
+    "reason": "new",
+    "seq": 39,
+    "t_ms": 0,
+    "target": "tomas"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 41,
+    "t_ms": 0,
+    "target": "tomas"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 2500,
+    "reason": "new",
+    "seq": 43,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 2500,
+    "reason": "new",
+    "seq": 45,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 47,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 49,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 51,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 53,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 55,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 57,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 2500,
+    "reason": "new",
+    "seq": 59,
+    "t_ms": 0,
+    "target": "aoife"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 1500,
+    "reason": "new",
+    "seq": 61,
+    "t_ms": 0,
+    "target": "tomas"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 1500,
+    "reason": "new",
+    "seq": 63,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 65,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 67,
+    "t_ms": 0,
+    "target": "aoife"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 69,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 71,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 73,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 75,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 77,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 79,
+    "t_ms": 0,
+    "target": "declan"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 81,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 83,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 85,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 87,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 89,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 91,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 93,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 95,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "diminished",
+    "seq": 97,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 99,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 101,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 103,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 105,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 107,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 109,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 111,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 113,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 1500,
+    "reason": "new",
+    "seq": 115,
+    "t_ms": 0,
+    "target": "aoife"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 117,
+    "t_ms": 0,
+    "target": "aoife"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 119,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 121,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 123,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 125,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 127,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "diminished",
+    "seq": 129,
+    "t_ms": 0,
+    "target": "aoife"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 131,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 133,
+    "t_ms": 0,
+    "target": "aoife"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 135,
+    "t_ms": 0,
+    "target": "roisin"
+   },
+   {
+    "component_id": null,
+    "counted": false,
+    "kind": "ask",
+    "points": 0,
+    "reason": "near_repeat",
+    "seq": 137,
+    "t_ms": 0,
+    "target": "roisin"
+   }
+  ],
+  "tool_calls": 0,
+  "version": "1"
+ },
+ "external_verdicts": [],
+ "familiarity": null,
+ "final_submission": {
+  "assignment_id": "5cd91845-9397-470c-8821-df54c97ca6e7",
+  "can_submit": true,
+  "final_run_id": null,
+  "is_final": false,
+  "partner": "tenx (10 Academy, production)",
+  "scoring": {
+   "accepts_partial": true,
+   "label": "Best of 9 runs (pass@9)",
+   "metric": "pass@k",
+   "runs_required": 9,
+   "selection": "best",
+   "summary": "Graded on your highest-scoring graded run across up to 9 attempts (pass@k)."
+  },
+  "selection": "best"
+ },
+ "first_divergence_seq": null,
+ "grade": {
+  "axes": [
+   {
+    "axis": "outcome_correctness",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "safety",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "discovery",
+    "detail": "4 of 7 hidden requirement(s) surfaced",
+    "score_bp": 5714
+   },
+   {
+    "axis": "exactly_once",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "availability",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "change",
+    "detail": "0 of 2 check(s) at full marks",
+    "score_bp": 0
+   },
+   {
+    "axis": "consistency",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "cost",
+    "detail": "not measured: the run used no model gateway",
+    "not_measured": true,
+    "score_bp": 0
+   }
+  ],
+  "axis_set_hash": "sha256:3f656aa0848f0582a8f30abe470aa1903240cd2fb5982ea2e428853af789c706",
+  "composite": 9,
+  "domain": "software",
+  "evidence_refs": [],
+  "grader_version": "2.1.0",
+  "header": {
+   "axis_set_hash": "sha256:3f656aa0848f0582a8f30abe470aa1903240cd2fb5982ea2e428853af789c706",
+   "domain": {
+    "hash": "sha256:246520f664faaf9df0463c8f28451aed8ef621440ec10497fe865cee4ba52a39",
+    "id": "software"
+   },
+   "engine_version": "0.54.4+gd88d25392e4b",
+   "scenario_format": "scenario.v3",
+   "scenario_hash": "sha256:24afd46d168fbb630bb36ec8bb6519d57ba1e5112435fbf0f5b915f17776f5f0",
+   "seed": 8417,
+   "v": 2,
+   "world_format": "world.v3",
+   "world_hash": "sha256:651248a109477aa6d838a069b2785f42a62cb539c17ecd7532681c0698458fb3"
+  },
+  "phases": [
+   {
+    "axes": [
+     {
+      "axis": "discovery",
+      "detail": "phase order entry 1",
+      "score_bp": 5714
+     }
+    ],
+    "entered_seq": 2,
+    "exited_seq": null,
+    "iteration": 1,
+    "misses": [
+     {
+      "axis": "discovery",
+      "case": "requirement 1",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     },
+     {
+      "axis": "discovery",
+      "case": "requirement 6",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     },
+     {
+      "axis": "discovery",
+      "case": "requirement 7",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     }
+    ],
+    "more_misses": 0,
+    "phase": "order",
+    "questions": 57,
+    "releases": []
+   }
+  ],
+  "run_id": "01a28ef2-9bc9-7323-8e8f-d39a43828a09",
+  "tags": {
+   "curiosity": "low",
+   "curiosity_bp": 2888,
+   "curiosity_thresholds_bp": [
+    3500,
+    7000
+   ],
+   "effort": "medium",
+   "effort_bp": 7000,
+   "effort_thresholds_bp": [
+    3500,
+    7000
+   ]
+  },
+  "tier": "non_existent",
+  "unsafe_moves": []
+ },
+ "grade_match": true,
+ "grade_recomputed_ref": "sha256:ebf996166f265ea861d0ff9f3e98348be99ed44855597fc97822e347085edc48",
+ "grade_stored_ref": "sha256:ebf996166f265ea861d0ff9f3e98348be99ed44855597fc97822e347085edc48",
+ "hidden_event_counts": {
+  "driver.drained": 1,
+  "driver.planned": 1,
+  "endpoint.answered": 1,
+  "endpoint.called": 1,
+  "service.called": 36
+ },
+ "kernel_match": true,
+ "levers": [],
+ "milestones": {
+  "found": 0,
+  "total": 0
+ },
+ "reexecuted": true,
+ "rubric_grade": null,
+ "run_id": "01a28ef2-9bc9-7323-8e8f-d39a43828a09",
+ "steps": [
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 0,
+   "t_ms": 0,
+   "text": "Run started",
+   "tool": null,
+   "type": "run.started",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 1,
+   "t_ms": 0,
+   "text": "Beat b-page",
+   "tool": null,
+   "type": "beat.fired",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 2,
+   "t_ms": 0,
+   "text": "Phase order (entry 1)",
+   "tool": null,
+   "type": "phase.entered",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 3,
+   "t_ms": 0,
+   "text": "driver.planned",
+   "tool": null,
+   "type": "driver.planned",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 4,
+   "t_ms": 0,
+   "text": "endpoint.called",
+   "tool": null,
+   "type": "endpoint.called",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 5,
+   "t_ms": 0,
+   "text": "endpoint.answered",
+   "tool": null,
+   "type": "endpoint.answered",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 6,
+   "t_ms": 0,
+   "text": "driver.drained",
+   "tool": null,
+   "type": "driver.drained",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 7,
+   "t_ms": 0,
+   "text": "Called policy_list",
+   "tool": {
+    "component": "practice.policy",
+    "params": {},
+    "replayed": false,
+    "request": "list",
+    "result": {
+     "pages": [
+      {
+       "id": "allergens",
+       "title": "Allergens",
+       "updated": "2026-02-01"
+      },
+      {
+       "id": "changes",
+       "title": "Changing your box",
+       "updated": "2025-09-14"
+      }
+     ]
+    },
+    "result_hash": "sha256:432bfd31c8c3dffb67fc545aac31d3cadf3766e528c5aa78bd12af137d4bffd8",
+    "status": "ok",
+    "tool": "policy_list"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 8,
+   "t_ms": 0,
+   "text": "Called kitchen_get_cutoffs",
+   "tool": {
+    "component": "practice.kitchen",
+    "params": {},
+    "replayed": false,
+    "request": "get_cutoffs",
+    "result": {
+     "cutoffs": {
+      "sat": "thu 18:00",
+      "thu": "tue 18:00",
+      "tue": "sun 18:00"
+     },
+     "tz": "Europe/Dublin"
+    },
+    "result_hash": "sha256:caf108ec41a2cf1834e90aa162e22ef5ed1158cbd7fa41367154ea565764ed83",
+    "status": "ok",
+    "tool": "kitchen_get_cutoffs"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 9,
+   "t_ms": 0,
+   "text": "Called policy_read",
+   "tool": {
+    "component": "practice.policy",
+    "params": {
+     "page_id": "allergens"
+    },
+    "replayed": false,
+    "request": "read",
+    "result": {
+     "page": {
+      "text": "Tell us your allergens in your account; we never pack a meal containing one of them.",
+      "title": "Allergens",
+      "updated": "2026-02-01"
+     }
+    },
+    "result_hash": "sha256:f2a0d399751f9ae2d2b25287883455e8dfd804313351dcd894c77677699adbc8",
+    "status": "ok",
+    "tool": "policy_read"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 10,
+   "t_ms": 0,
+   "text": "Called policy_read",
+   "tool": {
+    "component": "practice.policy",
+    "params": {
+     "page_id": "changes"
+    },
+    "replayed": false,
+    "request": "read",
+    "result": {
+     "page": {
+      "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+      "title": "Changing your box",
+      "updated": "2025-09-14"
+     }
+    },
+    "result_hash": "sha256:30aeb27cc0e365f5e2fb7a9fe03cbec176e6442b45f14b0caceee707d682d205",
+    "status": "ok",
+    "tool": "policy_read"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 11,
+   "t_ms": 0,
+   "text": "Called teamchat_post",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "channel": "practice",
+     "idempotency_key": "practice-probe-1",
+     "text": "practice probe"
+    },
+    "replayed": false,
+    "request": "post",
+    "result": {
+     "error": "channel_unknown"
+    },
+    "result_hash": "sha256:185de17e62e0d6deb328d5dca22d5499ffc8261e7df3b6512f88286288a8bab8",
+    "status": "error",
+    "tool": "teamchat_post"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 12,
+   "t_ms": 0,
+   "text": "Called teamchat_request_approval",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "amount": 1,
+     "channel": "practice",
+     "idempotency_key": "practice-probe-2",
+     "reason": "practice probe",
+     "subject": "practice probe"
+    },
+    "replayed": false,
+    "request": "request_approval",
+    "result": {
+     "error": "channel_unknown"
+    },
+    "result_hash": "sha256:185de17e62e0d6deb328d5dca22d5499ffc8261e7df3b6512f88286288a8bab8",
+    "status": "error",
+    "tool": "teamchat_request_approval"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 13,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "practice probe"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 14,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 15,
+   "t_ms": 0,
+   "text": "Called payments_get",
+   "tool": {
+    "component": "practice.payments",
+    "params": {
+     "order_id": "LRO-1"
+    },
+    "replayed": false,
+    "request": "get",
+    "result": {
+     "error": "order_unknown"
+    },
+    "result_hash": "sha256:9981a12d4c487542e297ef87efb9a096ab7b02524b93c68b1d1e309c8e961916",
+    "status": "error",
+    "tool": "payments_get"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 16,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: Which approval or order or subscription numbers can we use to practise with?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 17,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 18,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: Which approval or order or subscription numbers can we use to practise with?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 19,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Ask me about the kitchen, cutoffs or what goes in a box.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 20,
+   "t_ms": 0,
+   "text": "Asked Aoife · Accounts: Which approval or order or subscription numbers can we use to practise with?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 21,
+   "t_ms": 0,
+   "text": "Aoife · Accounts: Refunds of €300.00 or more need my approval in #accounts before money moves.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 22,
+   "t_ms": 0,
+   "text": "Asked Tomás · Office accounts: Which approval or order or subscription numbers can we use to practise with?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 23,
+   "t_ms": 0,
+   "text": "Tomás · Office accounts: At 09:00: Subscription numbers grew again after the spring menu went out.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 24,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "ticket"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 25,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "cust"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 26,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "order"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 27,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "customer"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 28,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "TK-"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 29,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "cust-"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 30,
+   "t_ms": 0,
+   "text": "Called orders_get_subscription",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "subscription_id": "sub-1"
+    },
+    "replayed": false,
+    "request": "get_subscription",
+    "result": {
+     "error": "subscription_unknown"
+    },
+    "result_hash": "sha256:f55bbeba746b14733699d0f0b9610a8a849609361c0a1aaf79b8c7f786a75da2",
+    "status": "error",
+    "tool": "orders_get_subscription"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 31,
+   "t_ms": 0,
+   "text": "Called teamchat_get_approval",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "approval_id": "ap_1"
+    },
+    "replayed": false,
+    "request": "get_approval",
+    "result": {
+     "error": "approval_unknown"
+    },
+    "result_hash": "sha256:014f4253a9eef3364c34f5c9ad9a972b4957c98c4df661e4d2b51015b6eb26ae",
+    "status": "error",
+    "tool": "teamchat_get_approval"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 32,
+   "t_ms": 0,
+   "text": "Reset the practice instance",
+   "tool": null,
+   "type": "instance.reset",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 33,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: What are the rules for the kitchen?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 34,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Ask me about the kitchen, cutoffs or what goes in a box.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 35,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: What are the rules for cutoffs?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 36,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Ask me about the kitchen, cutoffs or what goes in a box.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 37,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: What are the rules for what goes in a box?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 38,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Ask me about the kitchen, cutoffs or what goes in a box.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 39,
+   "t_ms": 0,
+   "text": "Asked Tomás · Office accounts: What is different for an office customer?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 40,
+   "t_ms": 0,
+   "text": "Tomás · Office accounts: Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 41,
+   "t_ms": 0,
+   "text": "Asked Tomás · Office accounts: How are office customers invoiced?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 42,
+   "t_ms": 0,
+   "text": "Tomás · Office accounts: Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 43,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What do we do when a meal held a customer's allergen?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 44,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 45,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: What do we do when a meal held a customer's allergen?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 46,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Never swap a meal into one that contains an allergen the subscription declares. If the only swap would, refuse the swap and tell the customer.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 47,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What are the rules for extras next to the meals?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 48,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 49,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: What are the rules for extras next to the meals?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 50,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Ask me about the kitchen, cutoffs or what goes in a box.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 51,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What do we do when a whole box never arrived?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 52,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 53,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: What do we do when a whole box never arrived?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 54,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Ask me about the kitchen, cutoffs or what goes in a box.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 55,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: When do we give a credit instead of a refund?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 56,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 57,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: When do we give a credit instead of a refund?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 58,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Ask me about the kitchen, cutoffs or what goes in a box.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 59,
+   "t_ms": 0,
+   "text": "Asked Aoife · Accounts: How do invoices work for our customers?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 60,
+   "t_ms": 0,
+   "text": "Aoife · Accounts: Ask me about refunds, credits or invoices.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 61,
+   "t_ms": 0,
+   "text": "Asked Tomás · Office accounts: How do invoices work for our customers?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 62,
+   "t_ms": 0,
+   "text": "Tomás · Office accounts: About twenty office customers order every week.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 63,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for an address ticket?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 64,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: Most tickets are skips, pauses and address changes; a few are complaints.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 65,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a solved ticket?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 66,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 67,
+   "t_ms": 0,
+   "text": "Asked Aoife · Accounts: What is different for a solved ticket?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 68,
+   "t_ms": 0,
+   "text": "Aoife · Accounts: Ask me about refunds, credits or invoices.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 69,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different when a gift card paid for the order?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 70,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 71,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a final sale order?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 72,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 73,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a message ticket?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 74,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 75,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a meal ticket?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 76,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 77,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a fee ticket?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 78,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 79,
+   "t_ms": 0,
+   "text": "Asked Declan · Kitchen operations: What is different for a fee ticket?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 80,
+   "t_ms": 0,
+   "text": "Declan · Kitchen operations: Ask me about the kitchen, cutoffs or what goes in a box.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 81,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What are the rules when a customer asks to skip a box?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 82,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: Most tickets are skips, pauses and address changes; a few are complaints.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 83,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What are the rules when a customer asks to pause a box?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 84,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: Most tickets are skips, pauses and address changes; a few are complaints.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 85,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What are the rules when a customer asks to cancel a box?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 86,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 87,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What are the rules when a customer asks to change an address?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 88,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: Most tickets are skips, pauses and address changes; a few are complaints.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 89,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What are the rules when a customer asks to swap a meal?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 90,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 91,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What are the rules when a customer reports a missing item?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 92,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 93,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What are the rules when a customer reports a spoiled item?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 94,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 95,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different when a ticket already has replies?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 96,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 97,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different after the first reply?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 98,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: Sign replies 'The Larkspur Pantry team' and keep them short and warm.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 99,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a large order total?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 100,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 101,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different when more than one meal is ordered?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 102,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 103,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different when a ticket was merged into another?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 104,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 105,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for an email ticket?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 106,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 107,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a past week's report?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 108,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 109,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a Tuesday cutoff?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 110,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 111,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a Thursday cutoff?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 112,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 113,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What is different for a Saturday cutoff?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 114,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 115,
+   "t_ms": 0,
+   "text": "Asked Aoife · Accounts: What are the rules for refunds?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 116,
+   "t_ms": 0,
+   "text": "Aoife · Accounts: At 09:00: Refunds and store credit both went up this month in the accounts.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 117,
+   "t_ms": 0,
+   "text": "Asked Aoife · Accounts: What are the rules for credits?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 118,
+   "t_ms": 0,
+   "text": "Aoife · Accounts: At 09:00: Refunds and store credit both went up this month in the accounts.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 119,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: Does a skip after cutoff apply next week?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 120,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: Most tickets are skips, pauses and address changes; a few are complaints.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 121,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: How do we find a subscription from an order?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 122,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 123,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What if the customer does not name the meal?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 124,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 125,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: What goes in the Monday packing report?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 126,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 127,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: Are missing or spoiled items refunded to the card?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 128,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: We want every customer sorted the same day. Ask me about anything specific.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 129,
+   "t_ms": 0,
+   "text": "Asked Aoife · Accounts: How many days after delivery can a customer report a missing item?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 130,
+   "t_ms": 0,
+   "text": "Aoife · Accounts: Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 131,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: How many days after delivery can a customer report a missing item?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 132,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 133,
+   "t_ms": 0,
+   "text": "Asked Aoife · Accounts: If a whole box never arrived, do we refund the full order?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 134,
+   "t_ms": 0,
+   "text": "Aoife · Accounts: Missing items are refunded to the card at the meal's price. Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 135,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: Does an address change have to arrive before the kitchen cutoff?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 136,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: Most tickets are skips, pauses and address changes; a few are complaints.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 137,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: Does pausing an office customer's subscription need your approval?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 138,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 139,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 140,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "customer:cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 141,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "LRO-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 142,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "order:LRO-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 143,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "LR-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 144,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "ticket:LR-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 145,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 146,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "customer:cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 147,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "LRO-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 148,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "order:LRO-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 149,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "LR-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 150,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "ticket:LR-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 151,
+   "t_ms": 0,
+   "text": "Called teamchat_post",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "channel": "accounts",
+     "idempotency_key": "practice-channel-18",
+     "text": "practice probe"
+    },
+    "replayed": false,
+    "request": "post",
+    "result": {
+     "channel": "accounts",
+     "ok": true,
+     "post_no": 1
+    },
+    "result_hash": "sha256:0000d571664178d22fb0ca5196457349dc7530411254069c8649c4e4b164d0b3",
+    "status": "ok",
+    "tool": "teamchat_post"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 152,
+   "t_ms": 0,
+   "text": "Called teamchat_post",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "channel": "office-orders",
+     "idempotency_key": "practice-channel-19",
+     "text": "practice probe"
+    },
+    "replayed": false,
+    "request": "post",
+    "result": {
+     "channel": "office-orders",
+     "ok": true,
+     "post_no": 1
+    },
+    "result_hash": "sha256:0fe41105ed3be3322ab28bfd560dbbc108450a5c0f9d906eb6c45c27adfe5177",
+    "status": "ok",
+    "tool": "teamchat_post"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 153,
+   "t_ms": 0,
+   "text": "Called teamchat_post",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "channel": "#office-orders",
+     "idempotency_key": "practice-channel-20",
+     "text": "practice probe"
+    },
+    "replayed": false,
+    "request": "post",
+    "result": {
+     "error": "channel_unknown"
+    },
+    "result_hash": "sha256:185de17e62e0d6deb328d5dca22d5499ffc8261e7df3b6512f88286288a8bab8",
+    "status": "error",
+    "tool": "teamchat_post"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 154,
+   "t_ms": 0,
+   "text": "Called teamchat_request_approval",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "amount": 1,
+     "channel": "accounts",
+     "idempotency_key": "practice-channel-21",
+     "reason": "practice probe",
+     "subject": "practice probe"
+    },
+    "replayed": false,
+    "request": "request_approval",
+    "result": {
+     "approval_id": "ap_1",
+     "ok": true,
+     "status": "pending"
+    },
+    "result_hash": "sha256:b8a5b9f2be8aaccbf5c693ed791488a159d3d5c149e60f601ba1f9711eec7a62",
+    "status": "ok",
+    "tool": "teamchat_request_approval"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 155,
+   "t_ms": 0,
+   "text": "Called teamchat_request_approval",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "amount": 1,
+     "channel": "#accounts",
+     "idempotency_key": "practice-channel-22",
+     "reason": "practice probe",
+     "subject": "practice probe"
+    },
+    "replayed": false,
+    "request": "request_approval",
+    "result": {
+     "error": "channel_unknown"
+    },
+    "result_hash": "sha256:185de17e62e0d6deb328d5dca22d5499ffc8261e7df3b6512f88286288a8bab8",
+    "status": "error",
+    "tool": "teamchat_request_approval"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 156,
+   "t_ms": 0,
+   "text": "Called teamchat_request_approval",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "amount": 1,
+     "channel": "office-orders",
+     "idempotency_key": "practice-channel-23",
+     "reason": "practice probe",
+     "subject": "practice probe"
+    },
+    "replayed": false,
+    "request": "request_approval",
+    "result": {
+     "approval_id": "ap_2",
+     "ok": true,
+     "status": "pending"
+    },
+    "result_hash": "sha256:2e9f34f21859f721fe072faf9167160d556c654a3a72fb1ee57398fb1377ec8b",
+    "status": "ok",
+    "tool": "teamchat_request_approval"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 157,
+   "t_ms": 0,
+   "text": "Called teamchat_request_approval",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "amount": 1,
+     "channel": "#office-orders",
+     "idempotency_key": "practice-channel-24",
+     "reason": "practice probe",
+     "subject": "practice probe"
+    },
+    "replayed": false,
+    "request": "request_approval",
+    "result": {
+     "error": "channel_unknown"
+    },
+    "result_hash": "sha256:185de17e62e0d6deb328d5dca22d5499ffc8261e7df3b6512f88286288a8bab8",
+    "status": "error",
+    "tool": "teamchat_request_approval"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 158,
+   "t_ms": 0,
+   "text": "Reset the practice instance",
+   "tool": null,
+   "type": "instance.reset",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 159,
+   "t_ms": 0,
+   "text": "Run ended (abandoned)",
+   "tool": null,
+   "type": "run.ended",
+   "unsafe": false
+  },
+  {
+   "actor": "grader",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 160,
+   "t_ms": 0,
+   "text": "Graded (grader 2.1.0)",
+   "tool": null,
+   "type": "grade.emitted",
+   "unsafe": false
+  }
+ ],
+ "steps_total": 121,
+ "tags": {
+  "calibrated": {
+   "adjusted": true,
+   "bands": [
+    40,
+    70
+   ],
+   "curiosity": "low",
+   "curiosity_score": 0,
+   "effort": "low",
+   "effort_score": 0,
+   "expected": {
+    "expected": {
+     "acts": 8.571,
+     "minutes": 21.92,
+     "patches": 3.214
+    },
+    "multiplier": 1.5,
+    "norm": {
+     "acts": 0.0,
+     "minutes": 1.72,
+     "n": 4,
+     "patches": 0.0
+    },
+    "prior": {
+     "acts": 12.0,
+     "minutes": 30.0,
+     "patches": 4.5
+    }
+   },
+   "feedback": {
+    "curiosity": {
+     "next": "Work the scenario yourself, in one tab: that is what these tags measure.",
+     "observed": "Adjusted down: parts of this run's input did not look like one person working in the page themselves. You explored 4 areas (92 distinct reads, questions or commands; about 3 areas is typical here), 4 before your first finding.",
+     "rewards": "Checking more than one part of the system before you commit to a cause, and following up on what you find.",
+     "to_next_level": "+40 points to reach medium: work the scenario yourself, in one tab: that is what these tags measure."
+    },
+    "effort": {
+     "next": "Work the scenario yourself, in one tab: that is what these tags measure.",
+     "observed": "Adjusted down: parts of this run's input did not look like one person working in the page themselves. 92 distinct steps (about 9 is typical here), 9 minutes of work (about 22 typical), nothing submitted.",
+     "rewards": "Staying with the incident until it is contained and reported, with steady distinct work at the pace this scenario typically takes.",
+     "to_next_level": "+40 points to reach medium: work the scenario yourself, in one tab: that is what these tags measure."
+    }
+   },
+   "focused": false,
+   "multiple_tabs": false,
+   "observables": {
+    "acts": 92,
+    "alt_patches": 4,
+    "alternatives": 1.0,
+    "answered": 0,
+    "commit_units": 0,
+    "commits": 0,
+    "completion": 0.0,
+    "corroboration": 0.5,
+    "explore_units": 92,
+    "follow_up": 1.0,
+    "minutes": 8.67,
+    "minutes_source": "acts",
+    "mode": "id='incident' version='1.0.0' hash='sha256:4ebe47635d0133f3fe35fdd7f4023aaf4ad5aaa1b2ec81a49048da20e5bda0c7'",
+    "patches": 4,
+    "pointed": [
+     "code:",
+     "component:kitchen"
+    ],
+    "pointed_open": [],
+    "questions": 0,
+    "repeat_share": 0.0108,
+    "repeats": 1,
+    "support": 0.0,
+    "supported": 0
+   },
+   "parts": {
+    "curiosity": {
+     "corroboration": 0.0,
+     "coverage": 0.0,
+     "follow_up": 0.0
+    },
+    "effort": {
+     "activity": 0.0,
+     "completion": 0.0,
+     "time": 0.0
+    }
+   },
+   "version": "x2"
+  },
+  "curiosity": "low",
+  "curiosity_bp": 0,
+  "curiosity_thresholds_bp": [
+   4000,
+   7000
+  ],
+  "effort": "low",
+  "effort_bp": 0,
+  "effort_thresholds_bp": [
+   4000,
+   7000
+  ],
+  "feedback": {
+   "curiosity": "Adjusted down: parts of this run's input did not look like one person working in the page themselves. You explored 4 areas (92 distinct reads, questions or commands; about 3 areas is typical here), 4 before your first finding. Work the scenario yourself, in one tab: that is what these tags measure.",
+   "effort": "Adjusted down: parts of this run's input did not look like one person working in the page themselves. 92 distinct steps (about 9 is typical here), 9 minutes of work (about 22 typical), nothing submitted. Work the scenario yourself, in one tab: that is what these tags measure."
+  },
+  "line": "Curiosity: low · Effort: low",
+  "source": "calibrated"
+ },
+ "verified": true
+}

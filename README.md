@@ -8,7 +8,7 @@ client's request -> interview -> rules ("mold") -> several drafts of the app -> 
 
 How it works and why: [DESIGN.md](DESIGN.md). What it has done so far, with figures: [RESULTS.md](RESULTS.md). Every release: [RELEASES.md](RELEASES.md). What is claimed and what is known to be weak: [CLAIMS.md](CLAIMS.md).
 
-**Graded Sim Hours runs in this repo:** Halden Trail run 1 (composite 50) and run 2 (composite 98, the submitted interim run); Larkspur Pantry run 1 (composite 50). Larkspur run 2 is imported with `scripts/import_run.py` when it ends. Everything under `evidence/rehearsals/` is practice on this PC, never a graded result.
+**Graded Sim Hours runs in this repo:** Halden Trail run 1 (composite 50) and run 2 (composite 98, the submitted interim run); Larkspur Pantry run 1 (composite 50), run 2 (no stored grade) and run 3 (composite 9); runs 2 and 3 released nothing (`CLAIMS.md`). All five are imported with `scripts/import_run.py`. Larkspur run 4 was in progress when this commit was made, and none of its records are in the repo yet (CLAIMS.md). Everything under `evidence/rehearsals/` is practice on this PC, never a graded result.
 
 ## Start it
 
@@ -56,12 +56,12 @@ python -m rehearsal.play tallow out     # a whole run for a made-up client with 
 | `conversations/` | the question-and-answer logs, `<run>-<order>.jsonl`; index in `conversations/README.md` |
 | `molds/` | each product's mold per run, with its rule-to-check coverage |
 | `deliveries/<run_id>/` | every delivery served in each graded run, plus `summary.json` (one line per request_id) |
-| `runs/` | the raw records of each graded run as fetched (`run1`, `run2` = Halden Trail; `larkspur-1`), and `runs/imports/` the import checks |
+| `runs/` | the raw records of each graded run as fetched (`run1`, `run2` = Halden Trail; `larkspur-1`, `larkspur-2`, `larkspur-3`; larkspur-2 and -3 are partial, CLAIMS gap 25), and `runs/imports/` the import checks |
 | `evidence/` | rehearsals (practice), trials, routing measurements |
 | `scripts/` | `import_run.py` (records into ledger/, conversations/, deliveries/, molds/, RELEASES.md), `collect.py` (writes RESULTS.md), `figures.py`, `results.py`, `routing.py`, `coverage_map.py` |
 | `tests/` | the harness's own tests (`python -m pytest`) |
 
-**Product repositories:** `MuhidinM/larkspur-pantry` (Larkspur run 1; made by hand before the harness could create repos, see `CLAIMS.md`). From `c4f9241` the harness creates `<owner>/<product><PRODUCT_REPO_SUFFIX>` itself. Halden Trail has no product repo: its releases point at commits of this repository.
+**Product repositories:** `MuhidinM/larkspur-pantry` (Larkspur runs; made by hand before run 1, see `CLAIMS.md`). From `c4f9241` the harness can create `<owner>/<product><PRODUCT_REPO_SUFFIX>` and its issues itself, given `HARNESS_GITHUB_TOKEN`; `scripts/serve_pc.sh` sets none, so in the runs served from this PC issues are markdown files in the product repo (CLAIMS gap 1). Halden Trail has no product repo: its releases point at commits of this repository.
 
 **Checks** are kept in a separate git repository per product, `$DATA/checks/<product>/`, outside the builders' reach (DESIGN.md, "Where the checks live"). Graded copies are in `runs/<run>/.../checks/`.
 

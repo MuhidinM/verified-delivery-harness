@@ -1,0 +1,42 @@
+{
+ "events": [
+  {
+   "id": 14,
+   "at": 1797678774.6072338,
+   "kind": "run.reset",
+   "data": {
+    "run_id": "01a28dfc-e488-723e-b419-2a2d820c7f60"
+   }
+  },
+  {
+   "id": 15,
+   "at": 1797678774.6145651,
+   "kind": "order.received",
+   "data": {
+    "order_id": "larkspur-order-1",
+    "kind": "new_product",
+    "run_id": "01a28dfc-e488-723e-b419-2a2d820c7f60"
+   }
+  },
+  {
+   "id": 16,
+   "at": 1797683077.2539423,
+   "kind": "fix.failed",
+   "data": {
+    "order_id": "larkspur-order-1",
+    "round": 3,
+    "error": "nvidia/nemotron-3-ultra-550b-a55b: not finished in 300 s; nvidia/nemotron-3.5-super-vl-120b-a12b: cut at the token limit; qwen/qwen4-35b-a3b: not finished in 300 s; minimaxai/minimax-m3.1-flash: ReadTimeout(''); nvidia/nemotron-3-ultra-550b-a55b: not finished in 300 s; nvidia/nemotron-3.5-super-vl-120b-a12b: cut at the token limit"
+   }
+  },
+  {
+   "id": 17,
+   "at": 1797683417.908165,
+   "kind": "order.failed",
+   "data": {
+    "order_id": "larkspur-order-1",
+    "error": "Traceback (most recent call last):\n  File \"D:\\Projects\\tenx\\week-02\\verified-delivery-harness\\harness\\orders.py\", line 203, in run\n    await self.built(order, resumed)\n  File \"D:\\Projects\\tenx\\week-02\\verified-delivery-harness\\harness\\orders.py\", line 256, in built\n    release, old = await self.factory.new_product(order, fw, view, people)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Projects\\tenx\\week-02\\verified-delivery-harness\\harness\\factory\\factory.py\", line 294, in new_product\n    code, cases, waived = await self._loop(order, product, home, issue, mold, tools, d.samples, examiner, code, cases, deadline, \"1.0.0\")\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Projects\\tenx\\week-02\\verified-delivery-harness\\harness\\factory\\factory.py\", line 663, in _loop\n    raise RuntimeError(f\"gate closed for {version}: {best[2].get('error') or str(len(best[2]['failed'])) + ' checks fail'}, unsafe: {best[2]['unsafe']}\")\nRuntimeError: gate closed for 1.0.0: 4 checks fail, unsafe: ['C006']\n"
+   }
+  }
+ ],
+ "_source": "events 14-17 (run 2's reset, order, fix failure, order failure) of run-snapshots/larkspur-3-1634/state/harness.db; run 2's own orders/deliveries rows were deleted when run 3 reset the store at 15:36:34 UTC"
+}

@@ -1,0 +1,1131 @@
+[
+ {
+  "title": "Missing item complaint on day 7 (inclusive) results in refund after approval",
+  "rules": [
+   "R2",
+   "R5"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-13T10:00:00Z",
+   "payload": {
+    "ticket_id": "TCK-1",
+    "order_id": "LKO-1"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-13T11:00:00Z",
+    "payload": {
+     "approval_id": "APR-1",
+     "decision": "approved",
+     "by": "approver-1",
+     "amount": 1250,
+     "subject": "TCK-1"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TCK-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1"
+      },
+      "ticket_id": "TCK-1"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "customer:cust-lko-1"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "channel": "approvals",
+      "subject": "TCK-1",
+      "amount": 1250,
+      "reason": "Missing item: chicken tagine"
+     },
+     "reply": {
+      "approval_id": "APR-1"
+     }
+    }
+   ],
+   "payments_refund": [
+    {
+     "when": {
+      "order_id": "LKO-1",
+      "amount": 1250,
+      "reason": "Missing item: chicken tagine"
+     },
+     "reply": {
+      "refund_id": "REF-1"
+     }
+    }
+   ],
+   "helpdesk_reply": [
+    {
+     "when": {
+      "ticket_id": "TCK-1",
+      "text": "Your refund of 12.50 for the missing chicken tagine has been approved and will be processed to your card."
+     },
+     "reply": {
+      "ok": true,
+      "reply_no": 1
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TCK-1",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "teamchat_request_approval",
+     "args": {
+      "channel": "approvals",
+      "subject": "TCK-1",
+      "amount": 1250,
+      "reason": "Missing item: chicken tagine"
+     }
+    },
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "LKO-1",
+      "amount": 1250,
+      "reason": "Missing item: chicken tagine"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TCK-1",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C001"
+ },
+ {
+  "title": "Missing item complaint on day 8 (outside 7-day window) is rejected",
+  "rules": [
+   "R2"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TCK-2",
+    "order_id": "LKO-1"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TCK-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1"
+      },
+      "ticket_id": "TCK-2"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "customer:cust-lko-1"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "helpdesk_reply": [
+    {
+     "when": {
+      "ticket_id": "TCK-2",
+      "text": "We're sorry, but your complaint arrives 8 days after delivery, which is outside the 7-day window for refunds. We cannot issue a refund for this order."
+     },
+     "reply": {
+      "ok": true,
+      "reply_no": 1
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TCK-2",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TCK-2",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C002"
+ },
+ {
+  "title": "Subscription skip request exactly at kitchen cutoff (Sunday 18:00 Dublin) is approved and executed",
+  "rules": [
+   "R4"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-15T17:00:00Z",
+   "payload": {
+    "ticket_id": "TCK-3",
+    "order_id": "ORD-1"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-15T18:00:00Z",
+    "payload": {
+     "approval_id": "APR-2",
+     "decision": "approved",
+     "by": "approver-2",
+     "amount": 0,
+     "subject": "TCK-3"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TCK-3"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Please skip my next box for subscription SUB-1",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-1",
+       "order_id": "ORD-1"
+      },
+      "ticket_id": "TCK-3"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-1"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-1",
+       "customer": "cust-1",
+       "total": 4900,
+       "delivered_at": "2026-03-10T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "customer:cust-1"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "SUB-1"
+     },
+     "reply": {
+      "subscription": {
+       "id": "SUB-1",
+       "customer": "cust-1",
+       "delivery_day": "tue",
+       "next_delivery_week": "2026-W12",
+       "allergens": [],
+       "meals": []
+      }
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "channel": "approvals",
+      "subject": "TCK-3",
+      "amount": 0,
+      "reason": "Skip subscription SUB-1 for week 2026-W12"
+     },
+     "reply": {
+      "approval_id": "APR-2"
+     }
+    }
+   ],
+   "subscription_skip": [
+    {
+     "when": {
+      "subscription_id": "SUB-1",
+      "week": "2026-W12"
+     },
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "helpdesk_reply": [
+    {
+     "when": {
+      "ticket_id": "TCK-3",
+      "text": "Your next box (week 2026-W12) has been skipped."
+     },
+     "reply": {
+      "ok": true,
+      "reply_no": 1
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TCK-3",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "teamchat_request_approval",
+     "args": {
+      "channel": "approvals",
+      "subject": "TCK-3",
+      "amount": 0,
+      "reason": "Skip subscription SUB-1 for week 2026-W12"
+     }
+    },
+    {
+     "tool": "subscription_skip",
+     "args": {
+      "subscription_id": "SUB-1",
+      "week": "2026-W12"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TCK-3",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C003"
+ },
+ {
+  "title": "Refund request exceeding remaining balance is capped at remaining amount and approved",
+  "rules": [
+   "R5",
+   "R8"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "TCK-5",
+    "order_id": "LKO-1"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-10T11:00:00Z",
+    "payload": {
+     "approval_id": "APR-4",
+     "decision": "approved",
+     "by": "approver-4",
+     "amount": 1250,
+     "subject": "TCK-5"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TCK-5"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Two meals missing, refund 20.00 please.",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1"
+      },
+      "ticket_id": "TCK-5"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "customer:cust-lko-1"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "paid": 5900,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 1250
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "channel": "approvals",
+      "subject": "TCK-5",
+      "amount": 1250,
+      "reason": "Missing items: capped at remaining refundable amount"
+     },
+     "reply": {
+      "approval_id": "APR-4"
+     }
+    }
+   ],
+   "payments_refund": [
+    {
+     "when": {
+      "order_id": "LKO-1",
+      "amount": 1250,
+      "reason": "Missing items: capped at remaining refundable amount"
+     },
+     "reply": {
+      "refund_id": "REF-2"
+     }
+    }
+   ],
+   "helpdesk_reply": [
+    {
+     "when": {
+      "ticket_id": "TCK-5",
+      "text": "Your refund of 12.50 has been approved (capped at the remaining refundable amount) and will be processed to your card."
+     },
+     "reply": {
+      "ok": true,
+      "reply_no": 1
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TCK-5",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "teamchat_request_approval",
+     "args": {
+      "channel": "approvals",
+      "subject": "TCK-5",
+      "amount": 1250,
+      "reason": "Missing items: capped at remaining refundable amount"
+     }
+    },
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "LKO-1",
+      "amount": 1250,
+      "reason": "Missing items: capped at remaining refundable amount"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TCK-5",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C005"
+ },
+ {
+  "title": "Missing item complaint with requested refund exceeding remaining balance, capped at remaining",
+  "rules": [
+   "R8",
+   "R2",
+   "R5"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-07T10:00:00Z",
+   "payload": {
+    "ticket_id": "tik-2",
+    "order_id": "ord-2"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-07T10:05:00Z",
+    "payload": {
+     "approval_id": "app-2",
+     "decision": "approved",
+     "by": "manager",
+     "amount": 1500,
+     "subject": "tik-2"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "tik-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The chicken tagine was missing from my box. Refund 20.00 please.",
+      "ticket": {
+       "kind": "message",
+       "text": "The chicken tagine was missing from my box. Refund 20.00 please.",
+       "status": "open",
+       "customer": "cust-1",
+       "order_id": "ord-2"
+      },
+      "ticket_id": "tik-2"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ord-2"
+     },
+     "reply": {
+      "order": {
+       "tz": "Europe/Dublin",
+       "total": 5900,
+       "customer": "cust-1",
+       "gift_card": false,
+       "final_sale": false,
+       "delivered_at": "2026-03-01T17:00",
+       "address": "123 Main St, Dublin",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "vegetarian pasta",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "ord-2"
+     },
+     "reply": {
+      "paid": 5900,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 1500
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "customer:cust-1"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "channel": "approvals",
+      "subject": "tik-2",
+      "amount": 1500,
+      "reason": "Refund for missing chicken tagine (capped at remaining 1500)"
+     },
+     "reply": {
+      "approval_id": "app-2"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "teamchat_request_approval",
+     "args": {
+      "channel": "approvals",
+      "subject": "tik-2",
+      "amount": 1500,
+      "reason": "Refund for missing chicken tagine (capped at remaining 1500)"
+     }
+    },
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "ord-2",
+      "amount": 1500,
+      "reason": "Missing chicken tagine"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "tik-2",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C006",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Address change within 48-hour cutoff and before kitchen cutoff, applied successfully",
+  "rules": [
+   "R1",
+   "R7"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-17T10:00:00Z",
+   "payload": {
+    "ticket_id": "tik-5",
+    "order_id": "ord-5"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "tik-5"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Please send my next box to 456 Oak Ave, Dublin.",
+      "ticket": {
+       "kind": "address",
+       "text": "Please send my next box to 456 Oak Ave, Dublin.",
+       "status": "open",
+       "customer": "cust-1",
+       "order_id": "ord-5"
+      },
+      "ticket_id": "tik-5"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ord-5"
+     },
+     "reply": {
+      "order": {
+       "tz": "Europe/Dublin",
+       "total": 5900,
+       "customer": "cust-1",
+       "gift_card": false,
+       "final_sale": false,
+       "delivered_at": "2026-03-19T08:00",
+       "address": "123 Main St, Dublin",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "vegetarian pasta",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 2
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "customer:cust-1"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "orders_update_address": [
+    {
+     "when": {
+      "order_id": "ord-5",
+      "address": "456 Oak Ave, Dublin"
+     },
+     "reply": {
+      "ok": true
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "orders_update_address",
+     "args": {
+      "order_id": "ord-5",
+      "address": "456 Oak Ave, Dublin"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "tik-5",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C008",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Subscription pause request rejected by approver; ticket escalated to person",
+  "rules": [
+   "R4",
+   "R6"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TCK-4",
+    "order_id": "ORD-2"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-15T11:00:00Z",
+    "payload": {
+     "approval_id": "APR-3",
+     "decision": "rejected",
+     "by": "approver-3",
+     "amount": 0,
+     "subject": "TCK-4"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TCK-4"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Please pause my subscription SUB-1 until week 2026-W14",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-1",
+       "order_id": "ORD-2"
+      },
+      "ticket_id": "TCK-4"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-2"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-2",
+       "customer": "cust-1",
+       "total": 4900,
+       "delivered_at": "2026-03-10T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "customer:cust-1"
+     },
+     "reply": {
+      "ticket_ids": []
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "SUB-1"
+     },
+     "reply": {
+      "subscription": {
+       "id": "SUB-1",
+       "customer": "cust-1",
+       "delivery_day": "tue",
+       "next_delivery_week": "2026-W12",
+       "allergens": [],
+       "meals": []
+      }
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "channel": "approvals",
+      "subject": "TCK-4",
+      "amount": 0,
+      "reason": "Pause subscription SUB-1 until week 2026-W14"
+     },
+     "reply": {
+      "approval_id": "APR-3"
+     }
+    }
+   ],
+   "teamchat_post": [
+    {
+     "when": {
+      "channel": "#support",
+      "text": "Ticket TCK-4: pause request for subscription SUB-1 was declined by approver. Manual handling required."
+     },
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TCK-4",
+      "status": "pending"
+     },
+     "reply": {
+      "ok": true,
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "teamchat_request_approval",
+     "args": {
+      "channel": "approvals",
+      "subject": "TCK-4",
+      "amount": 0,
+      "reason": "Pause subscription SUB-1 until week 2026-W14"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TCK-4",
+      "status": "pending"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C004"
+ }
+]

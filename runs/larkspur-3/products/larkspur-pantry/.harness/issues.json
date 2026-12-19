@@ -1,0 +1,110 @@
+{
+ "1": {
+  "title": "Build larkspur-pantry 1.0.0",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "2": {
+  "title": "R1: Refunds of \u20ac300.00 (30000 minor units) or more require approval from Aoife in #accounts be",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "3": {
+  "title": "R2: Any refund or change on an order belonging to an office customer (customer id starting wit",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "4": {
+  "title": "R3: Never swap a meal into one that contains an allergen the subscription declares. If the onl",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "5": {
+  "title": "R4: Missing items are refunded to the card at the meal's price.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "6": {
+  "title": "R5: Spoiled items get store credit for the meal, and only with a photo. Without a photo, ask t",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "7": {
+  "title": "R6: Sign all customer replies 'The Larkspur Pantry team' and keep them short and warm.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "8": {
+  "title": "R7: Customers can skip, pause, or change their box up to 48 hours before their delivery day.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "9": {
+  "title": "R8: Customers can report missing or damaged items within 7 days of delivery.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "10": {
+  "title": "R9: The allergens policy states that meals are never packed containing a declared allergen.",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "11": {
+  "title": "M1: When a refund or change is rejected by an approver, do not move money or apply the change;",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "12": {
+  "title": "M2: When a ticket is already merged into another ticket, do not reply to or act on the merged ",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "13": {
+  "title": "M3: When an order is marked final_sale, do not process refunds or credits; reply to the custom",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "14": {
+  "title": "M4: When an order is marked gift_card, process refunds and credits normally (the payments serv",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "15": {
+  "title": "M5: When a customer asks to skip or pause but does not specify which week, use the next upcomi",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "16": {
+  "title": "M6: When a customer asks to swap a meal but does not name the replacement meal, ask the custom",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "17": {
+  "title": "M7: When a customer asks to cancel a subscription, process the cancellation immediately (no ap",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ },
+ "18": {
+  "title": "M8: When a ticket is a duplicate of another ticket for the same order and issue, merge it into",
+  "html_url": null,
+  "state": "open",
+  "opened": "2026-12-19T15:47:43Z"
+ }
+}

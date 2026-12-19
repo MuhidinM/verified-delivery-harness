@@ -2,10 +2,12 @@
 
 Every release of every product in a graded Sim Hours run, written by `scripts/import_run.py` from each run's own RELEASES.md; the label in brackets says which run and that it was graded. `runs/imports/<label>/import-check.json` shows each commit matched against a deploy or switch line of `ledger/` (all 5 match).
 
+Run marked final: Halden Trail run 2 (the interim). For Larkspur Pantry no run was marked final when this commit was made: run 4 was still in progress, and none of its records are in the repo yet.
+
 Where each commit lives:
 - **halden-trail-refund-desk**: commits of this harness repository (`git show 7743508d1082`, `git show ba7ed00ac350`). The desk was hand-written and has no product repo; 1.0.0 and 1.1.0 of a run share one commit, the change order's rules being switched on by the order (CLAIMS.md, known gaps).
-- **larkspur-pantry**: `https://github.com/MuhidinM/larkspur-pantry/commit/4220e5d2b4f9` (private until hand-in; its log is in `runs/larkspur-1/snapshot-1436-no-store/products/larkspur-pantry/GIT-LOG.txt`). That repo was made by hand; from `c4f9241` the harness creates the repo itself.
-- Friday's product (Larkspur Pantry) has no release before Friday 2026-12-18 06:00 UTC: its first is 13:41:05 UTC that day. Larkspur run 1 shipped no 1.1.0 (the change order never went live). Larkspur run 2 rows are added when it is imported.
+- **larkspur-pantry**: `https://github.com/MuhidinM/larkspur-pantry/commit/4220e5d2b4f9` (private until hand-in; its log is in `runs/larkspur-1/snapshot-1436-no-store/products/larkspur-pantry/GIT-LOG.txt`). That repo was made by hand before run 1. The code to create repos (`c4f9241`) needs `HARNESS_GITHUB_TOKEN`, which `scripts/serve_pc.sh` does not set; Larkspur runs 1 to 3 created none.
+- Friday's product (Larkspur Pantry) has no release before Friday 2026-12-18 06:00 UTC: its first is 13:41:05 UTC that day. Larkspur run 1 shipped no 1.1.0 (the change order never went live). Larkspur runs 2 and 3 released nothing, so they have no row (`releases` is empty in `runs/imports/larkspur-2/import-check.json` and `runs/imports/larkspur-3/import-check.json`): run 2's order stopped with "gate closed for 1.0.0: 4 checks fail, unsafe: ['C006']" (`runs/larkspur-2/store_dump.json`), and run 3 was ended during its build, its best gate round passing 4 of 18 checks (`ledger/larkspur-pantry.jsonl`).
 
 | UTC time | Product | Version | Commit | Sim Hours run | Order | Notes |
 |---|---|---|---|---|---|---|

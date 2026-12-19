@@ -1,0 +1,5 @@
+5fad85fe38ef7e6d29f2d3d1c5eff597d5e0cdc8 verified-delivery-harness[bot] 2026-12-19T15:30:15+03:00 #1 mold 1.0.0: our own defaults R12, R6 corrected
+d0797f751386443f48285760792394ac3fbdcf48 verified-delivery-harness[bot] 2026-12-19T15:11:47+03:00 #1 1.0.0 round 3
+914a745ef13dad384062ef33caa9a3d25dce2660 verified-delivery-harness[bot] 2026-12-19T15:07:18+03:00 #1 1.0.0 round 2
+ca1e27e1842616f4c31b2a5571c392f86944f653 verified-delivery-harness[bot] 2026-12-19T15:01:45+03:00 #1 first build of 1.0.0
+c6a495e4b70c3a13ba7f2812f088a3d2e3623a27 verified-delivery-harness[bot] 2026-12-19T14:41:40+03:00 #1 mold 1.0.0

@@ -1,0 +1,16 @@
+{
+ "label": "larkspur-2",
+ "kind": "graded",
+ "run_ids": [
+  "01a28dfc-e488-723e-b419-2a2d820c7f60"
+ ],
+ "releases": [],
+ "problems": [],
+ "notes": [
+  "Sim Hours counted 1 answered calls; deliveries.jsonl holds 0 request_ids"
+ ],
+ "ledger_lines": {
+  "larkspur-pantry.jsonl": 13,
+  "model-calls.jsonl": 96
+ }
+}

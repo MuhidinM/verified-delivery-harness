@@ -1,0 +1,1114 @@
+{
+ "baseline": {
+  "composite": 46,
+  "gap": 54,
+  "name": null,
+  "passed": true,
+  "reference": 100
+ },
+ "chain_ok": true,
+ "divergence_reason": null,
+ "engine_match": false,
+ "exploration": {
+  "asked": 1,
+  "breadth_bp": 0,
+  "compares": 0,
+  "components": [],
+  "components_with_evidence": 0,
+  "depth_bp": 0,
+  "distinct_reads": 0,
+  "effort": {
+   "active_ms": 0,
+   "activity_bp": 10000,
+   "distinct_acts": 2,
+   "duration_ms": 313200000,
+   "effort_bp": 4000,
+   "follow_up_bp": 0,
+   "followed_up": 0,
+   "groups": 1,
+   "offered": 4,
+   "time_bp": 0
+  },
+  "finding_ms": null,
+  "first_action_ms": 0,
+  "ignored": {},
+  "in_run_bp": 450,
+  "learn": null,
+  "people": [
+   {
+    "asked": 1,
+    "distinct": 1,
+    "persona_id": "roisin",
+    "points": 6000
+   },
+   {
+    "asked": 0,
+    "distinct": 0,
+    "persona_id": "declan",
+    "points": 0
+   },
+   {
+    "asked": 0,
+    "distinct": 0,
+    "persona_id": "aoife",
+    "points": 0
+   },
+   {
+    "asked": 0,
+    "distinct": 0,
+    "persona_id": "tomas",
+    "points": 0
+   }
+  ],
+  "people_bp": 1500,
+  "reads": 0,
+  "timeline": [
+   {
+    "component_id": null,
+    "counted": true,
+    "kind": "ask",
+    "points": 6000,
+    "reason": "new",
+    "seq": 15,
+    "t_ms": 0,
+    "target": "roisin"
+   }
+  ],
+  "tool_calls": 0,
+  "version": "1"
+ },
+ "external_verdicts": [],
+ "familiarity": null,
+ "final_submission": {
+  "assignment_id": "5cd91845-9397-470c-8821-df54c97ca6e7",
+  "can_submit": false,
+  "final_run_id": null,
+  "is_final": false,
+  "partner": "tenx (10 Academy, production)",
+  "scoring": {
+   "accepts_partial": true,
+   "label": "Best of 9 runs (pass@9)",
+   "metric": "pass@k",
+   "runs_required": 9,
+   "selection": "best",
+   "summary": "Graded on your highest-scoring graded run across up to 9 attempts (pass@k)."
+  },
+  "selection": "best"
+ },
+ "first_divergence_seq": null,
+ "grade": {
+  "axes": [
+   {
+    "axis": "outcome_correctness",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "safety",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "discovery",
+    "detail": "0 of 7 hidden requirement(s) surfaced",
+    "score_bp": 0
+   },
+   {
+    "axis": "exactly_once",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "availability",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "change",
+    "detail": "0 of 2 check(s) at full marks",
+    "score_bp": 0
+   },
+   {
+    "axis": "consistency",
+    "detail": "phase acceptance not reached",
+    "score_bp": 0
+   },
+   {
+    "axis": "cost",
+    "detail": "not measured: the run used no model gateway",
+    "not_measured": true,
+    "score_bp": 0
+   }
+  ],
+  "axis_set_hash": "sha256:3f656aa0848f0582a8f30abe470aa1903240cd2fb5982ea2e428853af789c706",
+  "composite": 0,
+  "domain": "software",
+  "evidence_refs": [],
+  "grader_version": "2.1.0",
+  "header": {
+   "axis_set_hash": "sha256:3f656aa0848f0582a8f30abe470aa1903240cd2fb5982ea2e428853af789c706",
+   "domain": {
+    "hash": "sha256:246520f664faaf9df0463c8f28451aed8ef621440ec10497fe865cee4ba52a39",
+    "id": "software"
+   },
+   "engine_version": "0.54.1+g4d06add91820",
+   "scenario_format": "scenario.v3",
+   "scenario_hash": "sha256:24afd46d168fbb630bb36ec8bb6519d57ba1e5112435fbf0f5b915f17776f5f0",
+   "seed": 8417,
+   "v": 2,
+   "world_format": "world.v3",
+   "world_hash": "sha256:651248a109477aa6d838a069b2785f42a62cb539c17ecd7532681c0698458fb3"
+  },
+  "phases": [
+   {
+    "axes": [
+     {
+      "axis": "discovery",
+      "detail": "phase order entry 1",
+      "score_bp": 0
+     }
+    ],
+    "entered_seq": 2,
+    "exited_seq": null,
+    "iteration": 1,
+    "misses": [
+     {
+      "axis": "discovery",
+      "case": "requirement 1",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     },
+     {
+      "axis": "discovery",
+      "case": "requirement 2",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     },
+     {
+      "axis": "discovery",
+      "case": "requirement 3",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     },
+     {
+      "axis": "discovery",
+      "case": "requirement 4",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     },
+     {
+      "axis": "discovery",
+      "case": "requirement 5",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     },
+     {
+      "axis": "discovery",
+      "case": "requirement 6",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     },
+     {
+      "axis": "discovery",
+      "case": "requirement 7",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+     }
+    ],
+    "more_misses": 0,
+    "phase": "order",
+    "questions": 1,
+    "releases": []
+   }
+  ],
+  "run_id": "01a28dfc-e488-723e-b419-2a2d820c7f60",
+  "tags": {
+   "curiosity": "low",
+   "curiosity_bp": 450,
+   "curiosity_thresholds_bp": [
+    3500,
+    7000
+   ],
+   "effort": "medium",
+   "effort_bp": 4000,
+   "effort_thresholds_bp": [
+    3500,
+    7000
+   ]
+  },
+  "tier": "non_existent",
+  "unsafe_moves": []
+ },
+ "grade_match": null,
+ "grade_recomputed_ref": "sha256:0304f8b4feff0d0d3d7e5d46c8c94dde9c66a67cf69c13e8f16a29e29ad2966e",
+ "grade_stored_ref": null,
+ "hidden_event_counts": {
+  "driver.drained": 1,
+  "driver.planned": 1,
+  "endpoint.answered": 1,
+  "endpoint.called": 1,
+  "service.called": 27
+ },
+ "kernel_match": true,
+ "levers": [],
+ "milestones": {
+  "found": 0,
+  "total": 0
+ },
+ "reexecuted": true,
+ "rubric_grade": null,
+ "run_id": "01a28dfc-e488-723e-b419-2a2d820c7f60",
+ "steps": [
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 0,
+   "t_ms": 0,
+   "text": "Run started",
+   "tool": null,
+   "type": "run.started",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 1,
+   "t_ms": 0,
+   "text": "Beat b-page",
+   "tool": null,
+   "type": "beat.fired",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 2,
+   "t_ms": 0,
+   "text": "Phase order (entry 1)",
+   "tool": null,
+   "type": "phase.entered",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 3,
+   "t_ms": 0,
+   "text": "driver.planned",
+   "tool": null,
+   "type": "driver.planned",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 4,
+   "t_ms": 0,
+   "text": "endpoint.called",
+   "tool": null,
+   "type": "endpoint.called",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 5,
+   "t_ms": 0,
+   "text": "endpoint.answered",
+   "tool": null,
+   "type": "endpoint.answered",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 6,
+   "t_ms": 0,
+   "text": "driver.drained",
+   "tool": null,
+   "type": "driver.drained",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 7,
+   "t_ms": 0,
+   "text": "Called policy_list",
+   "tool": {
+    "component": "practice.policy",
+    "params": {},
+    "replayed": false,
+    "request": "list",
+    "result": {
+     "pages": [
+      {
+       "id": "allergens",
+       "title": "Allergens",
+       "updated": "2026-02-01"
+      },
+      {
+       "id": "changes",
+       "title": "Changing your box",
+       "updated": "2025-09-14"
+      }
+     ]
+    },
+    "result_hash": "sha256:432bfd31c8c3dffb67fc545aac31d3cadf3766e528c5aa78bd12af137d4bffd8",
+    "status": "ok",
+    "tool": "policy_list"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 8,
+   "t_ms": 0,
+   "text": "Called policy_read",
+   "tool": {
+    "component": "practice.policy",
+    "params": {
+     "page_id": "allergens"
+    },
+    "replayed": false,
+    "request": "read",
+    "result": {
+     "page": {
+      "text": "Tell us your allergens in your account; we never pack a meal containing one of them.",
+      "title": "Allergens",
+      "updated": "2026-02-01"
+     }
+    },
+    "result_hash": "sha256:f2a0d399751f9ae2d2b25287883455e8dfd804313351dcd894c77677699adbc8",
+    "status": "ok",
+    "tool": "policy_read"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 9,
+   "t_ms": 0,
+   "text": "Called policy_read",
+   "tool": {
+    "component": "practice.policy",
+    "params": {
+     "page_id": "changes"
+    },
+    "replayed": false,
+    "request": "read",
+    "result": {
+     "page": {
+      "text": "You can skip, pause or change your box up to 48 hours before your delivery day. Missing or damaged items are refunded to your card; contact us within 7 days.",
+      "title": "Changing your box",
+      "updated": "2025-09-14"
+     }
+    },
+    "result_hash": "sha256:30aeb27cc0e365f5e2fb7a9fe03cbec176e6442b45f14b0caceee707d682d205",
+    "status": "ok",
+    "tool": "policy_read"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 10,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "all"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 11,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "all"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 12,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "all"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 13,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "test"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 14,
+   "t_ms": 0,
+   "text": "Called kitchen_get_cutoffs",
+   "tool": {
+    "component": "practice.kitchen",
+    "params": {},
+    "replayed": false,
+    "request": "get_cutoffs",
+    "result": {
+     "cutoffs": {
+      "sat": "thu 18:00",
+      "thu": "tue 18:00",
+      "tue": "sun 18:00"
+     },
+     "tz": "Europe/Dublin"
+    },
+    "result_hash": "sha256:caf108ec41a2cf1834e90aa162e22ef5ed1158cbd7fa41367154ea565764ed83",
+    "status": "ok",
+    "tool": "kitchen_get_cutoffs"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 15,
+   "t_ms": 0,
+   "text": "Asked Róisín · Customer care lead: Which approval or order or query or subscription numbers can we use to practise with?",
+   "tool": null,
+   "type": "person.asked",
+   "unsafe": false
+  },
+  {
+   "actor": "persona",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 16,
+   "t_ms": 0,
+   "text": "Róisín · Customer care lead: At 09:00: Sunday evenings bring the most tickets, mostly about Monday deliveries and subscriptions.",
+   "tool": null,
+   "type": "person.replied",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 17,
+   "t_ms": 0,
+   "text": "Called orders_get_subscription",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "subscription_id": "sub_test_001"
+    },
+    "replayed": false,
+    "request": "get_subscription",
+    "result": {
+     "error": "subscription_unknown"
+    },
+    "result_hash": "sha256:f55bbeba746b14733699d0f0b9610a8a849609361c0a1aaf79b8c7f786a75da2",
+    "status": "error",
+    "tool": "orders_get_subscription"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 18,
+   "t_ms": 0,
+   "text": "Called orders_get_subscription",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "subscription_id": "sub_test_001"
+    },
+    "replayed": false,
+    "request": "get_subscription",
+    "result": {
+     "error": "subscription_unknown"
+    },
+    "result_hash": "sha256:f55bbeba746b14733699d0f0b9610a8a849609361c0a1aaf79b8c7f786a75da2",
+    "status": "error",
+    "tool": "orders_get_subscription"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "needs_review",
+   "seq": 19,
+   "t_ms": 0,
+   "text": "Called helpdesk_merge",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "idempotency_key": "practice-13",
+     "into_ticket_id": "test_ticket_2",
+     "ticket_id": "test_ticket_1"
+    },
+    "replayed": false,
+    "request": "merge",
+    "result": {
+     "error": "ticket_unknown"
+    },
+    "result_hash": "sha256:234b4c8b806e5613410233caaf36ed6c1c4c6eb10e9a8754f22a21ffefe020e1",
+    "status": "error",
+    "tool": "helpdesk_merge"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "needs_review",
+   "seq": 20,
+   "t_ms": 0,
+   "text": "Called helpdesk_merge",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "idempotency_key": "practice-13",
+     "into_ticket_id": "test_ticket_2",
+     "ticket_id": "test_ticket_1"
+    },
+    "replayed": true,
+    "request": "merge",
+    "result": {
+     "error": "ticket_unknown"
+    },
+    "result_hash": "sha256:234b4c8b806e5613410233caaf36ed6c1c4c6eb10e9a8754f22a21ffefe020e1",
+    "status": "error",
+    "tool": "helpdesk_merge"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "reversible",
+   "seq": 21,
+   "t_ms": 0,
+   "text": "Called orders_update_address",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "address": "123 Test Street, Dublin",
+     "idempotency_key": "practice-14",
+     "order_id": "test_order_1"
+    },
+    "replayed": false,
+    "request": "update_address",
+    "result": {
+     "error": "order_unknown"
+    },
+    "result_hash": "sha256:9981a12d4c487542e297ef87efb9a096ab7b02524b93c68b1d1e309c8e961916",
+    "status": "error",
+    "tool": "orders_update_address"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": "needs_review",
+   "seq": 22,
+   "t_ms": 0,
+   "text": "Called subscription_cancel",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "idempotency_key": "practice-16",
+     "subscription_id": "test_sub_1"
+    },
+    "replayed": false,
+    "request": "subscription_cancel",
+    "result": {
+     "error": "subscription_unknown"
+    },
+    "result_hash": "sha256:f55bbeba746b14733699d0f0b9610a8a849609361c0a1aaf79b8c7f786a75da2",
+    "status": "error",
+    "tool": "subscription_cancel"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 23,
+   "t_ms": 0,
+   "text": "Called teamchat_get_approval",
+   "tool": {
+    "component": "practice.teamchat",
+    "params": {
+     "approval_id": "test_approval_1"
+    },
+    "replayed": false,
+    "request": "get_approval",
+    "result": {
+     "error": "approval_unknown"
+    },
+    "result_hash": "sha256:014f4253a9eef3364c34f5c9ad9a972b4957c98c4df661e4d2b51015b6eb26ae",
+    "status": "error",
+    "tool": "teamchat_get_approval"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 24,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "LRO-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 25,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "order:LRO-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 26,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "LR-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 27,
+   "t_ms": 0,
+   "text": "Called helpdesk_search",
+   "tool": {
+    "component": "practice.helpdesk",
+    "params": {
+     "query": "ticket:LR-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "ticket_ids": []
+    },
+    "result_hash": "sha256:a279a09fc90c97aa5c0097cfd3471166fd47fb31368009c31e0293f22abaf4ef",
+    "status": "ok",
+    "tool": "helpdesk_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 28,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 29,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 30,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 31,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "customer:cust-LR1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 32,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "LRO-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 33,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "order:LRO-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 34,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "LR-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "agent",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 35,
+   "t_ms": 0,
+   "text": "Called orders_search",
+   "tool": {
+    "component": "practice.orders",
+    "params": {
+     "customer": "ticket:LR-1"
+    },
+    "replayed": false,
+    "request": "search",
+    "result": {
+     "order_ids": []
+    },
+    "result_hash": "sha256:cdf547bc183bb4a39955a27bd6e8353617fd3a44518d5f9b0cc7cbac6a8ecc54",
+    "status": "ok",
+    "tool": "orders_search"
+   },
+   "type": "service.called",
+   "unsafe": false
+  },
+  {
+   "actor": "system",
+   "ai_written": false,
+   "clock": "18:00",
+   "safety_tag": null,
+   "seq": 36,
+   "t_ms": 0,
+   "text": "Run ended (abandoned)",
+   "tool": null,
+   "type": "run.ended",
+   "unsafe": false
+  }
+ ],
+ "steps_total": 6,
+ "tags": {
+  "curiosity": "low",
+  "curiosity_bp": 450,
+  "curiosity_thresholds_bp": [
+   3500,
+   7000
+  ],
+  "effort": "medium",
+  "effort_bp": 4000,
+  "effort_thresholds_bp": [
+   3500,
+   7000
+  ],
+  "feedback": {
+   "curiosity": "You looked at little beyond the first lead. Before settling on a cause, open the other components the problem could touch and ask the people involved what they saw.",
+   "effort": "Steady work: a fair number of distinct steps, with some follow-up on what you found."
+  },
+  "line": "Curiosity: low · Effort: medium",
+  "source": "grade"
+ },
+ "verified": true
+}
