@@ -82,6 +82,8 @@ TROUBLE = re.compile(r"missing|spoil\w*|damaged?|broken|late|lost|wrong|faulty|s
 # (the persona titles are part of the material now, see _material). Credit and invoice are Aoife's own words in run 1's set line
 # "Ask me about refunds, credits or invoices." and were never asked.
 KEYWORDS = [
+    # Larkspur run 1 drew the EUR 300 approval rule from Aoife with "approval" in the question (seq 3, 10); run 4 never asked her and missed it
+    ("approv", r"\brefund|\bapprov|\bmoney\b|\bpayments?_", ["Which changes need an approval before we act on them?"]),
     ("office", r"\boffice|business customer|\binvoice|account-manager", ["What is different for an office customer?", "How are office customers invoiced?"]),
     ("allerg", r"allerg|\bmeals?\b|\bfood\b|kitchen", ["What do we do when a {meal} held a customer's allergen?"]),
     # Larkspur run 3 found 5 facts but not these two (and asked them last, after KEYWORD_ASKS ran out), which run 1 drew with exactly these questions (seq 65 and 113): "cutoffs" itself
@@ -101,6 +103,10 @@ KEYWORDS = [
 # The person a keyword question goes to first when the word itself is in no set line: run 1 drew the cutoff rule from Declan, whose set
 # line names "cutoffs", with a "schedule" question.
 ROUTE = {"schedule": "cutoff"}
+# A keyword's first people by their title, before anyone has spoken: Larkspur run 4 put the cutoff and allergen questions to Tomas and Roisin
+# first, ran out of its 2 tries, and never asked Declan (kitchen operations), who answered both in runs 1 and 3
+ROLE = {"schedule": r"kitchen", "allerg": r"kitchen", "approv": r"\baccounts\b", "credit": r"\baccounts\b", "merge": r"customer care|care lead",
+        "whole": r"customer care|care lead|kitchen", "extra": r"kitchen"}
 
 
 def said(word, text) -> bool:
@@ -335,7 +341,8 @@ class Discovery:
 
     def owners(self, word) -> list[str]:
         """People whose own title or topic holds the word: "Tom\u00e1s \u00b7 Office accounts" owns "office"."""
-        return [p for p, r in self.roles.items() if said(word, r) or (word == "invoice" and re.search(r"\baccounts?\b", r, re.I))]
+        return [p for p, r in self.roles.items() if said(word, r) or (word == "invoice" and re.search(r"\baccounts?\b", r, re.I))
+                or (word in ROLE and re.search(ROLE[word], r, re.I))]
 
     def _heard_word(self, word) -> bool:
         return any(said(word, x["answer"]) and not dunno(x["answer"]) and not self._repeat(i) for i, x in enumerate(self.qa))
@@ -354,7 +361,8 @@ class Discovery:
                     return
                 q = q.format(**nouns)
                 named = list(dict.fromkeys([p for p in self.owners(word) if p in known] + [p for p in sorted(known) if ROUTE.get(word, word) in " ".join(self.hints(p)).lower()]))
-                line = named + [p for p in dict.fromkeys(x["person"] for x in self.qa) if p in known and p not in named] + sorted(known - set(named))
+                asked = [p for p in dict.fromkeys(x["person"] for x in self.qa) if p in known and p not in named]
+                line = named + sorted(known - set(named) - set(asked)) + asked  # people never asked before those who gave set lines
                 await self._ask_until_heard({"people": list(dict.fromkeys(line)), "question": q, "word": word}, known, self.limit - 12)
 
     async def _follow_hints(self, known):

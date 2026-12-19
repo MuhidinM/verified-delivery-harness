@@ -27,6 +27,11 @@ ROUTES = {
     "person": [SUPER, MINIMAX, QWEN],  # rehearsals only: plays the client's people
 }
 
+# Models that never think at length here. Larkspur run 4 (2026-12-19): Super with thinking spent its whole 32,000-token allowance
+# and answered nothing, 6 times in 25 minutes (5-6.5 min each), so the build failed and the safe floor served. The same evening
+# without thinking it wrote code in 3 s. Set HARNESS_NO_THINK="" to let every model think again.
+NO_THINK = {m.strip() for m in os.environ.get("HARNESS_NO_THINK", SUPER).split(",") if m.strip()}
+
 # A change order arrives while customers are waiting: quick models first, and a second one soon after.
 HURRY = {"questioner": [QWEN, SUPER], "analyst": [ULTRA, SUPER, QWEN], "examiner": [SUPER, MINIMAX, ULTRA], "solver": [QWEN, SUPER, MINIMAX],
          "arbiter": [ULTRA, MINIMAX, SUPER]}
@@ -203,6 +208,8 @@ class LLM:
             if left < LEAST_S:
                 raise LLMError(f"{model}: no time left before the deadline")
             timeout = min(timeout, left)
+        if model in NO_THINK:
+            think = False
         self.calls += 1
         t0, rec = time.time(), {"role": role, "model": model, "think": think, "outcome": "error", "tokens_in": 0, "tokens_out": 0}
         try:

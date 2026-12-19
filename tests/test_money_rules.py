@@ -446,3 +446,24 @@ def test_a_search_probe_that_found_nothing_is_not_kept_as_an_example():
     assert kept_ and all(r["ticket_ids"] for _, r in kept_) and not any("order:" in a["query"] for a, _ in kept_)
     # but what "nothing found" looks like is kept apart, for the checks' stubs (examiner.empty_like; rehearsal reh-6)
     assert d.empty_shapes == {"helpdesk_search": {"ticket_ids": []}}
+
+
+def test_keyword_questions_go_first_to_the_person_whose_title_fits_then_to_people_never_asked():
+    """Larkspur run 4: the cutoff and allergen questions went to Tomas and Roisin, who had already given set lines, used their 2 tries,
+    and never reached Declan (kitchen operations), who answered both in runs 1 and 3. The EUR 300 approval rule was never asked of Aoife."""
+    stock = {"roisin": "We want every customer sorted the same day. Ask me about anything specific.", "tomas": OFFICE}
+    fw = People(TOOLS, facts={"declan": [("schedule", "Skips and swaps close at the kitchen cutoff, Thursday 23:59 Irish time."),
+                                         ("allerg", "Never swap a meal into one with a declared allergen.")],
+                              "aoife": [("approv", "Refunds of EUR 300.00 or more need my approval in #accounts.")]},
+                lines={**stock, "declan": BOX, "aoife": "Ask me about refunds, credits or invoices."})
+    d = Discovery(None, fw, lambda r: None)
+    d.roles = {"roisin": "Customer care lead", "declan": "Kitchen operations", "aoife": "Accounts", "tomas": "Office accounts account-manager"}
+    d.qa = [{"person": p, "question": "Who are you?", "answer": a} for p, a in stock.items()]
+    asyncio.run(d.keyword_questions(set(d.roles), "Customers skip boxes, swap meals and want refunds; the packing report is filed weekly.", ""))
+    first = {}
+    for p, q in fw.asked:
+        first.setdefault(q, p)
+    assert first["What else runs on a schedule besides the packing report?"] == "declan"
+    assert first["What do we do when a meal held a customer's allergen?"] == "declan"
+    assert first["Which changes need an approval before we act on them?"] == "aoife"
+    assert all(d._heard_word(w) for w in ("schedule", "allerg", "approv")) or any("cutoff" in x["answer"] for x in d.qa)
