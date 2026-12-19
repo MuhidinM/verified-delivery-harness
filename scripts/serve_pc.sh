@@ -21,9 +21,11 @@ gh_token="$(sed -n 's#.*//MuhidinM:\([^@]*\)@github.*#\1#p' ~/.git-credentials |
 export PRODUCT_GIT_REMOTE="https://x-access-token:${gh_token}@github.com/MuhidinM"
 export PRODUCT_REPO_URL="https://github.com/MuhidinM"
 export PUBLIC_URL DATA_ROOT="$STATE" STORE_PATH="$STATE/state/harness.db" PYTHONUNBUFFERED=1
-# the harness's GitHub identity is the user's own account (MuhidinM), from the same credential: it creates the product repo and its issues
-# through the GitHub API (harness/factory/github.py) and the ledger records each call; CLAIMS.md says it is not a separate bot account
-export HARNESS_GITHUB_TOKEN="$gh_token"
+# the harness's GitHub identity: the machine account muhidin-harness-bot (fine-grained token, HARNESS_GITHUB_TOKEN in .env). It creates
+# the product repo under itself and opens the issues through the GitHub API (harness/factory/github.py); the ledger records each call.
+# Run 5 used the user's own token (CLAIMS gap 33). Never the user's token here: without the bot's, products stay in local git folders
+export HARNESS_GITHUB_TOKEN="$(val .env HARNESS_GITHUB_TOKEN)"
+[ -n "$HARNESS_GITHUB_TOKEN" ] || echo "HARNESS_GITHUB_TOKEN missing from .env: products stay in local git folders"
 # the hand-written Larkspur desk (harness/factory/desks/) goes out instead of a model build; HARNESS_DESK= (empty) turns it off
 export HARNESS_DESK="${HARNESS_DESK-larkspur_pantry}"
 unset gh_token

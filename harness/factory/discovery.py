@@ -97,6 +97,18 @@ KEYWORDS = [
     ("fee", r'"kind": "fee"|delivery fee|packing fee', ["Do we pay back the delivery fee?"]),
     ("again", r"complain", ["What do we do when a customer writes again about the same problem?"]),
     ("days", r"\d+ days", ["How many days after delivery may a customer still complain?"]),
+    # Larkspur run 5 (98) surfaced 6 of 7 hidden requirements; requirement 7 was missed in runs 1, 3 and 5 alike, and run 1 drew the
+    # sign-off line and still missed it, so it is none of the facts drawn so far. These ask, in each person's own words, the topics
+    # nobody has answered yet: the packing report, what goes in a box, address changes reaching the kitchen, gift cards and final sale,
+    # cancellations, pauses, swaps, office ordering
+    ("packing", r"packing report|packing", ["What must the weekly packing report for the kitchen say?"]),
+    ("box", r"\bbox(es)?\b", ["What can a customer change in a box before it is packed?"]),
+    ("address", r"\baddress", ["When does an address change reach the kitchen and the box?"]),
+    ("gift", r"gift_card|final_sale|gift card|final sale", ["Do we refund gift card orders or final sale items?"]),
+    ("cancel", r"\bcancel", ["What do we do when a customer cancels their subscription?"]),
+    ("pause", r"\bpause", ["How long can a customer pause their box?"]),
+    ("swap", r"\bswap", ["Which meals can a customer swap into their box?"]),
+    ("order", r"\boffice", ["How do business customers order and change their boxes?"]),
 ]
 
 
@@ -106,7 +118,9 @@ ROUTE = {"schedule": "cutoff"}
 # A keyword's first people by their title, before anyone has spoken: Larkspur run 4 put the cutoff and allergen questions to Tomas and Roisin
 # first, ran out of its 2 tries, and never asked Declan (kitchen operations), who answered both in runs 1 and 3
 ROLE = {"schedule": r"kitchen", "allerg": r"kitchen", "approv": r"\baccounts\b", "credit": r"\baccounts\b", "merge": r"customer care|care lead",
-        "whole": r"customer care|care lead|kitchen", "extra": r"kitchen"}
+        "whole": r"customer care|care lead|kitchen", "extra": r"kitchen", "packing": r"kitchen", "box": r"kitchen", "address": r"kitchen",
+        "gift": r"\baccounts\b", "cancel": r"customer care|care lead", "pause": r"customer care|care lead", "swap": r"kitchen",
+        "order": r"office"}
 
 
 def said(word, text) -> bool:
@@ -123,7 +137,7 @@ ASK_PAUSE_S = float(os.environ.get("ASK_PAUSE_S", "20"))
 
 
 HANDOVER_WORDS = re.compile(r"escalat|hand(ed|s)? (it |them |this )?over|\ba person\b|\bhuman\b|\bsupport\b|\burgent", re.I)
-KEYWORD_ASKS = 16  # at most this many keyword questions, so field and work questions (skip, pause, cutoff in run 1) keep their room
+KEYWORD_ASKS = 30  # at most this many keyword questions, so field and work questions (skip, pause, cutoff in run 1) keep their room
 
 
 def work_kinds(request, tools) -> list[str]:
