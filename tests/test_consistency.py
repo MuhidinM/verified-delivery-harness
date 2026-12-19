@@ -362,3 +362,26 @@ def test_a_repeated_request_id_is_answered_from_store_and_leaves_a_row(door, tmp
         rows = [r for r in rows if r["request_id"] == "LK-9"]
         assert rows[-1]["note"] == "repeat of request_id: first answer returned" and rows[-1]["served_by_version"] == first["served_by_version"]
     asyncio.run(go())
+
+
+def test_give_up_replies_signed_once_like_the_floor(tmp_path):
+    """Rehearsal reh-5: a version that crashes on some tickets may now go live instead of the floor; a ticket it crashes on gets what
+    the floor gives every ticket: pending, a note, and one signed reply to the customer."""
+    tools = HANDOVER_TOOLS | {"helpdesk_reply": {"inputSchema": {"type": "object", "properties": {
+        "ticket_id": {"type": "string"}, "text": {"type": "string"}, "idempotency_key": {"type": "string"}},
+        "required": ["idempotency_key", "text", "ticket_id"]}}}
+
+    class ReplyWorld(HandWorld):
+        pass
+    ReplyWorld.tools = tools
+
+    async def go():
+        w = ReplyWorld()
+        a = product_app(tmp_path, w)
+        a.store.put("handover_channel", "accounts")
+        a.store.put("reply_signature", "The Larkspur Pantry team")
+        await a.give_up("ticket.created", {"ticket_id": "LK-7"}, "LK-7", "AppError: it crashed")
+        await a.give_up("ticket.created", {"ticket_id": "LK-7"}, "LK-7-again", "AppError: it crashed")
+        assert [n for n, _ in w.calls] == ["helpdesk_set_status", "helpdesk_reply", "teamchat_post"]
+        assert w.calls[1][1]["text"].endswith("\n\nThe Larkspur Pantry team") and not any(n.startswith("payments") for n, _ in w.calls)
+    asyncio.run(go())

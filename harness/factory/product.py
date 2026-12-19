@@ -254,8 +254,8 @@ class ProductApp:
                         f"Thank you for your message: {said} for the item(s) you told us about.")})
                 return
             if reply and not any(n == reply and str(a.get("ticket_id")) == ticket for n, a in did):
-                await self.target.call(reply, f"guard:{ticket}:reply", {"ticket_id": ticket, reply_text_arg(tools[reply]): (
-                    "Thank you for your message. A colleague will look at this and get back to you.")})
+                await self.target.call(reply, f"guard:{ticket}:reply", {"ticket_id": ticket, reply_text_arg(tools[reply]): _signed(
+                    self.store, "Thank you for your message. A colleague will look at this and get back to you.")})
             if status and await self._ticket_status(tools, ticket) != "pending":
                 await self.target.call(status, f"guard:{ticket}:pending", {"ticket_id": ticket, "status": "pending"})
             channel, post = self.store.get("handover_channel"), _post_tool(tools)
@@ -415,6 +415,12 @@ class ProductApp:
                 status = None  # the app got that far before it failed: a hand-over must not reopen a solved ticket
             if status:
                 await self.target.call(status, f"handover:{ticket}:pending", {"ticket_id": ticket, "status": "pending"})
+            # the customer hears something, as from the safe floor: a reply only if the app sent none for this ticket in this request
+            reply = _reply_tool(tools)
+            did = [json.loads(w) for w in (getattr(self.target, "did", None) or {}).get(rid) or {}]
+            if reply and status and not any(n == reply and str((a or {}).get("ticket_id")) == ticket for n, a in did):
+                await self.target.call(reply, f"handover:{ticket}:reply", {"ticket_id": ticket, reply_text_arg(tools[reply]): _signed(
+                    self.store, "Thank you for your message. A colleague will look at this personally and get back to you.")})
             channel, post = self.store.get("handover_channel"), _post_tool(tools)
             if channel and post:
                 text = f"Ticket {ticket} needs a person: the software could not finish it ({error[:300]})."
@@ -491,6 +497,12 @@ def _merge_tool(tools):
 def _ticket_read_tool(tools):
     return next((n for n, t in tools.items() if not is_changing(t)
                  and set((t.get("inputSchema") or {}).get("required") or []) == {"ticket_id"}), None)
+
+
+def _signed(store, text) -> str:
+    """A harness-written reply carries the sign-off the client asked for (Larkspur: Róisín's signature rule), kept at release."""
+    sig = store.get("reply_signature") if store else None
+    return f"{text}\n\n{sig}" if sig else text
 
 
 def reply_text_arg(t):

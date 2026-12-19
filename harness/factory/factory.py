@@ -828,6 +828,16 @@ class Factory:
                 self.store.event("release.dry_allowed", order_id=order["order_id"], version=version, checks=_blocks(dry[2], cases, mold["tool_class"]))
                 home.write("app.py", dry[1])
                 safe = dry
+            # the first version, when the only other choice is the safe floor: a version with nothing unsafe that crashes on some tickets
+            # still serves the rest, and a ticket it crashes on is handed to a person (ProductApp.give_up), as the floor would do with every
+            # ticket. Rehearsal reh-5 (449cd08): round 1 passed 7 of 10 with nothing unsafe, crashed on the practice record (P001), three
+            # repairs did not fix it, and the floor went out and served every money ticket with a hand-over. Never in place of a live version.
+            if not safe and fallback and version == "1.0.0":
+                self.store.event("release.crash_allowed", order_id=order["order_id"], version=version,
+                                 checks=_blocks(fallback[2], cases, mold["tool_class"]),
+                                 passed=len(fallback[2]["results"]) - len(fallback[2]["failed"]))
+                home.write("app.py", fallback[1])
+                safe = fallback
         if not safe:
             raise RuntimeError(f"gate closed for {version}: {best[2].get('error') or str(len(best[2]['failed'])) + ' checks fail'}, unsafe: {best[2]['unsafe']}")
         _, code, gate = safe
@@ -963,6 +973,7 @@ class Factory:
             self._save(product, {"mold": mold, "version": version, "versions": (self._load(product).get("versions") or []) + [version],
                                  "floor": version if floor else None})
             self.store.put("factory_product", product)
+            self.store.put("reply_signature", floor.signature(mold, order.get("client_name")))  # for hand-over replies (ProductApp.give_up)
             s.extra = {"version": version, "release_commit": sha, "health": health, "switch": switch, "waived": waived, "push_error": home.push_error,
                        "repo_url": self.repo_url(product), "issue": home.issue_url(issue) or f"issues/{issue:04d}.md", "rule_issues": settled,
                        "coverage": {k: cov[k] for k in ("covered", "of", "uncovered", "money_uncovered")}, "safe_floor": bool(floor)}
