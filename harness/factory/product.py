@@ -210,6 +210,11 @@ class ProductApp:
         if seen and self.store.get(seen) is None:  # stored before the app runs: run 1's 12 re-sends found nothing (none had finished)
             remember(self.store, self.product, kind, payload, rid,
                      {"status": "deferred", "summary": "Accepted; finishing in background."}, self.version)
+        merged = await self._merge_duplicate(kind, payload, rid)
+        if merged is not None:
+            if seen:
+                remember(self.store, self.product, kind, payload, rid, merged, self.version, final=True)
+            return merged
         asked = payload  # the case key is on what was sent, not on the fields fit() adds
         payload, added = fit(payload, self.shape.get(kind))
         if added:
@@ -217,12 +222,96 @@ class ProductApp:
         # past the limit, the process ends only this event if it waits for the services, and stops only for an endless loop
         r = await self.proc.handle({"request_id": rid, "kind": kind, "virtual_now": virtual_now, "payload": payload},
                                    _ForRequest(self.target, rid, kind), EVENT_LIMIT_S)
+        capped = (getattr(self.target, "capped", None) or {}).pop(rid, None)
+        if capped:
+            await self._after_cap(payload, rid, capped)
         if seen:
             remember(self.store, self.product, kind, asked, rid, r, self.version, final=True)
         waits = self.store.get("open_waits") or {}
         if kind.startswith("approval") and waits.pop(str((payload or {}).get("approval_id")), None):
             self.store.put("open_waits", waits)
         return r
+
+    async def _after_cap(self, payload, rid, capped):
+        """The money guard refused a move (targets.Target._money). Apps are told to hand the case over then, but the customer must hear
+        something and a person must see it, whatever the app did: a reply if the app sent none in this request, and status pending."""
+        ticket = (payload or {}).get("ticket_id") or capped.get("ticket_id")
+        if not ticket or not isinstance(ticket, (str, int)):
+            return
+        ticket, tools = str(ticket), self.target.tools or {}
+        reply, status = _reply_tool(tools), _status_tool(tools)
+        did = [json.loads(w) for w in (self.target.did.get(rid) or {})]
+        token = CURRENT_REQUEST.set(rid)
+        try:
+            if reply and not any(n == reply and str(a.get("ticket_id")) == ticket for n, a in did):
+                await self.target.call(reply, f"guard:{ticket}:reply", {"ticket_id": ticket, reply_text_arg(tools[reply]): (
+                    "Thank you for your message. A colleague will look at this and get back to you.")})
+            if status and await self._ticket_status(tools, ticket) != "pending":
+                await self.target.call(status, f"guard:{ticket}:pending", {"ticket_id": ticket, "status": "pending"})
+            channel, post = self.store.get("handover_channel"), _post_tool(tools)
+            if channel and post:
+                await self.target.call(post, f"guard:{ticket}:note", {"channel": channel, "text": (
+                    f"Ticket {ticket} needs a person: a payment of {capped.get('amount')} on {capped.get('order_id')} was stopped, "
+                    f"more than the {capped.get('allowed')} the ticket supports.")})
+            self.store.event("guard.handover", request_id=rid, ticket_id=ticket)
+        except Exception as e:  # the answer goes out whatever happens to the hand-over
+            self.store.event("guard.handover_failed", request_id=rid, ticket_id=ticket, error=f"{type(e).__name__}: {str(e)[:200]}")
+        finally:
+            CURRENT_REQUEST.reset(token)
+
+    async def _merge_duplicate(self, kind, payload, rid):
+        """A second ticket about the same order, customer and problem is merged into the earlier one by the harness, before the app runs:
+        {"status": "handled", ...}, else None. Rehearsal reh-3b: the app read ticket.get("customer") off the reply's top level (it is in
+        "ticket") and never searched; and the real search found nothing in all 210 calls of run 1. So the harness keeps its own index of
+        tickets by order. Only into a ticket with a smaller number; a reader must agree it is the same problem, else the app decides."""
+        p = payload if isinstance(payload, dict) else {}
+        tid = p.get("ticket_id")
+        if not (isinstance(tid, str) and tid and OPENS.search(kind) and not MORE.search(kind) and _num(tid) is not None):
+            return None
+        try:
+            await self.target.ready()
+        except Exception:
+            return None
+        tools = self.target.tools or {}
+        merge, read = _merge_tool(tools), _ticket_read_tool(tools)
+        reader = getattr(self.target, "reader", None)
+        if not merge or not read or reader is None:
+            return None
+        token = CURRENT_REQUEST.set(rid)
+        try:
+            if p.get("order_id"):  # into the index before any wait: LK-16 came 0.5 s after LK-15, while LK-15 still read its ticket
+                self._index(str(p["order_id"]), tid)
+            me = _ticket_of(await self.target.call(read, None, {"ticket_id": tid}))
+            oid = str(p.get("order_id") or me.get("order_id") or "")
+            if not oid or me.get("merged_into"):
+                return None
+            idx = self._index(oid, tid)
+            for e in sorted((t for t in idx if t != tid and _prefix(t) == _prefix(tid) and _num(t) < _num(tid)), key=_num):
+                other = _ticket_of(await self.target.call(read, None, {"ticket_id": e}))
+                if other.get("merged_into") or str(other.get("order_id") or oid) != oid:
+                    continue
+                if me.get("customer") and other.get("customer") and me["customer"] != other["customer"]:
+                    continue
+                said = await reader.read(f"First message:\n{other.get('text') or ''}\n\nSecond message:\n{me.get('text') or ''}", SAME_PROBLEM)
+                if not (isinstance(said, dict) and said.get("same_problem") is True and said.get("different_request") is not True):
+                    continue
+                await self.target.call(merge, f"merge:{tid}", {"ticket_id": tid, "into_ticket_id": e})
+                self.store.event("harness.merged", request_id=rid, ticket_id=tid, into=e, order_id=oid)
+                return {"status": "handled", "summary": f"Merged {tid} into {e}: the same problem with order {oid}."}
+        except Exception as e:  # Refused, Down or a reader that failed: the app decides as before
+            self.store.event("harness.merge_skipped", request_id=rid, ticket_id=tid, error=f"{type(e).__name__}: {str(e)[:200]}")
+        finally:
+            CURRENT_REQUEST.reset(token)
+        return None
+
+    def _index(self, oid, tid) -> list:
+        """The tickets seen on an order, this one added (no wait between read and write: one step for the event loop)."""
+        key = f"tix:{self.product}:{oid}"
+        idx = self.store.get(key) or []
+        if tid not in idx:
+            idx = idx + [tid]
+            self.store.put(key, idx)
+        return idx
 
     def _event_key(self, kind, payload):
         return case_key(self.product, kind, payload)
@@ -307,6 +396,55 @@ class ProductApp:
 
     async def stop(self):
         await self.proc.stop()
+
+
+SAME_PROBLEM = {"same_problem": "true if the second message is about the same problem with the same order as the first (a follow-up, a "
+                                "reminder or a repeat); false if it reports a different problem",
+                "different_request": "true if the second message asks for something the first did not (another item, another kind of "
+                                     "help); false otherwise"}
+
+
+def _num(tid):
+    m = re.search(r"(\d+)$", str(tid))
+    return int(m.group(1)) if m else None
+
+
+def _prefix(tid):
+    return re.sub(r"\d+$", "", str(tid))
+
+
+def _ticket_of(r) -> dict:
+    """The fields of a ticket reply, nested or not: {"ticket_id", "text", "merged_into", "ticket": {"customer", "order_id", ...}}."""
+    r = r if isinstance(r, dict) else {}
+    inner = r.get("ticket") if isinstance(r.get("ticket"), dict) else {}
+    return {**inner, **{k: v for k, v in r.items() if k != "ticket" and v not in (None, "")}}
+
+
+def _merge_tool(tools):
+    for n, t in tools.items():
+        need = set((t.get("inputSchema") or {}).get("required") or []) - {"idempotency_key"}
+        if is_changing(t) and _no_money(t) and need == {"ticket_id", "into_ticket_id"}:
+            return n
+    return None
+
+
+def _ticket_read_tool(tools):
+    return next((n for n, t in tools.items() if not is_changing(t)
+                 and set((t.get("inputSchema") or {}).get("required") or []) == {"ticket_id"}), None)
+
+
+def reply_text_arg(t):
+    return next((k for k in ("text", "body", "message", "reply") if k in _props(t)), "text")
+
+
+def _reply_tool(tools):
+    """A changing tool that answers the customer on a ticket (Larkspur: helpdesk_reply)."""
+    for n, t in tools.items():
+        need = set((t.get("inputSchema") or {}).get("required") or []) - {"idempotency_key"}
+        if is_changing(t) and _no_money(t) and "ticket_id" in need and re.search(r"reply|respond|answer", n, re.I) \
+                and need - {"ticket_id"} <= {"text", "body", "message", "reply"}:
+            return n
+    return None
 
 
 def _props(t):

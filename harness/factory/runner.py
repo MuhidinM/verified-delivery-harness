@@ -56,7 +56,7 @@ class Ctx:
         return r.get("value")
 
     def call(self, tool, key=None, **args):
-        return self._ask("call", tool=tool, key=key, args=args)
+        return lift(tool, self._ask("call", tool=tool, key=key, args=args))
 
     def read(self, text, fields):
         return self._ask("read", text=str(text or ""), fields=fields, now=self.now.isoformat())
@@ -73,6 +73,23 @@ class Ctx:
 
     def waiting(self, ref):
         return self._ask("waiting", ref=_ref(ref))
+
+
+def lift(tool, reply):
+    """The record inside a reply, also at its top level: {"order": {"lines": ..}} answers both r["order"]["lines"] and r.get("lines").
+    Rehearsal reh-3p: the app read order.get("lines") off orders_get's {"order": {...}} wrapper, found no lines on any order, and moved no
+    money on any ticket; reh-3b read ticket.get("customer") off helpdesk_get_ticket, where it sits in "ticket". Only keys the reply does
+    not have already are added, so code written for either shape reads the same values."""
+    if not isinstance(reply, dict):
+        return reply
+    inner = [k for k, v in reply.items() if isinstance(v, dict) and (len(reply) == 1 or str(k).lower().rstrip("s") in str(tool).lower())]
+    if not inner:
+        return reply
+    out = dict(reply)
+    for k in inner:
+        for k2, v2 in reply[k].items():
+            out.setdefault(k2, v2)
+    return out
 
 
 def _ref(ref):

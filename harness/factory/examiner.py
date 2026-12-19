@@ -180,7 +180,8 @@ def problems(case, tools, mold, samples=None) -> str | None:
     try:
         svc = service_tools(tools)
         ids = {str(r["id"]) for r in mold["rules"]}
-        if not case.get("rules") or not set(map(str, case["rules"])) <= ids:
+        # a practice replay has no rules of its own (Examiner.practice): reh-3a/3b/3p rejected every one, so _blocks never saw one
+        if not set(map(str, case.get("rules") or [])) <= ids or not case.get("rules") and not case.get("practice"):
             return f"rules must be from {sorted(ids)}"
         for ev in [case["event"]] + (case.get("later") or []):
             if not ev.get("kind") or not isinstance(ev.get("payload"), dict) \

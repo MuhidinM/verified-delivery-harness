@@ -22,6 +22,7 @@ async def run_case(proc: AppProcess, case, tools, reader, samples, classes, time
             r = await send(ev, f"{case['id']}-{i}")
             if i == 0:
                 out["status"] = r["status"]
+                out["said"] = str(r.get("summary") or "")[:200]  # its own words: reh-3p's "item line not found" pointed at the bug
         out["did"] = copy.deepcopy(target.done)
         compare(out, case, tools, classes)
         # everything once more, as a world does that sends work twice: scheduled work and decisions too
@@ -202,5 +203,6 @@ def verdicts(gate, cases, mold, limit=14, turn=0) -> str:
         named |= set(ids)
         kinds = [e["kind"] for e in [by[r["id"]]["event"]] + (by[r["id"]].get("later") or [])]
         what = ", ".join(ids) or ("a record practice really returned" if by[r["id"]].get("practice") else "any rule")
-        lines.append(f"- check on {what} ({' then '.join(kinds)}): {'; '.join(r['fails'])}")
+        said = f' (the app said: "{r["said"]}")' if r.get("said") else ""
+        lines.append(f"- check on {what} ({' then '.join(kinds)}): {'; '.join(r['fails'])}{said}")
     return "\n".join(lines) + "\n\nThe rules named:\n" + "\n".join(f"- {i}: {rules.get(i)}" for i in sorted(named))

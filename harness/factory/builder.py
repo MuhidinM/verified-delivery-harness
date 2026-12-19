@@ -55,7 +55,13 @@ Rules for the code:
   for the line "office lunch" and "a meal" for "chicken tagine": the reader maps their words to a line, the code does not. Then match by
   equality after lower-casing and trimming spaces, never by substring. Name every key you will read in the fields (item, issue,
   quantity, photo, whole_order) and read only those keys. "whole_order" is true only when nothing of the record arrived, not because
-  the customer asks for the total.
+  the customer asks for the total: describe it as "true only if the writer says the whole box or delivery never came; false if it came
+  with items missing or bad", and never make it exclude the item list ("if whole_order true, other fields null" lost a missing meal).
+  Describe quantity as "the number concerned, 1 when the text says 'a' or no number"; never fall back to the line's own qty.
+  A record the service wraps ({"order": {...}}) is read inside the wrapper: o = r.get("order", r). A date the rules need that is missing
+  (delivered_at) sends the case to a person; it never counts as inside the window.
+  The harness also holds every money move to what the ticket supports (the named lines, or the total when the box never came; nothing for a
+  text that gives orders): over that, the call is refused with e.data {"error": "over_ticket_cap", "allowed": ...}; hand the case over.
 - Every variable used after an if/elif/else or a try must be assigned before it or in every branch. Set defaults first:
   reason = f"Missing item: {item}" before the branches, not inside one of them. A name set in one branch only crashes the others.
 - Every customer event ends with one short reply to the customer (signed as the mold says), also when a person takes over ("a colleague
@@ -242,16 +248,53 @@ WORDS_SAY = ("decides what a text means by looking for words in it: {}. People u
              "ask ctx.read for the fact itself, as a field with its allowed values, in the same call as the other facts from that text, and use its answer")
 
 
+def scalar_reads(code) -> list[str]:
+    """ctx.read calls that can name one item only, in an app that moves amounts. Rehearsal reh-3b, LK-14 "The yoghurt ... was spoiled,
+    photo attached. And the bread was missing.": fields item, issue, quantity, photo at the top level; the reader gave the yoghurt only,
+    so the app paid the credit and dropped the bread's refund."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return []
+    if not any(isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "call" and any(k.arg in ("amount", "amount_minor") for k in n.keywords)
+               for n in ast.walk(tree)):
+        return []
+    dicts = {t.id: n.value for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict)
+             for t in n.targets if isinstance(t, ast.Name)}
+    out = []
+    for n in ast.walk(tree):
+        if not (isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "read" and len(n.args) >= 2):
+            continue
+        f = n.args[1] if isinstance(n.args[1], ast.Dict) else dicts.get(getattr(n.args[1], "id", ""))
+        if not isinstance(f, ast.Dict):
+            continue
+        keys = {k.value: v for k, v in zip(f.keys, f.values) if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+        listed = any(re.search(r"\blist\b|\[", ast.unparse(v), re.I) for v in keys.values())
+        if "item" in keys and not listed:
+            out.append(f"line {n.lineno}: ctx.read with one top-level \"item\"")
+    return out
+
+
+SCALAR_SAY = ("app.py reads one item per text: {}. One text can name a missing item and a spoiled one. Ask ctx.read once for a LIST of every "
+              "item the text names, each with its own facts (item, issue, quantity, photo), and handle each item by its own issue: a photo is "
+              "needed only for the spoiled ones")
+
+
 def _once(check, known=()):
-    """Word lists are sent back once. The second answer is taken as it is: the gate and one more round look at what is left."""
+    """Word lists and one-item reads are sent back once each. The second answer is taken as it is: the gate and one more round look at
+    what is left."""
     told = []
 
     def look(text):
         code = check(text)
         found = [w for w in wordlists(code) if w.split(": ", 1)[1] not in known]
-        if found and not told:
-            told.append(1)
+        if found and "words" not in told:
+            told.append("words")
             raise ValueError("app.py " + WORDS_SAY.format("; ".join(found[:6])))
+        one = scalar_reads(code)
+        if one and "scalar" not in told:
+            told.append("scalar")
+            raise ValueError(SCALAR_SAY.format("; ".join(one[:3])))
         return code
     return look
 

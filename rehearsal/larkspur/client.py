@@ -134,7 +134,8 @@ def service(st, db, live, name, a):
     if name == "helpdesk_search":
         # real: "order:LKO-15" style queries returned [] in all 209 calls. GUESSED: a bare order or customer id finds the tickets.
         q = a["query"].strip()
-        if os.environ.get("LARKSPUR_SEARCH_BARE", "1") == "0":  # only what run 1 proves: no query found anything
+        # only what run 1 proves (210 of 210 searches gave []), now the default; LARKSPUR_SEARCH_BARE=1 turns on the guessed bare-id search
+        if os.environ.get("LARKSPUR_SEARCH_BARE", "0") == "0":
             return {"ticket_ids": []}
         return {"ticket_ids": sorted((k for k, t in db["tickets"].items() if q in (t.get("order_id"), t.get("customer"))),
                                      key=lambda k: int(k.split("-")[-1]))}

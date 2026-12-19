@@ -23,6 +23,7 @@ class Refused(Exception):
 @pytest.fixture
 def world(monkeypatch):
     monkeypatch.setenv("REHEARSAL_PERSONA", "keyword")
+    monkeypatch.setenv("LARKSPUR_SEARCH_BARE", "1")  # the reference apps here merge by search; the default world finds nothing, as run 1
     engine = importlib.import_module("rehearsal.engine")
     monkeypatch.setattr(engine, "CLIENT", lk)
     monkeypatch.setattr(engine, "SHIFT", shift)
@@ -174,7 +175,7 @@ def play_all(tc, app):
 
 # ---- the world is run 1's world
 
-def test_the_world_serves_run_1s_tools_and_reply_shapes(world):
+def test_the_world_serves_run_1s_tools_and_reply_shapes(world, monkeypatch):
     tools = world.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, headers={"authorization": "Bearer at"}).json()
     names = {t["name"] for t in tools["result"]["tools"]}
     assert len(names) == 23 and {"payments_refund", "helpdesk_merge", "teamchat_request_approval"} <= names
@@ -187,6 +188,9 @@ def test_the_world_serves_run_1s_tools_and_reply_shapes(world):
     lr = wcall(world, "helpdesk_get_ticket", {"ticket_id": "LR-1"})
     assert lr["ticket"]["text"] == "" and lr["text"].startswith("Please send my next box")  # as run 1: words only at the top
     assert wcall(world, "helpdesk_search", {"query": "order:LKO-15"}) == {"ticket_ids": []}  # all 209 run-1 searches
+    monkeypatch.delenv("LARKSPUR_SEARCH_BARE")
+    assert wcall(world, "helpdesk_search", {"query": "LKO-15"}) == {"ticket_ids": []}  # by default as run 1: nothing found at all
+    monkeypatch.setenv("LARKSPUR_SEARCH_BARE", "1")  # the guessed kinder world
     assert wcall(world, "helpdesk_search", {"query": "LKO-15"}) == {"ticket_ids": ["LK-15", "LK-16"]}
     with pytest.raises(Refused, match="channel_unknown"):
         wcall(world, "teamchat_post", {"channel": "#accounts", "text": "x", "idempotency_key": "k1"})

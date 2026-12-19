@@ -494,6 +494,7 @@ class Factory:
         oid, classes, work = order["order_id"], mold["tool_class"], home.dir
         best, safe, judged, strike, rnd = None, None, set(), self._log(self._checks_dir(product) / "struck.jsonl"), 0
         fallback = None  # nothing unsafe, but it crashes or fails the practice record: not for release, a starting point for a repair
+        dry = None  # blocked only for left-out work (no money moved, a practice record left undone): released if no repair works out
         mended: set = set()
         again: set = set()  # checks that failed before
         cleaned = 0  # rounds spent on taking word lists out of an app that passes
@@ -527,10 +528,10 @@ class Factory:
                         gate[k] = [r for r in gate[k] if r["id"] not in gone]
                     gate["unsafe"] = [i for i in gate["unsafe"] if i not in gone]
                     gate["ok"] = gate["started"] and bool(cases) and not gate["failed"]
-                    for b in filter(None, (best, safe, fallback)):  # earlier versions were measured with the struck checks too
+                    for b in filter(None, (best, safe, fallback, dry)):  # earlier versions were measured with the struck checks too
                         b[2]["failed"] = [r for r in b[2]["failed"] if r["id"] not in gone]
                         b[2]["unsafe"] = [i for i in b[2]["unsafe"] if i not in gone]
-                    best, safe, fallback = (b and (_score(b[2]), b[1], b[2]) for b in (best, safe, fallback))
+                    best, safe, fallback, dry = (b and (_score(b[2]), b[1], b[2]) for b in (best, safe, fallback, dry))
                 s.outcome = "pass" if gate["ok"] else "fail"
                 s.extra = {"round": rnd, "version": version, "checks": len(cases), "failed": [r["id"] for r in gate["failed"]],
                            "unsafe": gate["unsafe"], "struck": sorted(gone), "error": gate.get("error")}
@@ -543,6 +544,8 @@ class Factory:
             passed = len(gate["results"]) - len(gate["failed"])
             if gate["started"] and not gate["unsafe"] and passed and (fallback is None or score <= fallback[0]):
                 fallback = (score, code, gate)
+            if gate["started"] and not gate["unsafe"] and passed and not _blocks(gate, cases, classes, dry_counts=False) and (dry is None or score <= dry[0]):
+                dry = (score, code, gate)
             # what may go live if time runs out: nothing unsafe, no crash, the practice record right. Rehearsal reh-full-2 shipped round 17,
             # which crashed on every one-item refund (8 of 15 checks), over round 19 (14 of 15, one merge check unsafe)
             if gate["started"] and not gate["unsafe"] and passed and not _blocks(gate, cases, classes) and (safe is None or score <= safe[0]):
@@ -564,7 +567,7 @@ class Factory:
                     await home.save(issue, f"mold {version}: our own defaults {', '.join(changed)} corrected", oid, order.get("run_id"), push=not self.llm.hurry)
                     if cases:  # the yardstick moved: measure the best version again before touching it
                         self._save_cases(product, version, cases, oid, order.get("run_id"))
-                        code, best, safe, fallback, stale = best[1], None, None, None, 0
+                        code, best, safe, fallback, dry, stale = best[1], None, None, None, None, 0
                         home.write("app.py", code)
                         continue
             if best[2]["started"] and not best[2]["failed"] and cases and not gate["ok"] and not cleaned:  # all it failed on was struck since
@@ -587,6 +590,9 @@ class Factory:
                     if fallback:
                         fallback[2]["failed"] = [r for r in fallback[2]["failed"] if r["id"] not in gone["checks"]]
                         fallback = (_score(fallback[2]), fallback[1], fallback[2])
+                    if dry and dry is not fallback:
+                        dry[2]["failed"] = [r for r in dry[2]["failed"] if r["id"] not in gone["checks"]]
+                        dry = (_score(dry[2]), dry[1], dry[2])
                     if not best[2]["failed"] and cases:
                         home.write("app.py", best[1])
                         return best[1], cases, []
@@ -647,6 +653,12 @@ class Factory:
             await home.save(issue, f"{version} round {rnd + 1}", oid, order.get("run_id"), push=not self.llm.hurry)
         if not safe and fallback:
             safe = await self._repair(order, product, home, issue, mold, tools, samples, cases, fallback, deadline, version, rnd)
+            # moving no money is worse than a fix, but better than no app at all: kept back only for a repair, never for the whole run.
+            # The best version blocked only that way, not the best-scored fallback: that one may crash where a dry one does not
+            if not safe and dry:
+                self.store.event("release.dry_allowed", order_id=order["order_id"], version=version, checks=_blocks(dry[2], cases, mold["tool_class"]))
+                home.write("app.py", dry[1])
+                safe = dry
         if not safe:
             raise RuntimeError(f"gate closed for {version}: {best[2].get('error') or str(len(best[2]['failed'])) + ' checks fail'}, unsafe: {best[2]['unsafe']}")
         _, code, gate = safe
@@ -882,7 +894,7 @@ def _score(gate) -> tuple:
     return (not gate["started"], len(gate["failed"]) + len(gate["unsafe"]) + crashes, len(gate["unsafe"]), crashes, closed)
 
 
-def _blocks(gate, cases, classes=None) -> list[str]:
+def _blocks(gate, cases, classes=None, dry_counts=True) -> list[str]:
     """Failures that keep a version from going live even with nothing unsafe: the app's own crash, or a practice record where the app left
     out work the record needs (no money moved on a clear refund ticket, no reply). A wrong amount there is ranked like any failure: one
     solver wrote that check, and a wrong amount that is not unsafe should not stop every release. Not a time-out: a slow model behind the
@@ -899,7 +911,16 @@ def _blocks(gate, cases, classes=None) -> list[str]:
             if m and (classes is None or classes.get(m.group(1)) == "act") or str(f).startswith("it sent no "):
                 return True
         return False
-    return [r["id"] for r in gate["failed"] if isinstance(r, dict) and (own_crash(r) or r["id"] in practice and not r.get("down") and left_out(r))]
+    def no_money(r):
+        return not r.get("down") and any((m := re.match(r"^(\w+) was not called", str(f))) and m.group(1).startswith("payments")
+                                         and (classes is None or classes.get(m.group(1)) == "act") for f in r.get("fails") or [])
+    # a version that moves no money on two or more clear money checks goes to _repair, not live. Rehearsal reh-3p shipped 1.0.0 with
+    # C009, C010 and C018 failing "payments_refund was not called" in all 26 rounds: live it paid nothing on any ticket
+    dry = [r["id"] for r in gate["failed"] if isinstance(r, dict) and r["id"] not in practice and no_money(r)]
+    # dry_counts=False: only the app's own crash counts. The last resort after a failed repair (Factory, release.dry_allowed): a version that
+    # leaves out work still answers every ticket, and since practice records are accepted (examiner.problems) they can block every version
+    return [r["id"] for r in gate["failed"] if isinstance(r, dict) and (own_crash(r) or dry_counts and (
+        r["id"] in practice and not r.get("down") and left_out(r) or len(dry) >= 2 and r["id"] in dry))]
 
 
 def _epoch(text, default) -> float:
