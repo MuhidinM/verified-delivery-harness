@@ -161,6 +161,8 @@ class Target:
         if op == "call":
             return await self.call(m["tool"], m.get("key"), m.get("args") or {})
         if op == "read":
+            if not str(m.get("text") or "").strip():  # counted: the gate tells the builder (run 2 read ticket.text, which was "")
+                self.__dict__["empty_reads"] = self.__dict__.get("empty_reads", 0) + 1
             return await self.reader.read(m["text"], m["fields"], m.get("now"))
         if op == "get":
             return self.load("s:" + str(m["name"]))
@@ -261,7 +263,11 @@ class Target:
                 continue
             holes = list(getattr(self, "holes", []))
             try:
-                o = mg.order_record(await self.do(n, None, {"order_id": oid}))
+                got = await self.do(n, None, {"order_id": oid})
+                o = mg.order_record(got)
+                inner = (got.get("order") if isinstance(got.get("order"), dict) else got) if isinstance(got, dict) else None
+                if o is None and isinstance(inner, dict) and isinstance(inner.get("lines"), list):  # a check's order stub without its id
+                    o = mg.order_record({**inner, "order_id": oid})
             except Exception:  # the guard's own look never ends a delivery: no order means only the ticket cap or no cap
                 o = None
             finally:

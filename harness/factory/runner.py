@@ -87,8 +87,16 @@ def lift(tool, reply):
         return reply
     out = dict(reply)
     for k in inner:
-        for k2, v2 in reply[k].items():
-            out.setdefault(k2, v2)
+        rec = dict(reply[k])
+        # the same field on both levels, empty on one: both read the filled one. Larkspur run 2: helpdesk_get_ticket's words were in the
+        # top-level "text" and ticket.text was "", the app read ticket.text, and 0 of 7 checks passed in all 5 rounds
+        for k2, v2 in reply.items():
+            if k2 != k and rec.get(k2, 0) in ("", None) and k2 in rec and v2 not in ("", None) and not isinstance(v2, (dict, list)):
+                rec[k2] = v2
+        out[k] = rec
+        for k2, v2 in rec.items():
+            if out.get(k2) in ("", None) and v2 not in ("", None) or k2 not in out:
+                out[k2] = v2
     return out
 
 

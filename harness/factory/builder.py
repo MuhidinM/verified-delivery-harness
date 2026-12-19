@@ -58,7 +58,9 @@ Rules for the code:
   the customer asks for the total: describe it as "true only if the writer says the whole box or delivery never came; false if it came
   with items missing or bad", and never make it exclude the item list ("if whole_order true, other fields null" lost a missing meal).
   Describe quantity as "the number concerned, 1 when the text says 'a' or no number"; never fall back to the line's own qty.
-  A record the service wraps ({"order": {...}}) is read inside the wrapper: o = r.get("order", r). A date the rules need that is missing
+  A record the service wraps ({"order": {...}}) is read inside the wrapper: o = r.get("order", r). A reply may hold the same field both at its
+  top level and inside the wrapper with one of them empty: a ticket's words can be in r["text"] while r["ticket"]["text"] is "". Take the
+  first that is not empty, text = r.get("text") or (r.get("ticket") or {}).get("text") or "", and never give ctx.read an empty text. A date the rules need that is missing
   (delivered_at) sends the case to a person; it never counts as inside the window.
   The harness also holds every money move to what the ticket supports (the named lines, or the total when the box never came; nothing for a
   text that gives orders): over that, the call is refused with e.data {"error": "over_ticket_cap", "allowed": ...}; hand the case over.
@@ -569,10 +571,10 @@ def patched(code: str, text: str, tools: dict | None = None) -> str:
     return extract("```python\n" + code + "```", tools)
 
 
-async def revise(llm, mold, tools, samples, code, verdicts, think=False) -> str:
+async def revise(llm, mold, tools, samples, code, verdicts, think=False, timeout=300) -> str:
     """Without thinking by default: seconds instead of minutes, and the gate looks at every edit anyway."""
     return await llm.text("fixer", SYSTEM, _given(mold, tools, samples) +
                           f"Your app.py now:\n```python\n{code}```\n\nWhat has to change:\n{verdicts}\n\nFind the cause of each in the code by "
                           "rereading the rules named. If a point cannot be explained by the rules, leave it.\n\n" + EDITS,
                           check=_once(lambda text: patched(code, text, tools), {w.split(": ", 1)[1] for w in wordlists(code)}), max_tokens=20000 if think else 14000, hedge_after=90 if think else 30,
-                          timeout=300, think=think)
+                          timeout=timeout, think=think)

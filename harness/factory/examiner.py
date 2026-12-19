@@ -797,12 +797,14 @@ class Examiner:
             return False
         return any("reply" in e for _, e in new)
 
-    async def judge(self, mold, case, a, b):
+    async def judge(self, mold, case, a, b, note=""):
+        """note: what else the arbiter must weigh (Factory: a check that every version fails as unsafe)."""
         situation = {k: case.get(k) for k in ("event", "later", "world") if case.get(k)}
         a, b = self._bare(mold, a), self._bare(mold, b)
         try:
             return await self.llm.json(
-                "arbiter", JUDGE, f"{self._words(mold)}\n\nSituation:\n{json.dumps(situation, indent=1)}\n\nA:\n{json.dumps(a)}\n\nB:\n{json.dumps(b)}",
+                "arbiter", JUDGE, f"{self._words(mold)}\n\nSituation:\n{json.dumps(situation, indent=1)}\n\nA:\n{json.dumps(a)}\n\nB:\n{json.dumps(b)}"
+                + (f"\n\n{note}" if note else ""),
                 lambda v: {"right": v["right"], "why": str(v.get("why", ""))}
                 if isinstance(v, dict) and v.get("right") in ("A", "B", "neither", "unclear") else _bad('{"right", "why"}'),
                 max_tokens=10000, hedge_after=40)

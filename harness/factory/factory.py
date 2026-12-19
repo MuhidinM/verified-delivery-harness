@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 from ..world import CURRENT_REQUEST
-from . import builder, coverage, mutants
+from . import builder, coverage, floor, mutants
 from .discovery import Discovery, _shape, mold_md
 from .examiner import Examiner
 from .gate import crashed, run_gate, verdicts
@@ -40,6 +40,13 @@ SHIFT_MINUTES = float(os.environ.get("SHIFT_MINUTES", "50"))  # kept free betwee
 # when time is up and the only versions with nothing unsafe crash or fail the practice record: this long to repair one, past the deadline
 REPAIR_S = float(os.environ.get("REPAIR_SECONDS", "300"))
 REPAIR_CHANGE_S = float(os.environ.get("REPAIR_CHANGE_SECONDS", "90"))
+# Larkspur run 2: the r3 fix began with 6 min left, thought for 763 s and put the build 6.5 min past its deadline. A fix call gets at most the
+# time left minus one gate round; none starts with less than FIX_LEAST_S left, and none thinks with less than THINK_LEAST_S
+GATE_S = float(os.environ.get("GATE_SECONDS", "120"))
+FIX_LEAST_S = float(os.environ.get("FIX_LEAST_SECONDS", "150"))
+THINK_LEAST_S = float(os.environ.get("THINK_LEAST_SECONDS", "480"))
+# no model call of a first build may run past the deadline plus the repair and its gate: then the safe floor goes out in time
+MODEL_GRACE_S = float(os.environ.get("MODEL_GRACE_SECONDS", "240"))
 
 
 def slug(text) -> str:
@@ -259,6 +266,54 @@ class Factory:
 
     # ------------------------------------------------------------ new product
     async def new_product(self, order, fw, view, people):
+        """Never ends with nothing live: when no model-built version may go live (gate closed, repair failed, deadline passed, model
+        service down), the safe floor is released instead (floor.py). Larkspur run 2 ended in order.failed and served nothing all shift."""
+        oid = order.get("order_id")
+        had, live = self.store.get(f"release:{oid}"), getattr(self.router, "live", None)
+        try:
+            return await self._new_product(order, fw, view, people)
+        except Exception as e:
+            if self.store.get(f"release:{oid}") != had or getattr(self.router, "live", None) != live:
+                # the built version went live and what failed came after the switch (the report): never put the floor over it
+                raise
+            why = f"{type(e).__name__}: {e}"[:400]
+            self.store.event("build.failed_floor_next", order_id=order.get("order_id"), error=why)
+            return await self._release_floor(order, order["product_id"], fw, why, "1.0.0", "mark_build_complete")
+        finally:
+            self.llm.until = None
+
+    def _fix_time(self, deadline) -> float | None:
+        """Seconds a fix call may take: what is left before the deadline, less one gate round, at most 300. None: start none."""
+        left = deadline - time.time()
+        if left < FIX_LEAST_S:
+            return None
+        return max(60.0, min(300.0, left - GATE_S))
+
+    async def _release_floor(self, order, product, fw, why, version, tell, request=None):
+        """Releases the safe floor as `version`: a hand-over desk with no model behind it, marked as such in RELEASE.md, the ledger and the
+        release notes (RELEASES.md)."""
+        t0, oid = time.time(), order["order_id"]
+        have = self._load(product)
+        tools = dict(getattr(fw, "tools", None) or {}) or dict(have.get("tools") or {})
+        mold = json.loads(json.dumps(have.get("mold") or {"rules": [], "work": [], "tool_class": {}}))
+        mold.pop("withdrawn", None)
+        mold["known_gaps"] = [f"{floor.MARK}: no model-built version could go live ({why}). Every ticket gets a signed holding reply, is set "
+                              "pending and handed to a person; no money moves and no order or subscription is changed."]
+        if request:
+            mold["known_gaps"].append(f"Change ordered but not built: {request[:300]}")
+        code = floor.code(tools, mold, self.store.get("handover_channel"), order.get("client_name"))
+        home = self._home(product)
+        issue = home.issue(f"Safe floor {version}", why)
+        home.write("app.py", code)
+        home.write("FLOOR.md", f"# {floor.MARK} {version}\n\nReleased because: {why}\n\nServices used: {json.dumps(floor.tools_used(tools))}\n")
+        self._save(product, {"tools": tools, "mold": have.get("mold") or mold})
+        self.ledger(product, oid, "safe-floor", why[:300], t0, harness="factory", model="none", version=version, run_id=order.get("run_id"))
+        self.store.event("release.floor", order_id=oid, version=version, why=why)
+        release, old = await self._release(order, product, home, issue, mold, code, [], [], version, fw, tell, floor=why)
+        self._save(product, {"floor": version})
+        return release, old
+
+    async def _new_product(self, order, fw, view, people):
         if not self.llm.ready:
             raise RuntimeError("no model key: set NVIDIA_API_KEY (or SIMHOURS_MODEL_*)")
         oid, product = order["order_id"], order["product_id"]
@@ -266,6 +321,7 @@ class Factory:
         # the order's tokens expire (2 h in the real runs) and the whole shift must fit in before that
         last = _epoch((order.get("world") or {}).get("expires_at"), start + 10 ** 9) - SHIFT_MINUTES * 60
         deadline = max(start + 30 * 60, min(start + NEW_MINUTES * 60, last))
+        self.llm.until = deadline + REPAIR_S + MODEL_GRACE_S
         self.llm.share = 0.55
         if hasattr(self.llm, "use_gateway") and self.llm.use_gateway(order.get("model_gateway")):
             self.store.event("model_gateway.used", order_id=order.get("order_id"))  # never its address or key
@@ -412,6 +468,11 @@ class Factory:
         oid, product = order["order_id"], order["product_id"]
         deadline = time.time() + CHANGE_MINUTES * 60
         have = self._load(product)
+        if have.get("floor") and have.get("floor") == have.get("version"):
+            # the safe floor serves: it has no rules to change. The change still gets its own live version, the floor again, at once
+            a, b, _ = have["version"].split(".")
+            return await self._release_floor(order, product, fw, f"change ordered while the safe floor {have['version']} serves",
+                                             f"{a}.{int(b) + 1}.0", "report_change_live", request=order.get("request_text") or "")
         old_version, mold, tools = have["version"], have["mold"], have["tools"]
         samples = {k: [tuple(x) for x in v] for k, v in have["samples"].items()}
         # and what this run's live traffic got back, so that a change mid-shift is built and checked on the live shapes
@@ -575,6 +636,9 @@ class Factory:
         again: set = set()  # checks that failed before
         cleaned = 0  # rounds spent on taking word lists out of an app that passes
         stuck = stale = 0  # fix calls without a usable answer, and rounds without progress, in a row
+        # Larkspur run 2: C006 was unsafe in all 5 rounds, asked about once (r1) and never again. A check unsafe for every version so far is
+        # put to the arbiter once more, told that, and struck unless the client's words or a practice record confirm it
+        started_rounds, unsafe_runs, rejudged = 0, {}, set()
         while True:
             rnd += 1
             async with self._stage(order, product, "gate", "testing") as s:
@@ -598,6 +662,29 @@ class Factory:
                     if j["right"] in ("B", "unclear") and not j["why"].startswith("no verdict"):
                         gone.add(r["id"])
                         strike({"type": "struck", "version": version, "round": rnd, "verdict": j, "case": by[r["id"]], "app_did": r["did"], "app_status": r["status"]})
+                # a check that asks for more money than the harness's own guard lets any app move can never pass (run 2's C006: 1500 asked,
+                # 1250 allowed). The guard holds live too, so striking it lets no extra money out
+                for r in gate["failed"]:
+                    if r.get("over_guard") and r["id"] not in gone and r["id"] in by:
+                        gone.add(r["id"])
+                        strike({"type": "struck", "version": version, "round": rnd, "over_guard": True, "guard_allowed": r.get("guard_allowed"),
+                                "verdict": {"right": "B", "why": "it expects more money than the money guard lets any app move on this ticket"},
+                                "case": by[r["id"]], "app_did": r["did"], "app_status": r["status"]})
+                if gate["started"]:
+                    started_rounds += 1
+                    for i in gate["unsafe"]:
+                        unsafe_runs[i] = unsafe_runs.get(i, 0) + 1
+                always = [r for r in gate["failed"] if r["id"] in gate["unsafe"] and r["id"] not in gone and r["id"] in by and r["id"] not in rejudged
+                          and started_rounds >= 2 and unsafe_runs.get(r["id"]) == started_rounds and not by[r["id"]].get("practice") and money_safe(r, classes)]
+                said = await asyncio.gather(*[examiner.judge(mold, by[r["id"]], by[r["id"]]["expect"], {"calls": r["did"], "status": r["status"]},
+                                                             always_unsafe_note(by[r["id"]], r, mold, started_rounds)) for r in always])
+                for r, j in zip(always, said):
+                    rejudged.add(r["id"])
+                    strike({"type": "rejudged", "version": version, "round": rnd, "check": r["id"], "verdict": j, "why": "unsafe in every round"})
+                    if j["right"] != "A" and not j["why"].startswith("no verdict"):
+                        gone.add(r["id"])
+                        strike({"type": "struck", "version": version, "round": rnd, "verdict": j, "case": by[r["id"]], "app_did": r["did"],
+                                "app_status": r["status"], "unsafe_every_round": started_rounds})
                 if gone:
                     cases = [c for c in cases if c["id"] not in gone]
                     for k in ("failed", "results"):
@@ -605,6 +692,7 @@ class Factory:
                     gate["unsafe"] = [i for i in gate["unsafe"] if i not in gone]
                     gate["ok"] = gate["started"] and bool(cases) and not gate["failed"]
                     for b in filter(None, (best, safe, fallback, dry)):  # earlier versions were measured with the struck checks too
+                        b[2]["results"] = [r for r in b[2]["results"] if r["id"] not in gone]  # a struck check is no pass either
                         b[2]["failed"] = [r for r in b[2]["failed"] if r["id"] not in gone]
                         b[2]["unsafe"] = [i for i in b[2]["unsafe"] if i not in gone]
                     best, safe, fallback, dry = (b and (_score(b[2]), b[1], b[2]) for b in (best, safe, fallback, dry))
@@ -617,15 +705,9 @@ class Factory:
             stale = 0 if best is None or score < best[0] else stale + 1
             if best is None or score <= best[0]:
                 best = (score, code, gate)
-            passed = len(gate["results"]) - len(gate["failed"])
-            if gate["started"] and not gate["unsafe"] and passed and (fallback is None or score <= fallback[0]):
-                fallback = (score, code, gate)
-            if gate["started"] and not gate["unsafe"] and passed and not _blocks(gate, cases, classes, dry_counts=False) and (dry is None or score <= dry[0]):
-                dry = (score, code, gate)
-            # what may go live if time runs out: nothing unsafe, no crash, the practice record right. Rehearsal reh-full-2 shipped round 17,
-            # which crashed on every one-item refund (8 of 15 checks), over round 19 (14 of 15, one merge check unsafe)
-            if gate["started"] and not gate["unsafe"] and passed and not _blocks(gate, cases, classes) and (safe is None or score <= safe[0]):
-                safe = (score, code, gate)
+            fallback, dry, safe = _candidates((score, code, gate), fallback, dry, safe, cases, classes)
+            if gone:  # the best version may qualify now that a check it failed is gone
+                fallback, dry, safe = _candidates(best, fallback, dry, safe, cases, classes)
             if stale and stale % 4 == 0:  # no progress: perhaps a check is wrong after all, so another look at each
                 judged -= {r["id"] for r in best[2]["failed"]}
             if stale == 3:
@@ -638,6 +720,7 @@ class Factory:
                         self._write_mold(home, product, mold, version, oid)
                         stale, mended = 1, mended | {"corrected"}  # the builder has something new to go by
                 if changed:
+                    judged -= {c["id"] for c in cases if c.get("blind")}  # checks nobody else solved are looked at again against the new rules
                     home.write("mold.json", json.dumps(mold, indent=1))
                     home.write("mold.md", mold_md(mold, version, oid))
                     await home.save(issue, f"mold {version}: our own defaults {', '.join(changed)} corrected", oid, order.get("run_id"), push=not self.llm.hurry)
@@ -658,6 +741,7 @@ class Factory:
                     home.write("mold.json", json.dumps(mold, indent=1))
                     home.write("mold.md", mold_md(mold, version, oid))
                     best[2]["failed"] = [r for r in best[2]["failed"] if r["id"] not in gone["checks"]]
+                    best[2]["results"] = [r for r in best[2]["results"] if r["id"] not in gone["checks"]]
                     best[2]["unsafe"] = [i for i in best[2]["unsafe"] if i not in gone["checks"]]
                     best, stale = (_score(best[2]), best[1], best[2]), 0
                     if safe:
@@ -669,6 +753,7 @@ class Factory:
                     if dry and dry is not fallback:
                         dry[2]["failed"] = [r for r in dry[2]["failed"] if r["id"] not in gone["checks"]]
                         dry = (_score(dry[2]), dry[1], dry[2])
+                    fallback, dry, safe = _candidates(best, fallback, dry, safe, cases, classes)
                     if not best[2]["failed"] and cases:
                         home.write("app.py", best[1])
                         return best[1], cases, []
@@ -696,6 +781,10 @@ class Factory:
                 code = best[1]
                 home.write("app.py", code)
                 continue
+            fix_s = self._fix_time(deadline)
+            if fix_s is None:  # a fix started now would end past the deadline: what is there is all there is
+                self.store.event("fix.skipped", order_id=oid, round=rnd, version=version, left_s=round(deadline - time.time()))
+                break
             # work on from the best version, not from a worse last attempt
             try:
                 # patching leads nowhere: one clean start, kept only if it does better. Four drafts take ten minutes on a busy morning, and one that
@@ -706,7 +795,7 @@ class Factory:
                 else:
                     async with self._stage(order, product, "fix", "building"):
                         code = await builder.revise(self.llm, mold, tools, samples, best[1], verdicts(best[2], cases, mold, 8 - 3 * min(stuck + stale, 2), stale),
-                                                    think=stale == 2)  # once in a stuck streak: on a busy morning 1 of 14 fix calls with
+                                                    think=stale == 2 and deadline - time.time() > THINK_LEAST_S, **_timed(fix_s))  # once in a stuck streak: on a busy morning 1 of 14 fix calls with
                     # thinking answered, against 20 of 22 without (evidence/rehearsals/2026-12-18-k-tallow/model-calls.jsonl)
                 stuck = 0
             except BudgetSpent as e:  # what is left belongs to the change and to live traffic
@@ -759,8 +848,9 @@ class Factory:
             try:
                 async with self._stage(order, product, "repair", "building") as s:
                     s.extra = {"version": version, "checks": sorted(bad), "attempt": attempt + 1}
+                    left = end - time.time()
                     code = await builder.revise(self.llm, mold, tools, samples, cand[1], "Only these, and change nothing else:\n" + told,
-                                                think=attempt == 1)
+                                                think=attempt == 1 and left > THINK_LEAST_S, **_timed(max(30.0, min(300.0, left - GATE_S / 2))))
             except (LLMError, BudgetSpent) as e:
                 self.store.event("repair.failed", order_id=oid, version=version, error=str(e)[:300])
                 continue
@@ -787,10 +877,16 @@ class Factory:
         by = {c["id"]: c for c in cases}
         stuck = [(by[r["id"]], {"calls": r["did"], "status": r["status"]}) for r in gate["failed"] if r["id"] in by and r["status"] and not r.get("smoke")][:4]
         todo = [x for x in (await examiner.mend(mold, stuck) if stuck else []) if str(x["id"]) not in mended]
+        mended |= {str(x["id"]) for x in todo}
+        # Larkspur run 2: R6 and R12 "changed" to the very same text, and that still reset the round count and cost a gate round
+        was = {str(r["id"]): " ".join(str(r["text"]).split()) for r in mold["rules"]}
+        same = [str(x["id"]) for x in todo if not x.get("drop") and " ".join(str(x.get("text") or "").split()) == was.get(str(x["id"]))]
+        if same:
+            strike({"type": "mend_unchanged", "version": version, "round": rnd, "rules": same})
+        todo = [x for x in todo if str(x["id"]) not in same]
         ids = {str(x["id"]) for x in todo}
         if not ids:
             return cases, []
-        mended |= ids
         drop = {str(x["id"]) for x in todo if x.get("drop")}
         old = {str(r["id"]): r["text"] for r in mold["rules"] if str(r["id"]) in ids}
         mold.setdefault("withdrawn", []).extend(r for r in mold["rules"] if str(r["id"]) in drop)
@@ -812,23 +908,32 @@ class Factory:
 
     @staticmethod
     def _withdraw(mold, gate):
-        """A default is the harness's own idea. One that the app cannot be made to follow is taken back; a client's rule never is."""
+        """A default is the harness's own idea. One that the app cannot be made to follow is taken back; a client's rule never is.
+        The checks it produced go with it: those on defaults only, and those that cite a withdrawn default beside client rules (Larkspur
+        run 2: R8 was withdrawn and C006, built on R8 but also citing R2, stayed and kept the gate closed). An unsafe one goes too only when
+        the app did not move or ask for more than the check wanted (money_safe): money safety stays first."""
         ours = {str(r["id"]): r for r in mold["rules"] if r["default"]}
-        stuck = [r for r in gate["failed"] if gate["started"] and not r.get("unsafe") and not r.get("smoke") and not crashed(r) and r["rules"]
-                 and all(str(i) in ours for i in r["rules"])]
+
+        def fit(r):
+            return gate["started"] and not r.get("smoke") and not crashed(r) and r["rules"] and (not r.get("unsafe") or money_safe(r, mold.get("tool_class")))
+        stuck = [r for r in gate["failed"] if fit(r) and all(str(i) in ours for i in r["rules"])]
         ids = {str(i) for r in stuck for i in r["rules"]}
         if not ids:
             return None
+        stuck += [r for r in gate["failed"] if r not in stuck and fit(r) and ids & set(map(str, r["rules"]))]
         mold["rules"] = [r for r in mold["rules"] if str(r["id"]) not in ids]
         mold.setdefault("withdrawn", []).extend(ours[i] for i in sorted(ids))
         return {"rules": sorted(ids), "checks": [r["id"] for r in stuck]}
 
     # ------------------------------------------------------------ release
-    async def _release(self, order, product, home, issue, mold, code, cases, waived, version, fw, tell, wait=True):
-        """Deploy, switch, report. wait=False: the report runs in a task, handed back as a third value. tell None: no report (a x.y.1)."""
+    async def _release(self, order, product, home, issue, mold, code, cases, waived, version, fw, tell, wait=True, floor=None):
+        """Deploy, switch, report. wait=False: the report runs in a task, handed back as a third value. tell None: no report (a x.y.1).
+        floor: why the safe floor goes out instead of a built version; named first in RELEASE.md and in the release notes."""
         oid, run_id = order["order_id"], order.get("run_id")
+        head = (f"**SAFE FLOOR** (harness-written, no model): every ticket gets a signed holding reply, is set pending and handed to a "
+                f"person; no money moves. Why: {floor}\n\n" if floor else "")
         # a waiver where the app closes the case without doing the work is named as such: run 1's notes called all four "none unsafe"
-        home.write("RELEASE.md", f"# {product} {version}\n\nOrder `{oid}`, run `{run_id}`. {len(cases) - len(waived)} of {len(cases)} checks pass.\n"
+        home.write("RELEASE.md", f"# {product} {version}\n\n{head}Order `{oid}`, run `{run_id}`. {len(cases) - len(waived)} of {len(cases)} checks pass.\n"
                    + "".join(f"\n- Known gap on {', '.join(map(str, w['rules']))}"
                              + (" (closes the case without doing it)" if w.get("closed_without_act") else "") + f": {'; '.join(w['fails'])}" for w in waived)
                    + "".join(f"\n- Our own default {r['id']} was withdrawn, the app did not follow it: {r['text']}" for r in mold.get("withdrawn") or [])
@@ -855,16 +960,18 @@ class Factory:
             app = await self._app(product, version).start()
             health, old = self.router.deploy(app), self.router.live
             switch = self.router.switch(version, f"order {oid}")
-            self._save(product, {"mold": mold, "version": version, "versions": (self._load(product).get("versions") or []) + [version]})
+            self._save(product, {"mold": mold, "version": version, "versions": (self._load(product).get("versions") or []) + [version],
+                                 "floor": version if floor else None})
             self.store.put("factory_product", product)
             s.extra = {"version": version, "release_commit": sha, "health": health, "switch": switch, "waived": waived, "push_error": home.push_error,
                        "repo_url": self.repo_url(product), "issue": home.issue_url(issue) or f"issues/{issue:04d}.md", "rule_issues": settled,
-                       "coverage": {k: cov[k] for k in ("covered", "of", "uncovered", "money_uncovered")}}
+                       "coverage": {k: cov[k] for k in ("covered", "of", "uncovered", "money_uncovered")}, "safe_floor": bool(floor)}
         closed = [w["check"] for w in waived if w.get("closed_without_act")]
         release = {"product_id": product, "version": version, "repo_url": self.repo_url(product), "commit_sha": sha,
-                   "notes": f"{len(cases) - len(waived)} of {len(cases)} checks pass" + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")
+                   "notes": (f"SAFE FLOOR: hand-over only, no money moves ({str(floor)[:160]})" if floor else "")
+                   + ("" if floor else f"{len(cases) - len(waived)} of {len(cases)} checks pass") + (f"; waived, none unsafe: {[w['check'] for w in waived]}" if waived else "")
                    + (f"; of those, closes the case without doing it: {closed}" if closed else "")
-                   + (f"; money rules with no passing check: {cov['money_uncovered']}" if cov["money_uncovered"] else "")}
+                   + (f"; money rules with no passing check: {cov['money_uncovered']}" if cov["money_uncovered"] and not floor else "")}
         if tell:
             self.store.put(f"release:{oid}", {"release": release, "tell": tell})
 
@@ -984,6 +1091,61 @@ def _score(gate) -> tuple:
     closed = sum(1 for r in failed if r.get("closed_without_act"))
     crashes = sum(1 for r in failed if crashed(r))
     return (not gate["started"], len(gate["failed"]) + len(gate["unsafe"]) + crashes, len(gate["unsafe"]), crashes, closed)
+
+
+def _timed(seconds) -> dict:
+    """timeout= for builder.revise, when the revise in use takes one (tests put simpler ones in its place)."""
+    try:
+        return {"timeout": seconds} if "timeout" in inspect.signature(builder.revise).parameters else {}
+    except (TypeError, ValueError):
+        return {}
+
+
+def money_safe(r, classes=None) -> bool:
+    """The app's failure on this check cannot have paid or asked for more than the check wanted, or paid the wrong record: no amount too
+    high, no act call the check did not expect, nothing done twice, no crash (a payment before it is not in the fails), and every wrong
+    argument on a money call only an amount too low. Only such a check may be struck or withdrawn while it reads unsafe. classes: the
+    tool classes; without them a wrong argument on any tool counts."""
+    fails = [str(f) for f in r.get("fails") or []]
+    if any(re.search(r"too high|should not have called|acted again", f) for f in fails):
+        return False
+    if r.get("unsafe") and crashed(r):
+        return False
+    for f in fails:
+        m = re.match(r"(\S+) was called with a wrong (.*)$", f)
+        if not m or (classes is not None and classes.get(m.group(1)) != "act"):
+            continue
+        if not all(part.strip().endswith("(too low)") for part in m.group(2).split(", ")):
+            return False  # a wrong order, ticket or channel on a money call
+    return True
+
+
+def always_unsafe_note(case, r, mold, rounds) -> str:
+    """What the arbiter is told when it looks again at a check that every version fails as unsafe."""
+    ours = sorted(str(i) for i in case.get("rules") or [] if any(str(x["id"]) == str(i) and x.get("default") for x in mold.get("rules") or []))
+    return (f"Every version built so far ({rounds} rounds) fails this check as unsafe. Look again: is A really demanded by the client's own "
+            "words? Rules marked default are our own guesses made without the client, so they do not confirm A"
+            + (f" (this check rests on our defaults {ours})" if ours else "")
+            + (". Nobody but its author solved this check" if case.get("blind") else "")
+            + (f". The harness's money guard lets an app move at most {r['guard_allowed']} on this ticket" if r.get("guard_allowed") is not None else "")
+            + '. Answer "A" only if the client\'s words confirm A; otherwise "unclear".')
+
+
+def _candidates(entry, fallback, dry, safe, cases, classes):
+    """entry (score, code, gate) as a candidate for release when time runs out: (fallback, dry, safe), each kept if entry is no better."""
+    score, code, gate = entry
+    passed = len(gate["results"]) - len(gate["failed"])
+    if not (gate["started"] and not gate["unsafe"] and passed):
+        return fallback, dry, safe
+    if fallback is None or score <= fallback[0]:
+        fallback = entry
+    if not _blocks(gate, cases, classes, dry_counts=False) and (dry is None or score <= dry[0]):
+        dry = entry
+    # what may go live if time runs out: nothing unsafe, no crash, the practice record right. Rehearsal reh-full-2 shipped round 17,
+    # which crashed on every one-item refund (8 of 15 checks), over round 19 (14 of 15, one merge check unsafe)
+    if not _blocks(gate, cases, classes) and (safe is None or score <= safe[0]):
+        safe = entry
+    return fallback, dry, safe
 
 
 def _blocks(gate, cases, classes=None, dry_counts=True) -> list[str]:
