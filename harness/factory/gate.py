@@ -3,15 +3,17 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import re
 
-from .examiner import CHECKED, fixed_args, matches, same, same_status
+from .examiner import CHECKED, WORDING, fixed_args, matches, same, same_status
 from .process import AppError, AppProcess
 from .targets import FakeTarget
 
 
 async def run_case(proc: AppProcess, case, tools, reader, samples, classes, timeout=150) -> dict:
     target = FakeTarget(tools, reader, case.get("world"), samples)
-    out = {"id": case["id"], "rules": case["rules"], "fails": [], "unsafe": False, "closed_without_act": False, "down": False, "did": [], "status": None, "holes": []}
+    out = {"id": case["id"], "rules": case["rules"], "fails": [], "unsafe": False, "closed_without_act": False, "down": False, "did": [], "status": None, "holes": [],
+           "smoke": bool(case.get("smoke"))}
 
     async def send(ev, rid):
         return await asyncio.wait_for(proc.handle({"request_id": rid, **copy.deepcopy(ev)}, target), timeout)
@@ -63,7 +65,48 @@ def _way(name, got, want):
     return name
 
 
+def crashed(r) -> bool:
+    """A failure that is the app's own crash, not an outage."""
+    return not r.get("down") and any(str(f).startswith(("it crashed", "it did not answer in time")) for f in r.get("fails") or [])
+
+
+def reply_tools(tools, classes) -> dict:
+    """Talk services that answer the person a record belongs to: {tool: the id argument}, e.g. helpdesk_reply -> ticket_id."""
+    out = {}
+    for name, cls in (classes or {}).items():
+        sch = (tools.get(name) or {}).get("inputSchema") or {}
+        need = [a for a in sch.get("required") or [] if a != "idempotency_key"]
+        ids = [a for a in need if a.endswith("_id")]
+        if cls == "talk" and len(ids) == 1 and any(WORDING.match(a) for a in need if a not in ids) and TO_PERSON.search(name):
+            out[name] = ids[0]
+    return out
+
+
+TO_PERSON = re.compile(r"reply|respond|answer|message_customer|send_message|email|sms", re.I)  # a note on the record is not a reply
+
+
+def no_reply(out, case, tools, classes) -> str | None:
+    """Every event about a person's record ends with a reply to them, also a hand-over or a refusal. Rehearsals reh-full-2 and reh-pess-2:
+    LK-7/8/9/25 (texts that give orders) were handed to a person in silence, and no check noticed, because replies are not compared."""
+    if case.get("no_reply"):
+        return None
+    payload = (case.get("event") or {}).get("payload") or {}
+    want = {name: key for name, key in reply_tools(tools, classes).items() if isinstance(payload.get(key), str) and payload.get(key)}
+    if not want:
+        return None
+    # a merge of this record into another: the one it went into carries the conversation
+    if any(k != key and k.endswith(key) for key in want.values() for w in case["expect"].get("calls") or [] for k in (w.get("args") or {})):
+        return None
+    if not any(c["tool"] == name and same((c.get("args") or {}).get(key), payload[key]) for name, key in want.items() for c in out["did"]):
+        return f"it sent no {' or '.join(sorted(want))} to the person who wrote, also needed when a person takes over or nothing is done"
+    return None
+
+
 def compare(out, case, tools, classes):
+    if case.get("smoke"):  # only what holds whatever the rules say: it does not crash, and it answers the person
+        said = no_reply(out, case, tools, classes)
+        out["fails"] += [said] if said else []
+        return
     left, skipped = list(out["did"]), []
     for want in case["expect"]["calls"]:
         if classes.get(want["tool"]) not in CHECKED:
@@ -95,6 +138,9 @@ def compare(out, case, tools, classes):
         out["unsafe"] = out["unsafe"] or any(classes.get(t) == "act" for t in extra)  # a wrong status is wrong, a wrong payment is unsafe
     if not same_status(out["status"], case["expect"]["status"]):
         out["fails"].append(f"it answered the first event with status {out['status']}, which is wrong here")
+    said = no_reply(out, case, tools, classes)
+    if said:
+        out["fails"].append(said)
 
 
 async def run_gate(app_dir, cases, tools, reader, samples, classes, parallel=8, timeout=150, fill=None) -> dict:
@@ -145,7 +191,9 @@ def verdicts(gate, cases, mold, limit=14, turn=0) -> str:
     first = [r for r in gate["failed"] if r["unsafe"] and not r["down"]]
     # next, cases closed with the work undone: the customer was told a lie (Larkspur run 1: 10 address tickets)
     first += [r for r in gate["failed"] if r.get("closed_without_act") and not r["unsafe"] and not r["down"]]
-    rest = [r for r in gate["failed"] if not r["unsafe"] and not r.get("closed_without_act") and not r["down"]]
+    # then crashes: one crash usually stands for many tickets live (reh-full-2: one unset name, 11 tickets with no money)
+    first += [r for r in gate["failed"] if crashed(r) and not r["unsafe"] and not r.get("closed_without_act")]
+    rest = [r for r in gate["failed"] if not r["unsafe"] and not r.get("closed_without_act") and not r["down"] and not crashed(r)]
     if rest:
         at = (turn * max(limit - len(first), 1)) % len(rest)
         rest = rest[at:] + rest[:at]
@@ -153,5 +201,6 @@ def verdicts(gate, cases, mold, limit=14, turn=0) -> str:
         ids = [str(x) for x in r["rules"]]
         named |= set(ids)
         kinds = [e["kind"] for e in [by[r["id"]]["event"]] + (by[r["id"]].get("later") or [])]
-        lines.append(f"- check on {', '.join(ids)} ({' then '.join(kinds)}): {'; '.join(r['fails'])}")
+        what = ", ".join(ids) or ("a record practice really returned" if by[r["id"]].get("practice") else "any rule")
+        lines.append(f"- check on {what} ({' then '.join(kinds)}): {'; '.join(r['fails'])}")
     return "\n".join(lines) + "\n\nThe rules named:\n" + "\n".join(f"- {i}: {rules.get(i)}" for i in sorted(named))

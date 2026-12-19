@@ -841,7 +841,10 @@ class Discovery:
             r["default"] = bool(r.get("default")) or r.get("source") == "default"
         given = m.get("tool_class") or {}
         given = given if isinstance(given, dict) else {}
-        m["tool_class"] = {n: _class(n, t, given.get(n)) for n, t in service_tools(self.fw.tools).items() if is_changing(t)}
+        svc = service_tools(getattr(self.fw, "tools", None) or {})
+        # a change order's world may list no services: then the classes of the live mold stand. Rehearsal reh-full-2's 1.1.0 mold came
+        # out with tool_class {}, so its gate compared no call at all and "8 of 8 checks pass" meant nothing
+        m["tool_class"] = {n: _class(n, t, given.get(n)) for n, t in svc.items() if is_changing(t)} if svc else dict(given)
         return m
 
     def documents(self) -> str:
@@ -993,8 +996,21 @@ class Discovery:
         if said:
             said += ("\n\nLATER THE CLIENT ORDERED A CHANGE. It wins over everything above that it touches; the rest stays as it was:\n" + change +
                      "\nAsked about it (who repeats an old number has not heard of the change yet):\n" + self._heard())
-        return self._merged(previous, v, "change", **({"said": said} if said else {}), changed_rules=[str(r["id"]) for r in v["rules"]] + [str(x) for x in v["removed"]],
+        return self._merged(previous, v, "change", **({"said": said} if said else {}), changed_rules=altered(previous, v) or [str(r["id"]) for r in v["rules"]],
                             changed_why=str(v.get("changed_why") or change))
+
+
+def _same_text(a, b) -> bool:
+    return " ".join(str(a or "").split()).casefold() == " ".join(str(b or "").split()).casefold()
+
+
+def altered(previous, v) -> list[str]:
+    """The rules a change really alters, worked out by code: new ids, removed ids and rules whose text differs. The model echoes unaltered
+    rules too: in rehearsal reh-pess-2 it returned all 14, every old check counted as touched, none was kept and the change had 0 checks."""
+    old = {str(r["id"]): r.get("text") for r in previous.get("rules") or []}
+    out = [str(r["id"]) for r in v.get("rules") or [] if str(r["id"]) not in old or not _same_text(old[str(r["id"])], r.get("text"))]
+    out += [str(x) for x in v.get("removed") or [] if str(x) in old]
+    return list(dict.fromkeys(out))
 
 
 WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}

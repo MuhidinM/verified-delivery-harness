@@ -870,8 +870,11 @@ def _records_zip(router_status) -> bytes:
 
 
 @app.get("/health")
-async def health():
+async def health(work: int = 0):
     # Memory and one small key only: the host stops the instance when this is slow (Render, Larkspur run 1, 14:38 UTC).
+    # ?work=1 (rehearsals): how many deliveries still wait to finish in the background, so a score is not taken before they do
+    if work:
+        return {"ok": True, "pending": len(store.keys("retry:")), "running": len(inflight)}
     return {"ok": True, "router": router.status(), "secrets_configured": len(SECRETS),
             "webhook_secrets": len(store.get("webhook_secrets") or []), "version": HARNESS_VERSION,
             # Yes or no only: whether the factory has a model key. Without one every order fails at its first call.

@@ -35,6 +35,8 @@ WRITE = """You are the examiner. You write test cases for an app you have not se
 Work out each expected amount step by step before you write it down. Use realistic records.
 Texts are written the way people write: greetings, side remarks, typos, dates in words ("Friday 18 December at ten", "the 20th, 14:00
 UTC"), never ISO dates, ids typed carelessly ("bk 102" for BK-102).
+People name things in their own words, not the record's: "two lunches" for the line "office lunch", "a meal" or "the tagine" for
+"chicken tagine", "the puddings" for "dessert", quantities in words. In most cases that name an item, write it that way, not as the record does.
 For a rule about what a text means, write one case where the text means it without using any word of the rule, and one where those words stand
 in it but mean something else ("my plans changed, please cancel" asks for no change; "the lock that was stolen last year is replaced" reports no theft).
 Where an amount is rounded, choose numbers whose exact result ends on a half, so that rounding down, to even and up give different amounts.
@@ -399,6 +401,77 @@ MONEY = re.compile(r"approv|\bpay|paid|refund|charge|discount|credit|deposit|\bf
 DATA = re.compile(r"[A-Za-z]{1,4}-\d+|\d+(?:\.\d+)?")  # record ids and numbers
 
 
+def _find(v, key):
+    """The first value under this key anywhere in a reply."""
+    if isinstance(v, dict):
+        if v.get(key) not in (None, "", [], {}):
+            return v[key]
+        for x in v.values():
+            got = _find(x, key)
+            if got is not None:
+                return got
+    elif isinstance(v, list):
+        for x in v:
+            got = _find(x, key)
+            if got is not None:
+                return got
+    return None
+
+
+def _texty(v) -> int:
+    """How much free text a reply holds: a customer's message makes a better replay than a bare record."""
+    if isinstance(v, str):
+        return len(v) if " " in v else 0
+    if isinstance(v, dict):
+        return sum(map(_texty, v.values()))
+    if isinstance(v, list):
+        return sum(map(_texty, v))
+    return 0
+
+
+def sample_world(samples) -> dict:
+    """The replies practice got, as a check's world: each read answers what it answered then."""
+    world = {}
+    for tool, got in (samples or {}).items():
+        for args, reply in got or []:
+            if not isinstance(args, dict):
+                continue
+            if isinstance(reply, dict) and "refused" in reply:
+                world.setdefault(tool, []).append({"when": args, "refuse": str(reply["refused"])[:200]})
+            else:
+                world.setdefault(tool, []).append({"when": args, "reply": reply})
+    return world
+
+
+def practice_events(mold, samples, cases=()) -> list[tuple[dict, dict]]:
+    """(event, world) for each record practice read that an event of the mold can be about: its payload filled from the read's arguments
+    and reply (ticket_id from helpdesk_get_ticket's arguments, order_id from its reply). Records with a customer's text first."""
+    when = next((c["event"].get("virtual_now") for c in cases if isinstance(c.get("event"), dict) and c["event"].get("virtual_now")), None)
+    world, out, seen = sample_world(samples), [], set()
+    for w in mold.get("work") or []:
+        keys = list((w.get("payload") or {}).keys()) if isinstance(w.get("payload"), dict) else []
+        if not keys or str(w.get("kind", "")).startswith(("approval", "refund.", "schedule", "cron", "nightly", "daily")):
+            continue
+        found = []
+        for tool, got in (samples or {}).items():
+            for args, reply in got or []:
+                if not isinstance(args, dict) or (isinstance(reply, dict) and "refused" in reply):
+                    continue
+                if not any(k in args for k in keys):
+                    continue
+                payload = {k: args.get(k) if k in args else _find(reply, k) for k in keys}
+                if any(v in (None, "") for v in payload.values()):
+                    continue
+                at = when or _find(reply, "created_at") or "2026-03-10T09:00:00Z"
+                found.append((_texty(reply), {"kind": w["kind"], "virtual_now": at, "payload": payload}))
+        for _, ev in sorted(found, key=lambda x: -x[0]):
+            k = json.dumps([ev["kind"], ev["payload"]], sort_keys=True)
+            if k not in seen:
+                seen.add(k)
+                out.append((ev, world))
+    return out
+
+
 class Examiner:
     def __init__(self, llm, tools, samples, log, start=0):
         self.llm, self.tools, self.samples, self.log = llm, tools, samples, log
@@ -461,6 +534,39 @@ class Examiner:
         got = [c for c in got if c["id"] not in odd]
         self.log({"type": "coverage", "checks": len(got), "unchecked_rules": [r["id"] for r in missing()]})
         return got
+
+    async def practice(self, mold, cases=(), limit=4) -> list[dict]:
+        """Checks on the records practice really returned (practice_events): the most common live case, in the client's own words, which
+        the written checks only imitate. Rehearsal reh-full-2 released a version that crashed on the practice ticket LK-1 itself.
+        One blind solver gives the expected calls; the gate doubts it at its first failure, as any check nobody else has looked at."""
+        events = practice_events(mold, self.samples, cases)[:limit]
+        if not events:
+            return []
+        blind = [{"id": f"P{i + 1:03d}", "event": ev, "world": world} for i, (ev, world) in enumerate(events)]
+
+        def check(v):
+            v = v.get("answers") if isinstance(v, dict) else v
+            got = {a["id"]: a for a in v if isinstance(a, dict) and a.get("id") and isinstance(a.get("calls"), list)} if isinstance(v, list) else {}
+            if not {c["id"] for c in blind} <= set(got):
+                _bad("an answer with calls for every case id")
+            return got
+        try:
+            answers = await self.llm.json("solver", SOLVE, f"{self._words(mold)}\n\nCases:\n{json.dumps(blind, indent=1)}", check)
+        except Exception as e:  # LLMError and the like: the practice checks are an extra, not a condition of the build
+            self.log({"type": "practice_failed", "error": f"{type(e).__name__}: {e}"[:400]})
+            return []
+        classes, out = mold["tool_class"], []
+        for c in blind:
+            a = answers[c["id"]]
+            calls = [{"tool": x["tool"], "args": fixed_args(self.tools[x["tool"]], x.get("args"))} for x in a["calls"]
+                     if isinstance(x, dict) and x.get("tool") in self.tools and classes.get(x.get("tool")) in CHECKED]
+            case = c | {"title": "a record practice returned, replayed", "rules": [], "practice": True, "blind": "practice: one solver",
+                        "expect": {"calls": calls, "status": a.get("status") or "handled"}}
+            why = self._problems(case, mold)
+            self.log({"type": "check", "accepted": why is None, "why": why or "practice replay", "case": case})
+            if why is None:
+                out.append(case)
+        return out
 
     async def sharpen(self, mold, missed) -> list[dict]:
         """Checks for planted bugs that nobody noticed. Expected results still come from the specification and are solved blind."""

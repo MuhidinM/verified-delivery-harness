@@ -15,7 +15,7 @@ from ..world import CURRENT_REQUEST
 from . import builder, mutants
 from .discovery import Discovery, _shape, mold_md
 from .examiner import Examiner
-from .gate import run_gate, verdicts
+from .gate import crashed, run_gate, verdicts
 from .home import Home
 from .llm import LLM, BudgetSpent, LLMError
 from .process import AppError
@@ -35,6 +35,9 @@ CHANGE_AGAIN_S = float(os.environ.get("CHANGE_AGAIN_SECONDS", "60"))  # for work
 CHANGE_FIX_MINUTES = float(os.environ.get("CHANGE_FIX_MINUTES", "9"))  # for a x.y.1 when the new checks fail on the released x.y.0
 CHANGE_ASK = os.environ.get("CHANGE_ASK") == "1"  # no interview by default: the client is waiting, and run 1's world did not answer
 SHIFT_MINUTES = float(os.environ.get("SHIFT_MINUTES", "50"))  # kept free between the first release and the end of the order's tokens
+# when time is up and the only versions with nothing unsafe crash or fail the practice record: this long to repair one, past the deadline
+REPAIR_S = float(os.environ.get("REPAIR_SECONDS", "300"))
+REPAIR_CHANGE_S = float(os.environ.get("REPAIR_CHANGE_SECONDS", "90"))
 
 
 def slug(text) -> str:
@@ -280,6 +283,7 @@ class Factory:
                 checks.cancel()
                 raise
             cases = await checks  # inside the stage, so that the calls that wrote them are counted
+            cases += await examiner.practice(mold, cases)  # the records practice returned, replayed: a release blocker (_blocks)
         if not cases:
             raise RuntimeError("no usable checks: nothing can be released without them")
         code = await self._best_draft(order, product, drafts, cases, tools, d.samples, mold, examiner)
@@ -336,7 +340,8 @@ class Factory:
                 scores.append(_score(gate))
                 self._log(self._checks_dir(product) / "gate.jsonl")({"version": "1.0.0", "round": 0, "draft": i, "ok": gate["ok"], "failed": gate["failed"], "error": gate.get("error")})
             best = scores.index(min(scores))
-            s.extra = {"drafts": [{"started": not x[0], "failed": x[1], "unsafe": x[2], "closed_without_act": x[3]} for x in scores], "taken": best}
+            s.extra = {"drafts": [{"started": not x[0], "failed": x[1], "unsafe": x[2], "crashes": x[3], "closed_without_act": x[4]} for x in scores],
+                       "taken": best}
         return drafts[best]
 
     async def _checks(self, order, product, examiner, mold, only=None):
@@ -381,7 +386,11 @@ class Factory:
                                   "\nAsk only what the change leaves open and the app has to know, at most 3 questions; none is fine. Never ask whether something is "
                                   "still so: the rest stays as it is. The people may not have heard of the change. The client is waiting.", fields=False)
             new = await d.changed_mold(mold, request)
+            # the services' classes are the live ones: a change order's world may list none (reh-full-2's 1.1.0 gate compared no call)
+            new["tool_class"] = new.get("tool_class") or dict(mold.get("tool_class") or {})
             s.extra = {"questions": len(d.qa), "changed_rules": new["changed_rules"]}
+        # the time to build starts now: reh-pess-2's read-change took 97 s of the 4 minutes, and the gate ran with none left
+        deadline = max(deadline, time.time() + CHANGE_MINUTES * 60 * 0.75)
         home = self._home(product)
         issue = home.issue(f"Change to {version}", request)
         home.write("mold.json", json.dumps(new, indent=1))
@@ -396,20 +405,32 @@ class Factory:
         old_code = (self._deployed(product, old_version) / "app.py").read_text(encoding="utf-8")
         async with self._stage(order, product, "build", "building") as s:
             fresh = asyncio.create_task(self._checks(order, product, examiner, new, changed))
-            touched = [c for c in have["cases"] if changed & set(map(str, c["rules"]))]
+            # a practice record is about whatever the rules say of it: worked out again too
+            touched = [c for c in have["cases"] if changed & set(map(str, c["rules"])) or c.get("practice")]
             again = asyncio.create_task(quick.resettle(new, touched))
             try:
                 code = await builder.revise(self.llm, new, tools, samples, old_code,
                                             f"The client ordered a change: {request}\nRules altered: {sorted(changed)}. Bring the code in line "
                                             "with the mold. Leave everything the change does not touch exactly as it is.")
-                kept = [c for c in have["cases"] if not changed & set(map(str, c["rules"]))]
-                cases = kept + await again
+                kept = [c for c in have["cases"] if c not in touched]
+                settled = await again
+                back = {c["id"] for c in settled}
+                # a touched check not worked out again in time still runs, for what holds under any rules: no crash, a reply. reh-pess-2 had
+                # 0 checks for 1.1.0 and the change never went live
+                smoke = [{k: c[k] for k in ("id", "rules", "event", "later", "world", "title", "practice") if k in c}
+                         | {"smoke": True, "expect": {"calls": [], "status": None}} for c in touched if c["id"] not in back]
+                cases = kept + settled + smoke
                 if not cases:  # nothing to gate on: then the new checks must come first, as before
                     cases = await fresh
             except BaseException:
                 fresh.cancel(), again.cancel()
                 raise
-            s.extra = {"checks_kept": len(kept), "checks_retired": len(touched), "checks_now": len(cases), "new_checks": "after the release"}
+            s.extra = {"checks_kept": len(kept), "checks_retired": len(touched), "checks_resolved": len(settled), "checks_smoke": len(smoke),
+                       "checks_now": len(cases), "new_checks": "after the release"}
+        tested = {str(r) for c in cases if not c.get("smoke") for r in c["rules"]}
+        untested = sorted(changed & {str(r["id"]) for r in new["rules"]} - tested)
+        if untested:  # named in RELEASE.md: the release stands on checks that do not test these
+            new["known_gaps"] = [f"Released before any check tested the altered rule {r}; new checks run after the release" for r in untested]
         self._save_cases(product, version, cases, oid, order.get("run_id"))
         self._write_mold(home, product, new, version, oid)
         home.write("app.py", code)
@@ -472,6 +493,7 @@ class Factory:
     async def _loop(self, order, product, home, issue, mold, tools, samples, examiner, code, cases, deadline, version, patience=12):
         oid, classes, work = order["order_id"], mold["tool_class"], home.dir
         best, safe, judged, strike, rnd = None, None, set(), self._log(self._checks_dir(product) / "struck.jsonl"), 0
+        fallback = None  # nothing unsafe, but it crashes or fails the practice record: not for release, a starting point for a repair
         mended: set = set()
         again: set = set()  # checks that failed before
         cleaned = 0  # rounds spent on taking word lists out of an app that passes
@@ -484,7 +506,8 @@ class Factory:
                     gate = await run_gate(work, cases, tools, Reader(self.llm), samples, classes)
                 # a check and the app disagree: is the check wrong? Each one is asked about once, and not while the app is plainly unfinished:
                 # 18 such questions took three minutes in a round in which the app was wrong every time
-                odd = [r for r in gate["failed"] if r["status"] and not any("crashed" in f for f in r["fails"])]
+                # a smoke check expects nothing of the rules (a crash, a missing reply): nothing for the arbiter to weigh
+                odd = [r for r in gate["failed"] if r["status"] and not any("crashed" in f for f in r["fails"]) and not r.get("smoke")]
                 unseen = {c["id"] for c in cases if c.get("blind")}  # nobody but its author has looked at it: doubted at its first failure
                 doubt = [r for r in odd if r["id"] not in judged and (r["id"] in again or r["id"] in unseen or len(gate["failed"]) <= 4)]
                 again |= {r["id"] for r in odd}
@@ -504,10 +527,10 @@ class Factory:
                         gate[k] = [r for r in gate[k] if r["id"] not in gone]
                     gate["unsafe"] = [i for i in gate["unsafe"] if i not in gone]
                     gate["ok"] = gate["started"] and bool(cases) and not gate["failed"]
-                    for b in filter(None, (best, safe)):  # earlier versions were measured with the struck checks too
+                    for b in filter(None, (best, safe, fallback)):  # earlier versions were measured with the struck checks too
                         b[2]["failed"] = [r for r in b[2]["failed"] if r["id"] not in gone]
                         b[2]["unsafe"] = [i for i in b[2]["unsafe"] if i not in gone]
-                    best, safe = (b and (_score(b[2]), b[1], b[2]) for b in (best, safe))
+                    best, safe, fallback = (b and (_score(b[2]), b[1], b[2]) for b in (best, safe, fallback))
                 s.outcome = "pass" if gate["ok"] else "fail"
                 s.extra = {"round": rnd, "version": version, "checks": len(cases), "failed": [r["id"] for r in gate["failed"]],
                            "unsafe": gate["unsafe"], "struck": sorted(gone), "error": gate.get("error")}
@@ -518,15 +541,20 @@ class Factory:
             if best is None or score <= best[0]:
                 best = (score, code, gate)
             passed = len(gate["results"]) - len(gate["failed"])
-            if gate["started"] and not gate["unsafe"] and passed and (safe is None or score <= safe[0]):
-                safe = (score, code, gate)  # what may go live if time runs out
+            if gate["started"] and not gate["unsafe"] and passed and (fallback is None or score <= fallback[0]):
+                fallback = (score, code, gate)
+            # what may go live if time runs out: nothing unsafe, no crash, the practice record right. Rehearsal reh-full-2 shipped round 17,
+            # which crashed on every one-item refund (8 of 15 checks), over round 19 (14 of 15, one merge check unsafe)
+            if gate["started"] and not gate["unsafe"] and passed and not _blocks(gate, cases, classes) and (safe is None or score <= safe[0]):
+                safe = (score, code, gate)
             if stale and stale % 4 == 0:  # no progress: perhaps a check is wrong after all, so another look at each
                 judged -= {r["id"] for r in best[2]["failed"]}
             if stale == 3:
                 cases, changed = await self._mend(mold, best[2], cases, examiner, strike, version, rnd, mended)
                 if not changed and "corrected" not in mended:  # not a default of ours: then perhaps our account of what the client said
                     by = {c["id"]: c for c in cases}
-                    fixed = await examiner.correct(mold, [(by[r["id"]], {"calls": r["did"], "status": r["status"]}) for r in best[2]["failed"] if r["id"] in by and r["status"]])
+                    fixed = await examiner.correct(mold, [(by[r["id"]], {"calls": r["did"], "status": r["status"]}) for r in best[2]["failed"]
+                                                          if r["id"] in by and r["status"] and not r.get("smoke")])
                     if fixed:
                         self._write_mold(home, product, mold, version, oid)
                         stale, mended = 1, mended | {"corrected"}  # the builder has something new to go by
@@ -536,7 +564,7 @@ class Factory:
                     await home.save(issue, f"mold {version}: our own defaults {', '.join(changed)} corrected", oid, order.get("run_id"), push=not self.llm.hurry)
                     if cases:  # the yardstick moved: measure the best version again before touching it
                         self._save_cases(product, version, cases, oid, order.get("run_id"))
-                        code, best, safe, stale = best[1], None, None, 0
+                        code, best, safe, fallback, stale = best[1], None, None, None, 0
                         home.write("app.py", code)
                         continue
             if best[2]["started"] and not best[2]["failed"] and cases and not gate["ok"] and not cleaned:  # all it failed on was struck since
@@ -556,6 +584,9 @@ class Factory:
                     if safe:
                         safe[2]["failed"] = [r for r in safe[2]["failed"] if r["id"] not in gone["checks"]]
                         safe = (_score(safe[2]), safe[1], safe[2])
+                    if fallback:
+                        fallback[2]["failed"] = [r for r in fallback[2]["failed"] if r["id"] not in gone["checks"]]
+                        fallback = (_score(fallback[2]), fallback[1], fallback[2])
                     if not best[2]["failed"] and cases:
                         home.write("app.py", best[1])
                         return best[1], cases, []
@@ -614,6 +645,8 @@ class Factory:
                 continue
             home.write("app.py", code)
             await home.save(issue, f"{version} round {rnd + 1}", oid, order.get("run_id"), push=not self.llm.hurry)
+        if not safe and fallback:
+            safe = await self._repair(order, product, home, issue, mold, tools, samples, cases, fallback, deadline, version, rnd)
         if not safe:
             raise RuntimeError(f"gate closed for {version}: {best[2].get('error') or str(len(best[2]['failed'])) + ' checks fail'}, unsafe: {best[2]['unsafe']}")
         _, code, gate = safe
@@ -621,10 +654,46 @@ class Factory:
         home.write("app.py", code)
         return code, cases, [{"check": r["id"], "rules": r["rules"], "fails": r["fails"], "closed_without_act": bool(r.get("closed_without_act"))} for r in left]
 
+    async def _repair(self, order, product, home, issue, mold, tools, samples, cases, fallback, deadline, version, rnd):
+        """A version with nothing unsafe that crashes or gets the practice record wrong never goes live. Told only about those, the fixer
+        usually needs one edit (an unset name). Kept within a short time past the deadline; None when it does not work out."""
+        oid, end = order["order_id"], max(deadline, time.time()) + (REPAIR_CHANGE_S if self.llm.hurry else REPAIR_S)
+        cand = fallback
+        for attempt in range(3):
+            if time.time() > end:
+                break
+            bad = set(_blocks(cand[2], cases, mold["tool_class"]))
+            told = verdicts(cand[2] | {"failed": [r for r in cand[2]["failed"] if r["id"] in bad]}, cases, mold, 8)
+            try:
+                async with self._stage(order, product, "repair", "building") as s:
+                    s.extra = {"version": version, "checks": sorted(bad), "attempt": attempt + 1}
+                    code = await builder.revise(self.llm, mold, tools, samples, cand[1], "Only these, and change nothing else:\n" + told,
+                                                think=attempt == 1)
+            except (LLMError, BudgetSpent) as e:
+                self.store.event("repair.failed", order_id=oid, version=version, error=str(e)[:300])
+                continue
+            home.write("app.py", code)
+            async with self._stage(order, product, "gate", "testing") as s:
+                gate = await run_gate(home.dir, cases, tools, Reader(self.llm, self.cache), samples, mold["tool_class"])
+                s.outcome = "pass" if gate["ok"] else "fail"
+                s.extra = {"round": f"repair {attempt + 1}", "version": version, "failed": [r["id"] for r in gate["failed"]], "unsafe": gate["unsafe"]}
+            self._log(self._checks_dir(product) / "gate.jsonl")({"version": version, "round": f"repair {attempt + 1}", "ok": gate["ok"],
+                                                                 "failed": gate["failed"], "error": gate.get("error")})
+            passed = len(gate["results"]) - len(gate["failed"])
+            if gate["started"] and not gate["unsafe"] and passed and not _blocks(gate, cases, mold["tool_class"]):
+                await home.save(issue, f"{version} repaired after round {rnd}", oid, order.get("run_id"), push=not self.llm.hurry)
+                return _score(gate), code, gate
+            if gate["started"] and not gate["unsafe"] and passed and len(_blocks(gate, cases, mold["tool_class"])) < len(bad):
+                cand = (_score(gate), code, gate)
+        home.write("app.py", fallback[1])
+        self.store.event("release.refused", order_id=oid, version=version, why="every version with nothing unsafe crashes or gets the practice record wrong",
+                         checks=_blocks(fallback[2], cases, mold["tool_class"]))
+        return None
+
     async def _mend(self, mold, gate, cases, examiner, strike, version, rnd, mended):
         """No progress on checks that the arbiter calls right: one of our own defaults may be what is wrong. Each is mended once."""
         by = {c["id"]: c for c in cases}
-        stuck = [(by[r["id"]], {"calls": r["did"], "status": r["status"]}) for r in gate["failed"] if r["id"] in by and r["status"]][:4]
+        stuck = [(by[r["id"]], {"calls": r["did"], "status": r["status"]}) for r in gate["failed"] if r["id"] in by and r["status"] and not r.get("smoke")][:4]
         todo = [x for x in (await examiner.mend(mold, stuck) if stuck else []) if str(x["id"]) not in mended]
         ids = {str(x["id"]) for x in todo}
         if not ids:
@@ -653,7 +722,8 @@ class Factory:
     def _withdraw(mold, gate):
         """A default is the harness's own idea. One that the app cannot be made to follow is taken back; a client's rule never is."""
         ours = {str(r["id"]): r for r in mold["rules"] if r["default"]}
-        stuck = [r for r in gate["failed"] if gate["started"] and not r.get("unsafe") and r["rules"] and all(str(i) in ours for i in r["rules"])]
+        stuck = [r for r in gate["failed"] if gate["started"] and not r.get("unsafe") and not r.get("smoke") and not crashed(r) and r["rules"]
+                 and all(str(i) in ours for i in r["rules"])]
         ids = {str(i) for r in stuck for i in r["rules"]}
         if not ids:
             return None
@@ -761,7 +831,7 @@ class Factory:
         p = self._checks_dir(product) / f"{version}.json"
         cases = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
         return ProductApp(product, version, self._deployed(product, version), self.store, lambda: self.ctx["app_world"],
-                          Reader(self.live_llm, self.cache), self.limits, shapes(cases))
+                          Reader(self.live_llm, self.cache, self._traffic), self.limits, shapes(cases))
 
     def _save_cases(self, product, version, cases, oid, run_id):
         h = Home(self._checks_dir(product))
@@ -803,10 +873,33 @@ class Factory:
 
 
 def _score(gate) -> tuple:
-    """Smaller is better. An unsafe failure counts double; but an app that crashes everywhere, and so does nothing unsafe, is not better.
-    Last, cases closed with the work undone: Larkspur run 1 shipped round 17, which closed 4 such cases, over round 15, which closed none."""
-    closed = sum(1 for r in gate["failed"] if isinstance(r, dict) and r.get("closed_without_act"))
-    return (not gate["started"], len(gate["failed"]) + len(gate["unsafe"]), len(gate["unsafe"]), closed)
+    """Smaller is better. An unsafe failure counts double, and so does a crash: an app that crashes everywhere, and so does nothing unsafe,
+    is not better (reh-full-2). Last, cases closed with the work undone: Larkspur run 1 shipped round 17, which closed 4 such cases, over
+    round 15, which closed none."""
+    failed = [r for r in gate["failed"] if isinstance(r, dict)]
+    closed = sum(1 for r in failed if r.get("closed_without_act"))
+    crashes = sum(1 for r in failed if crashed(r))
+    return (not gate["started"], len(gate["failed"]) + len(gate["unsafe"]) + crashes, len(gate["unsafe"]), crashes, closed)
+
+
+def _blocks(gate, cases, classes=None) -> list[str]:
+    """Failures that keep a version from going live even with nothing unsafe: the app's own crash, or a practice record where the app left
+    out work the record needs (no money moved on a clear refund ticket, no reply). A wrong amount there is ranked like any failure: one
+    solver wrote that check, and a wrong amount that is not unsafe should not stop every release. Not a time-out: a slow model behind the
+    reader (the pessimistic world) would then block every version, and no fix to the code can help. Not a missing call to a tool that
+    moves nothing (a status, a merge): the solver's guess of how to close the case is no reason to keep every version back."""
+    practice = {c["id"] for c in cases if c.get("practice")}
+
+    def own_crash(r):
+        return not r.get("down") and any(str(f).startswith("it crashed") for f in r.get("fails") or [])
+
+    def left_out(r):
+        for f in r.get("fails") or []:
+            m = re.match(r"^(\w+) was not called", str(f))
+            if m and (classes is None or classes.get(m.group(1)) == "act") or str(f).startswith("it sent no "):
+                return True
+        return False
+    return [r["id"] for r in gate["failed"] if isinstance(r, dict) and (own_crash(r) or r["id"] in practice and not r.get("down") and left_out(r))]
 
 
 def _epoch(text, default) -> float:

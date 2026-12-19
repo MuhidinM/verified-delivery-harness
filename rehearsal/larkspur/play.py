@@ -133,6 +133,9 @@ def run(steps, h, sleep=time.sleep, now=time.monotonic, settle_s=30.0, decide_ev
             threads.append(th)
     cf.wait(futures)
     sleep(settle_s)
+    drain = getattr(h, "drain", None)
+    if drain:  # deliveries held for a change or retrying after an outage finish before the score (reh-full-2: LK-21..25 were still retrying)
+        marks["left_unfinished"] = drain()
     stop.set()
     for th in threads[1:]:
         th.join(timeout=5)
@@ -183,6 +186,20 @@ class Live:
             except httpx.HTTPError:
                 time.sleep(0.5)
         return False
+
+    def drain(self, cap_s=float(os.environ.get("REHEARSAL_DRAIN_S", "600")), step=10.0) -> int:
+        """Waits, up to cap_s, until no delivery waits in the background. The count still waiting at the end."""
+        t0, left = time.time(), -1
+        while time.time() - t0 < cap_s:
+            try:
+                left = httpx.get(self.H + "/health", params={"work": 1}, timeout=10).json().get("pending", 0)
+            except (httpx.HTTPError, ValueError):
+                left = -1
+            if left == 0:
+                return 0
+            self.decide()  # an approval asked for meanwhile is decided, as the play's decider does
+            time.sleep(step)
+        return left
 
     def call(self, name, args, timeout=150.0):
         """(HTTP code or error name, structuredContent). Signed like Sim Hours (tests/e2e_drive.py)."""

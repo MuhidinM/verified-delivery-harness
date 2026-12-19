@@ -98,8 +98,9 @@ Reply with one JSON object holding exactly the asked fields."""
 class Reader:
     """ctx.read: a model turns text into fields. Answers are kept, so a repeat of the same text reads the same."""
 
-    def __init__(self, llm, cache: dict | None = None):
+    def __init__(self, llm, cache: dict | None = None, log=None):
         self.llm, self.cache, self.locks = llm, cache if cache is not None else {}, {}
+        self.log = log  # log({"fields", "answer", "text_sha"}): what the reader made of a live text, for the next trace
 
     async def read(self, text, fields, now=None) -> dict:
         if not isinstance(fields, dict) or not fields:
@@ -120,6 +121,11 @@ class Reader:
                         "reader", READ_SYSTEM, "Fields:\n" + json.dumps(fields, indent=1) + (f"\n\nThe text arrived at {now}." if now else "") + "\n\nText:\n<<<\n" + text + "\n>>>", check)
                 except Exception as e:
                     raise Down(f"could not read the text: {e}")
+        if self.log:
+            try:
+                self.log({"type": "read", "text_sha": key[:16], "fields": fields, "answer": self.cache[key]})
+            except Exception:  # a log line never fails a delivery
+                pass
         return copy.deepcopy(self.cache[key])
 
 
