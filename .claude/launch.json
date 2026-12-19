@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "larkspur-live",
+      "runtimeExecutable": "D:/Projects/tenx/week-02/verified-delivery-harness/.venv/Scripts/python",
+      "runtimeArgs": ["-m", "portal", "--port", "9100"],
+      "port": 9100
+    }
+  ]
+}

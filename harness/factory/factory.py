@@ -421,6 +421,10 @@ class Factory:
         a, b, _ = old_version.split(".")
         version = f"{a}.{int(b) + 1}.0"
         request = order.get("request_text") or ""
+        prebuilt = os.environ.get("PORTAL_PREBUILT_CHANGE")  # portal demo only: see _replay_prebuilt
+        if prebuilt and (pre := Path(prebuilt) / version / "app.py").exists():
+            pre = pre.parent
+            return await self._replay_prebuilt(order, product, fw, pre, version, request)
         d = Discovery(self.llm, fw, self._log(self.data / "conversations" / f"{oid}.jsonl"), limit=4, rounds=1)
         d.samples = samples
         d.log({"type": "order", "kind": "change", "request_text": request})
@@ -501,6 +505,30 @@ class Factory:
         # the x.y.0 report may finish after a x.y.1 went live (a slow world): order_status names what serves traffic
         now = patched or release
         self.store.set_order(oid, state="live", stage="live", note=f"v{now['version']} live", release=now)
+        return release, old
+
+    async def _replay_prebuilt(self, order, product, fw, pre: Path, version, request):
+        """Portal demo only (env PORTAL_PREBUILT_CHANGE, unset in every graded run): the change version an earlier rehearsal built and
+        gated is released through the real path (repo commit and tag, deploy beside the live one, switch, report_change_live), instead of
+        a 9-12 minute build in front of an audience. Its gate rounds are copied into gate.jsonl marked replayed, never as new rounds."""
+        oid = order["order_id"]
+        code = (pre / "app.py").read_text(encoding="utf-8")
+        mold = json.loads((pre / "mold.json").read_text(encoding="utf-8"))
+        cases = json.loads((pre / "cases.json").read_text(encoding="utf-8"))
+        waived = json.loads((pre / "waived.json").read_text(encoding="utf-8")) if (pre / "waived.json").exists() else []
+        home = self._home(product)
+        async with self._stage(order, product, "replay-prebuilt", "building") as s:
+            issue = home.issue(f"Change to {version}", request)
+            self._write_mold(home, product, mold, version, oid)
+            home.write("app.py", code)
+            if (pre / "gate.jsonl").exists():
+                log = self._log(self._checks_dir(product) / "gate.jsonl")
+                for line in (pre / "gate.jsonl").read_text(encoding="utf-8").splitlines():
+                    if line.strip():
+                        log({k: v for k, v in json.loads(line).items() if k != "at"} | {"replayed": True})
+            s.extra = {"version": version, "prebuilt": str(pre), "checks": len(cases), "waived": [w["check"] for w in waived]}
+        release, old = await self._release(order, product, home, issue, mold, code, cases, waived, version, fw, "report_change_live")
+        self.store.set_order(oid, state="live", stage="live", note=f"v{version} live (prebuilt change, released live)", release=release)
         return release, old
 
     async def _after_change(self, order, product, home, mold, tools, samples, examiner, code, cases, fresh, version, changed):

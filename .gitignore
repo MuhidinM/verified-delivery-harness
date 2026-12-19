@@ -6,3 +6,5 @@ state/
 .env
 *.log
 docs/Technical Challenge/
+
+.portal-data/
