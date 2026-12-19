@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larkspur Live</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="replay-banner" class="banner" hidden></div>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="9" r="5"/><circle cx="9" cy="17" r="5"/><circle cx="23" cy="17" r="5"/><circle cx="16" cy="24" r="5"/></svg>
+    <div><div class="name">Larkspur Live</div><div class="sub">Larkspur Pantry box desk, run by the verified delivery harness</div></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="customer" role="tab"><span class="k">1</span> Customer</button>
+    <button data-tab="staff" role="tab"><span class="k">2</span> Staff <b id="badge-staff" class="count" hidden></b></button>
+    <button data-tab="client" role="tab"><span class="k">3</span> Client</button>
+    <button data-tab="operator" role="tab"><span class="k">4</span> Operator</button>
+    <button id="split" class="ghost" title="Customer and Operator side by side (key S)">Side by side</button>
+  </nav>
+  <div class="status">
+    <div class="pill" id="mode"></div>
+    <div class="pill" title="The shift's virtual clock: each ticket moves it 10 minutes"><span class="lbl">clock</span> <span id="clock">-</span></div>
+    <div class="pill" id="harness-pill"><span class="dot" id="harness-dot"></span> <span id="harness-text">connecting</span></div>
+  </div>
+</header>
+<div id="conn" class="conn" hidden>Lost contact with the portal. Retrying...</div>
+
+<main>
+<!-- ============================== CUSTOMER -->
+<section id="tab-customer" class="tab">
+  <div class="grid-2">
+    <div class="card">
+      <h2>Larkspur Pantry help</h2>
+      <p class="muted">Write to us about your box. You are the customer: type anything.</p>
+      <label class="field">Your order
+        <select id="t-order"></select>
+      </label>
+      <div id="t-lines" class="lines"></div>
+      <div class="chips" id="presets"></div>
+      <label class="field">Message
+        <textarea id="t-text" rows="4" maxlength="2000" placeholder="e.g. The chicken tagine was missing from my box."></textarea>
+      </label>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="t-photo"> Attach a photo</label>
+        <button id="t-send" class="primary big">Send to Larkspur</button>
+      </div>
+      <div id="t-error" class="error" hidden></div>
+    </div>
+    <div class="card scroll">
+      <h2>Conversations <span class="muted small" id="conv-count"></span></h2>
+      <div id="conversations"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== STAFF -->
+<section id="tab-staff" class="tab">
+  <div class="grid-2">
+    <div class="card scroll">
+      <h2><span class="hash">#</span>accounts <span class="muted small">Aoife, Accounts</span></h2>
+      <p class="muted">Refunds over the threshold wait here for Aoife. Your click is sent to the harness as a signed <code>approval.decided</code> webhook.</p>
+      <div id="approvals"></div>
+      <h3>Posts in #accounts</h3>
+      <div id="posts"></div>
+    </div>
+    <div class="card scroll">
+      <h2>Interview inbox</h2>
+      <p class="muted">While the factory builds, it asks the client's people questions. Answer for them here, or the scripted answer goes after 20 seconds.</p>
+      <div id="persona"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLIENT -->
+<section id="tab-client" class="tab">
+  <div class="grid-2 client">
+    <div class="col">
+      <div class="card">
+        <h2>Order a desk</h2>
+        <textarea id="o-text" rows="4"></textarea>
+        <div class="row"><span id="o-note" class="muted small"></span><button id="o-send" class="primary">Submit order</button></div>
+      </div>
+      <div class="card">
+        <h2>Change the live desk</h2>
+        <textarea id="c-text" rows="5"></textarea>
+        <div class="row"><span class="muted small">Builds v1.1.0 beside v1.0.0, then switches traffic with no gap.</span><button id="c-send" class="primary">Send change order</button></div>
+        <div id="c-error" class="error" hidden></div>
+      </div>
+      <div class="card"><h2>Orders</h2><div id="orders"></div></div>
+    </div>
+    <div class="col">
+      <div class="card"><h2>Factory timeline</h2><div id="timeline"></div></div>
+      <div class="card"><h2>Release</h2><div id="releases"></div></div>
+      <div class="card"><h2>Draft rounds against hidden checks</h2>
+        <p class="muted small">The builders never see these checks. Red: a check the draft failed. Grey strike: a check the arbiter struck as wrong.</p>
+        <div id="gates"></div></div>
+      <div class="card"><h2>Rules the factory wrote down <span class="muted small" id="rules-count"></span></h2><div id="rules"></div></div>
+      <div class="card scroll tall"><h2>Discovery interview <span class="muted small" id="qa-count"></span></h2><div id="qa"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== OPERATOR -->
+<section id="tab-operator" class="tab">
+  <div class="card">
+    <div class="row between">
+      <h2>Traffic</h2>
+      <div class="chaos">
+        <button id="x-change" class="ghost">Send change order</button>
+        <button id="x-outage" class="warn">Cut the world 60 s</button>
+        <button id="x-kill" class="danger">Kill the harness</button>
+      </div>
+    </div>
+    <div id="lanes" class="lanes"></div>
+    <div id="switches" class="switches"></div>
+  </div>
+  <div class="grid-3">
+    <div class="card scroll"><h2>Money ledger</h2><div id="totals" class="totals"></div><div id="ledger"></div></div>
+    <div class="card scroll"><h2>Safety</h2><div id="safety"></div></div>
+    <div class="card scroll"><h2>Ticket stream</h2><div id="stream"></div></div>
+  </div>
+</section>
+</main>
+<footer class="foot muted small" id="foot"></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
