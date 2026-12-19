@@ -120,7 +120,7 @@ def test_a_tired_person_is_still_asked_about_what_they_said_they_know():
     fw = People(facts={"aoife": [("refund", REFUND)]}, lines={"aoife": ["Ask me about refunds, credits or invoices."]})
     d = Discovery(None, fw, lambda r: None)
     d.qa = [{"person": "aoife", "question": f"q{i}?", "answer": "Ask me about refunds, credits or invoices."} for i in range(3)]
-    assert d.tired("aoife", "Is a skipped box charged to the customer?")
+    assert d.tired("aoife", "Is a skipped meal charged to the customer?")
     assert not d.tired("aoife", "What are the rules for invoices?") and not d.tired("aoife", "When do we refuse a refund?")
     # run 1, q18 and q30: Tomas met "customer" with the same line twice, so that word is spent; "office" is not yet.
     # "ask me about anything" makes every question theirs
