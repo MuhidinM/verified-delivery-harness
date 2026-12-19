@@ -444,3 +444,5 @@ def test_a_search_probe_that_found_nothing_is_not_kept_as_an_example():
     asyncio.run(d.probe_search())
     kept_ = d.samples["helpdesk_search"]
     assert kept_ and all(r["ticket_ids"] for _, r in kept_) and not any("order:" in a["query"] for a, _ in kept_)
+    # but what "nothing found" looks like is kept apart, for the checks' stubs (examiner.empty_like; rehearsal reh-6)
+    assert d.empty_shapes == {"helpdesk_search": {"ticket_ids": []}}

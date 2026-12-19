@@ -252,6 +252,7 @@ class Discovery:
         # of earlier runs, and run 1 shipped only refusals for teamchat_post
         self.practised: set[str] = set()
         self.searched: dict | None = None  # what probe_search learned: per search service, the id forms that found records
+        self.empty_shapes: dict = {}  # search service -> its real reply when nothing matched, e.g. {"ticket_ids": []}
         self.failed: list[dict] = []  # asks the platform did not answer: not in qa, so the question may be put again
         self.roles: dict[str, str] = {}  # person id -> their title and topic, e.g. "Office accounts account-manager"
         self.until_max: float | None = None  # how far failed asks may push `until` back
@@ -856,6 +857,8 @@ class Discovery:
                     ok = await self._practice(n, {req[0]: form}, history, "practice-search-")
                     if ok:
                         (got[where] if _found(history[-1]["reply"]) else got["empty"]).append(form)
+                        if not _found(history[-1]["reply"]) and isinstance(history[-1]["reply"], dict) and "refused" not in history[-1]["reply"]:
+                            self.empty_shapes.setdefault(n, history[-1]["reply"])  # what "nothing matches" looks like (examiner.empty_like)
             # a probe that found nothing is no example: run 1's shipped "order:LRO-1" -> [] taught the builder the prefix that never worked
             if n in self.samples:
                 self.samples[n] = [x for x in self.samples[n] if not (isinstance(x[1], dict) and "refused" not in x[1] and not _found(x[1]))]

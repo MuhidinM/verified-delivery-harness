@@ -401,3 +401,23 @@ def test_the_refusal_envelope_names_no_argument():
     assert call('tool error: {"ok": false, "data": null, "error": {"code": "invalid_args", "message": "desk_mark: check arguments"}}', args)["ok"]
     with pytest.raises(Refused, match="status_not_allowed"):  # the error itself names it
         call('tool error: {"status": "error", "response": {"error": "status_not_allowed"}, "tool": "desk_mark"}', args)
+
+
+def test_nothing_found_on_a_search_is_an_empty_reply_like_the_real_one_not_a_refusal():
+    """Rehearsal reh-6: fill stubbed helpdesk_search as refused not_found; the real service answers {"ticket_ids": []}. Both practice
+    checks then crashed a sound app, nothing passed, and the safe floor went out instead of the build."""
+    from harness.factory.examiner import empty_like
+
+    class L:
+        async def json(self, role, system, user, check, **kw):
+            return check({"replies": [{"not_found": True}, {"not_found": True}]})
+    case = refund_case(ORDER) | {"world": {}}
+    holes = [{"tool": "helpdesk_search", "args": {"query": "LKO-1"}}, {"tool": "orders_get", "args": {"order_id": "LKO-9"}}]
+    ex = Examiner(L(), TOOLS, SAMPLES, lambda r: None)
+    ex.empty = {"helpdesk_search": {"ticket_ids": []}}  # Discovery.empty_shapes: what practice answered when nothing matched
+    asyncio.run(ex.fill(MOLD, case, holes))
+    assert case["world"]["helpdesk_search"] == [{"when": {"query": "LKO-1"}, "reply": {"ticket_ids": []}}]
+    assert case["world"]["orders_get"] == [{"when": {"order_id": "LKO-9"}, "refuse": "not_found"}]  # a get of one record: a refusal
+    # with a real reply that holds records, its shape emptied; counts go to 0; a tool with no list in its replies keeps the refusal
+    assert empty_like("s", {"s": [({}, {"ids": ["T-1"], "count": 1, "q": "x"})]}) == {"ids": [], "count": 0, "q": "x"}
+    assert empty_like("s", {}) is None and empty_like("g", {"g": [({}, {"order": {"id": "O-1"}})]}) is None

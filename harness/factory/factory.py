@@ -375,7 +375,10 @@ class Factory:
         self._save(product, {"tools": tools, "samples": d.samples, "mold": mold, "brief": brief, "order_id": oid})
 
         examiner = Examiner(self.llm, tools, d.samples, self._log(self._checks_dir(product) / "examiner.jsonl"))
-        examiner.until = time.time() + (deadline - start) * 0.2  # one slow answer must not hold up the rest
+        examiner.empty = dict(getattr(d, "empty_shapes", None) or {})  # a check stubs "nothing found" as the real service says it
+        # one slow answer must not hold up the rest. 0.3, not 0.2: they run beside the first build, which took 33-44 min in reh-5/reh-6, and
+        # at 0.2 (9 min of a 45-min build) reh-6 wrote 0 checks with every group late while the builder still had 24 min to go
+        examiner.until = time.time() + (deadline - start) * 0.3
         async with self._stage(order, product, "build", "building"):
             checks = asyncio.create_task(self._checks(order, product, examiner, mold))
             try:

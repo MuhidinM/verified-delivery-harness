@@ -107,6 +107,26 @@ def _real(tool, samples) -> list:
     return [r for _, r in (samples or {}).get(tool, []) if isinstance(r, dict) and "refused" not in r]
 
 
+def empty_like(tool, samples, shapes=None):
+    """What a search or list tool really answers when nothing matches: its own reply shape with every list empty, never a refusal.
+    Rehearsal reh-6: fill stubbed helpdesk_search {"query": "LKO-1"} as refused not_found; the real service answers {"ticket_ids": []}
+    (all 209 searches of Larkspur run 1). Both practice checks then crashed a sound app, nothing passed, and the safe floor went out.
+    None for a tool whose real replies hold no list (a get of one record: not found is a refusal there)."""
+    def empty(v, key=""):
+        if isinstance(v, list):
+            return []
+        if isinstance(v, dict):
+            return {k: empty(x, k) for k, x in v.items()}
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and re.search(r"count|total|found|matches|size", key, re.I):
+            return 0
+        return v
+    if (shapes or {}).get(tool) is not None:  # the real "nothing matched" reply practice saw (Discovery.empty_shapes)
+        return empty(shapes[tool])
+    real = _real(tool, samples)
+    has_list = lambda v: isinstance(v, list) or isinstance(v, dict) and any(has_list(x) for x in v.values())
+    return empty(real[0]) if real and has_list(real[0]) else None
+
+
 def misshaped(tool, reply, samples) -> str | None:
     """Why a made-up reply is not shaped like the replies the real service gave, or None (also when no real reply is known).
     Larkspur run 1: nobody had seen an order, so the checks wrote it flat ({"total": 1550}) and the builder guessed the same; the real
@@ -787,7 +807,8 @@ class Examiner:
         except LLMError as e:
             self.log({"type": "fill_failed", "check": case["id"], "holes": holes, "error": str(e)[:300]})
             return False
-        new = [(h, {"when": h["args"], **({"refuse": "not_found"} if x.get("not_found") else {"reply": x["reply"]})}) for h, x in zip(holes, got)]
+        new = [(h, {"when": h["args"], **({"reply": none} if x.get("not_found") and (none := empty_like(h["tool"], self.samples, getattr(self, "empty", None))) is not None
+                                          else {"refuse": "not_found"} if x.get("not_found") else {"reply": x["reply"]})}) for h, x in zip(holes, got)]
         for h, entry in new:
             case.setdefault("world", {}).setdefault(h["tool"], []).append(entry)
         self.log({"type": "filled", "check": case["id"], "added": [{"tool": h["tool"], **e} for h, e in new]})
