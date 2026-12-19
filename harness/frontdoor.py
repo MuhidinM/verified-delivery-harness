@@ -802,7 +802,7 @@ async def mcp_get():
 # ------------------------------------------------------------------ run records download
 # The token itself is in the operator's local .env (git-ignored); only its sha256 is here.
 RECORDS_TOKEN_SHA256 = os.environ.get("RECORDS_TOKEN_SHA256", "cc11dbb12d3912736aad15572fd32df39a16c16ea43e396a746341a81c07a242")
-_SECRET_WORDS = ("token", "secret", "authorization", "signature")
+_SECRET_WORDS = ("token", "secret", "authorization", "signature", "api_key", "apikey", "password", "model_gateway")
 
 
 def _redact(x):

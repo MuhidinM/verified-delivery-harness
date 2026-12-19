@@ -473,6 +473,12 @@ def practice_events(mold, samples, cases=()) -> list[tuple[dict, dict]]:
     return out
 
 
+
+MONEY_EDGES = ("Money cases people get wrong, one case each: (1) one message naming two items with different problems, e.g. one spoiled with "
+               "a photo and one missing: each item handled by its own rule in the same delivery, with one reply; (2) a message asking for the "
+               "whole order back when only one item is missing: only that item's price moves; (3) a missing item named without a number "
+               "(\"a meal\", \"the bread\"): a quantity of 1, also in any approval request.")
+
 class Examiner:
     def __init__(self, llm, tools, samples, log, start=0):
         self.llm, self.tools, self.samples, self.log = llm, tools, samples, log
@@ -514,6 +520,10 @@ class Examiner:
         if only is None:
             kinds = [w["kind"] for w in mold["work"]]
             got += await self._gather([self._group(mold, 6, f"Each delivery kind at its most ordinary, at least one case each: {kinds}")], 3)
+            if any(re.search(r"refund|credit|payment", str(n), re.I) for n in mold.get("tool_class") or {}):
+                # rehearsals reh-3a/3b/3p: LK-14 (spoiled yoghurt with a photo plus missing bread) and LK-10 ("refund the whole box", one meal
+                # missing) were lost in every build, and no check had either shape
+                got += await self._gather([self._group(mold, 4, MONEY_EDGES)], 2)
 
         def missing():
             seen = {str(r) for c in got for r in c["rules"]}

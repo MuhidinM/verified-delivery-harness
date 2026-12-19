@@ -390,7 +390,12 @@ class World:
 
 _OUTAGE = re.compile(r"""-32603|(http|status|code|error)\W{0,4}(429|500|502|503|504)(?![\w-])|^\W*(429|500|502|503|504)(?![\w-])
     |service[ _]unavailable|temporarily[ _](unavailable|down|out[ _]of[ _]service)|^\W*unavailable\W*$|["']unavailable["']
-    |time[d]?[ _-]?out|overloaded|internal[ _](server[ _])?error|rate[ _]limit|too[ _]many[ _]requests""", re.I | re.X)
+    |time[d]?[ _-]?out|overloaded|internal[ _](server[ _])?error|rate[ _]limit|too[ _]many[ _]requests
+    |["']code["']\s*:\s*["']internal["']|the\ call\ failed;?\ try\ again
+    |^\s*\{\s*["']code["']\s*:\s*0\s*,\s*["']message["']\s*:\s*["']["']\s*\}\s*$""", re.I | re.X)
+# Larkspur run 2 (Sim Hours 0.54.1): during a platform incident the world answered {"code": "internal", "message": "the call failed; try
+# again or ask an operator"} and a bare JSON-RPC {"code": 0, "message": ""}. Both say nothing about the arguments: retry, and let the
+# breaker count them as outage failures. A refusal with a reason ("card declined, try again", "not_found") is still an answer.
 
 
 def below_minimum(props: dict, args: dict) -> str | None:

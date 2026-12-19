@@ -145,7 +145,9 @@ def test_an_approval_decided_later_is_held_to_the_cap_kept_from_the_ticket():
         try:
             await t.call("helpdesk_get_ticket", None, {"ticket_id": "LK-24"})
             await t.call("orders_get", None, {"order_id": "LKO-24"})
-            await t.call("teamchat_request_approval", "ap:LKO-24", {"channel": "accounts", "subject": "LKO-24", "amount": 5000, "reason": "r"})
+            with pytest.raises(Refused, match="over|more than"):  # reh-3b LK-24: asking approval for 5000 when 1250 is due is refused too
+                await t.call("teamchat_request_approval", "ap:LKO-24", {"channel": "accounts", "subject": "LKO-24", "amount": 5000, "reason": "r"})
+            await t.call("teamchat_request_approval", "ap:LKO-24:1", {"channel": "accounts", "subject": "LKO-24", "amount": 1250, "reason": "r"})
         finally:
             CURRENT_REQUEST.reset(tok)
         tok = CURRENT_REQUEST.set("decision-request")  # no ticket text in this request

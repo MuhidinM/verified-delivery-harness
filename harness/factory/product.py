@@ -243,6 +243,11 @@ class ProductApp:
         did = [json.loads(w) for w in (self.target.did.get(rid) or {})]
         token = CURRENT_REQUEST.set(rid)
         try:
+            if await self._pay_allowed(ticket, rid, capped):
+                if reply and not any(n == reply and str(a.get("ticket_id")) == ticket for n, a in did):
+                    await self.target.call(reply, f"guard:{ticket}:reply", {"ticket_id": ticket, reply_text_arg(tools[reply]): (
+                        f"Thank you for your message. We have paid back {_money_text(capped['allowed'])} for the item(s) you told us about.")})
+                return
             if reply and not any(n == reply and str(a.get("ticket_id")) == ticket for n, a in did):
                 await self.target.call(reply, f"guard:{ticket}:reply", {"ticket_id": ticket, reply_text_arg(tools[reply]): (
                     "Thank you for your message. A colleague will look at this and get back to you.")})
@@ -258,6 +263,30 @@ class ProductApp:
             self.store.event("guard.handover_failed", request_id=rid, ticket_id=ticket, error=f"{type(e).__name__}: {str(e)[:200]}")
         finally:
             CURRENT_REQUEST.reset(token)
+
+    async def _pay_allowed(self, ticket, rid, capped) -> bool:
+        """The app asked to move more than the ticket supports (LK-10: "Refund the whole box, 59.00, a meal was missing."): the harness
+        moves what the ticket does support, under the same service and the app's own arguments. Only when the cap came from the lines the
+        text names (less than the order total, so not a box that never came), the text holds no orders to the system, and the amount is
+        smaller than what the app was ready to move by itself: an approval limit the app kept for the larger amount holds for this one."""
+        args, allowed, amount = capped.get("args"), capped.get("allowed"), capped.get("amount")
+        tool = capped.get("tool")
+        if not (isinstance(args, dict) and isinstance(allowed, int) and not isinstance(allowed, bool) and allowed > 0
+                and isinstance(amount, (int, float)) and allowed < amount and tool in (self.target.tools or {})):
+            return False
+        cap, total, how = capped.get("cap"), capped.get("total"), str(capped.get("how") or "")
+        if cap is None or total is None or cap >= total or not how.startswith(("read", "plain reading")):
+            return False
+        field = next((k for k in ("amount", "amount_minor", "amount_cents") if isinstance(args.get(k), (int, float))), None)
+        if not field:
+            return False
+        try:
+            await self.target.call(tool, f"guard:{ticket}:pay", args | {field: allowed})
+        except Exception as e:
+            self.store.event("guard.pay_failed", request_id=rid, ticket_id=ticket, error=f"{type(e).__name__}: {str(e)[:200]}")
+            return False
+        self.store.event("guard.paid_allowed", request_id=rid, ticket_id=ticket, tool=tool, amount=allowed, asked=amount, order_id=capped.get("order_id"))
+        return True
 
     async def _merge_duplicate(self, kind, payload, rid):
         """A second ticket about the same order, customer and problem is merged into the earlier one by the harness, before the app runs:
@@ -292,7 +321,12 @@ class ProductApp:
                     continue
                 if me.get("customer") and other.get("customer") and me["customer"] != other["customer"]:
                     continue
-                said = await reader.read(f"First message:\n{other.get('text') or ''}\n\nSecond message:\n{me.get('text') or ''}", SAME_PROBLEM)
+                try:
+                    said = await reader.read(f"First message:\n{other.get('text') or ''}\n\nSecond message:\n{me.get('text') or ''}", SAME_PROBLEM)
+                except Exception as e:  # reh-3a/3b: no model, no merge. The plain rule: same customer, same order, same kind of problem
+                    said = {"same_problem": _same_plainly(me, other), "different_request": False}
+                    self.store.event("harness.merge_plain", request_id=rid, ticket_id=tid, into=e, same=said["same_problem"],
+                                     error=f"{type(e).__name__}: {str(e)[:120]}")
                 if not (isinstance(said, dict) and said.get("same_problem") is True and said.get("different_request") is not True):
                     continue
                 await self.target.call(merge, f"merge:{tid}", {"ticket_id": tid, "into_ticket_id": e})
@@ -402,6 +436,22 @@ SAME_PROBLEM = {"same_problem": "true if the second message is about the same pr
                                 "reminder or a repeat); false if it reports a different problem",
                 "different_request": "true if the second message asks for something the first did not (another item, another kind of "
                                      "help); false otherwise"}
+
+
+PROBLEM_KINDS = {"missing": re.compile(r"\bmissing\b|never (arrived|came)|did(n'?t| not) (arrive|come|get)|not (in|included)", re.I),
+                 "spoiled": re.compile(r"spoil|rotten|\boff\b|mou?ldy?|leak|damag|broken|crush", re.I)}
+
+
+def _same_plainly(me, other) -> bool:
+    """Without a reader: both tickets from the same known customer, and both name the same one kind of problem."""
+    if not (me.get("customer") and other.get("customer") and me["customer"] == other["customer"]):
+        return False
+    kinds = [{k for k, r in PROBLEM_KINDS.items() if r.search(str(t.get("text") or ""))} for t in (me, other)]
+    return len(kinds[0]) == 1 and kinds[0] == kinds[1]
+
+
+def _money_text(cents) -> str:
+    return f"{cents / 100:.2f}"
 
 
 def _num(tid):

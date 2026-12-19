@@ -33,6 +33,7 @@ CHANGE_MINUTES = float(os.environ.get("CHANGE_MINUTES", "4"))
 CHANGE_CHECKS_S = float(os.environ.get("CHANGE_CHECKS_SECONDS", "150"))  # for writing new checks; they now run after the release
 CHANGE_AGAIN_S = float(os.environ.get("CHANGE_AGAIN_SECONDS", "60"))  # for working out again the old checks on altered rules, before it
 CHANGE_FIX_MINUTES = float(os.environ.get("CHANGE_FIX_MINUTES", "9"))  # for a x.y.1 when the new checks fail on the released x.y.0
+EXPLORE_SHARE = float(os.environ.get("EXPLORE_SHARE", "0.1"))  # of the time before the first release, for practice calls
 CHANGE_ASK = os.environ.get("CHANGE_ASK") == "1"  # no interview by default: the client is waiting, and run 1's world did not answer
 SHIFT_MINUTES = float(os.environ.get("SHIFT_MINUTES", "50"))  # kept free between the first release and the end of the order's tokens
 # when time is up and the only versions with nothing unsafe crash or fail the practice record: this long to repair one, past the deadline
@@ -231,11 +232,17 @@ class Factory:
         last = _epoch((order.get("world") or {}).get("expires_at"), start + 10 ** 9) - SHIFT_MINUTES * 60
         deadline = max(start + 30 * 60, min(start + NEW_MINUTES * 60, last))
         self.llm.share = 0.55
+        if hasattr(self.llm, "use_gateway") and self.llm.use_gateway(order.get("model_gateway")):
+            self.store.event("model_gateway.used", order_id=order.get("order_id"))  # never its address or key
         request = order.get("request_text") or ""
         have = self._load(product)
         brief = json.dumps(_brief(view), default=str)[:14000] + "\n\n" + EVENTS
         d = Discovery(self.llm, fw, self._log(self.data / "conversations" / f"{oid}.jsonl"))
         d.until = start + (deadline - start) * 0.28  # about 25 of 90 minutes
+        # Larkspur run 2: practice calls failing for 19 minutes used the whole question window (0 answers). Practice gets a fixed share;
+        # time lost to failed asks is given back to the questions, up to until_max
+        d.explore_until = start + (deadline - start) * EXPLORE_SHARE
+        d.until_max = start + (deadline - start) * 0.4
         if have.get("order_id") == oid and have.get("mold"):  # the server was restarted after the interview: it is not held twice
             mold, d.samples = have["mold"], {k: [tuple(x) for x in v] for k, v in have["samples"].items()}
         else:
@@ -357,6 +364,8 @@ class Factory:
     async def change(self, order, fw, people):
         async with self.one:
             self.llm.hurry, self.llm.share = True, 0.8
+            if isinstance(order.get("model_gateway"), dict) and hasattr(self.llm, "use_gateway") and self.llm.use_gateway(order["model_gateway"]):
+                self.store.event("model_gateway.used", order_id=order.get("order_id"))
             try:
                 return await self._change(order, fw, people)
             finally:
@@ -655,7 +664,11 @@ class Factory:
             safe = await self._repair(order, product, home, issue, mold, tools, samples, cases, fallback, deadline, version, rnd)
             # moving no money is worse than a fix, but better than no app at all: kept back only for a repair, never for the whole run.
             # The best version blocked only that way, not the best-scored fallback: that one may crash where a dry one does not
-            if not safe and dry:
+            # never in place of a live version: that one moves money (reh-3p: a dry build handed all 24 money cases to a person). A change
+            # that only comes out dry is left out, and the live version keeps serving
+            if not safe and dry and version != "1.0.0":
+                self.store.event("release.dry_refused", order_id=order["order_id"], version=version, checks=_blocks(dry[2], cases, mold["tool_class"]))
+            elif not safe and dry:
                 self.store.event("release.dry_allowed", order_id=order["order_id"], version=version, checks=_blocks(dry[2], cases, mold["tool_class"]))
                 home.write("app.py", dry[1])
                 safe = dry

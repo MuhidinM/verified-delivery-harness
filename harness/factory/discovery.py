@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import time
 
@@ -75,11 +76,16 @@ TROUBLE = re.compile(r"missing|spoil\w*|damaged?|broken|late|lost|wrong|faulty|s
 # Topics a keyword persona answers only when its word is in the question. Larkspur run 1 surfaced 4 of 7 hidden requirements; no question
 # said office, allergen, extra, invoice or credit (verified-discovery). Each is asked only when the client's own material raises it:
 # (word the question must hold, what in the request, documents, replies or answers raises it, questions; {box} and {meal} are the client's nouns)
+# Larkspur run 2 review: "office" waited for someone to say office first, and nobody did; the people list itself says "Office accounts"
+# (the persona titles are part of the material now, see _material). Credit and invoice are Aoife's own words in run 1's set line
+# "Ask me about refunds, credits or invoices." and were never asked.
 KEYWORDS = [
-    ("office", r"\boffice|business customer|\binvoice", ["What is different for an office customer?", "How are office customers invoiced?"]),
-    ("allerg", r"allerg", ["What do we do when a {meal} held a customer's allergen?"]),
-    ("extra", r'"kind": "extra"|\bextras?\b|\badd-?ons?\b', ["What are the rules for extras next to the {meal}s?"]),
+    ("office", r"\boffice|business customer|\binvoice|account-manager", ["What is different for an office customer?", "How are office customers invoiced?"]),
+    ("allerg", r"allerg|\bmeals?\b|\bfood\b|kitchen", ["What do we do when a {meal} held a customer's allergen?"]),
+    ("extra", r'"kind": "extra"|\bextras?\b|\badd-?ons?\b|goes in a box|\bbox(es)?\b', ["What are the rules for extras next to the {meal}s?"]),
     ("whole", r"\bmissing\b|never arrived", ["What do we do when a whole {box} never arrived?"]),
+    ("credit", r"\bcredits?\b|\bspoil|\brefund", ["When do we give a credit instead of a refund?"]),
+    ("invoice", r"\binvoices?\b|\boffice|\baccounts?\b", ["How do invoices work for our customers?"]),
     ("fee", r'"kind": "fee"|delivery fee|packing fee', ["Do we pay back the delivery fee?"]),
     ("again", r"complain", ["What do we do when a customer writes again about the same problem?"]),
     ("days", r"\d+ days", ["How many days after delivery may a customer still complain?"]),
@@ -92,8 +98,15 @@ def said(word, text) -> bool:
     return bool(re.search(rf"\b{word}" + ("" if word == "allerg" else r"s?\b"), str(text), re.I))
 
 
+# A Sim Hours order allows 60 questions (docs/brief.md:74). A failed ask may or may not be counted there, so asks that failed still count
+# toward this hard cap, though not toward the interview's own budget (self.limit)
+HARD_QUESTIONS = 60
+# Larkspur run 2: the world answered "internal ... try again" and timed out for 19 minutes. One more try after this pause
+ASK_PAUSE_S = float(os.environ.get("ASK_PAUSE_S", "20"))
+
+
 HANDOVER_WORDS = re.compile(r"escalat|hand(ed|s)? (it |them |this )?over|\ba person\b|\bhuman\b|\bsupport\b|\burgent", re.I)
-KEYWORD_ASKS = 10  # at most this many keyword questions, so field and work questions (skip, pause, cutoff in run 1) keep their room
+KEYWORD_ASKS = 12  # at most this many keyword questions, so field and work questions (skip, pause, cutoff in run 1) keep their room
 
 
 def work_kinds(request, tools) -> list[str]:
@@ -237,16 +250,30 @@ class Discovery:
         # of earlier runs, and run 1 shipped only refusals for teamchat_post
         self.practised: set[str] = set()
         self.searched: dict | None = None  # what probe_search learned: per search service, the id forms that found records
+        self.failed: list[dict] = []  # asks the platform did not answer: not in qa, so the question may be put again
+        self.roles: dict[str, str] = {}  # person id -> their title and topic, e.g. "Office accounts account-manager"
+        self.until_max: float | None = None  # how far failed asks may push `until` back
+        self.explore_until: float | None = None  # practice calls stop here, whatever the state of the world: the questions come first
 
     def late(self):
         return self.until is not None and time.time() > self.until
+
+    def explore_late(self):
+        return self.late() or (self.explore_until is not None and time.time() > self.explore_until)
+
+    def _give_back(self, seconds):
+        """Time an ask spent failing on the platform's side is given back to the interview, up to until_max. Larkspur run 2: four
+        failed asks and slow practice calls used the whole question window, and 0 questions were answered."""
+        if self.until is not None and seconds > 0:
+            cap = self.until_max if self.until_max is not None else self.until + 600
+            self.until = max(self.until, min(self.until + seconds, cap))
 
     def recall(self, path):
         """Answers already given for this order, before a restart. The people answer a limited number of questions."""
         if path.exists():
             for line in path.read_text(encoding="utf-8").splitlines():
                 x = json.loads(line)
-                if x.get("type") == "qa":
+                if x.get("type") == "qa" and not str(x.get("answer", "")).startswith("(no answer:"):  # an old build's failed ask
                     self.qa.append({k: x[k] for k in ("person", "question", "answer")})
 
     def talk(self):
@@ -292,7 +319,11 @@ class Discovery:
         return any(said(w, question) and not said(w, sent) for w, _, _ in KEYWORDS)
 
     def _material(self, request="", brief="") -> str:
-        return " ".join([request, brief, self.documents(), json.dumps(self.samples, default=str), *(x["answer"] for x in self.qa)])
+        return " ".join([request, brief, self.documents(), json.dumps(self.samples, default=str), *self.roles.values(), *(x["answer"] for x in self.qa)])
+
+    def owners(self, word) -> list[str]:
+        """People whose own title or topic holds the word: "Tom\u00e1s \u00b7 Office accounts" owns "office"."""
+        return [p for p, r in self.roles.items() if said(word, r) or (word == "invoice" and re.search(r"\baccounts?\b", r, re.I))]
 
     def _heard_word(self, word) -> bool:
         return any(said(word, x["answer"]) and not dunno(x["answer"]) and not self._repeat(i) for i, x in enumerate(self.qa))
@@ -310,7 +341,7 @@ class Discovery:
                 if len(self.qa) >= self.limit - 12 or len(self.qa) - start >= KEYWORD_ASKS or self.late():
                     return
                 q = q.format(**nouns)
-                named = [p for p in sorted(known) if word in " ".join(self.hints(p)).lower()]
+                named = list(dict.fromkeys([p for p in self.owners(word) if p in known] + [p for p in sorted(known) if word in " ".join(self.hints(p)).lower()]))
                 line = named + [p for p in dict.fromkeys(x["person"] for x in self.qa) if p in known and p not in named] + sorted(known - set(named))
                 await self._ask_until_heard({"people": list(dict.fromkeys(line)), "question": q, "word": word}, known, self.limit - 12)
 
@@ -326,26 +357,46 @@ class Discovery:
                     if self._usable([{"person": person, "question": q}], known):
                         await self.ask(person, q)
 
-    async def ask(self, person, question):
-        try:
-            # no retry: Sim Hours counted a timed-out ask and its retry as two questions (run 1, seqs 100 and 102, "repeat")
-            r = await self.fw.call("ask", {"persona_id": person, "question": question[:500]}, retries=0)
-            a = (r.get("reply") or r.get("answer") or json.dumps(r)) if isinstance(r, dict) else str(r)
-        except Exception as e:
-            a = f"(no answer: {e})"
-            if re.search(r"question\w* limit|limit reached|no questions left|too many questions", str(e), re.I):  # calls that timed out count there as well
+    async def ask(self, person, question) -> str | None:
+        """The answer, or None when the platform gave none. A failed ask is kept in self.failed, not in qa: it does not block the same
+        question later, nor count as a miss or a try. One more try after ASK_PAUSE_S when the failure was the platform's (an outage,
+        "internal ... try again"): Sim Hours counted a timed-out ask and its retry as two questions (run 1, seqs 100 and 102), so never more."""
+        for attempt in (0, 1):
+            if len(self.qa) + len(self.failed) >= HARD_QUESTIONS:
+                self.log({"type": "limit_reached", "asked": len(self.qa), "failed": len(self.failed)})
                 self.limit = min(self.limit, len(self.qa))
-                self.log({"type": "limit_reached", "asked": len(self.qa), "error": str(e)[:200]})
-                return
+                return None
+            t0 = time.time()
+            try:
+                r = await self.fw.call("ask", {"persona_id": person, "question": question[:500]}, retries=0)
+                a = (r.get("reply") or r.get("answer") or json.dumps(r)) if isinstance(r, dict) else str(r)
+                break
+            except Exception as e:
+                if re.search(r"question\w* limit|limit reached|no questions left|too many questions", str(e), re.I):  # calls that timed out count there as well
+                    self.limit = min(self.limit, len(self.qa))
+                    self.log({"type": "limit_reached", "asked": len(self.qa), "error": str(e)[:200]})
+                    return None
+                self.failed.append({"person": person, "question": question, "error": str(e)[:200]})
+                self.log({"type": "ask_failed", "person": person, "question": question, "attempt": attempt, "error": f"{type(e).__name__}: {e}"[:300]})
+                transient = getattr(e, "transient", None)
+                platform = transient is None or transient  # a timeout or an outage: not the person's answer
+                self._give_back(time.time() - t0)
+                if attempt or not platform:
+                    return None
+                await asyncio.sleep(ASK_PAUSE_S)
+                self._give_back(ASK_PAUSE_S)
         x = {"person": person, "question": question, "answer": a}
         self.qa.append(x)
         # the same line from the same person is no answer to this question; Larkspur run 1: 39 of 53 answers were repeats
         self.log({"type": "qa", "n": len(self.qa), **x, **({"repeat": True} if self._repeat(len(self.qa) - 1) else {})})
+        return a
 
     def meet(self, people):
         for p in people:
-            name = str(p.get("name") or p.get("display_name") or p["id"]).split("\u00b7")[0].strip()
+            full = str(p.get("name") or p.get("display_name") or p["id"])
+            name = full.split("\u00b7")[0].strip()
             self.names[p["id"]] = [w for w in {name, name.split()[0] if name else "", p["id"]} if len(w) > 2]
+            self.roles[p["id"]] = " ".join(str(x) for x in (full.split("\u00b7", 1)[1] if "\u00b7" in full else "", p.get("title"), p.get("role"), p.get("topic")) if x)
 
     def sent_to(self, answer, but):
         """The colleague an answer points to, if any."""
@@ -472,9 +523,10 @@ class Discovery:
             if self.tired(person, x["question"]):
                 self.log({"type": "not_asked", "person": person, "question": x["question"], "why": f"{self.misses(person)} questions without an answer"})
                 continue
+            answer = await self.ask(person, x["question"])
+            if answer is None:  # the platform failed, not the person: no try used, and the question may come back to them later
+                continue
             asked += 1
-            await self.ask(person, x["question"])
-            answer = self.qa[-1]["answer"]
             if not dunno(answer) and str(x.get("word") or "").lower()[:5] in answer.lower():
                 return
             other = self.sent_to(answer, person) if dunno(answer) else None
@@ -573,12 +625,16 @@ class Discovery:
             line = [p["id"] for p in people]
             while line:
                 person = line.pop(0)
-                await self.ask(person, f"Which {' or '.join(what) or 'record'} numbers can we use to practise with?"[:200])
-                other = self.sent_to(self.qa[-1]["answer"], person) if dunno(self.qa[-1]["answer"]) else None
+                if self.explore_late():
+                    break
+                got = await self.ask(person, f"Which {' or '.join(what) or 'record'} numbers can we use to practise with?"[:200])
+                if got is None:
+                    continue
+                other = self.sent_to(got, person) if dunno(got) else None
                 if other in line:
                     line.remove(other)
                     line.insert(0, other)
-                if re.search(r"\d", self.qa[-1]["answer"]) and re.search(r"practi[sc]e|test|sample|example", self.qa[-1]["answer"], re.I):
+                if re.search(r"\d", got) and re.search(r"practi[sc]e|test|sample|example", got, re.I):
                     break
             await self._try_services(request, brief, tools, history, 3)
         self.log({"type": "explored", "calls": len(history), "never_seen_working": self._blind(tools)})
@@ -596,7 +652,7 @@ class Discovery:
                 _bad('{"calls": [...]}')
             return [x for x in c if isinstance(x, dict) and x.get("tool") in tools]
         for _ in range(rounds):
-            if self.late():
+            if self.explore_late():
                 break
             try:
                 calls = await self.llm.json(
@@ -617,9 +673,16 @@ class Discovery:
             if len(history) >= 60:
                 break
             for c in calls[:12]:
+                if self.explore_late():
+                    break
                 if not isinstance(c.get("args") or {}, dict):
                     continue
                 args = {k: v for k, v in (c.get("args") or {}).items() if v is not None}
+                if is_changing(tools[c["tool"]]) and "channel" in args:
+                    # Larkspur run 2: the analyst posted "Testing teamchat" to general and asked approvals for 1000. Posts go only to
+                    # channels people named (probe_channels) or to "practice" (_probe_untried)
+                    self.log({"type": "practice_skipped", "tool": c["tool"], "args": args, "why": "a post to a shared channel"})
+                    continue
                 key = {"idempotency_key": f"practice-{len(history)}"} if is_changing(tools[c["tool"]]) else {}
                 try:
                     r = await self.fw.call(c["tool"], args | key, fit=False, retries=2)
@@ -637,11 +700,15 @@ class Discovery:
         reading service never seen working, with ids from real replies only. Larkspur run 1: the analyst stopped after 6 reads, 13 changing
         services and 5 reads went into the build unseen, and "#accounts" was first tried live, where it was refused 177 times."""
         for n, t in tools.items():
+            if self.explore_late():
+                return
             # "never tried" is on the practice copy: a shipped refusal (seen_replies.json holds only '#accounts' refused for teamchat_post)
             # does not stand for a try, a shipped reply that worked does
             if is_changing(t) and n not in self.practised and not self._worked(n) and (args := self._fill(t, {})) is not None:
                 await self._practice(n, args, history)
         for n in self._blind(tools):
+            if self.explore_late():
+                return
             args = self._fill(tools[n], self._ids())
             if args is not None and not any(h["tool"] == n and h["args"] == args for h in history):
                 await self._practice(n, args, history)

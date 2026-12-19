@@ -93,7 +93,8 @@ def lines_of(order: dict) -> list[dict]:
         else:
             unit = _cents(ln.get("price", ln.get("unit_price")))
         if name and unit is not None:
-            out.append({"name": name, "unit": unit, "qty": qty, "fee": str(ln.get("kind") or "").lower() in ("fee", "delivery", "shipping")})
+            out.append({"name": name, "unit": unit, "qty": qty, "fee": str(ln.get("kind") or "").lower() in ("fee", "delivery", "shipping"),
+                        "kind": str(ln.get("kind") or "").lower()})
     return out
 
 
@@ -157,11 +158,11 @@ def plain_cap(text: str, order: dict) -> int:
         return 0
     if never_came(text):
         return total
-    cap = 0
-    for ln in ls:
-        q = _qty_in(text, ln["name"])
-        if q:
-            cap += ln["unit"] * min(q, ln["qty"])
+    hits = [(ln, q) for ln in ls for q in [_qty_in(text, ln["name"])] if q]
+    # "One meal (the chicken tagine)" names one line twice: as its own name and as its kind. Rehearsal caps.py: LK-1 plain=2500 for the
+    # 1250 due. A line named only by a word that is the kind of another named line is that line again, not a second one
+    kinds = {_norm(ln["kind"]) for ln, _ in hits if ln.get("kind") and _norm(ln["kind"]) != _norm(ln["name"])}
+    cap = sum(ln["unit"] * min(q, ln["qty"]) for ln, q in hits if _norm(ln["name"]) not in kinds)
     return cap + (_cents(order.get("shipping_fee")) or 0 if cap else 0)
 
 

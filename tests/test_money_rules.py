@@ -372,7 +372,8 @@ def test_keyword_topics_the_material_raises_are_asked_even_of_a_tired_person():
     asked = fw.asked
     assert ("tomas", "What is different for an office customer?") in asked
     assert ("declan", "What do we do when a meal held a customer's allergen?") in asked
-    assert not any("extra" in q for _, q in asked)  # nothing in this client's material raised extras
+    # Declan's own "what goes in a box" raises extras now (run 2 review: run 1 never asked about extras, LK-3/11/12/20 are extras tickets)
+    assert any("extra" in q for _, q in asked)
     n = len(asked)
     asyncio.run(d.keyword_questions(known, "Customers complain about missing or spoiled items in their box.", ""))
     assert not any("office" in q or "allergen" in q for _, q in asked[n:])  # heard: not asked again

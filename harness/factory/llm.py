@@ -96,13 +96,33 @@ class LLM:
         self.hurry = False
         self._switch = True  # whether the service knows the switch that turns thinking off
 
+    # The order's own metered model service (submit_order "model_gateway", docs/brief.md:61, :79): when Sim Hours sends one, every
+    # model call of that order goes through it, so Sim Hours can measure cost per delivery. Kept in memory only, never logged or stored.
+    gateway: dict | None = None
+
+    def use_gateway(self, g) -> bool:
+        """Take an order's model_gateway: {"base_url" | "openai_base_url" | "url", "api_key" | "token" | "key"}. None clears it."""
+        if not isinstance(g, dict):
+            self.gateway = None
+            return False
+        url = next((g[k] for k in ("base_url", "openai_base_url", "url") if isinstance(g.get(k), str) and g[k].startswith("http")), None)
+        key = next((g[k] for k in ("api_key", "token", "key") if isinstance(g.get(k), str) and g[k]), None)
+        self.gateway = {"base": url.rstrip("/"), "key": key} if url and key else None
+        if self.gateway:
+            self._offered = None  # another service: its model names are not the last one's
+        return bool(self.gateway)
+
     @property
     def base(self):
+        if self.gateway:
+            return self.gateway["base"]
         return (os.environ.get("SIMHOURS_MODEL_OPENAI_BASE_URL") or os.environ.get("MODEL_BASE_URL")
                 or "https://integrate.api.nvidia.com/v1").rstrip("/")
 
     @property
     def key(self):
+        if self.gateway:
+            return self.gateway["key"]
         return os.environ.get("SIMHOURS_MODEL_API_KEY") or os.environ.get("NVIDIA_API_KEY") or ""
 
     @property
@@ -117,7 +137,7 @@ class LLM:
     async def route(self, role: str) -> list[str]:
         want = os.environ.get(f"MODEL_{role.upper()}")
         models = [m.strip() for m in want.split(",") if m.strip()] if want else ((HURRY if self.hurry else {}).get(role) or ROUTES[role])
-        if os.environ.get("SIMHOURS_MODEL_OPENAI_BASE_URL") and not want:
+        if (self.gateway or os.environ.get("SIMHOURS_MODEL_OPENAI_BASE_URL")) and not want:
             offered = await self._list()
             # other names than ours: start each role on a different one, so that the examiner is not the builder
             at = {"examiner": 1, "solver": 2, "arbiter": -1}.get(role, 0) % max(len(offered), 1)

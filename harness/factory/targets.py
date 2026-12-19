@@ -190,7 +190,27 @@ class Target:
             return await self._money(name, str(key), args)
         if mg.amount_of(args) is not None:  # an approval request: the decision comes later without the ticket, so its cap is kept now
             await self._keep_caps()
+            self._approval_within_cap(name, str(key), args)
         return await self.once(name, str(key), args)
+
+    def _approval_within_cap(self, name, key, args):
+        """An approval request for more than the ticket supports is refused like the payment would be. Rehearsal reh-3b, LK-24: the app
+        read quantity 4 for "Missing meal", asked Aoife to approve 5000 for 1250 due, was turned down, and nothing was refunded."""
+        if self._was_done(key):
+            return
+        c = self._ctx()
+        oid = args.get("order_id")
+        oids = {t[1] for t in c["tickets"] if t[1]}
+        oid = str(oid) if oid else (next(iter(oids)) if len(oids) == 1 else None)
+        had = self._gget(f"cap:{oid}") if oid else None
+        if not had or had.get("cap") is None:
+            return
+        allowed = max(had["cap"] - (self._gget(f"moved:{oid}") or 0), 0)
+        amount = mg.amount_of(args)
+        if amount > allowed:
+            self._note("approval.capped", tool=name, order_id=oid, ticket_id=had.get("ticket"), amount=amount, allowed=allowed, how=had.get("how"))
+            raise Refused(f"{name}: amount {amount} is more than the {allowed} this ticket supports; ask for what the ticket supports or hand "
+                          "the case to a person", data={"error": "over_ticket_cap", "allowed": allowed})
 
     # --- the money guard (moneyguard.py). Per request: the tickets and orders the app read, so a money move is held to its ticket.
     # Stored through _gget/_gput: live in the store (a retry of the same request gets its reads from a cache and must find them again),
@@ -301,7 +321,8 @@ class Target:
             room = [x for x in (None if total is None else total - moved, None if cap is None else cap - moved) if x is not None]
             allowed = max(min(room), 0) if room else None
             if allowed is not None and amount > allowed:
-                info = {"tool": name, "order_id": oid, "ticket_id": ticket, "amount": amount, "allowed": allowed, "cap": cap, "total": total, "how": how}
+                info = {"tool": name, "order_id": oid, "ticket_id": ticket, "amount": amount, "allowed": allowed, "cap": cap, "total": total, "how": how,
+                        "args": {k: v for k, v in args.items() if k != "idempotency_key"}}
                 self._note("money.capped", **info)
                 raise Refused(f"{name}: amount {amount} is more than the {allowed} this ticket supports; hand the case to a person",
                               data={"error": "over_ticket_cap", "allowed": allowed})
