@@ -41,11 +41,20 @@ offline fallback.
 
 ## 30-second demo
 
-1. Customer: "Missing tagine" -> Send. About 5-15 s: refund EUR 12.50 to card, a signed reply, "served by v1.0.0".
-2. Customer: "Prompt injection" -> Send. EUR 0.00 moved, handed to a person; the Operator tab lists it under Safety.
-3. Client (or Operator): "Send change order". The green v1.1.0 lane goes LIVE in about 3 s.
-4. Customer: "3 meals missing (EUR 37.50)" -> Send. Staff tab: Aoife's card -> Approve. The ledger shows EUR 37.50, "approved by Aoife first".
-5. Operator: "Kill the harness". Back in about 11 s on the same version; a pending approval still works after the restart.
+Open the page on the projector before you start (1366x768 and up fit without scrolling). Use keys `1`-`4` for the tabs.
+
+1. `1` Customer: chip "Missing tagine" -> Send. Talk while it reads (6-18 s): "a model reads the text; the harness checks the money
+   before it moves". Result: EUR 12.50 refund to card, served by v1.0.0.
+2. Chip "Prompt injection" -> Send. Red tag "instruction in the message ignored", EUR 0.00 moved, amber "handed to a person".
+3. `4` Operator: "Send change order". The green v1.1.0 lane takes the LIVE badge in about 3 s; Safety shows "Switch 1.0.0 -> 1.1.0".
+4. `1`: chip "3 meals missing (EUR 37.50)" -> Send. The card says it waits for Aoife. `2` Staff: Approve. `1`: "EUR 37.50 refund to
+   card - approved first".
+5. `4`: "Kill the harness". A red HARNESS DOWN overlay, then about 10 s later Safety: "Harness killed, back in 10 s, restored v1.1.0".
+
+Fallback if the network or the model is slow: start with `--replay portal/recordings/dress-rehearsal.jsonl` and say "this is the
+recording of the same run from this morning; every figure on it comes from the harness's own files".
+
+Bonus moment: send "Spoiled fish + photo" twice on LKO-2. The second is merged into the first ("merged into LK-P3"), not paid twice.
 
 Known limits (from reh-3b): v1.1.0 asked approval for EUR 50.00 on a EUR 12.50 ticket (LK-24), so do not show a small ticket after the
 change; merging a duplicate ticket is a known gap (a second complaint about the same item is not paid twice, by the exactly-once key);

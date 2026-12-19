@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Larkspur Live</title>
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v=2">
 </head>
 <body>
 <div id="replay-banner" class="banner" hidden></div>
@@ -22,7 +22,7 @@
   </nav>
   <div class="status">
     <div class="pill" id="mode"></div>
-    <div class="pill" title="The shift's virtual clock: each ticket moves it 10 minutes"><span class="lbl">clock</span> <span id="clock">-</span></div>
+    <div class="pill" id="clock-pill" title="The shift's virtual clock: each ticket moves it 10 minutes"><span class="lbl">clock</span> <span id="clock">-</span></div>
     <div class="pill" id="harness-pill"><span class="dot" id="harness-dot"></span> <span id="harness-text">connecting</span></div>
   </div>
 </header>
@@ -34,14 +34,14 @@
   <div class="grid-2">
     <div class="card">
       <h2>Larkspur Pantry help</h2>
-      <p class="muted">Write to us about your box. You are the customer: type anything.</p>
+      <p class="muted">Write to us about your box. You are the customer: type anything, or start from one of these.</p>
+      <div class="chips" id="presets"></div>
       <label class="field">Your order
         <select id="t-order"></select>
       </label>
       <div id="t-lines" class="lines"></div>
-      <div class="chips" id="presets"></div>
       <label class="field">Message
-        <textarea id="t-text" rows="4" maxlength="2000" placeholder="e.g. The chicken tagine was missing from my box."></textarea>
+        <textarea id="t-text" rows="3" maxlength="2000" placeholder="e.g. The chicken tagine was missing from my box."></textarea>
       </label>
       <div class="row">
         <label class="check"><input type="checkbox" id="t-photo"> Attach a photo</label>
@@ -125,6 +125,6 @@
 </section>
 </main>
 <footer class="foot muted small" id="foot"></footer>
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=2"></script>
 </body>
 </html>

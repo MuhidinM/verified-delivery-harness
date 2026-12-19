@@ -246,6 +246,8 @@ def test_change_order_and_chaos_routes(portal):
     r = c.post("/api/chaos/kill")
     assert r.status_code == 200 and fake.killed == 1
     assert c.post("/api/chaos/kill").status_code == 409  # one restart at a time
+    k = c.get("/api/state").json()["harness"]["restarts"]
+    assert len(k) == 1 and k[0]["killed_at"] > 0 and k[0]["back_at"] is None  # the Operator tab shows it as restarting
 
 
 def test_state_shows_the_recorded_factory(portal):

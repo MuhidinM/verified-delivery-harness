@@ -170,3 +170,13 @@ button.no { background: transparent; border-color: var(--red); color: var(--red)
 @media (max-width: 1100px) { .grid-2, .grid-3, .grid-2.client { grid-template-columns: 1fr; } .top { flex-wrap: wrap; } .sub { display: none; } }
 .ev > div { min-width: 0; }
 .tabs button { white-space: nowrap; }
+/* projector fit (1280-1440 wide) */
+.brand { flex: 0 0 auto; } .logo { flex: none; } .name { white-space: nowrap; } .sub { white-space: nowrap; }
+@media (max-width: 1600px) { .sub { display: none; } .top { gap: .8rem; padding: .55rem 1rem; } .tabs button { padding: .4rem .7rem; } }
+@media (max-width: 1440px) { #clock-pill { display: none; } .tabs .k { display: none; } }
+@media (max-height: 820px) { main { padding-top: .8rem; } .card { padding: .85rem 1rem; } .field { margin: .4rem 0; } #t-text { min-height: 4.2em; } }
+.row button { white-space: nowrap; flex: none; }
+.lanes { position: relative; }
+.lanes.down::after { content: "HARNESS DOWN \2014  restarting from its store"; position: absolute; inset: -4px; display: flex; align-items: center; justify-content: center;
+  background: rgba(60,10,16,.78); border: 2px solid var(--red); border-radius: 16px; color: #fff; font-weight: 800; font-size: 1.5rem; letter-spacing: .04em;
+  animation: blink 1.2s infinite; }

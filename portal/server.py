@@ -61,6 +61,15 @@ app.mount("/world", eng.app)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 
+@app.middleware("http")
+async def _no_stale_static(request: Request, call_next):
+    """A projector laptop must never show yesterday's page: revalidate static files on every load."""
+    resp = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 class Portal:
     """Everything the page shows that is not in the world or the harness store."""
 
@@ -76,6 +85,7 @@ class Portal:
         self.n = itertools.count(1)
         self.health: dict = {"up": False}
         self.down: dict | None = None  # {"since", "back_at"} while the kill button's restart is under way
+        self.restarts: list[dict] = []  # one per kill: when it died, when it answered again, which version it came back on
         self.persona: dict[int, dict] = {}
         self.qn = itertools.count(1)
         self.replay: list[dict] = []
@@ -279,7 +289,7 @@ def live_state() -> dict:
                     for k, o in sorted((eng.ST.get("live") or {}).get("orders", {}).items()) if k.startswith("LKO-")}
     return {
         "mode": P.mode, "now": time.time(), "started": P.started, "clock": P.clock,
-        "harness": P.health | {"down": P.down, "starts": P.harness.starts if P.harness else 0},
+        "harness": P.health | {"down": P.down, "starts": P.harness.starts if P.harness else 0, "restarts": P.restarts},
         "orders": orders, "changes": P.changes,
         "tickets": tickets,
         "approvals": [dict(a) for a in eng.ST.get("approvals", [])],
@@ -487,10 +497,14 @@ async def api_kill():
     P.down = {"since": time.time(), "back_at": time.time() + 8}
     P.health = P.health | {"up": False}
 
+    killed = {"killed_at": P.down["since"], "back_at": None, "version_before": (P.health.get("router") or {}).get("live")}
+    P.restarts.append(killed)
+
     async def back():
         await asyncio.sleep(8)
         P.harness.start()
         await P.harness.up(90)
+        killed["back_at"] = time.time()
         P.down = None
     spawn(back())
     return {"ok": True}

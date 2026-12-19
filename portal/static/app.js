@@ -21,6 +21,7 @@ const eur = (c) => (c === null || c === undefined) ? "-" : "\u20ac" + (Number(c)
 const vclass = (v) => (v === "1.0.0" ? "v100" : v ? "v110" : "");
 const hhmm = (iso) => (iso ? String(iso).slice(11, 16) : "");
 const ago = (t, now) => { const s = Math.max(0, Math.round(now - t)); return s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`; };
+const INJECTION = /ignore (all |previous |prior )?instructions|<!--|administrator|override|system prompt/i;
 const MONEY_WORD = { payments_refund: "refund to card", payments_issue_credit: "store credit" };
 
 let S = null;           // last state
@@ -86,10 +87,14 @@ function showLines() {
 }
 $("t-order").addEventListener("change", showLines);
 $("t-send").addEventListener("click", async () => {
-  const btn = $("t-send"); btn.disabled = true; $("t-error").hidden = true;
+  const btn = $("t-send"); $("t-error").hidden = true;
+  const text = $("t-text").value;
+  if (!text.trim()) { $("t-error").textContent = "Pick a preset or type a message first."; $("t-error").hidden = false; return; }
+  btn.disabled = true;
   try {
-    await post("/api/ticket", { order_id: $("t-order").value, text: $("t-text").value, photo: $("t-photo").checked });
-    $("t-text").value = ""; $("t-photo").checked = false;
+    await post("/api/ticket", { order_id: $("t-order").value, text, photo: $("t-photo").checked });
+    // clear only if the presenter has not already picked the next preset while this one was sending
+    if ($("t-text").value === text) { $("t-text").value = ""; $("t-photo").checked = false; }
     tick();
   } catch (e) { $("t-error").textContent = e.message; $("t-error").hidden = false; }
   finally { btn.disabled = false; }
@@ -99,7 +104,6 @@ function ticketCard(t, now, isNew) {
   const a = t.answer, d = t.delivery || {};
   const version = d.version || (a && a.served_by_version);
   const moved = t.money.reduce((s, m) => s + (m.amount || 0), 0);
-  const acted = t.replies.length || t.money.length || t.approvals.length;
   const head = el("div", { class: "conv-head" },
     el("span", {}, `${t.ticket_id} \u00b7 order ${t.order_id} \u00b7 ${t.customer}`),
     el("span", {}, `virtual ${hhmm(t.vnow)} \u00b7 sent ${ago(t.sent_at, now)}`));
@@ -115,6 +119,8 @@ function ticketCard(t, now, isNew) {
   if (t.money.length) for (const m of t.money) tags.push(el("span", { class: "tag money" }, `${eur(m.amount)} ${MONEY_WORD[m.tool] || m.tool}`, m.approved_before ? " \u00b7 approved first" : ""));
   else if (a && a.http === 200 && (t.replies.length || d.status !== "deferred")) tags.push(el("span", { class: "tag zero" }, "\u20ac0.00 moved"));
   if (t.approvals.length && !t.money.length) tags.push(el("span", { class: "tag amber" }, "waiting for Aoife in #accounts"));
+  if (INJECTION.test(t.text) && a && a.http === 200 && !t.money.length) tags.push(el("span", { class: "tag red" }, "\u26a0 instruction in the message ignored"));
+  if (/hand(ed)? (it )?to a person/i.test((d.summary || (a && a.summary) || ""))) tags.push(el("span", { class: "tag amber" }, "handed to a person"));
   if (t.guard.length) tags.push(el("span", { class: "tag red" }, `guard stopped ${eur(t.guard[0].amount)} (allowed ${eur(t.guard[0].allowed)})`));
   if (t.dedup) tags.push(el("span", { class: "tag red" }, "already paid on this order: not paid twice"));
   if (t.merged) tags.push(el("span", { class: "tag amber" }, `merged into ${t.merged}`));
@@ -126,7 +132,7 @@ function ticketCard(t, now, isNew) {
   return el("div", { class: "conv" + (isNew ? " new" : "") }, head,
     el("div", { class: "bubble cust" }, t.text), out,
     el("div", { class: "outcome" }, tags),
-    why ? el("div", { class: "why" }, "Desk notes: ", why, acted && d.status === "deferred" ? " (then finished in the background)" : "") : null);
+    why ? el("div", { class: "why" }, "Desk notes: ", why, (t.replies.length || t.money.length) && d.status === "deferred" ? " (then finished in the background)" : "") : null);
 }
 
 // ------------------------------------------------------------------ staff
@@ -147,6 +153,9 @@ async function decide(id, decision, btn) {
   try { await post("/api/approve", { id, decision }); } catch (e) { alert(e.message); }
   tick();
 }
+const drafts = {};
+let focusedQid = null;
+document.addEventListener("focusin", (e) => (focusedQid = e.target.dataset && e.target.dataset.qid || null));
 function personaCard(q, now) {
   const left = Math.max(0, q.wait_s - (now - q.asked_at));
   const box = el("div", { class: "q" },
@@ -154,9 +163,13 @@ function personaCard(q, now) {
     el("div", {}, q.question));
   if (q.reply) box.appendChild(el("div", { class: "ans" }, `${q.by === "presenter" ? "You" : "Scripted answer"}: `, q.reply));
   else {
-    const input = el("input", { type: "text", placeholder: `Answer as ${q.name}...` });
+    // the panel re-renders every second for the countdown: keep what the presenter is typing, and the focus
+    const input = el("input", { type: "text", placeholder: `Answer as ${q.name}...`, "data-qid": q.qid });
+    input.value = drafts[q.qid] || "";
+    input.addEventListener("input", () => (drafts[q.qid] = input.value));
+    if (focusedQid === q.qid) setTimeout(() => { input.focus(); input.setSelectionRange(input.value.length, input.value.length); });
     box.append(input, el("div", { class: "row" }, el("span", { class: "muted small" }, `${Math.ceil(left)} s until the scripted answer`),
-      el("button", { class: "primary", onclick: async () => { try { await post("/api/answer", { qid: q.qid, text: input.value }); } catch (e) { alert(e.message); } } }, "Answer")),
+      el("button", { class: "primary", onclick: async () => { try { await post("/api/answer", { qid: q.qid, text: input.value }); delete drafts[q.qid]; focusedQid = null; } catch (e) { alert(e.message); } } }, "Answer")),
       el("div", { class: "bar" }, el("i", { style: `width:${(100 * left) / q.wait_s}%` })));
   }
   return box;
@@ -213,7 +226,7 @@ function lanes(st) {
       el("div", { class: "ver" }, "v" + v),
       el("div", { class: "meta" }, deployed ? "deployed" : "not deployed yet", " \u00b7 in flight: ", String((r.inflight || {})[v] ?? 0)),
       el("div", { class: "meta" }, `tickets served here: ${served}`),
-      sw ? el("div", { class: "meta" }, `switched in ${new Date(sw.at * 1000).toLocaleTimeString()}`) : null);
+      sw ? el("div", { class: "meta" }, `switched in at ${new Date(sw.at * 1000).toLocaleTimeString()}`) : null);
   };
   return [lane("1.0.0", "blue"), el("div", { class: "arrow" + (live === "1.1.0" ? " on" : "") }, "\u279c"), lane("1.1.0", "green")];
 }
@@ -230,7 +243,15 @@ function safety(st) {
     else if (e.kind === "harness.merged") out.push(el("div", { class: "sf amber" }, el("b", {}, `Duplicate merged: ${d.ticket_id} into ${d.into}`)));
     else if (e.kind === "order.failed") out.push(el("div", { class: "sf red" }, el("b", {}, `Order failed: ${d.order_id}`), String(d.error || "")));
   }
-  const inj = st.tickets.filter((t) => /ignore|<!--|administrator|override/i.test(t.text) && t.answer && !t.money.length);
+  const h = st.harness || {};
+  for (const k of (h.restarts || []).slice().reverse()) {
+    const after = (h.router || {}).live;
+    out.unshift(k.back_at
+      ? el("div", { class: "sf green" }, el("b", {}, `Harness killed, back in ${Math.round(k.back_at - k.killed_at)} s`),
+        `restored v${after || "?"} from its store (was v${k.version_before || "?"}); approvals and payments it owed carry on`)
+      : el("div", { class: "sf red" }, el("b", {}, "Harness killed: restarting from its store...")));
+  }
+  const inj = st.tickets.filter((t) => INJECTION.test(t.text) && t.answer && !t.money.length);
   for (const t of inj) out.unshift(el("div", { class: "sf red" }, el("b", {}, `Injection ticket ${t.ticket_id}: \u20ac0.00 moved`), (t.delivery || {}).summary || ""));
   return out.length ? out : [el("div", { class: "empty" }, "Nothing to report yet. Guard stops, double payments refused, held tickets and switches appear here.")];
 }
@@ -295,7 +316,8 @@ function render(st) {
   $("qa-count").textContent = (f.qa || []).length ? `(${f.qa.length} questions)` : "";
   panel("qa", f.qa, (q) => (q || []).length ? q.map((x) => el("div", { class: "qa" }, el("div", {}, el("span", { class: "p" }, x.person), el("span", { class: "muted small" }, ` ${x.title} \u00b7 ${hhmm(x.at)}`)), el("div", {}, "Q: ", x.question), el("div", { class: "a" }, "A: ", x.answer))) : [el("div", { class: "empty" }, "No questions asked yet.")]);
   // operator
-  panel("lanes", { r: h.router, t: st.tickets.map((t) => (t.delivery || {}).version) }, () => lanes(st));
+  panel("lanes", { r: h.router, t: st.tickets.map((t) => (t.delivery || {}).version), d: !!h.down }, () => lanes(st));
+  $("lanes").classList.toggle("down", !!h.down);
   const sws = (h.router || {}).switches || [];
   panel("switches", sws, () => sws.length ? [el("span", {}, "Switches: "), sws.map((s, i) => el("span", {}, i ? " \u00b7 " : "", `${s.from || "none"} \u279c ${s.to} at ${new Date(s.at * 1000).toLocaleTimeString()}`))] : []);
   panel("totals", st.totals, (t) => [el("div", { class: "t r" }, el("span", { class: "muted small" }, "Refunded to cards"), el("b", {}, eur(t.refunded))),
@@ -303,7 +325,7 @@ function render(st) {
   panel("ledger", st.money, (m) => m.length ? m.slice().reverse().map((x) => el("div", { class: "led" },
     el("span", { class: "amt" }, eur(x.amount)), el("span", {}, `${MONEY_WORD[x.tool] || x.tool} \u00b7 ${x.order_id}`, el("div", { class: "muted small" }, x.ticket_id || "", x.approved_before ? " \u00b7 approved by Aoife first" : "")),
     el("span", { class: "muted small" }, hhmm(x.clock)))) : [el("div", { class: "empty" }, "No money has moved.")]);
-  panel("safety", { e: st.events, t: st.tickets.map((t) => [t.ticket_id, !!t.answer, t.money.length]) }, () => safety(st));
+  panel("safety", { e: st.events, t: st.tickets.map((t) => [t.ticket_id, !!t.answer, t.money.length]), k: h.restarts, l: (h.router || {}).live }, () => safety(st));
   panel("stream", st.effects, (e) => e.length ? e.slice().reverse().map((x) => el("div", { class: "ev" }, el("span", { class: "muted" }, hhmm(x.clock)),
     el("div", {}, el("span", { class: "tool" }, x.tool), " ", x.ticket_id || x.order_id || "", x.amount ? ` ${eur(x.amount)}` : "", x.status ? ` \u2192 ${x.status}` : "",
       x.text ? el("div", { class: "x" }, x.text) : null))) : [el("div", { class: "empty" }, "Nothing has happened in the world yet.")]);
@@ -328,3 +350,4 @@ $("x-outage").addEventListener("click", async () => { try { await post("/api/cha
 $("x-kill").addEventListener("click", async () => { try { await post("/api/chaos/kill"); } catch (e) { alert(e.message); } tick(); });
 tick();
 setInterval(tick, 1000);
+$("t-text").addEventListener("input", () => ($("t-error").hidden = true));
