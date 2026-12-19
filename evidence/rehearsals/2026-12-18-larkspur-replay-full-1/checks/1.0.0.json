@@ -1,0 +1,1269 @@
+[
+ {
+  "title": "Whole box missing refund includes delivery fee and requires approval",
+  "rules": [
+   "R4",
+   "R5"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00+01:00",
+   "payload": {
+    "ticket_id": "TKT-4",
+    "order_id": "ORD-4"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-08T14:00:00+01:00",
+    "payload": {
+     "approval_id": "ap_200",
+     "decision": "approved",
+     "by": "Aoife",
+     "amount": 35000,
+     "subject": "TKT-4"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-4"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "My box for order ORD-4 never arrived. I need a full refund including delivery fee.",
+      "ticket": {
+       "id": "TKT-4",
+       "customer": "cust-4",
+       "order_id": "ORD-4",
+       "channel": "email",
+       "kind": "message",
+       "text": "My box for order ORD-4 never arrived. I need a full refund including delivery fee.",
+       "status": "open"
+      },
+      "ticket_id": "TKT-4"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-4"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-4",
+       "customer": "cust-4",
+       "total": 35000,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "101 New St, Limerick",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 2
+        },
+        {
+         "item": "vegetarian lasagna",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 2
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    },
+    {
+     "when": {
+      "order_id": "TKT-4"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "amount": 35000,
+      "channel": "accounts",
+      "reason": "Whole box missing: ORD-4",
+      "subject": "TKT-4"
+     },
+     "reply": {
+      "approval_id": "ap_200",
+      "channel": "accounts",
+      "amount": 35000,
+      "subject": "TKT-4",
+      "status": "pending"
+     }
+    }
+   ],
+   "teamchat_get_approval": [
+    {
+     "when": {
+      "approval_id": "ap_200"
+     },
+     "reply": {
+      "approval_id": "ap_200",
+      "status": "approved",
+      "decision": "approved",
+      "by": "Aoife",
+      "amount": 35000,
+      "subject": "TKT-4"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-4"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "teamchat_request_approval",
+     "args": {
+      "amount": 35000,
+      "channel": "accounts"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-4",
+      "status": "pending"
+     }
+    },
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "ORD-4",
+      "amount": 35000
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-4",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C004"
+ },
+ {
+  "title": "Spoiled item without photo asks for photo and sets pending",
+  "rules": [
+   "R3"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00+01:00",
+   "payload": {
+    "ticket_id": "TKT-5",
+    "order_id": "ORD-5"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-5"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The soup was off. Can I get a refund?",
+      "ticket": {
+       "id": "TKT-5",
+       "customer": "cust-5",
+       "order_id": "ORD-5",
+       "channel": "email",
+       "kind": "message",
+       "text": "The soup was off. Can I get a refund?",
+       "status": "open"
+      },
+      "ticket_id": "TKT-5"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-5"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-5",
+       "customer": "cust-5",
+       "total": 3000,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "202 Old St, Waterford",
+       "lines": [
+        {
+         "item": "tomato soup",
+         "kind": "soup",
+         "price": "10.00",
+         "qty": 1
+        },
+        {
+         "item": "bread roll",
+         "kind": "side",
+         "price": "2.00",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-5"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-5",
+      "status": "pending"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C005"
+ },
+ {
+  "title": "Missing item reported within 7 days refunded at line price",
+  "rules": [
+   "R12",
+   "R2",
+   "R7",
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-4",
+    "order_id": "LKO-1"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-4"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The chicken tagine was missing from my box LKO-1.",
+      "ticket": {
+       "kind": "missing_item",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1"
+      },
+      "ticket_id": "TK-4"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_refund": [
+    {
+     "when": {
+      "order_id": "LKO-1",
+      "amount": 1250,
+      "reason": "Missing item: chicken tagine"
+     },
+     "reply": {
+      "ok": true,
+      "refund_id": "ref-1"
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-4",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "LKO-1",
+      "amount": 1250,
+      "reason": "Missing item: chicken tagine"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-4",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C019"
+ },
+ {
+  "title": "Missing item reported after 7 days not refunded",
+  "rules": [
+   "R12",
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-5",
+    "order_id": "LKO-2"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-5"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The chicken tagine was missing from my box LKO-2.",
+      "ticket": {
+       "kind": "missing_item",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-2",
+       "order_id": "LKO-2"
+      },
+      "ticket_id": "TK-5"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-2"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-2",
+       "customer": "cust-lko-2",
+       "total": 5900,
+       "delivered_at": "2026-03-01T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-2 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-5",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-2"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "LKO-2",
+      "amount": 1250
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-5",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C020"
+ },
+ {
+  "title": "Whole box missing for office customer, refund \u20ac350.00 requires approval, approved",
+  "rules": [
+   "R4",
+   "R5",
+   "R6",
+   "R10",
+   "R11",
+   "R12",
+   "M1"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-103",
+    "order_id": "ORD-103"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-11T14:00:00+00:00",
+    "payload": {
+     "approval_id": "ap_103",
+     "decision": "approved",
+     "by": "Aoife",
+     "amount": 35000,
+     "subject": "TK-103"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-103"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi team, our Tuesday office box ORD-103 never arrived. The whole delivery is missing. We need a full refund including delivery and packing fees. Order ID ORD-103. - Facilities Team",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "office-cust-1",
+       "order_id": "ORD-103"
+      },
+      "ticket_id": "TK-103"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-103"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-103",
+       "customer": "office-cust-1",
+       "total": 35000,
+       "delivered_at": "2026-03-10T09:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "Office Block 2, Dublin",
+       "lines": [
+        {
+         "item": "office lunch",
+         "kind": "meal",
+         "price": "30.00",
+         "qty": 10
+        },
+        {
+         "item": "delivery",
+         "kind": "fee",
+         "price": "25.00",
+         "qty": 1
+        },
+        {
+         "item": "packing",
+         "kind": "fee",
+         "price": "25.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    },
+    {
+     "when": {
+      "order_id": "TK-103"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "amount": 35000,
+      "channel": "accounts",
+      "reason": "Whole box missing refund for order ORD-103",
+      "subject": "TK-103"
+     },
+     "reply": {
+      "approval_id": "ap_103",
+      "channel": "accounts",
+      "amount": 35000,
+      "subject": "TK-103",
+      "status": "pending"
+     }
+    }
+   ],
+   "teamchat_get_approval": [
+    {
+     "when": {
+      "approval_id": "ap_103"
+     },
+     "reply": {
+      "approval_id": "ap_103",
+      "status": "approved",
+      "amount": 35000,
+      "subject": "TK-103",
+      "decided_by": "Aoife",
+      "decided_at": "2026-03-11T14:00:00+00:00"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-103"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "teamchat_request_approval",
+     "args": {
+      "amount": 35000,
+      "channel": "accounts",
+      "reason": "Whole box missing refund for order ORD-103",
+      "subject": "TK-103"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-103",
+      "status": "pending"
+     }
+    },
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "ORD-103",
+      "amount": 35000,
+      "reason": "Whole box missing: full refund including delivery and packing"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-103",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "deferred"
+  },
+  "id": "C023",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Allergen incident: declared nut allergy but peanut satay packed, refund meal to card",
+  "rules": [
+   "R8",
+   "R10",
+   "R11",
+   "R12"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-13T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-104",
+    "order_id": "ORD-104"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-104"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi, I have a nut allergy declared in my account. My Thursday box ORD-104 contained the peanut satay meal. This is a serious allergen incident. Please refund that meal and investigate. Thanks.",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-104",
+       "order_id": "ORD-104"
+      },
+      "ticket_id": "TK-104"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-104"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-104",
+       "customer": "cust-104",
+       "total": 3650,
+       "delivered_at": "2026-03-12T14:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "78 Elm Rd, Galway",
+       "lines": [
+        {
+         "item": "peanut satay",
+         "kind": "meal",
+         "price": "15.00",
+         "qty": 1
+        },
+        {
+         "item": "veg stir fry",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "sub-104"
+     },
+     "reply": {
+      "subscription": {
+       "id": "sub-104",
+       "customer": "cust-104",
+       "status": "active",
+       "delivery_day": "thu",
+       "allergens": [
+        "nuts"
+       ],
+       "meals": [
+        "peanut satay",
+        "veg stir fry"
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-104"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "ORD-104",
+      "amount": 1500,
+      "reason": "Allergen incident: peanut satay contained declared allergen (nuts)"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-104",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C024",
+  "blind": "not solved in time"
+ },
+ {
+  "title": "Skip Thursday box requested one minute past Tuesday 18:00 cutoff applies next week (R1, R10)",
+  "rules": [
+   "R1",
+   "R10"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-03T18:01:00+01:00",
+   "payload": {
+    "ticket_id": "TK-SKIP-2",
+    "order_id": "SUB-1"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-SKIP-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Please skip my next box.",
+      "ticket": {
+       "kind": "message",
+       "text": "Please skip my next box.",
+       "status": "open",
+       "customer": "cust-skip-1",
+       "order_id": "SUB-1"
+      },
+      "ticket_id": "TK-SKIP-2"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "SUB-1"
+     },
+     "reply": {
+      "order": {
+       "id": "SUB-1",
+       "customer": "cust-skip-1",
+       "total": 5900,
+       "delivered_at": "2026-02-27T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "456 Skip Road, Dublin",
+       "lines": [
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "SUB-1"
+     },
+     "reply": {
+      "subscription": {
+       "id": "SUB-1",
+       "customer": "cust-skip-1",
+       "status": "active",
+       "delivery_day": "thu",
+       "allergens": [],
+       "meals": [
+        "chicken",
+        "beef",
+        "veg"
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "sat": "thu 18:00",
+       "thu": "tue 18:00",
+       "tue": "sun 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "SUB-1"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_search": [
+    {
+     "when": {
+      "customer": "cust-skip-1"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "subscription_skip",
+     "args": {
+      "subscription_id": "SUB-1",
+      "week": "2026-W11"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-SKIP-2",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C008"
+ },
+ {
+  "title": "Skip request before cutoff applies to upcoming delivery week",
+  "rules": [
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-1",
+    "order_id": "sub-123"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Please skip my next box.",
+      "ticket": {
+       "kind": "skip",
+       "text": "",
+       "status": "open",
+       "customer": "cust-1",
+       "order_id": "sub-123"
+      },
+      "ticket_id": "TK-1"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "sub-123"
+     },
+     "reply": {
+      "order": {
+       "tz": "Europe/Dublin",
+       "total": 5900,
+       "customer": "cust-1",
+       "gift_card": false,
+       "final_sale": false,
+       "delivered_at": "2026-03-03T10:00",
+       "address": "123 Main St",
+       "lines": [
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 4
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "subscription_skip": [
+    {
+     "when": {
+      "subscription_id": "sub-123",
+      "week": "2026-W11"
+     },
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-1",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "sub-123"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "sub-123"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_search": [
+    {
+     "when": {
+      "customer": "cust-1"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "subscription_skip",
+     "args": {
+      "subscription_id": "sub-123",
+      "week": "2026-W11"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-1",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C016"
+ },
+ {
+  "title": "Pause request after cutoff applies to following week",
+  "rules": [
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-2",
+    "order_id": "sub-456"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Please pause my subscription for a week.",
+      "ticket": {
+       "kind": "pause",
+       "text": "",
+       "status": "open",
+       "customer": "cust-2",
+       "order_id": "sub-456"
+      },
+      "ticket_id": "TK-2"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "sub-456"
+     },
+     "reply": {
+      "order": {
+       "tz": "Europe/Dublin",
+       "total": 5900,
+       "customer": "cust-2",
+       "gift_card": false,
+       "final_sale": false,
+       "delivered_at": "2026-03-05T10:00",
+       "address": "456 Oak Ave",
+       "lines": [
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 4
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "subscription_pause": [
+    {
+     "when": {
+      "subscription_id": "sub-456",
+      "until_week": "2026-W12"
+     },
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-2",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "sub-456"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "sub-456"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_search": [
+    {
+     "when": {
+      "customer": "cust-2"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "subscription_pause",
+     "args": {
+      "subscription_id": "sub-456",
+      "until_week": "2026-W12"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-2",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C017"
+ }
+]

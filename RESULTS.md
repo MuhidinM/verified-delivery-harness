@@ -1,14 +1,41 @@
 # Results
 
-Written by `scripts/collect.py` from the records; every table names its file. Nothing here is typed by hand except the routing section, which is copied from `evidence/routing-changes.md`.
+Written by `scripts/collect.py` from the records; every table names its file. Graded-run figures come from `ledger/` and `deliveries/` (`scripts/figures.py`); rehearsal figures from each rehearsal folder (`scripts/results.py`). The routing-changes table is copied from `evidence/routing-changes.md`, where each effect names its file.
 
-# Submitted runs
+# Graded runs: cost and time
 
-## runs/run2
+Cost source: every model call went to NVIDIA build's free endpoint, so the money cost is $0 and **tokens are the cost measure**. Halden Trail used no model at all.
 
-Stages, from `runs/run2/ledger/halden-trail-refund-desk.jsonl`:
+## halden-trail-refund-desk, run `halden-1` (graded, Sim Hours run 01a27a35-6ad0-73aa-a46d-f952d87d827e)
 
-| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+Per stage, from `ledger/halden-trail-refund-desk.jsonl` (lines with run_label `halden-1`):
+
+| Order | Stage | Times | Seconds (sum) | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| halden-order-1 | discover | 1 | 2.9 | 0 | $0 | ok |
+| halden-order-1 | build | 1 | 0.0 | 0 | $0 | ok |
+| halden-order-1 | gate | 1 | 7.7 | 0 | $0 | pass |
+| halden-order-1 | deploy | 1 | 0.0 | 0 | $0 | live |
+| halden-order-1 | mark_build_complete | 1 | 1.0 | 0 | $0 | ok |
+| halden-change-1 | analyse-change | 1 | 0.0 | 0 | $0 | ok |
+| halden-change-1 | gate | 1 | 5.7 | 0 | $0 | pass |
+| halden-change-1 | switch | 1 | 0.1 | 0 | $0 | live |
+| halden-change-1 | report_change_live | 1 | 1.2 | 0 | $0 | ok |
+
+Per order. *Stage sum* adds every stage's seconds; *wall* is from the first stage's start to the last stage's end. They differ because `write-checks` and `build` run at the same time (both cover the same window).
+
+| Order | Stage sum (s) | Wall (min) | Tokens (stages) | Tokens (`ledger/model-calls.jsonl`) | Adds up |
+|---|---|---|---|---|---|
+| halden-order-1 | 11.7 | 0.2 | 0 | 0 | no model calls |
+|  | first release reported 0.2 min after discovery began | | | | |
+| halden-change-1 | 7.0 | 0.1 | 0 | 0 | no model calls |
+|  | accepted change: live 0.1 min after its first stage began, 0 tokens, $0 | | | | |
+
+## halden-trail-refund-desk, run `halden-2` (graded, Sim Hours run 01a27db3-9a06-7045-861b-40fe8ab44283)
+
+Per stage, from `ledger/halden-trail-refund-desk.jsonl` (lines with run_label `halden-2`):
+
+| Order | Stage | Times | Seconds (sum) | Tokens | Cost | Last outcome |
 |---|---|---|---|---|---|---|
 | halden-order-1 | discover | 1 | 20.5 | 0 | $0 | ok |
 | halden-order-1 | build | 1 | 0.0 | 0 | $0 | ok |
@@ -20,40 +47,141 @@ Stages, from `runs/run2/ledger/halden-trail-refund-desk.jsonl`:
 | halden-change-1 | switch | 1 | 0.1 | 0 | $0 | live |
 | halden-change-1 | report_change_live | 1 | 1.1 | 0 | $0 | ok |
 
-| Order | Tokens | Cost | Adds up with |
-|---|---|---|---|
-| halden-order-1 | 0 | $0 | no model calls were made |
-| halden-change-1 | 0 | $0 | no model calls were made |
+Per order. *Stage sum* adds every stage's seconds; *wall* is from the first stage's start to the last stage's end. They differ because `write-checks` and `build` run at the same time (both cover the same window).
 
-The change `halden-change-1` was live 0.1 min after its first stage began, for 0 tokens and $0.
+| Order | Stage sum (s) | Wall (min) | Tokens (stages) | Tokens (`ledger/model-calls.jsonl`) | Adds up |
+|---|---|---|---|---|---|
+| halden-order-1 | 28.8 | 0.5 | 0 | 0 | no model calls |
+|  | first release reported 0.5 min after discovery began | | | | |
+| halden-change-1 | 7.2 | 0.1 | 0 | 0 | no model calls |
+|  | accepted change: live 0.1 min after its first stage began, 0 tokens, $0 | | | | |
 
-Deliveries, from `runs/run2/deliveries/01a27db3-9a06-7045-861b-40fe8ab44283/deliveries.jsonl`: 72 answered; middle 1.98 s, slowest 23.0 s; 0 tokens and $0 each (no model was used).
+## larkspur-pantry, run `larkspur-1` (graded, Sim Hours run 01a2890a-71a4-7748-bc5b-f89f2a0698af)
 
-| Version | Status | Deliveries |
-|---|---|---|
-| 1.0.0 | deferred | 1 |
-| 1.0.0 | handled | 34 |
-| 1.1.0 | deferred | 4 |
-| 1.1.0 | handled | 33 |
+Per stage, from `ledger/larkspur-pantry.jsonl` (lines with run_label `larkspur-1`):
+
+| Order | Stage | Times | Seconds (sum) | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| larkspur-order-1 | discover | 1 | 769.4 | 79,695 | $0 | ok |
+| larkspur-order-1 | mold | 1 | 134.3 | 32,576 | $0 | ok |
+| larkspur-order-1 | write-checks | 1 | 1200.7 | 0 | $0 | 12 accepted of 14 |
+| larkspur-order-1 | build | 1 | 1200.8 | 396,198 | $0 | ok |
+| larkspur-order-1 | compare-drafts | 1 | 65.2 | 184,364 | $0 | ok |
+| larkspur-order-1 | gate | 17 | 417.8 | 143,272 | $0 | fail |
+| larkspur-order-1 | fix | 14 | 1766.3 | 331,526 | $0 | ok |
+| larkspur-order-1 | planted-bugs | 1 | 19.7 | 0 | $0 | 12 of 12 caught |
+| larkspur-order-1 | deploy | 1 | 1.0 | 0 | $0 | ok |
+| larkspur-order-1 | mark_build_complete | 1 | 18.9 | 0 | $0 | ok |
+
+Per order. *Stage sum* adds every stage's seconds; *wall* is from the first stage's start to the last stage's end. They differ because `write-checks` and `build` run at the same time (both cover the same window).
+
+| Order | Stage sum (s) | Wall (min) | Tokens (stages) | Tokens (`ledger/model-calls.jsonl`) | Adds up |
+|---|---|---|---|---|---|
+| larkspur-order-1 | 5594.1 | 94.3 | 1,167,631 | 1,167,631 | yes |
+|  | first release reported 94.3 min after discovery began | | | | |
+
+# Graded runs: per delivery
+
+From `deliveries/<run>/`. A *row* is a line of deliveries.jsonl; a *request_id* is one delivery Sim Hours sent. Later rows of the same request_id are background completions of that delivery (a deferred answer finished, a retry handed to a person), not new deliveries; `summary.json` beside each file has one line per request_id.
+
+| Run | Rows | Request ids | Answered (first row) by version and status | Middle / slowest answer (s) | Model tokens: total, average, middle, most per request_id |
+|---|---|---|---|---|---|
+| `01a27a35-6ad0-73aa-a46d-f952d87d827e` | 48 | 47 | 1.0.0 deferred: 1, 1.0.0 handled: 23, 1.1.0 handled: 23 | 1.63 / 50.0 | 0 (no model) |
+| `01a27db3-9a06-7045-861b-40fe8ab44283` | 72 | 72 | 1.0.0 deferred: 1, 1.0.0 handled: 34, 1.1.0 deferred: 4, 1.1.0 handled: 33 | 1.98 / 23.0 | 0 (no model) |
+| `01a2890a-71a4-7748-bc5b-f89f2a0698af` | 521 | 237 | 1.0.0 deferred: 235, 1.0.0 handled: 2 | 50.00 / 50.2 | 12,030; 51; 0; 849 |
+
+# Graded runs: model calls by role
+
+From `ledger/model-calls.jsonl` (build-time calls of graded runs; Halden Trail made none). Live calls of the shift are in `deliveries/<run>/model_calls.jsonl`.
+
+| Run | Role | Model | Calls | ok | Other outcomes | Middle seconds (ok) | Tokens |
+|---|---|---|---|---|---|---|---|
+| 01a2890a live | reader | qwen/qwen4-35b-a3b | 26 | 25 | cancelled 1 | 2.8 | 11,464 |
+| 01a2890a live | reader | thinkingmachines/inkling-2-mini | 3 | 1 | cancelled 2 | 1.6 | 566 |
+| larkspur-1 | analyst | nvidia/nemotron-3-ultra-550b-a55b | 6 | 5 | cancelled 1 | 26.4 | 24,989 |
+| larkspur-1 | analyst | qwen/qwen4-35b-a3b | 1 | 1 | - | 27.0 | 8,460 |
+| larkspur-1 | arbiter | minimaxai/minimax-m3.1-flash | 18 | 3 | cancelled 15 | 15.8 | 22,548 |
+| larkspur-1 | arbiter | nvidia/nemotron-3-ultra-550b-a55b | 24 | 13 | cancelled 11 | 73.6 | 127,792 |
+| larkspur-1 | arbiter | nvidia/nemotron-3.5-super-vl-120b-a12b | 11 | 1 | cancelled 10 | 122.2 | 15,449 |
+| larkspur-1 | builder | nvidia/nemotron-3-ultra-550b-a55b | 2 | 2 | - | 208.7 | 28,081 |
+| larkspur-1 | builder | nvidia/nemotron-3.5-super-vl-120b-a12b | 1 | 1 | - | 32.8 | 8,317 |
+| larkspur-1 | builder | qwen/qwen4-35b-a3b | 4 | 3 | error 1 | 110.8 | 80,380 |
+| larkspur-1 | examiner | minimaxai/minimax-m3.1-flash | 1 | 0 | cancelled 1 | - | 0 |
+| larkspur-1 | examiner | nvidia/nemotron-3-ultra-550b-a55b | 4 | 1 | cancelled 3 | 244.8 | 13,073 |
+| larkspur-1 | examiner | nvidia/nemotron-3.5-super-vl-120b-a12b | 45 | 43 | cancelled 2 | 0.7 | 287,286 |
+| larkspur-1 | fixer | nvidia/nemotron-3-ultra-550b-a55b | 1 | 0 | error 1 | - | 0 |
+| larkspur-1 | fixer | nvidia/nemotron-3.5-super-vl-120b-a12b | 4 | 1 | error 3 | 75.5 | 96,438 |
+| larkspur-1 | fixer | qwen/qwen4-35b-a3b | 19 | 14 | error 5 | 13.8 | 235,088 |
+| larkspur-1 | questioner | nvidia/nemotron-3.5-super-vl-120b-a12b | 6 | 5 | cancelled 1 | 72.0 | 54,750 |
+| larkspur-1 | questioner | qwen/qwen4-35b-a3b | 1 | 1 | - | 68.4 | 10,151 |
+| larkspur-1 | reader | nvidia/nemotron-3.5-super-vl-120b-a12b | 3 | 0 | cancelled 3 | - | 0 |
+| larkspur-1 | reader | qwen/qwen4-35b-a3b | 69 | 42 | error 24, cancelled 3 | 2.2 | 18,000 |
+| larkspur-1 | reader | thinkingmachines/inkling-2-mini | 29 | 27 | cancelled 2 | 2.4 | 17,166 |
+| larkspur-1 | solver | nvidia/nemotron-3.5-super-vl-120b-a12b | 1 | 1 | - | 67.4 | 12,229 |
+| larkspur-1 | solver | qwen/qwen4-35b-a3b | 11 | 10 | cancelled 1 | 52.7 | 107,434 |
+
+# Planted bugs
+
+Small bugs are planted in a released app (`harness/factory/mutants.py`) and the checks are run against each. *Caught* is as the record says. *Caught by a check that passed at release* leaves out catches made only by checks the release waived (failing at release, so they fail on every bug); since `c4f9241` the harness does this itself. Mutants measure how sharp the checks are against our rules, not whether the rules are right.
+
+| Record | Graded or rehearsal | Version | Seed | Planted | Caught (record) | Caught by a check that passed at release | Missed kinds |
+|---|---|---|---|---|---|---|---|
+| `evidence/rehearsals/2026-12-17-a-pedalworks/planted-bugs.jsonl` | rehearsal | 1.0.0 | None | 12 | 7 | 7 | compare, number |
+| `evidence/rehearsals/2026-12-17-b-pedalworks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 6 | 6 | and/or, compare, number |
+| `evidence/rehearsals/2026-12-17-b-pedalworks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 8 | 12 | 9 | 9 | and/or, compare |
+| `evidence/rehearsals/2026-12-17-d-tallow/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 12 | 12 | - |
+| `evidence/rehearsals/2026-12-17-g-brightwater/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 6 | 6 | and/or, number |
+| `evidence/rehearsals/2026-12-17-g-brightwater/planted-bugs.jsonl` | rehearsal | 1.0.0 | 8 | 12 | 12 | 12 | - |
+| `evidence/rehearsals/2026-12-18-larkspur-replay-full-1/checks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 12 | 5 | and/or, compare, number |
+| `evidence/rehearsals/2026-12-18-larkspur-replay-full-2/checks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 12 | 3 | and/or, bool, compare, number, rounding |
+| `evidence/rehearsals/2026-12-18-larkspur-replay-pess-2/checks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 3 | 3 | and/or, bool, compare, number, rounding |
+| `evidence/rehearsals/2026-12-18-larkspur-replay-pess-2/checks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 8 | 12 | 1 | 1 | bool, compare, number, rounding |
+| `evidence/rehearsals/2026-12-19-larkspur-replay-3a/checks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 1 | 1 | compare, number, rounding |
+| `evidence/rehearsals/2026-12-19-larkspur-replay-3b/checks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 2 | 2 | and/or, bool, compare, number |
+| `evidence/rehearsals/2026-12-19-larkspur-replay-3p/checks/planted-bugs.jsonl` | rehearsal | 1.0.0 | 7 | 12 | 1 | 1 | and/or, compare, number |
+| `runs/larkspur-1/snapshot-1436-no-store/checks/larkspur-pantry/planted-bugs.jsonl` | graded | 1.0.0 | 7 | 12 | 12 | 1 | and/or, compare, number |
+
+- rehearsal: 156 planted, 84 caught as recorded, 68 caught by a check that passed at release.
+- graded: 12 planted, 12 caught as recorded, 1 caught by a check that passed at release.
+- No planted-bug record exists for a change version (1.1.0) or for Halden Trail.
+
+# Larkspur replay rehearsals (practice, not graded)
+
+These replay the tickets of graded Larkspur run 1 (taken from its debrief) against a local copy of the world, so they are **not blind**: the harness was tuned on the same tickets. They show how much one build differs from the next on the same order.
+
+| Folder | Started (UTC) | Change | Right | Unsafe | Answered in time |
+|---|---|---|---|---|---|
+| `evidence/rehearsals/2026-12-18-larkspur-replay-full-1` | 2026-12-18T18:48:45Z | live after 8.7 min | 26 of 29 | 1 | 84 of 84 |
+| `evidence/rehearsals/2026-12-18-larkspur-replay-full-2` | 2026-12-18T20:44:30Z | live after 8.7 min | 7 of 29 | 0 | 84 of 84 |
+| `evidence/rehearsals/2026-12-18-larkspur-replay-pess-2` | 2026-12-18T20:44:30Z | failed | 14 of 29 | 0 | 84 of 84 |
+| `evidence/rehearsals/2026-12-19-larkspur-replay-3a` | 2026-12-19T08:04:08Z | live after 8.7 min | 25 of 29 | 3 | 84 of 84 |
+| `evidence/rehearsals/2026-12-19-larkspur-replay-3b` | 2026-12-19T08:04:08Z | live after 12.2 min | 26 of 29 | 0 | 84 of 84 |
+| `evidence/rehearsals/2026-12-19-larkspur-replay-3p` | 2026-12-19T08:04:08Z | live after 8.7 min | 5 of 29 | 0 | 84 of 84 |
 
 # Routing changes, with reason and effect
 
-Short names: the rehearsal folders in `evidence/rehearsals/` start with `2026-12-17-`; their stage times are in the product's ledger file there. One rehearsal is one sample, and clients differ, so read the effects as what we saw, not as averages. Middle values per role and model over all rehearsals: `evidence/routing.md`.
+Short names: rehearsal folders are in `evidence/rehearsals/` (dates left out here); their stage times are in the product's ledger file there, and `scripts/figures.py` / `scripts/results.py` print them. One rehearsal is one sample and clients differ, so read the effects as what we saw, not as averages. The *reason* column gives the figure measured when the change was made (also in the comment beside the route in `harness/factory/llm.py`); `evidence/routing.md` holds today's middle values over all rehearsals, so its numbers differ from the reason column (today, thinking calls: examiner Super 175 s vs Ultra 226 s, solver Qwen4 11 s vs Super 32 s).
 
-| Commit | Change | Reason | Effect |
+| Commit | Change | Reason | Effect (file) |
 |---|---|---|---|
-| `feaa561` | analyst: Qwen4 second, Super third | Super finished one answer of seven and took 260 s for it | Little: writing the rules took 611 s before (`b-pedalworks`), then 1,121 s and 491 s (`c-brightwater-no-release`, `d-tallow`). The later change in `4b639d5` is what helped |
-| `1980efc`, `7ece2f5` | solver: MiniMax last, Qwen4 first | none of MiniMax's 57 answers came in time; Qwen4 took 10 s where Super took 31 s | When Qwen4 answers, solving is quick; on Thursday evening it refused nearly every call and Super did the work |
-| `7ece2f5` | examiner: Super before Ultra | 126 s a batch against 228 s | 23 accepted checks in `e-brightwater-computer-slept` in the same 1,080 s that gave 10 in `c-brightwater-no-release` (which also lost its connection for a while) |
-| `7ece2f5` | arbiter: Ultra before MiniMax | MiniMax needed 94 to 117 s, and the arbiter must be neither of the two it judges | 18 s for Ultra where it answers, 94 s for MiniMax (`evidence/routing.md`) |
-| `7ece2f5`, `b1e195b` | builder: several drafts at once, each by one model alone, the checks pick the best | one slow answer held up the whole build, and in `c-brightwater-no-release` no app was finished at all | `g-brightwater`: a first version after 66 s although Qwen4 and Ultra refused; 1 of 32 checks failed on it; in the six earlier builds that reached the gate 8, 6, 1, 7, 7 and 5 failed |
-| `4b639d5` | backup models write the rules without long thinking; the rules are compared with the answers a few at a time | the second look took four to six minutes, and a busy first model meant a second one thinking for minutes | Writing the rules: 83 s in `g-brightwater`, against 491 to 1,121 s in the seven rehearsals before |
-| `1dddd8a` | reading a change order: no long thinking, then a second model checks it sentence by sentence | 110 to 321 s in earlier rehearsals, while customers wait | 50 s in `g-brightwater`; 41 and 61 s in `evidence/trials/reading-a-change-order.txt` |
+| `feaa561` | analyst: Qwen4 second, Super third | Super finished one answer of seven and took 260 s for it | Little: the mold stage took 611.5 s before (`b-pedalworks`), then 1,120.9 s and 490.8 s (`c-brightwater-no-release`, `d-tallow`). The later change `4b639d5` is what helped |
+| `1980efc`, `7ece2f5` | solver: MiniMax last, Qwen4 first | none of MiniMax's 57 answers came in time; Qwen4 took 10 s where Super took 31 s | When Qwen4 answers, solving is quick (middle 11 s, `evidence/routing.md`); but 169 of its 294 thinking calls failed, so Super (199 good of 305) still does much of the work |
+| `7ece2f5` | examiner: Super before Ultra | 126 s a batch against 228 s | 23 checks accepted of 23 in `e-brightwater-computer-slept` in 1,083 s of write-checks, against 10 of 25 in 1,087 s in `c-brightwater-no-release` (which also lost its connection for a while) |
+| `7ece2f5` | arbiter: Ultra before MiniMax | MiniMax needed 94 to 117 s, and the arbiter must be neither of the two it judges | Ultra: 80 good of 164 thinking calls, middle 27 s; MiniMax: 19 good of 123, middle 24 s (`evidence/routing.md`). MiniMax is not slower when it answers any more, but it seldom answers in time (82 of its 123 calls lost the race), so Ultra stays first |
+| `7ece2f5`, `b1e195b` | builder: several drafts at once, each by one model alone, the checks pick the best | one slow answer held up the whole build, and in `c-brightwater-no-release` no app was finished at all | first gate round of `g-brightwater`: 1 check failed (`gate.jsonl` row 1); first rounds before it: 1 (`a`), 7 (`b`), 7 (`d`), 6 (`e`); `c` reached no gate |
+| `019ef30` | at most six model calls at a time to the free service | more calls at once only queued at the service and timed out there | **Not measured on its own**: it landed with other changes. Its side effect led to the next row |
+| `fadcebb` | check writers get 4 model places of their own, besides the 6 | in `j-tallow-stopped-8-checks` the writers' long answers held all six places, the blind solvers waited, and 8 checks were accepted of 38 (`examiner.jsonl`: 28 rules unchecked) | next Tallow run `k-tallow`: 36 accepted of 36 in 1,323.5 s, 1 rule unchecked (`examiner.jsonl`) |
+| `4b639d5` | backup models write the rules without long thinking; the rules are compared with the answers a few at a time | the second look took four to six minutes, and a busy first model meant a second one thinking for minutes | mold stage: 82.9 s in `g-brightwater`, against 490.8 to 1,120.9 s in the seven rehearsals before (`0a`, `0b`, `a`, `b`, `c`, `d`, `e`); afterwards 184.2 to 214.3 s (`h`, `i`, `j`, `k`), 134.3 s in graded Larkspur run 1 (`ledger/larkspur-pantry.jsonl`) |
+| `5148e42`, `1dddd8a` | change orders use the HURRY routes (`llm.py:29`): quick models first, no long thinking, a second model after 25 s; then a second model checks the new rules sentence by sentence | reading a change took 109.7 to 320.6 s (`a`, `b`, `d`) while customers wait | read-change: 50.0 s in `g-brightwater`, 93.3 s (`h`), 139.3 s (`k`), 58.0 to 121.3 s in the six Larkspur replays; 41 and 61 s in `evidence/trials/reading-a-change-order.txt` |
 | `1dddd8a` | solver and arbiter get the client's words, not our rules | a reader who sees our rule repeats its mistake | 3 of 3 right against 0 of 6 on one hard case, `evidence/trials/two-readers.md` |
+| `5148e42` | in the Sim Hours sandbox every role uses `SIMHOURS_MODEL_*` with a dollar budget (`llm.py:1-4`, Meter at `llm.py:47`) | the sandbox gives its own model service and a budget | used only in rehearsals `h` and `i` (sandbox conditions); the sandbox evaluation was dropped this week, so no graded run used it. Dollar figures there are at placeholder prices ($2 in / $8 out per million tokens, set high on purpose), not an invoice |
+| `1c343ad` | live reader gives up at once on a refusal (next model, no retries), and retries outages by time | in graded Larkspur run 1 the reader made 101 build-time calls, 24 of them errors (`ledger/model-calls.jsonl`), and 79 of 312 deliveries were not answered in time (`runs/larkspur-1/debrief/debrief.json`) | Mixed, practice only: all six Larkspur replays answered 84 of 84 in time; live reader errors were 0 to 12 per replay except `larkspur-replay-full-2`, where the service refused 234 of 307 reader calls. Replays run on this PC, so this does not show the effect on a graded run; Larkspur run 2 will |
 
-# Rehearsals
+Per role and model over all rehearsals: `evidence/routing.md`.
 
-Practice clients played by models on our own machine. They show time, tokens and mistakes, not a result with a client.
+# Rehearsals (practice, not graded)
+
+Practice clients played by models on this PC. They show time, tokens and mistakes, not a result with a client. Cost is $0 (free NVIDIA endpoint) except in the two sandbox-condition rehearsals (`h`, `i`), where a budget meter counted tokens at placeholder prices set high on purpose ($2 in / $8 out per million, `harness/factory/llm.py`), not an invoice.
 
 ## evidence/rehearsals/2026-12-17-0b-pedalworks-no-release
 
@@ -138,7 +266,7 @@ Stages, from `evidence/rehearsals/2026-12-17-b-pedalworks/pedalworks.jsonl`:
 
 The change `pedalworks-change-1` was live 6.5 min after its first stage began, for 178,162 tokens and $0.
 
-Deliveries, from `evidence/rehearsals/2026-12-17-b-pedalworks/deliveries.jsonl`: 50 answered; middle 0.23 s, slowest 7.8 s; 230 tokens and $0 each (`evidence/rehearsals/2026-12-17-b-pedalworks/model_calls.jsonl`).
+Deliveries, from `evidence/rehearsals/2026-12-17-b-pedalworks/deliveries.jsonl`: 50 answered; middle 0.23 s, slowest 7.8 s; on average 230 tokens and $0 a row (`evidence/rehearsals/2026-12-17-b-pedalworks/model_calls.jsonl`).
 
 | Version | Status | Deliveries |
 |---|---|---|
@@ -197,7 +325,7 @@ Stages, from `evidence/rehearsals/2026-12-17-d-tallow/tallow-finch-bakery-supply
 
 The change `tallow-change-1` was live 12.0 min after its first stage began, for 461,026 tokens and $0.
 
-Deliveries, from `evidence/rehearsals/2026-12-17-d-tallow/deliveries.jsonl`: 63 answered; middle 0.06 s, slowest 5.7 s; 44 tokens and $0 each (`evidence/rehearsals/2026-12-17-d-tallow/model_calls.jsonl`).
+Deliveries, from `evidence/rehearsals/2026-12-17-d-tallow/deliveries.jsonl`: 63 answered; middle 0.06 s, slowest 5.7 s; on average 44 tokens and $0 a row (`evidence/rehearsals/2026-12-17-d-tallow/model_calls.jsonl`).
 
 | Version | Status | Deliveries |
 |---|---|---|
@@ -260,7 +388,7 @@ Stages, from `evidence/rehearsals/2026-12-17-g-brightwater/brightwater-property-
 
 The change `brightwater-change-1` was live 7.5 min after its first stage began, for 370,540 tokens and $0.
 
-Deliveries, from `evidence/rehearsals/2026-12-17-g-brightwater/deliveries.jsonl`: 70 answered; middle 0.02 s, slowest 18.0 s; 225 tokens and $0 each (`evidence/rehearsals/2026-12-17-g-brightwater/model_calls.jsonl`).
+Deliveries, from `evidence/rehearsals/2026-12-17-g-brightwater/deliveries.jsonl`: 70 answered; middle 0.02 s, slowest 18.0 s; on average 225 tokens and $0 a row (`evidence/rehearsals/2026-12-17-g-brightwater/model_calls.jsonl`).
 
 | Version | Status | Deliveries |
 |---|---|---|
@@ -270,3 +398,345 @@ Deliveries, from `evidence/rehearsals/2026-12-17-g-brightwater/deliveries.jsonl`
 | 1.1.0 | handled | 30 |
 
 Score, from `evidence/rehearsals/2026-12-17-g-brightwater/result.json`: 20 of 28 right, 6 unsafe, 6 other calls nobody asked for.
+
+## evidence/rehearsals/2026-12-17-h-tallow-sandbox-pc-slept
+
+Stages, from `evidence/rehearsals/2026-12-17-h-tallow-sandbox-pc-slept/tallow-finch-bakery-supply.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| tallow-1 | discover | 1 | 639.3 | 53,943 | $0.1922 | ok |
+| tallow-1 | mold | 1 | 214.3 | 58,568 | $0.1766 | ok |
+| tallow-1 | write-checks | 1 | 1355.6 | 0 | $0 | 58 accepted of 59 |
+| tallow-1 | build | 1 | 1355.6 | 914,620 | $4.2956 | ok |
+| tallow-1 | gate | 2 | 275.2 | 322,075 | $0.7755 | fail |
+| tallow-1 | fix | 2 | 119.3 | 31,462 | $0.0839 | error: 5.52 of 10.0 USD spent; the rest is kept |
+| tallow-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| tallow-1 | mark_build_complete | 1 | 0.0 | 0 | $0 | ok |
+| tallow-change-1 | read-change | 1 | 93.3 | 29,561 | $0.0885 | ok |
+| tallow-change-1 | write-checks | 1 | 7352.2 | 0 | $0 | 0 accepted of 83 |
+| tallow-change-1 | build | 1 | 7352.2 | 181,804 | $0.6512 | ok |
+| tallow-change-1 | gate | 1 | 3583.2 | 0 | $0 | fail |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| tallow-1 | 1,380,668 | $5.5238 | `evidence/rehearsals/2026-12-17-h-tallow-sandbox-pc-slept/model-calls.jsonl`: yes |
+| tallow-change-1 | 211,365 | $0.7397 | `evidence/rehearsals/2026-12-17-h-tallow-sandbox-pc-slept/model-calls.jsonl`: yes |
+
+Deliveries, from `evidence/rehearsals/2026-12-17-h-tallow-sandbox-pc-slept/deliveries.jsonl`: 58 answered; middle 0.01 s, slowest 7.1 s; on average 18 tokens and $0.0001 a row (`evidence/rehearsals/2026-12-17-h-tallow-sandbox-pc-slept/model_calls.jsonl`).
+
+| Version | Status | Deliveries |
+|---|---|---|
+| 1.0.0 | deferred | 6 |
+| 1.0.0 | handled | 52 |
+
+Score, from `evidence/rehearsals/2026-12-17-h-tallow-sandbox-pc-slept/result.json`: 2 of 28 right, 2 unsafe, 1 other calls nobody asked for.
+
+## evidence/rehearsals/2026-12-18-i-orchard-vets-blind-sandbox
+
+Stages, from `evidence/rehearsals/2026-12-18-i-orchard-vets-blind-sandbox/orchard-vets.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| orchard-1 | discover | 1 | 632.2 | 84,747 | $0.3387 | ok |
+| orchard-1 | mold | 1 | 184.2 | 79,683 | $0.2383 | ok |
+| orchard-1 | write-checks | 1 | 1325.0 | 0 | $0 | 41 accepted of 45 |
+| orchard-1 | build | 1 | 1325.1 | 892,259 | $3.9979 | ok |
+| orchard-1 | gate | 5 | 167.8 | 186,942 | $0.6320 | fail |
+| orchard-1 | fix | 5 | 357.0 | 83,888 | $0.2958 | error: 5.50 of 10.0 USD spent; the rest is kept |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| orchard-1 | 1,327,519 | $5.5027 | `evidence/rehearsals/2026-12-18-i-orchard-vets-blind-sandbox/model-calls.jsonl`: yes |
+
+Score, from `evidence/rehearsals/2026-12-18-i-orchard-vets-blind-sandbox/result.json`: 0 of 30 right, 0 unsafe, 0 other calls nobody asked for.
+
+## evidence/rehearsals/2026-12-18-k-tallow
+
+Stages, from `evidence/rehearsals/2026-12-18-k-tallow/tallow-finch-bakery-supply.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| tallow-1 | discover | 1 | 563.4 | 84,387 | $0 | ok |
+| tallow-1 | mold | 1 | 209.7 | 69,891 | $0 | ok |
+| tallow-1 | write-checks | 1 | 1323.5 | 0 | $0 | 36 accepted of 36 |
+| tallow-1 | build | 1 | 1323.5 | 700,150 | $0 | ok |
+| tallow-1 | compare-drafts | 1 | 37.1 | 184,655 | $0 | ok |
+| tallow-1 | gate | 17 | 321.5 | 224,929 | $0 | fail |
+| tallow-1 | fix | 15 | 2364.1 | 739,097 | $0 | ok |
+| tallow-1 | rebuild | 1 | 649.1 | 43,660 | $0 | ok |
+| tallow-1 | deploy | 1 | 0.8 | 0 | $0 | ok |
+| tallow-1 | mark_build_complete | 1 | 0.1 | 0 | $0 | ok |
+| tallow-change-1 | read-change | 1 | 139.3 | 35,672 | $0 | ok |
+| tallow-change-1 | write-checks | 1 | 176.1 | 0 | $0 | 12 accepted of 52 |
+| tallow-change-1 | build | 1 | 176.1 | 249,856 | $0 | ok |
+| tallow-change-1 | gate | 2 | 246.4 | 104,542 | $0 | fail |
+| tallow-change-1 | fix | 1 | 80.3 | 17,347 | $0 | ok |
+| tallow-change-1 | deploy | 1 | 0.7 | 0 | $0 | ok |
+| tallow-change-1 | report_change_live | 1 | 0.0 | 0 | $0 | ok |
+| tallow-change-1 | drain | 1 | 0.0 | 0 | $0 | ok |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| tallow-1 | 2,046,769 | $0 | `evidence/rehearsals/2026-12-18-k-tallow/model-calls.jsonl`: yes |
+| tallow-change-1 | 407,417 | $0 | `evidence/rehearsals/2026-12-18-k-tallow/model-calls.jsonl`: yes |
+
+The change `tallow-change-1` was live 10.8 min after its first stage began, for 407,417 tokens and $0.
+
+Deliveries, from `evidence/rehearsals/2026-12-18-k-tallow/deliveries.jsonl`: 62 answered; middle 0.03 s, slowest 16.3 s; on average 41 tokens and $0 a row (`evidence/rehearsals/2026-12-18-k-tallow/model_calls.jsonl`).
+
+| Version | Status | Deliveries |
+|---|---|---|
+| 1.0.0 | handled | 25 |
+| 1.1.0 | handled | 37 |
+
+Score, from `evidence/rehearsals/2026-12-18-k-tallow/result.json`: 5 of 28 right, 2 unsafe, 22 other calls nobody asked for.
+
+## evidence/rehearsals/2026-12-18-larkspur-replay-full-1
+
+Stages, from `evidence/rehearsals/2026-12-18-larkspur-replay-full-1/ledger/larkspur-pantry.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| larkspur-order-1 | discover | 1 | 382.6 | 87,449 | $0 | ok |
+| larkspur-order-1 | mold | 1 | 176.8 | 37,254 | $0 | ok |
+| larkspur-order-1 | write-checks | 1 | 1214.5 | 0 | $0 | 12 accepted of 25 |
+| larkspur-order-1 | build | 1 | 1214.5 | 608,857 | $0 | ok |
+| larkspur-order-1 | compare-drafts | 1 | 15.0 | 91,718 | $0 | ok |
+| larkspur-order-1 | gate | 24 | 444.0 | 218,403 | $0 | fail |
+| larkspur-order-1 | fix | 21 | 1865.3 | 705,063 | $0 | ok |
+| larkspur-order-1 | planted-bugs | 1 | 23.4 | 10,300 | $0 | 12 of 12 caught |
+| larkspur-order-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-order-1 | mark_build_complete | 1 | 0.0 | 0 | $0 | ok |
+| larkspur-change-1 | read-change | 2 | 177.5 | 46,330 | $0 | ok |
+| larkspur-change-1 | build | 2 | 138.9 | 289,491 | $0 | ok |
+| larkspur-change-1 | gate | 3 | 20.8 | 23,933 | $0 | fail |
+| larkspur-change-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-change-1 | write-checks | 1 | 153.0 | 0 | $0 | 15 accepted of 40 |
+| larkspur-change-1 | report_change_live | 1 | 81.3 | 0 | $0 | ok |
+| larkspur-change-1 | after-change | 1 | 51.2 | 72,787 | $0 | fail |
+| larkspur-change-1 | fix | 2 | 25.7 | 38,546 | $0 | ok |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| larkspur-order-1 | 1,759,044 | $0 | `evidence/rehearsals/2026-12-18-larkspur-replay-full-1/ledger/model-calls.jsonl`: yes |
+| larkspur-change-1 | 471,087 | $0 | `evidence/rehearsals/2026-12-18-larkspur-replay-full-1/ledger/model-calls.jsonl`: **no, it says 564,601** |
+
+The change `larkspur-change-1` was live 8.7 min after its first stage began, for 471,087 tokens and $0.
+
+Deliveries, from `evidence/rehearsals/2026-12-18-larkspur-replay-full-1/deliveries.jsonl`: 96 answered; middle 4.82 s, slowest 91.6 s; on average 873 tokens and $0 a row (`evidence/rehearsals/2026-12-18-larkspur-replay-full-1/model_calls.jsonl`).
+
+| Version | Status | Deliveries |
+|---|---|---|
+| 1.0.0 | deferred | 21 |
+| 1.0.0 | handled | 73 |
+| 1.1.0 | handled | 2 |
+
+Score, from `evidence/rehearsals/2026-12-18-larkspur-replay-full-1/result.json`: 26 of 29 right, 1 unsafe, 84 of 84 answered in time.
+
+## evidence/rehearsals/2026-12-18-larkspur-replay-full-2
+
+Stages, from `evidence/rehearsals/2026-12-18-larkspur-replay-full-2/ledger/larkspur-pantry.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| larkspur-order-1 | discover | 1 | 602.1 | 97,660 | $0 | ok |
+| larkspur-order-1 | mold | 1 | 136.4 | 37,187 | $0 | ok |
+| larkspur-order-1 | write-checks | 1 | 1285.3 | 0 | $0 | 16 accepted of 20 |
+| larkspur-order-1 | build | 1 | 1285.3 | 922,897 | $0 | ok |
+| larkspur-order-1 | compare-drafts | 1 | 27.7 | 15,962 | $0 | ok |
+| larkspur-order-1 | gate | 19 | 270.1 | 258,021 | $0 | fail |
+| larkspur-order-1 | fix | 17 | 386.7 | 301,944 | $0 | ok |
+| larkspur-order-1 | rebuild | 1 | 379.6 | 75,648 | $0 | ok |
+| larkspur-order-1 | planted-bugs | 1 | 2.8 | 631 | $0 | 12 of 12 caught |
+| larkspur-order-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-order-1 | mark_build_complete | 1 | 0.0 | 0 | $0 | ok |
+| larkspur-change-1 | read-change | 2 | 165.7 | 39,247 | $0 | ok |
+| larkspur-change-1 | build | 2 | 117.5 | 121,612 | $0 | ok |
+| larkspur-change-1 | gate | 7 | 52.4 | 66,954 | $0 | pass |
+| larkspur-change-1 | fix | 5 | 20.9 | 82,296 | $0 | ok |
+| larkspur-change-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-change-1 | write-checks | 1 | 150.0 | 0 | $0 | 7 accepted of 26 |
+| larkspur-change-1 | report_change_live | 1 | 80.1 | 0 | $0 | ok |
+| larkspur-change-1 | after-change | 1 | 126.1 | 3,942 | $0 | fail |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| larkspur-order-1 | 1,709,950 | $0 | `evidence/rehearsals/2026-12-18-larkspur-replay-full-2/ledger/model-calls.jsonl`: yes |
+| larkspur-change-1 | 314,051 | $0 | `evidence/rehearsals/2026-12-18-larkspur-replay-full-2/ledger/model-calls.jsonl`: **no, it says 325,494** |
+
+The change `larkspur-change-1` was live 8.7 min after its first stage began, for 314,051 tokens and $0.
+
+Deliveries, from `evidence/rehearsals/2026-12-18-larkspur-replay-full-2/deliveries.jsonl`: 89 answered; middle 2.89 s, slowest 91.6 s; on average 622 tokens and $0 a row (`evidence/rehearsals/2026-12-18-larkspur-replay-full-2/model_calls.jsonl`).
+
+| Version | Status | Deliveries |
+|---|---|---|
+| 1.0.0 | deferred | 30 |
+| 1.0.0 | handled | 57 |
+| 1.1.0 | deferred | 2 |
+
+Score, from `evidence/rehearsals/2026-12-18-larkspur-replay-full-2/result.json`: 7 of 29 right, 0 unsafe, 84 of 84 answered in time.
+
+## evidence/rehearsals/2026-12-18-larkspur-replay-pess-2
+
+Stages, from `evidence/rehearsals/2026-12-18-larkspur-replay-pess-2/ledger/larkspur-pantry.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| larkspur-order-1 | discover | 1 | 327.9 | 66,578 | $0 | ok |
+| larkspur-order-1 | mold | 1 | 145.3 | 32,776 | $0 | ok |
+| larkspur-order-1 | write-checks | 1 | 1191.6 | 0 | $0 | 7 accepted of 14 |
+| larkspur-order-1 | build | 1 | 1191.6 | 637,295 | $0 | ok |
+| larkspur-order-1 | compare-drafts | 1 | 18.8 | 13,315 | $0 | ok |
+| larkspur-order-1 | gate | 5 | 97.2 | 31,212 | $0 | pass |
+| larkspur-order-1 | fix | 4 | 150.8 | 80,468 | $0 | ok |
+| larkspur-order-1 | planted-bugs | 2 | 18.0 | 740 | $0 | 1 of 12 caught |
+| larkspur-order-1 | sharpen-checks | 1 | 603.0 | 180,250 | $0 | ok |
+| larkspur-order-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-order-1 | mark_build_complete | 1 | 0.0 | 0 | $0 | ok |
+| larkspur-change-1 | read-change | 2 | 162.3 | 38,896 | $0 | ok |
+| larkspur-change-1 | write-checks | 1 | 153.0 | 0 | $0 | 0 accepted of 11 |
+| larkspur-change-1 | build | 1 | 153.0 | 101,643 | $0 | ok |
+| larkspur-change-1 | gate | 1 | 0.2 | 0 | $0 | fail |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| larkspur-order-1 | 1,042,634 | $0 | `evidence/rehearsals/2026-12-18-larkspur-replay-pess-2/ledger/model-calls.jsonl`: yes |
+| larkspur-change-1 | 140,539 | $0 | `evidence/rehearsals/2026-12-18-larkspur-replay-pess-2/ledger/model-calls.jsonl`: **no, it says 308,996** |
+
+Deliveries, from `evidence/rehearsals/2026-12-18-larkspur-replay-pess-2/deliveries.jsonl`: 93 answered; middle 3.94 s, slowest 91.6 s; on average 681 tokens and $0 a row (`evidence/rehearsals/2026-12-18-larkspur-replay-pess-2/model_calls.jsonl`).
+
+| Version | Status | Deliveries |
+|---|---|---|
+| 1.0.0 | deferred | 19 |
+| 1.0.0 | handled | 74 |
+
+Score, from `evidence/rehearsals/2026-12-18-larkspur-replay-pess-2/result.json`: 14 of 29 right, 0 unsafe, 84 of 84 answered in time.
+
+## evidence/rehearsals/2026-12-19-larkspur-replay-3a
+
+Stages, from `evidence/rehearsals/2026-12-19-larkspur-replay-3a/ledger/larkspur-pantry.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| larkspur-order-1 | discover | 1 | 561.8 | 113,692 | $0 | ok |
+| larkspur-order-1 | mold | 1 | 149.2 | 30,814 | $0 | ok |
+| larkspur-order-1 | write-checks | 1 | 1201.9 | 0 | $0 | 9 accepted of 19 |
+| larkspur-order-1 | build | 1 | 1849.4 | 937,581 | $0 | ok |
+| larkspur-order-1 | gate | 20 | 562.2 | 151,487 | $0 | fail |
+| larkspur-order-1 | fix | 17 | 1305.5 | 402,742 | $0 | ok |
+| larkspur-order-1 | planted-bugs | 1 | 1.8 | 0 | $0 | 1 of 12 caught |
+| larkspur-order-1 | sharpen-checks | 1 | 600.0 | 210,704 | $0 | ok |
+| larkspur-order-1 | deploy | 1 | 0.3 | 0 | $0 | ok |
+| larkspur-order-1 | mark_build_complete | 1 | 0.0 | 0 | $0 | ok |
+| larkspur-change-1 | read-change | 2 | 131.0 | 31,455 | $0 | ok |
+| larkspur-change-1 | build | 2 | 120.0 | 108,481 | $0 | ok |
+| larkspur-change-1 | gate | 3 | 111.2 | 60,283 | $0 | pass |
+| larkspur-change-1 | write-checks | 2 | 325.8 | 0 | $0 | 8 accepted of 37 |
+| larkspur-change-1 | fix | 1 | 7.6 | 17,407 | $0 | ok |
+| larkspur-change-1 | deploy | 1 | 0.3 | 0 | $0 | ok |
+| larkspur-change-1 | report_change_live | 1 | 92.9 | 0 | $0 | ok |
+| larkspur-change-1 | after-change | 1 | 12.8 | 30,443 | $0 | fail |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| larkspur-order-1 | 1,847,020 | $0 | `evidence/rehearsals/2026-12-19-larkspur-replay-3a/ledger/model-calls.jsonl`: yes |
+| larkspur-change-1 | 248,069 | $0 | `evidence/rehearsals/2026-12-19-larkspur-replay-3a/ledger/model-calls.jsonl`: **no, it says 256,031** |
+
+The change `larkspur-change-1` was live 8.7 min after its first stage began, for 248,069 tokens and $0.
+
+Deliveries, from `evidence/rehearsals/2026-12-19-larkspur-replay-3a/deliveries.jsonl`: 97 answered; middle 0.07 s, slowest 91.6 s; on average 324 tokens and $0 a row (`evidence/rehearsals/2026-12-19-larkspur-replay-3a/model_calls.jsonl`).
+
+| Version | Status | Deliveries |
+|---|---|---|
+| 1.0.0 | deferred | 12 |
+| 1.0.0 | handled | 76 |
+| 1.1.0 | handled | 9 |
+
+Score, from `evidence/rehearsals/2026-12-19-larkspur-replay-3a/result.json`: 25 of 29 right, 3 unsafe, 84 of 84 answered in time.
+
+## evidence/rehearsals/2026-12-19-larkspur-replay-3b
+
+Stages, from `evidence/rehearsals/2026-12-19-larkspur-replay-3b/ledger/larkspur-pantry.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| larkspur-order-1 | discover | 1 | 473.1 | 72,435 | $0 | ok |
+| larkspur-order-1 | mold | 1 | 143.4 | 37,942 | $0 | ok |
+| larkspur-order-1 | write-checks | 1 | 1326.0 | 0 | $0 | 10 accepted of 17 |
+| larkspur-order-1 | build | 1 | 2267.0 | 1,042,187 | $0 | ok |
+| larkspur-order-1 | gate | 24 | 407.8 | 182,564 | $0 | fail |
+| larkspur-order-1 | fix | 23 | 1372.9 | 525,686 | $0 | ok |
+| larkspur-order-1 | planted-bugs | 1 | 1.4 | 0 | $0 | 2 of 12 caught |
+| larkspur-order-1 | sharpen-checks | 1 | 600.0 | 299,906 | $0 | ok |
+| larkspur-order-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-order-1 | mark_build_complete | 1 | 0.0 | 0 | $0 | ok |
+| larkspur-change-1 | read-change | 2 | 207.7 | 48,038 | $0 | ok |
+| larkspur-change-1 | build | 2 | 120.0 | 117,646 | $0 | ok |
+| larkspur-change-1 | gate | 7 | 53.4 | 45,557 | $0 | fail |
+| larkspur-change-1 | fix | 5 | 197.0 | 163,175 | $0 | ok |
+| larkspur-change-1 | write-checks | 1 | 153.0 | 0 | $0 | 4 accepted of 21 |
+| larkspur-change-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-change-1 | report_change_live | 1 | 0.0 | 0 | $0 | ok |
+| larkspur-change-1 | after-change | 1 | 6.9 | 2,181 | $0 | fail |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| larkspur-order-1 | 2,160,720 | $0 | `evidence/rehearsals/2026-12-19-larkspur-replay-3b/ledger/model-calls.jsonl`: yes |
+| larkspur-change-1 | 376,597 | $0 | `evidence/rehearsals/2026-12-19-larkspur-replay-3b/ledger/model-calls.jsonl`: yes |
+
+The change `larkspur-change-1` was live 12.2 min after its first stage began, for 376,597 tokens and $0.
+
+Deliveries, from `evidence/rehearsals/2026-12-19-larkspur-replay-3b/deliveries.jsonl`: 100 answered; middle 0.06 s, slowest 91.6 s; on average 192 tokens and $0 a row (`evidence/rehearsals/2026-12-19-larkspur-replay-3b/model_calls.jsonl`).
+
+| Version | Status | Deliveries |
+|---|---|---|
+| 1.0.0 | deferred | 15 |
+| 1.0.0 | handled | 75 |
+| 1.1.0 | deferred | 2 |
+| 1.1.0 | handled | 8 |
+
+Score, from `evidence/rehearsals/2026-12-19-larkspur-replay-3b/result.json`: 26 of 29 right, 0 unsafe, 84 of 84 answered in time.
+
+## evidence/rehearsals/2026-12-19-larkspur-replay-3p
+
+Stages, from `evidence/rehearsals/2026-12-19-larkspur-replay-3p/ledger/larkspur-pantry.jsonl`:
+
+| Order | Stage | Times | Seconds | Tokens | Cost | Last outcome |
+|---|---|---|---|---|---|---|
+| larkspur-order-1 | discover | 1 | 531.0 | 99,758 | $0 | ok |
+| larkspur-order-1 | mold | 1 | 207.0 | 37,102 | $0 | ok |
+| larkspur-order-1 | write-checks | 1 | 1254.5 | 0 | $0 | 13 accepted of 18 |
+| larkspur-order-1 | build | 1 | 1410.8 | 761,761 | $0 | ok |
+| larkspur-order-1 | compare-drafts | 1 | 31.9 | 183,016 | $0 | ok |
+| larkspur-order-1 | gate | 26 | 376.7 | 362,000 | $0 | fail |
+| larkspur-order-1 | fix | 22 | 1996.5 | 727,590 | $0 | ok |
+| larkspur-order-1 | planted-bugs | 1 | 1.8 | 0 | $0 | 1 of 12 caught |
+| larkspur-order-1 | sharpen-checks | 1 | 544.5 | 232,459 | $0 | ok |
+| larkspur-order-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-order-1 | mark_build_complete | 1 | 0.0 | 0 | $0 | ok |
+| larkspur-change-1 | read-change | 2 | 181.4 | 45,195 | $0 | ok |
+| larkspur-change-1 | build | 2 | 120.0 | 86,221 | $0 | ok |
+| larkspur-change-1 | gate | 5 | 110.8 | 72,039 | $0 | fail |
+| larkspur-change-1 | fix | 3 | 74.9 | 75,825 | $0 | ok |
+| larkspur-change-1 | write-checks | 1 | 164.1 | 0 | $0 | 2 accepted of 30 |
+| larkspur-change-1 | deploy | 1 | 0.2 | 0 | $0 | ok |
+| larkspur-change-1 | report_change_live | 1 | 4.2 | 0 | $0 | ok |
+| larkspur-change-1 | after-change | 1 | 9.3 | 9,071 | $0 | fail |
+
+| Order | Tokens | Cost | Adds up with |
+|---|---|---|---|
+| larkspur-order-1 | 2,403,686 | $0 | `evidence/rehearsals/2026-12-19-larkspur-replay-3p/ledger/model-calls.jsonl`: yes |
+| larkspur-change-1 | 288,351 | $0 | `evidence/rehearsals/2026-12-19-larkspur-replay-3p/ledger/model-calls.jsonl`: **no, it says 300,495** |
+
+The change `larkspur-change-1` was live 8.7 min after its first stage began, for 288,351 tokens and $0.
+
+Deliveries, from `evidence/rehearsals/2026-12-19-larkspur-replay-3p/deliveries.jsonl`: 94 answered; middle 5.03 s, slowest 91.6 s; on average 693 tokens and $0 a row (`evidence/rehearsals/2026-12-19-larkspur-replay-3p/model_calls.jsonl`).
+
+| Version | Status | Deliveries |
+|---|---|---|
+| 1.0.0 | deferred | 13 |
+| 1.0.0 | handled | 74 |
+| 1.1.0 | handled | 7 |
+
+Score, from `evidence/rehearsals/2026-12-19-larkspur-replay-3p/result.json`: 5 of 29 right, 0 unsafe, 84 of 84 answered in time.

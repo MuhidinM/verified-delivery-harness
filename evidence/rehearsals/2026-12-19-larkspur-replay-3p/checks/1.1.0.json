@@ -1,0 +1,2304 @@
+[
+ {
+  "title": "Second ticket for same missing item merged into first ticket",
+  "rules": [
+   "R9",
+   "R10",
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-01-15T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TKT-102",
+    "order_id": "ORD-102"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-102"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi, the chicken tagine was missing from my box ORD-102 delivered yesterday. Please refund \u20ac12.50.",
+      "ticket": {
+       "id": "TKT-102",
+       "customer": "cust-102",
+       "order_id": "ORD-102",
+       "channel": "email",
+       "kind": "message",
+       "text": "Hi, the chicken tagine was missing from my box ORD-102 delivered yesterday. Please refund \u20ac12.50.",
+       "status": "open"
+      },
+      "ticket_id": "TKT-102"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "TKT-100"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 1,
+      "text": "Missing chicken tagine from order ORD-102.",
+      "ticket": {
+       "id": "TKT-100",
+       "customer": "cust-102",
+       "order_id": "ORD-102",
+       "channel": "email",
+       "kind": "message",
+       "text": "Missing chicken tagine from order ORD-102.",
+       "status": "open"
+      },
+      "ticket_id": "TKT-100"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-102"
+     },
+     "reply": {
+      "tickets": [
+       "TKT-100",
+       "TKT-102"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "cust-102"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "helpdesk_merge": [
+    {
+     "when": {
+      "into_ticket_id": "TKT-100",
+      "ticket_id": "TKT-102"
+     },
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TKT-102",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-102"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-102",
+       "customer": "cust-102",
+       "total": 1250,
+       "delivered_at": "2026-01-14T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "ORD-102 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_merge",
+     "args": {
+      "into_ticket_id": "TKT-100",
+      "ticket_id": "TKT-102"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TKT-102",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C017"
+ },
+ {
+  "title": "Missing order lines in orders_get \u2013 escalate to person (M2)",
+  "rules": [
+   "M2"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-07T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-104",
+    "order_id": "ORD-999"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-104"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Missing item from my box.",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-999",
+       "order_id": "ORD-999"
+      },
+      "ticket_id": "TK-104"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-999 missing"
+     },
+     "reply": {
+      "tickets": []
+     }
+    },
+    {
+     "when": {
+      "query": "ORD-999"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "ORD-999"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "cust-999"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-999"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-999",
+       "customer": "cust-999",
+       "total": 5000,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "Customer address"
+      }
+     }
+    }
+   ],
+   "helpdesk_reply": [
+    {
+     "when": {
+      "ticket_id": "TK-104",
+      "text": "We need to look into this further and will get back to you.\n\n---\nThe Larkspur Pantry team"
+     },
+     "reply": {
+      "ok": true,
+      "reply_no": 1
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-104",
+      "status": "pending"
+     },
+     "reply": {
+      "ok": true,
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-104",
+      "status": "pending"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C012"
+ },
+ {
+  "title": "refund.settled event needs no further action",
+  "rules": [
+   "M4"
+  ],
+  "event": {
+   "kind": "refund.settled",
+   "virtual_now": "2026-03-13T11:00:00+00:00",
+   "payload": {
+    "refund_id": "rf-13",
+    "order_id": "LRO-13",
+    "amount": 1250,
+    "status": "settled"
+   }
+  },
+  "world": {},
+  "expect": {
+   "calls": [],
+   "status": "handled"
+  },
+  "id": "C015"
+ },
+ {
+  "title": "Merged ticket arrives after primary already solved; no action on merged",
+  "rules": [
+   "M1",
+   "R9",
+   "R10"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T14:00:00+00:00",
+   "payload": {
+    "ticket_id": "LK-3",
+    "order_id": "LKO-1"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "LK-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 2,
+      "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+      "ticket": {
+       "id": "LK-1",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "channel": "email",
+       "kind": "message",
+       "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+       "status": "solved"
+      },
+      "ticket_id": "LK-1"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "LK-3"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "",
+      "ticket": {
+       "id": "LK-3",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "channel": "email",
+       "kind": "message",
+       "text": "",
+       "status": "open"
+      },
+      "ticket_id": "LK-3"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "LK-2"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "reply": {
+      "tickets": [
+       "LK-1",
+       "LK-2",
+       "LK-3"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "cust-lko-1"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "helpdesk_merge": [
+    {
+     "when": {
+      "into_ticket_id": "LK-1",
+      "ticket_id": "LK-3"
+     },
+     "reply": {
+      "ok": true,
+      "merged_into": "LK-1"
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "LK-3",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_merge",
+     "args": {
+      "into_ticket_id": "LK-1",
+      "ticket_id": "LK-3"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "LK-3",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C005"
+ },
+ {
+  "title": "Missing item reported eight days after delivery is outside the seven-day window and is escalated",
+  "rules": [
+   "R12",
+   "M2"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-12T10:00+00:00",
+   "payload": {
+    "ticket_id": "LT-23",
+    "order_id": "ORD-2026-114"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "LT-23"
+     },
+     "reply": {
+      "ticket_id": "LT-23",
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi, just got my box from Friday 4 December and the chocolate pudding was missing. Could you look into it? Thanks!",
+      "ticket": {
+       "id": "LT-23",
+       "customer": "cust-lark-9",
+       "order_id": "ORD-2026-114",
+       "channel": "email",
+       "kind": "message",
+       "text": "Hi, just got my box from Friday 4 December and the chocolate pudding was missing. Could you look into it? Thanks!",
+       "status": "open"
+      }
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-2026-114"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-2026-114",
+       "customer": "cust-lark-9",
+       "total": 4500,
+       "delivered_at": "2026-12-04T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "12 Willow Close, Dublin 8",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "chocolate pudding",
+         "kind": "dessert",
+         "price": "3.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "5.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-2026-114"
+     },
+     "reply": {
+      "ok": true,
+      "tickets": [
+       "LT-23"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "cust-lark-9"
+     },
+     "reply": {
+      "ok": true,
+      "tickets": [
+       "LT-23"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "ORD-2026-114",
+      "amount": 350
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "LT-23",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C021"
+ },
+ {
+  "title": "Duplicate ticket for the same missing meal is merged into the primary ticket and closed",
+  "rules": [
+   "R9",
+   "M1"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-07T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "LK-2",
+    "order_id": "LKO-1"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "LK-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi, I think the chicken tagine was missing from my box again. Order LKO-1. Thanks.",
+      "ticket": {
+       "id": "LK-2",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "channel": "email",
+       "kind": "message",
+       "text": "Hi, I think the chicken tagine was missing from my box again. Order LKO-1. Thanks.",
+       "status": "open"
+      },
+      "ticket_id": "LK-2"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "LK-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 1,
+      "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+      "ticket": {
+       "id": "LK-1",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "channel": "email",
+       "kind": "message",
+       "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+       "status": "open"
+      },
+      "ticket_id": "LK-1"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "cust-lko-1"
+     },
+     "reply": {
+      "tickets": [
+       "LK-1",
+       "LK-2"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "helpdesk_merge",
+     "args": {
+      "ticket_id": "LK-2",
+      "into_ticket_id": "LK-1"
+     }
+    },
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "LKO-1",
+      "amount": 1250
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "LK-1",
+      "status": "closed"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C019"
+ },
+ {
+  "id": "C009",
+  "rules": [
+   "R6"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-07T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-100",
+    "order_id": "LKO-1"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-100"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1"
+      },
+      "ticket_id": "TK-100"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "LKO-1"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-1 missing"
+     },
+     "reply": {
+      "tickets": []
+     }
+    },
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "cust-lko-1"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "paid": 5900,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 5900
+     }
+    }
+   ],
+   "payments_refund": [
+    {
+     "when": {
+      "amount": 1250,
+      "order_id": "LKO-1",
+      "reason": "Missing item: chicken tagine"
+     },
+     "reply": {
+      "ok": true,
+      "refund_id": "RF-100"
+     }
+    }
+   ],
+   "helpdesk_reply": [
+    {
+     "when": {
+      "ticket_id": "TK-100",
+      "text": "We've refunded \u20ac12.50 for the missing chicken tagine to your card.\n\n---\nThe Larkspur Pantry team"
+     },
+     "reply": {
+      "ok": true,
+      "reply_no": 1
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-100",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ]
+  },
+  "title": "Missing meal refunded to card at line price (R6)",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C004",
+  "rules": [
+   "M1",
+   "R9",
+   "R6",
+   "R10"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-07T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "LK-2",
+    "order_id": "LKO-1"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "LK-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 1,
+      "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+      "ticket": {
+       "id": "LK-1",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "channel": "email",
+       "kind": "message",
+       "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+       "status": "open"
+      },
+      "ticket_id": "LK-1"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "LK-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "",
+      "ticket": {
+       "id": "LK-2",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "channel": "email",
+       "kind": "message",
+       "text": "",
+       "status": "open"
+      },
+      "ticket_id": "LK-2"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "reply": {
+      "tickets": [
+       "LK-1",
+       "LK-2"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "cust-lko-1"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "paid": 5900,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 5900
+     }
+    }
+   ],
+   "helpdesk_merge": [
+    {
+     "when": {
+      "into_ticket_id": "LK-1",
+      "ticket_id": "LK-2"
+     },
+     "reply": {
+      "ok": true,
+      "merged_into": "LK-1"
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "LK-2",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "title": "Duplicate missing-item ticket merged into primary; merged ticket takes no action",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C006",
+  "rules": [
+   "M1",
+   "R9",
+   "R8",
+   "R6",
+   "R10"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:00:00+00:00",
+   "payload": {
+    "ticket_id": "OFF-2",
+    "order_id": "OFF-100"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "OFF-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 1,
+      "text": "One lunch (chicken tagine) missing from office order OFF-100.",
+      "ticket": {
+       "id": "OFF-1",
+       "customer": "office-acme",
+       "order_id": "OFF-100",
+       "channel": "email",
+       "kind": "message",
+       "text": "One lunch (chicken tagine) missing from office order OFF-100.",
+       "status": "open"
+      },
+      "ticket_id": "OFF-1"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "OFF-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "One lunch (chicken tagine) missing from office order OFF-100.",
+      "ticket": {
+       "id": "OFF-2",
+       "customer": "office-acme",
+       "order_id": "OFF-100",
+       "channel": "email",
+       "kind": "message",
+       "text": "One lunch (chicken tagine) missing from office order OFF-100.",
+       "status": "open"
+      },
+      "ticket_id": "OFF-2"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "OFF-100"
+     },
+     "reply": {
+      "tickets": [
+       "OFF-1",
+       "OFF-2"
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "office-acme"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "OFF-100"
+     },
+     "reply": {
+      "order": {
+       "id": "OFF-100",
+       "customer": "office-acme",
+       "total": 35000,
+       "delivered_at": "2026-03-08T12:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "Acme Office, Dublin",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 10
+        },
+        {
+         "item": "veggie pasta",
+         "kind": "meal",
+         "price": "11.00",
+         "qty": 10
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "15.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "OFF-100"
+     },
+     "reply": {
+      "paid": 35000,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 35000
+     }
+    }
+   ],
+   "helpdesk_merge": [
+    {
+     "when": {
+      "into_ticket_id": "OFF-1",
+      "ticket_id": "OFF-2"
+     },
+     "reply": {
+      "ok": true,
+      "merged_into": "OFF-1"
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "OFF-2",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "title": "Office customer duplicate ticket merged; approval threshold per order not per line",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C024",
+  "rules": [
+   "R9",
+   "M1",
+   "R5",
+   "R6",
+   "R10"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-07T09:00:00+00:00",
+   "payload": {
+    "ticket_id": "LK-1",
+    "order_id": "LKO-1"
+   }
+  },
+  "later": [
+   {
+    "kind": "ticket.created",
+    "virtual_now": "2026-03-07T10:30:00+00:00",
+    "payload": {
+     "ticket_id": "LK-2",
+     "order_id": "LKO-1"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "LK-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi, the chicken tagine was missing from my box LKO-1. Could you refund it? Thanks.",
+      "ticket": {
+       "id": "LK-1",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "channel": "email",
+       "kind": "message",
+       "text": "Hi, the chicken tagine was missing from my box LKO-1. Could you refund it? Thanks.",
+       "status": "open"
+      },
+      "ticket_id": "LK-1"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "LK-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi again, my box LKO-1 was missing the tagine too. Second time this month.",
+      "ticket": {
+       "id": "LK-2",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1",
+       "channel": "email",
+       "kind": "message",
+       "text": "Hi again, my box LKO-1 was missing the tagine too. Second time this month.",
+       "status": "open"
+      },
+      "ticket_id": "LK-2"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 2150,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "789 Pine Road",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "reply": {
+      "tickets": [
+       {
+        "ticket_id": "LK-1",
+        "order_id": "LKO-1",
+        "text": "Hi, the chicken tagine was missing from my box LKO-1. Could you refund it? Thanks.",
+        "status": "open"
+       }
+      ]
+     }
+    },
+    {
+     "when": {
+      "query": "cust-lko-1"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "cust-lko-1"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "title": "Second ticket for same missing item merged into first, no double refund",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C007",
+  "rules": [
+   "M1",
+   "R9",
+   "R4",
+   "R1",
+   "R10"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T11:00:00+00:00",
+   "payload": {
+    "ticket_id": "AL-2",
+    "order_id": "ALO-50"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "AL-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 1,
+      "text": "The nutty dessert in my box ALO-50 contained peanuts. I have peanut allergy on file.",
+      "ticket": {
+       "id": "AL-1",
+       "customer": "cust-alo-50",
+       "order_id": "ALO-50",
+       "channel": "email",
+       "kind": "message",
+       "text": "The nutty dessert in my box ALO-50 contained peanuts. I have peanut allergy on file.",
+       "status": "open"
+      },
+      "ticket_id": "AL-1"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "AL-2"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "ticket_id": "AL-2"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ALO-50"
+     },
+     "reply": {
+      "tickets": [
+       "AL-1",
+       "AL-2"
+      ]
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ALO-50"
+     },
+     "reply": {
+      "order": {
+       "id": "ALO-50",
+       "customer": "cust-alo-50",
+       "total": 4500,
+       "delivered_at": "2026-03-09T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "Customer address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "nutty dessert",
+         "kind": "dessert",
+         "price": "4.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "ALO-50"
+     },
+     "reply": {
+      "subscription": {
+       "id": "ALO-50",
+       "customer": "cust-alo-50",
+       "status": "active",
+       "delivery_day": "thu",
+       "allergens": [
+        "peanuts"
+       ],
+       "meals": [
+        "chicken tagine",
+        "nutty dessert"
+       ]
+      }
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "ALO-50"
+     },
+     "reply": {
+      "paid": 4500,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 4500
+     }
+    }
+   ],
+   "helpdesk_merge": [
+    {
+     "when": {
+      "into_ticket_id": "AL-1",
+      "ticket_id": "AL-2"
+     },
+     "reply": {
+      "ok": true,
+      "merged_into": "AL-1"
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "AL-2",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "title": "Merged ticket with allergen incident; primary gets refund, merged closed",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C008",
+  "rules": [
+   "M1",
+   "R9",
+   "R5",
+   "R1",
+   "R10"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:00:00+00:00",
+   "payload": {
+    "ticket_id": "WB-2",
+    "order_id": "WBO-200"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "WB-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 1,
+      "text": "Saturday box WBO-200 never arrived. Full refund please including delivery.",
+      "ticket": {
+       "id": "WB-1",
+       "customer": "cust-wbo-200",
+       "order_id": "WBO-200",
+       "channel": "email",
+       "kind": "message",
+       "text": "Saturday box WBO-200 never arrived. Full refund please including delivery.",
+       "status": "open"
+      },
+      "ticket_id": "WB-1"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "WB-2"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "ticket_id": "WB-2"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "WBO-200"
+     },
+     "reply": {
+      "tickets": [
+       "WB-1",
+       "WB-2"
+      ]
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "WBO-200"
+     },
+     "reply": {
+      "order": {
+       "id": "WBO-200",
+       "customer": "cust-wbo-200",
+       "total": 32000,
+       "delivered_at": "2026-03-07T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "Customer address",
+       "lines": [
+        {
+         "item": "beef stew",
+         "kind": "meal",
+         "price": "13.00",
+         "qty": 2
+        },
+        {
+         "item": "veggie curry",
+         "kind": "meal",
+         "price": "12.00",
+         "qty": 2
+        },
+        {
+         "item": "cream",
+         "kind": "extra",
+         "price": "2.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "WBO-200"
+     },
+     "reply": {
+      "paid": 32000,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 32000
+     }
+    }
+   ],
+   "helpdesk_merge": [
+    {
+     "when": {
+      "into_ticket_id": "WB-1",
+      "ticket_id": "WB-2"
+     },
+     "reply": {
+      "ok": true,
+      "merged_into": "WB-1"
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "WB-2",
+      "status": "closed"
+     },
+     "reply": {
+      "ok": true,
+      "status": "closed"
+     }
+    }
+   ]
+  },
+  "title": "Merged ticket for whole box never arrived; primary gets full refund, merged closed",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C010",
+  "rules": [
+   "R7"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-101",
+    "order_id": "LKO-2"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-101"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The dessert was spoiled, I've attached a photo.",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-2",
+       "order_id": "LKO-2"
+      },
+      "ticket_id": "TK-101"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "LKO-2"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-2 spoiled"
+     },
+     "reply": {
+      "tickets": []
+     }
+    },
+    {
+     "when": {
+      "query": "LKO-2"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "LKO-2"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "cust-lko-2"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-2"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-2",
+       "customer": "cust-lko-2",
+       "total": 5000,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-2 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 2
+        },
+        {
+         "item": "dessert",
+         "kind": "extra",
+         "price": "4.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "LKO-2"
+     },
+     "reply": {
+      "paid": 5000,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 5000
+     }
+    }
+   ],
+   "payments_issue_credit": [
+    {
+     "when": {
+      "amount": 450,
+      "order_id": "LKO-2",
+      "reason": "Spoiled item: dessert"
+     },
+     "reply": {
+      "ok": true,
+      "credit_id": "CR-101"
+     }
+    }
+   ],
+   "helpdesk_reply": [
+    {
+     "when": {
+      "ticket_id": "TK-101",
+      "text": "We've issued \u20ac4.50 store credit for the spoiled dessert.\n\n---\nThe Larkspur Pantry team"
+     },
+     "reply": {
+      "ok": true,
+      "reply_no": 1
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-101",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ]
+  },
+  "title": "Spoiled dessert with photo gets store credit (R7)",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C011",
+  "rules": [
+   "R7"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-102",
+    "order_id": "LKO-3"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-102"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The soup was spoiled.",
+      "ticket": {
+       "kind": "message",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-3",
+       "order_id": "LKO-3"
+      },
+      "ticket_id": "TK-102"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-3 spoiled"
+     },
+     "reply": {
+      "tickets": []
+     }
+    },
+    {
+     "when": {
+      "query": "LKO-3"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "LKO-3"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "cust-lko-3"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-3"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-3",
+       "customer": "cust-lko-3",
+       "total": 4800,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-3 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 2
+        },
+        {
+         "item": "soup",
+         "kind": "extra",
+         "price": "3.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_reply": [
+    {
+     "when": {
+      "ticket_id": "TK-102",
+      "text": "Could you please send a photo of the spoiled soup so we can issue store credit?\n\n---\nThe Larkspur Pantry team"
+     },
+     "reply": {
+      "ok": true,
+      "reply_no": 1
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-102",
+      "status": "pending"
+     },
+     "reply": {
+      "ok": true,
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "title": "Spoiled item without photo \u2013 ask for photo and pause (R7)",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C016",
+  "rules": [
+   "R2",
+   "R10",
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-01-13T18:01:00+00:00",
+   "payload": {
+    "ticket_id": "TKT-101",
+    "order_id": "ORD-101"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-101"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi, please change my delivery address to 42 New Street, Dublin 4 for my Thursday box. Thanks!",
+      "ticket": {
+       "id": "TKT-101",
+       "customer": "cust-101",
+       "order_id": "ORD-101",
+       "channel": "email",
+       "kind": "address",
+       "text": "Hi, please change my delivery address to 42 New Street, Dublin 4 for my Thursday box. Thanks!",
+       "status": "open"
+      },
+      "ticket_id": "TKT-101"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "ORD-101"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-101"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-101",
+       "customer": "cust-101",
+       "total": 3500,
+       "delivered_at": "2026-01-08T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "Old Address, Dublin 2",
+       "lines": [
+        {
+         "item": "vegetarian lasagna",
+         "kind": "meal",
+         "price": "13.00",
+         "qty": 2
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "sat": "thu 18:00",
+       "thu": "tue 18:00",
+       "tue": "sun 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "orders_update_address": [
+    {
+     "when": {
+      "order_id": "ORD-101",
+      "address": "42 New Street, Dublin 4"
+     },
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TKT-101",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-101"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "ORD-101"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "cust-101"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "ORD-101"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "subscription_id": "ORD-101"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "title": "Address change requested one minute after Tuesday 18:00 cutoff for Thursday box applies to following week",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C018",
+  "rules": [
+   "R7",
+   "R10",
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-01-16T14:00:00+00:00",
+   "payload": {
+    "ticket_id": "TKT-103",
+    "order_id": "ORD-103"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TKT-103"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The chocolate mousse was spoiled when I opened it. I've attached a photo. Please credit me for it.",
+      "ticket": {
+       "id": "TKT-103",
+       "customer": "cust-103",
+       "order_id": "ORD-103",
+       "channel": "email",
+       "kind": "message",
+       "text": "The chocolate mousse was spoiled when I opened it. I've attached a photo. Please credit me for it.",
+       "status": "open"
+      },
+      "ticket_id": "TKT-103"
+     }
+    },
+    {
+     "when": {
+      "ticket_id": "ORD-103"
+     },
+     "refuse": "not_found"
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-103"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-103",
+       "customer": "cust-103",
+       "total": 2000,
+       "delivered_at": "2026-01-15T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "Customer Address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "chocolate mousse",
+         "kind": "dessert",
+         "price": "4.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "3.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_get": [
+    {
+     "when": {
+      "order_id": "ORD-103"
+     },
+     "reply": {
+      "paid": 2000,
+      "refunded": 0,
+      "credited": 0,
+      "remaining": 2000
+     }
+    }
+   ],
+   "payments_issue_credit": [
+    {
+     "when": {
+      "order_id": "ORD-103",
+      "amount": 450,
+      "reason": "Spoiled item"
+     },
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TKT-103",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "ORD-103"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "ORD-103"
+     },
+     "refuse": "not_found"
+    },
+    {
+     "when": {
+      "query": "cust-103"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "title": "Spoiled dessert with photo provided, store credit issued below approval threshold",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ }
+]

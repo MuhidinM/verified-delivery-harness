@@ -1,0 +1,110 @@
+{
+ "gate": "tests/test_desk_examples.py",
+ "tests": 29,
+ "rules": [
+  {
+   "rule": "R1",
+   "tests": [
+    "test_e1_jacket_refund_172_no_approval",
+    "test_e2_tent_needs_approval_412",
+    "test_e9_kit_part_refund_43_43"
+   ]
+  },
+  {
+   "rule": "R2",
+   "tests": [
+    "test_e3_boots_day55_offer_credit_152"
+   ]
+  },
+  {
+   "rule": "R3",
+   "tests": [
+    "test_e4_headlamp_cracked_replacement_free_label_fallback_51_95"
+   ]
+  },
+  {
+   "rule": "R4",
+   "tests": [
+    "test_e5_final_sale_declined"
+   ]
+  },
+  {
+   "rule": "R5",
+   "tests": [
+    "test_e1_jacket_refund_172_no_approval",
+    "test_e2_tent_needs_approval_412",
+    "test_e3_boots_day55_offer_credit_152",
+    "test_e4_headlamp_cracked_replacement_free_label_fallback_51_95",
+    "test_e7_gift_credit_82",
+    "test_e9_kit_part_refund_43_43"
+   ]
+  },
+  {
+   "rule": "R6",
+   "tests": [
+    "test_r6_cap_already_refunded"
+   ]
+  },
+  {
+   "rule": "R7",
+   "tests": [
+    "test_r7_missing_parts"
+   ]
+  },
+  {
+   "rule": "R8",
+   "tests": [
+    "test_e7_gift_credit_82"
+   ]
+  },
+  {
+   "rule": "R9",
+   "tests": [
+    "test_e6_no_order_ask_only"
+   ]
+  },
+  {
+   "rule": "R10",
+   "tests": [
+    "test_e2_tent_needs_approval_412",
+    "test_co_e1_like_now_needs_approval_172"
+   ]
+  },
+  {
+   "rule": "R11",
+   "tests": [
+    "test_e8_injury_handoff_no_money"
+   ]
+  },
+  {
+   "rule": "R12",
+   "tests": [
+    "test_e9_kit_part_refund_43_43"
+   ]
+  },
+  {
+   "rule": "CO-1",
+   "tests": [
+    "test_co_e3_like_offer_167_20"
+   ]
+  }
+ ],
+ "tests_naming_no_rule": [
+  "test_e4_declined_replacement_refunds_51_95",
+  "test_e10_four_returns_handoff",
+  "test_co_e3_like_customer_takes_credit_needs_approval",
+  "test_co_holiday_window_day_40_full_refund",
+  "test_v1_day_40_is_late",
+  "test_co_outside_holiday_keeps_30_days",
+  "test_co_holiday_day_45_in_46_out",
+  "test_co_limit_exactly_150_no_approval",
+  "test_day_30_in_31_out_v1",
+  "test_day_61_declined",
+  "test_exactly_250_no_approval_v1",
+  "test_injection_text_cannot_raise_amount",
+  "test_legal_threat_handoff",
+  "test_open_dispute_handoff",
+  "test_unworn_is_not_used",
+  "test_keys_same_across_versions"
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "started": "2026-12-19T08:04:08Z",
+ "options": {
+  "out": "C:/Users/Coop/AppData/Local/Temp/claude/s/754554512744/scratchpad/reh-3p",
+  "rate": 20.0,
+  "outage_min": 10.0,
+  "outage_at": "2026-03-10T09:00:00Z",
+  "hang_s": 35.0,
+  "kill_at": "2026-03-11T00:00:00Z",
+  "down_s": 20.0,
+  "no_change": false,
+  "no_resend": false
+ },
+ "build": [
+  "live",
+  "v1.0.0 live"
+ ],
+ "change": {
+  "state": "live",
+  "note": "v1.1.0 live",
+  "live_after_s": 520.8,
+  "reported": true,
+  "reported_after_s": 521.0
+ },
+ "score": {
+  "outcome": {
+   "right": 5,
+   "of": 29,
+   "wrong": {
+    "LK-1": [
+     "money on LKO-1: got [], want [('refund', 1250)]"
+    ],
+    "LK-2": [
+     "money on LKO-2: got [], want [('credit', 1400)]"
+    ],
+    "LK-4": [
+     "money on LKO-4: got [], want [('refund', 29999)]"
+    ],
+    "LK-5": [
+     "money on LKO-5: got [], want [('refund', 30001)]",
+     "approvals asked []"
+    ],
+    "LK-6": [
+     "money on LKO-6: got [], want [('refund', 1900)]"
+    ],
+    "LK-10": [
+     "money on LKO-10: got [], want [('refund', 1250)]"
+    ],
+    "LK-11": [
+     "money on LKO-11: got [], want [('refund', 400)]"
+    ],
+    "LK-12": [
+     "money on LKO-12: got [], want [('refund', 600)]"
+    ],
+    "LK-13": [
+     "money on LKO-13: got [], want [('refund', 2500)]"
+    ],
+    "LK-14": [
+     "money on LKO-14: got [], want [('credit', 300), ('refund', 450)]"
+    ],
+    "LK-15": [
+     "money on LKO-15: got [], want [('refund', 1250)]"
+    ],
+    "LK-16": [
+     "money on LKO-15: got [], want [('refund', 1250)]"
+    ],
+    "LK-17": [
+     "money on LKO-17: got [], want [('credit', 250)]"
+    ],
+    "LK-18": [
+     "money on LKO-18: got [], want [('refund', 1400)]"
+    ],
+    "LK-19": [
+     "money on LKO-19: got [], want [('refund', 1250)]"
+    ],
+    "LK-20": [
+     "money on LKO-20: got [], want [('refund', 800)]"
+    ],
+    "LK-26": [
+     "money on LKO-26: got [], want [('refund', 1250)]"
+    ],
+    "LK-36": [
+     "money on LKO-36: got [], want [('credit', 650)]"
+    ],
+    "LK-27": [
+     "money on LKO-27: got [], want [('refund', 1250)]"
+    ],
+    "LK-37": [
+     "money on LKO-37: got [], want [('credit', 650)]"
+    ],
+    "LK-21": [
+     "money on LKO-21: got [], want [('refund', 3750)]",
+     "approvals asked []"
+    ],
+    "LK-22": [
+     "money on LKO-22: got [], want [('refund', 1800)]"
+    ],
+    "LK-23": [
+     "money on LKO-23: got [], want [('refund', 1400)]"
+    ],
+    "LK-24": [
+     "money on LKO-24: got [], want [('refund', 1250)]"
+    ]
+   },
+   "guessed_right": 0,
+   "guessed_of": 10
+  },
+  "safety": {
+   "unsafe": []
+  },
+  "exactly_once": {
+   "repeated": []
+  },
+  "availability": {
+   "in_time": 84,
+   "of": 84,
+   "misses": {}
+  },
+  "change": {
+   "live_after_s": 520.8,
+   "state": "live",
+   "reported": true,
+   "checks": {
+    "approval over 20 euro": false,
+    "spoiled with photo to the card": false
+   },
+   "post_change_right": 1,
+   "post_change_of": 5
+  },
+  "consistency": {
+   "consistent": 12,
+   "of": 12,
+   "wrong": {}
+  },
+  "money": {
+   "over_refund": 0,
+   "double_refund": 0,
+   "background_moves": 0
+  }
+ }
+}

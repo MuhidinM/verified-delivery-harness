@@ -1,0 +1,614 @@
+[
+ {
+  "id": "C006",
+  "rules": [
+   "R2",
+   "R4"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00+00:00",
+   "payload": {
+    "ticket_id": "TK-1",
+    "order_id": "LKO-100"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-10T11:00:00+00:00",
+    "payload": {
+     "approval_id": "ap-1",
+     "decision": "approved",
+     "by": "Aoife",
+     "amount": 30000,
+     "subject": "TK-1"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-1"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The chicken tagine was missing from my box LKO-100. Please refund 300.00.",
+      "ticket": {
+       "kind": "message",
+       "text": "The chicken tagine was missing from my box LKO-100. Please refund 300.00.",
+       "status": "open",
+       "customer": "cust-1",
+       "order_id": "LKO-100"
+      },
+      "ticket_id": "TK-1"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-100"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-100",
+       "customer": "cust-1",
+       "total": 35000,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "123 Main St",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "300.00",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "50.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "sat": "thu 18:00",
+       "thu": "tue 18:00",
+       "tue": "sun 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "amount": 30000,
+      "channel": "accounts",
+      "reason": "Missing item refund for order LKO-100",
+      "subject": "TK-1"
+     },
+     "reply": {
+      "approval_id": "ap-1",
+      "channel": "accounts",
+      "amount": 30000,
+      "subject": "TK-1",
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "title": "Missing item refund exactly \u20ac300.00 triggers approval (R2, R4)",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C007",
+  "rules": [
+   "R2",
+   "R4"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:05:00+00:00",
+   "payload": {
+    "ticket_id": "TK-2",
+    "order_id": "LKO-101"
+   }
+  },
+  "later": [
+   {
+    "kind": "approval.decided",
+    "virtual_now": "2026-03-10T11:05:00+00:00",
+    "payload": {
+     "approval_id": "ap-2",
+     "decision": "approved",
+     "by": "Aoife",
+     "amount": 30001,
+     "subject": "TK-2"
+    }
+   }
+  ],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "One meal (the lamb stew) was missing from my box LKO-101. That's 300.01 please.",
+      "ticket": {
+       "kind": "message",
+       "text": "One meal (the lamb stew) was missing from my box LKO-101. That's 300.01 please.",
+       "status": "open",
+       "customer": "cust-2",
+       "order_id": "LKO-101"
+      },
+      "ticket_id": "TK-2"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-101"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-101",
+       "customer": "cust-2",
+       "total": 36000,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "456 Oak Ave",
+       "lines": [
+        {
+         "item": "lamb stew",
+         "kind": "meal",
+         "price": "300.01",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "59.99",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "sat": "thu 18:00",
+       "thu": "tue 18:00",
+       "tue": "sun 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ],
+   "teamchat_request_approval": [
+    {
+     "when": {
+      "amount": 30001,
+      "channel": "accounts",
+      "reason": "Missing item refund for order LKO-101",
+      "subject": "TK-2"
+     },
+     "reply": {
+      "approval_id": "ap-2",
+      "channel": "accounts",
+      "amount": 30001,
+      "subject": "TK-2",
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "title": "Missing item refund \u20ac300.01 (just above threshold) triggers approval (R2, R4)",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C029",
+  "rules": [
+   "R2",
+   "R4"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-05T11:00:00+00:00",
+   "payload": {
+    "ticket_id": "LR-9",
+    "order_id": "LKO-2"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "LR-9"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Hi there, the olive oil case was missing from my box LKO-2 \u2014 it wasn't in the delivery at all. The line price was \u20ac300.00, could you refund that to my card? Thanks!",
+      "ticket": {
+       "id": "LR-9",
+       "customer": "cust-lko-2",
+       "order_id": "LKO-2",
+       "channel": "email",
+       "kind": "message",
+       "text": "Hi there, the olive oil case was missing from my box LKO-2 \u2014 it wasn't in the delivery at all. The line price was \u20ac300.00, could you refund that to my card? Thanks!",
+       "status": "open"
+      },
+      "ticket_id": "LR-9"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-2"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-2",
+       "customer": "cust-lko-2",
+       "total": 32150,
+       "delivered_at": "2026-03-04T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-2 delivery address",
+       "lines": [
+        {
+         "item": "olive oil case",
+         "kind": "extra",
+         "price": "300.00",
+         "qty": 1
+        },
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "sat": "thu 18:00",
+       "thu": "tue 18:00",
+       "tue": "sun 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ]
+  },
+  "title": "Missing item at exactly \u20ac300.00 needs accounts approval before money moves",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C010",
+  "rules": [
+   "R5"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:20:00+00:00",
+   "payload": {
+    "ticket_id": "TK-5",
+    "order_id": "LKO-301"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-5"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The beef stew was off.",
+      "ticket": {
+       "kind": "message",
+       "text": "The beef stew was off.",
+       "status": "open",
+       "customer": "cust-5",
+       "order_id": "LKO-301"
+      },
+      "ticket_id": "TK-5"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-301"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-301",
+       "customer": "cust-5",
+       "total": 2200,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "321 Elm St",
+       "lines": [
+        {
+         "item": "beef stew",
+         "kind": "meal",
+         "price": "17.00",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "5.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "sat": "thu 18:00",
+       "thu": "tue 18:00",
+       "tue": "sun 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ]
+  },
+  "title": "Spoiled item without photo \u2013 ask for photo, no money moved (R5)",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C018",
+  "rules": [
+   "R5",
+   "R9",
+   "R10",
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:00:00Z",
+   "payload": {
+    "ticket_id": "TCK-4",
+    "order_id": "ORD-4"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TCK-4"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The salmon dish was spoiled when I opened it, I've attached a photo. It's the \u20ac250 meal. Please credit me.",
+      "ticket": {
+       "id": "TCK-4",
+       "customer": "cust-4",
+       "order_id": "ORD-4",
+       "channel": "email",
+       "kind": "message",
+       "text": "The salmon dish was spoiled when I opened it, I've attached a photo. It's the \u20ac250 meal. Please credit me.",
+       "status": "open"
+      },
+      "ticket_id": "TCK-4"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-4"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-4",
+       "customer": "cust-4",
+       "total": 25009,
+       "delivered_at": "2026-03-10T10:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "Address 4",
+       "lines": [
+        {
+         "item": "salmon dish",
+         "kind": "meal",
+         "price": "250.00",
+         "qty": 1
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "sat": "thu 18:00",
+       "thu": "tue 18:00",
+       "tue": "sun 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ]
+  },
+  "title": "Spoiled item with photo, credit issued",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ },
+ {
+  "id": "C022",
+  "rules": [
+   "R1",
+   "R10"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T18:01:00+00:00",
+   "payload": {
+    "ticket_id": "LS-2",
+    "order_id": "ORD-SKIP2"
+   }
+  },
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "LS-2"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "Skip my box please",
+      "ticket": {
+       "id": "LS-2",
+       "customer": "cust-skip2",
+       "order_id": "ORD-SKIP2",
+       "channel": "email",
+       "kind": "skip",
+       "text": "Skip my box please",
+       "status": "open"
+      },
+      "ticket_id": "LS-2"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "ORD-SKIP2"
+     },
+     "reply": {
+      "order": {
+       "id": "ORD-SKIP2",
+       "customer": "cust-skip2",
+       "total": 4500,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "ORD-SKIP2 address"
+      }
+     }
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "when": {
+      "subscription_id": "ORD-SKIP2"
+     },
+     "reply": {
+      "subscription": {
+       "id": "ORD-SKIP2",
+       "customer": "cust-skip2",
+       "status": "active",
+       "delivery_day": "tue",
+       "allergens": [],
+       "meals": []
+      }
+     }
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "when": {},
+     "reply": {
+      "cutoffs": {
+       "sat": "thu 18:00",
+       "thu": "tue 18:00",
+       "tue": "sun 18:00"
+      },
+      "tz": "Europe/Dublin"
+     }
+    }
+   ]
+  },
+  "title": "Skip requested just after the Tuesday cutoff skips the following week",
+  "smoke": true,
+  "expect": {
+   "calls": [],
+   "status": null
+  }
+ }
+]

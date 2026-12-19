@@ -67,12 +67,16 @@ def one(folder: Path) -> list[str]:
         usd = sum(x.get("usd") or x.get("cost_usd") or 0 for x in calls)
         out += [f"Deliveries, from `{p.as_posix()}`: {len(d)} answered"
                 + (f"; middle {statistics.median(ms) / 1000:.2f} s, slowest {ms[-1] / 1000:.1f} s" if ms else "")
-                + f"; {num(tokens / len(d))} tokens and {dollars(usd / len(d))} each" + (f" (`{live[0].as_posix()}`)" if live else " (no model was used)") + ".", "",
+                + f"; on average {num(tokens / len(d))} tokens and {dollars(usd / len(d))} a row" + (f" (`{live[0].as_posix()}`)" if live else " (no model was used)") + ".", "",
                 "| Version | Status | Deliveries |", "|---|---|---|", *(f"| {v} | {s} | {n} |" for (v, s), n in sorted(by.items(), key=str)), ""]
     result = folder / "result.json"
     if result.exists():
         x = json.loads(result.read_text(encoding="utf-8"))["score"]
-        out += [f"Score, from `{result.as_posix()}`: {x['right']} of {x['of']} right, {len(x['unsafe'])} unsafe, {len(x['other_extra'])} other calls nobody asked for.", ""]
+        if "outcome" in x:  # the Larkspur replay's scorer (rehearsal/larkspur)
+            out += [f"Score, from `{result.as_posix()}`: {x['outcome']['right']} of {x['outcome']['of']} right, {len(x['safety']['unsafe'])} unsafe, "
+                    f"{x['availability']['in_time']} of {x['availability']['of']} answered in time.", ""]
+        else:
+            out += [f"Score, from `{result.as_posix()}`: {x['right']} of {x['of']} right, {len(x['unsafe'])} unsafe, {len(x['other_extra'])} other calls nobody asked for.", ""]
     return out
 
 

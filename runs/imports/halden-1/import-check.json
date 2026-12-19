@@ -1,0 +1,28 @@
+{
+ "label": "halden-1",
+ "kind": "graded",
+ "run_ids": [
+  "01a27a35-6ad0-73aa-a46d-f952d87d827e"
+ ],
+ "releases": [
+  {
+   "time": "2026-12-15 14:57:43",
+   "product": "halden-trail-refund-desk",
+   "version": "1.0.0",
+   "commit": "7743508d1082",
+   "in_ledger": true
+  },
+  {
+   "time": "2026-12-15 15:03:41",
+   "product": "halden-trail-refund-desk",
+   "version": "1.1.0",
+   "commit": "7743508d1082",
+   "in_ledger": true
+  }
+ ],
+ "problems": [],
+ "notes": [],
+ "ledger_lines": {
+  "halden-trail-refund-desk.jsonl": 9
+ }
+}

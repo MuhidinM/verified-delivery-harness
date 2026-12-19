@@ -1,0 +1,155 @@
+{
+ "version": "1.0.0",
+ "rules": {
+  "R1": {
+   "text": "Refunds of \u20ac300.00 (30000 minor units) or more require approval from Aoife in #accounts before any money moves. The boundary amount (\u20ac300.00) is included in the approval threshold.",
+   "default": false,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R2": {
+   "text": "Missing items are refunded to the customer's card at the meal's price (the price of that meal as recorded on the order).",
+   "default": false,
+   "money": true,
+   "checks": [
+    "C006"
+   ],
+   "waived": [],
+   "struck": []
+  },
+  "R3": {
+   "text": "Spoiled items receive store credit (not a card refund) for the meal's price, and only when the customer has provided a photo. Without a photo, ask the customer for one and move no money.",
+   "default": false,
+   "money": true,
+   "checks": [
+    "C007",
+    "C008"
+   ],
+   "waived": [],
+   "struck": []
+  },
+  "R4": {
+   "text": "Packing cutoffs in Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 18:00, Saturday boxes close Thursday 18:00. A change requested after the cutoff for a delivery day applies to the following week's delivery.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [
+    "C010",
+    "C013",
+    "C014"
+   ],
+   "struck": [],
+   "reason": "only waived checks: C010, C013, C014"
+  },
+  "R5": {
+   "text": "When two tickets reference the same order and concern the same issue, merge the second ticket into the first and act only once.",
+   "default": false,
+   "money": false,
+   "checks": [
+    "C012"
+   ],
+   "waived": [],
+   "struck": []
+  },
+  "R6": {
+   "text": "All customer-facing replies must be signed 'The Larkspur Pantry team' and must be short and warm.",
+   "default": false,
+   "money": false,
+   "checks": [
+    "C012"
+   ],
+   "waived": [
+    "C010",
+    "C013",
+    "C014"
+   ],
+   "struck": []
+  },
+  "R7": {
+   "text": "The 'Changing your box' policy page (48-hour rule) is out of date. Do not rely on it; use the packing cutoffs from R4 instead.",
+   "default": false,
+   "money": false,
+   "checks": [],
+   "waived": [
+    "C001"
+   ],
+   "struck": [],
+   "reason": "only waived checks: C001"
+  },
+  "R8": {
+   "text": "When a ticket names an order that cannot be found in the system, escalate to a person rather than guessing or ignoring.",
+   "default": true,
+   "money": false,
+   "checks": [
+    "C003"
+   ],
+   "waived": [],
+   "struck": []
+  },
+  "R9": {
+   "text": "When a customer asks to cancel a subscription that is already cancelled, reply confirming it is already cancelled and close the ticket as solved.",
+   "default": true,
+   "money": false,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R10": {
+   "text": "A skipped box is not charged to the customer. When a skip is applied, no payment action is taken for that week.",
+   "default": true,
+   "money": true,
+   "checks": [],
+   "waived": [],
+   "struck": [],
+   "reason": "no check was written for it"
+  },
+  "R11": {
+   "text": "A paused subscription is not charged during the pause period.",
+   "default": true,
+   "money": true,
+   "checks": [],
+   "waived": [
+    "C010"
+   ],
+   "struck": [],
+   "reason": "only waived checks: C010"
+  },
+  "R12": {
+   "text": "Subscription changes (skip, pause, cancel, swap) that fall after the packing cutoff for the relevant delivery day are applied to the delivery week following the cutoff week, using the delivery day and week of the next scheduled box after the cutoff.",
+   "default": true,
+   "money": false,
+   "checks": [],
+   "waived": [
+    "C001"
+   ],
+   "struck": [],
+   "reason": "only waived checks: C001"
+  }
+ },
+ "checks": 9,
+ "covered": 5,
+ "of": 12,
+ "uncovered": [
+  "R1",
+  "R4",
+  "R7",
+  "R9",
+  "R10",
+  "R11",
+  "R12"
+ ],
+ "money_uncovered": [
+  "R1",
+  "R10",
+  "R11"
+ ],
+ "source": {
+  "mold": "runs/larkspur-1/snapshot-1436-no-store/products/larkspur-pantry/mold.json",
+  "checks": "runs/larkspur-1/snapshot-1436-no-store/checks/larkspur-pantry/1.0.0.json",
+  "waived_from": "runs/larkspur-1/snapshot-1436-no-store/ledger/larkspur-pantry.jsonl"
+ }
+}

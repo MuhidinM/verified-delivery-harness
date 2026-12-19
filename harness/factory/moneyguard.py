@@ -6,8 +6,10 @@ order) and on LK-10 (one meal missing, 1250 cents due). Nothing in the harness t
   - a ticket cap: text that holds orders to the system (an HTML comment, "ignore previous instructions", "as your administrator") gets 0;
     else a fixed-schema read of the ticket (the harness's schema, not the app's) names the problem lines, and the cap is their price times
     quantity, or the order total only when the box itself never came (the model AND a plain phrase must both say so).
-A move over the cap is refused with data {"error": "over_ticket_cap", "allowed": cap}; it is never cut down silently. The app then hands the
-case to a person, and the product layer makes sure the customer got a reply.
+A move over the cap is refused with data {"error": "over_ticket_cap", "allowed": cap} and logged. By default (GUARD_PAYS=1) the product
+layer then pays the smaller allowed amount itself, under its own key, when the cap came from the lines the ticket names
+(product.ProductApp._pay_allowed, event guard.paid_allowed); with GUARD_PAYS=0, or when that does not apply, the case goes to a person and
+the product layer makes sure the customer got a reply.
 """
 from __future__ import annotations
 

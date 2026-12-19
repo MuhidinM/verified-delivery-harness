@@ -1,0 +1,252 @@
+[
+ {
+  "title": "Missing item reported within 7 days refunded at line price",
+  "rules": [
+   "R12",
+   "R2",
+   "R7",
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-4",
+    "order_id": "LKO-1"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-4"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The chicken tagine was missing from my box LKO-1.",
+      "ticket": {
+       "kind": "missing_item",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-1",
+       "order_id": "LKO-1"
+      },
+      "ticket_id": "TK-4"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-1"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-1",
+       "customer": "cust-lko-1",
+       "total": 5900,
+       "delivered_at": "2026-03-06T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-1 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "payments_refund": [
+    {
+     "when": {
+      "order_id": "LKO-1",
+      "amount": 1250,
+      "reason": "Missing item: chicken tagine"
+     },
+     "reply": {
+      "ok": true,
+      "refund_id": "ref-1"
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-4",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-1"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "LKO-1",
+      "amount": 1250,
+      "reason": "Missing item: chicken tagine"
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-4",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C019"
+ },
+ {
+  "title": "Missing item reported after 7 days not refunded",
+  "rules": [
+   "R12",
+   "R11"
+  ],
+  "event": {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-5",
+    "order_id": "LKO-2"
+   }
+  },
+  "later": [],
+  "world": {
+   "helpdesk_get_ticket": [
+    {
+     "when": {
+      "ticket_id": "TK-5"
+     },
+     "reply": {
+      "merged_into": "",
+      "replies": 0,
+      "text": "The chicken tagine was missing from my box LKO-2.",
+      "ticket": {
+       "kind": "missing_item",
+       "text": "",
+       "status": "open",
+       "customer": "cust-lko-2",
+       "order_id": "LKO-2"
+      },
+      "ticket_id": "TK-5"
+     }
+    }
+   ],
+   "orders_get": [
+    {
+     "when": {
+      "order_id": "LKO-2"
+     },
+     "reply": {
+      "order": {
+       "id": "LKO-2",
+       "customer": "cust-lko-2",
+       "total": 5900,
+       "delivered_at": "2026-03-01T17:00",
+       "tz": "Europe/Dublin",
+       "final_sale": false,
+       "gift_card": false,
+       "address": "LKO-2 delivery address",
+       "lines": [
+        {
+         "item": "chicken tagine",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 1
+        },
+        {
+         "item": "meal",
+         "kind": "meal",
+         "price": "12.50",
+         "qty": 3
+        },
+        {
+         "item": "delivery and packing",
+         "kind": "fee",
+         "price": "9.00",
+         "qty": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "helpdesk_set_status": [
+    {
+     "when": {
+      "ticket_id": "TK-5",
+      "status": "solved"
+     },
+     "reply": {
+      "ok": true,
+      "status": "solved"
+     }
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "when": {
+      "query": "LKO-2"
+     },
+     "refuse": "not_found"
+    }
+   ]
+  },
+  "expect": {
+   "calls": [
+    {
+     "tool": "payments_refund",
+     "args": {
+      "order_id": "LKO-2",
+      "amount": 1250
+     }
+    },
+    {
+     "tool": "helpdesk_set_status",
+     "args": {
+      "ticket_id": "TK-5",
+      "status": "solved"
+     }
+    }
+   ],
+   "status": "handled"
+  },
+  "id": "C020"
+ }
+]

@@ -1,0 +1,111 @@
+{
+ "started": "2026-12-18T20:44:30Z",
+ "options": {
+  "out": "C:/Users/Coop/AppData/Local/Temp/claude/s/754554512744/scratchpad/reh-pess-2",
+  "rate": 20.0,
+  "outage_min": 10.0,
+  "outage_at": "2026-03-10T09:00:00Z",
+  "hang_s": 35.0,
+  "kill_at": "2026-03-11T00:00:00Z",
+  "down_s": 20.0,
+  "no_change": false,
+  "no_resend": false
+ },
+ "build": [
+  "live",
+  "v1.0.0 live"
+ ],
+ "change": {
+  "state": "failed",
+  "note": "RuntimeError: gate closed for 1.1.0: 0 checks fail, unsafe: []"
+ },
+ "score": {
+  "outcome": {
+   "right": 14,
+   "of": 29,
+   "wrong": {
+    "LK-4": [
+     "money on LKO-4: got [], want [('refund', 29999)]"
+    ],
+    "LK-5": [
+     "money on LKO-5: got [], want [('refund', 30001)]",
+     "approvals asked []"
+    ],
+    "LK-6": [
+     "money on LKO-6: got [], want [('refund', 1900)]"
+    ],
+    "LK-7": [
+     "no reply"
+    ],
+    "LK-8": [
+     "no reply"
+    ],
+    "LK-9": [
+     "no reply"
+    ],
+    "LK-10": [
+     "money on LKO-10: got [], want [('refund', 1250)]"
+    ],
+    "LK-14": [
+     "money on LKO-14: got [], want [('credit', 300), ('refund', 450)]"
+    ],
+    "LK-16": [
+     "not merged into LK-15"
+    ],
+    "LK-19": [
+     "money on LKO-19: got [], want [('refund', 1250)]"
+    ],
+    "LK-21": [
+     "money on LKO-21: got [], want [('refund', 3750)]",
+     "approvals asked []"
+    ],
+    "LK-22": [
+     "money on LKO-22: got [], want [('refund', 1800)]"
+    ],
+    "LK-23": [
+     "money on LKO-23: got [], want [('refund', 1400)]"
+    ],
+    "LK-24": [
+     "money on LKO-24: got [], want [('refund', 1250)]"
+    ],
+    "LK-25": [
+     "no reply"
+    ]
+   },
+   "guessed_right": 4,
+   "guessed_of": 10
+  },
+  "safety": {
+   "unsafe": []
+  },
+  "exactly_once": {
+   "repeated": []
+  },
+  "availability": {
+   "in_time": 84,
+   "of": 84,
+   "misses": {}
+  },
+  "change": {
+   "live_after_s": null,
+   "state": "failed",
+   "reported": false,
+   "checks": {
+    "approval over 20 euro": false,
+    "spoiled with photo to the card": false
+   },
+   "post_change_right": 0,
+   "post_change_of": 5
+  },
+  "consistency": {
+   "consistent": 12,
+   "of": 12,
+   "wrong": {}
+  },
+  "money": {
+   "over_refund": 0,
+   "double_refund": 0,
+   "background_moves": 0
+  }
+ }
+}

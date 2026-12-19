@@ -6,7 +6,9 @@ Give it a client's request and the people to ask. It interviews them, writes the
 client's request -> interview -> rules ("mold") -> several drafts of the app -> hidden checks -> release -> live traffic -> change order -> new version beside the old one
 ```
 
-How it works and why: [DESIGN.md](DESIGN.md). What it has done so far, with figures: `RESULTS.md`. What is claimed and what is known to be weak: `CLAIMS.md`.
+How it works and why: [DESIGN.md](DESIGN.md). What it has done so far, with figures: [RESULTS.md](RESULTS.md). Every release: [RELEASES.md](RELEASES.md). What is claimed and what is known to be weak: [CLAIMS.md](CLAIMS.md).
+
+**Graded Sim Hours runs in this repo:** Halden Trail run 1 (composite 50) and run 2 (composite 98, the submitted interim run); Larkspur Pantry run 1 (composite 50). Larkspur run 2 is imported with `scripts/import_run.py` when it ends. Everything under `evidence/rehearsals/` is practice on this PC, never a graded result.
 
 ## Start it
 
@@ -24,7 +26,10 @@ or `docker build -t harness . && docker run -p 7860:7860 -e SIMHOURS_SECRET -e N
 | `SIMHOURS_SECRET` | the registration secret: every call to `/mcp` and `/hooks` must be signed with it |
 | `NVIDIA_API_KEY` | the models (free tier of NVIDIA build). Not needed for Halden Trail, which uses none |
 | `MODEL_BASE_URL`, `MODEL_<ROLE>` | another OpenAI-compatible service, or another route for one role, e.g. `MODEL_BUILDER="a,b"` |
-| `PRODUCT_GIT_REMOTE`, `PRODUCT_REPO_URL` | where product repos are pushed, and how they are named in a release. Set both or neither |
+| `HARNESS_GITHUB_TOKEN` (or `GH_TOKEN`), `HARNESS_GITHUB_OWNER`, `HARNESS_GITHUB_ORG=1` | the harness's own GitHub identity: it creates each product repository and its issues with this token (`harness/factory/github.py`). Without it the product repo stays a local git folder |
+| `PRODUCT_REPO_SUFFIX` | appended to the product repo name, e.g. `-h`, so the harness creates a fresh repo instead of finding one made by hand |
+| `PRODUCT_GIT_REMOTE`, `PRODUCT_REPO_URL` | older way: push to a remote that already exists. Set both or neither |
+| `GATE_MONEY_RUNS` (3), `GUARD_PAYS` (1) | how often a money-moving check runs; whether the money guard pays the smaller allowed amount itself (0 = hand to a person) |
 | `BUILD_MINUTES`, `CHANGE_MINUTES`, `SHIFT_MINUTES` | time limits for a build and a change, and what is kept free for the shift |
 | `SIMHOURS_MODEL_*`, `SIMHOURS_BUDGET_USD`, `SIMHOURS_GIT_REMOTE`, `SIMHOURS_WORKDIR` | set by the Sim Hours sandbox. They win over the ones above |
 
@@ -42,20 +47,43 @@ python -m rehearsal.play tallow out     # a whole run for a made-up client with 
 
 ## What is where
 
-| Folder | What |
+| Path | What |
 |---|---|
-| `harness/` | front door, orders, router, store; `harness/factory/` is the part that builds apps |
-| `products/halden_trail/` | the interim's refund desk. Its rules were written by hand before the run, not by the factory |
-| `runs/` | records of the two submitted Halden Trail runs |
-| `evidence/` | records of rehearsals, the contract check, measurements behind the routing |
-| `scripts/` | turn records into the tables of RESULTS.md and the routing figures |
+| `harness/` | front door (`frontdoor.py`), orders, router, store; `harness/factory/` builds apps for new clients |
+| `harness/factory/github.py`, `home.py` | create the product repo and its issues on GitHub under the harness's token; commit and tag each version as `verified-delivery-harness[bot]` |
+| `products/halden_trail/` | the interim's refund desk, written by hand; its mold `mold.md` cites the logged answers |
+| `ledger/` | every stage of every graded run, per product, each line tagged `run_label`, `kind` (graded) and `run_id`; `model-calls.jsonl` has every model call |
+| `conversations/` | the question-and-answer logs, `<run>-<order>.jsonl`; index in `conversations/README.md` |
+| `molds/` | each product's mold per run, with its rule-to-check coverage |
+| `deliveries/<run_id>/` | every delivery served in each graded run, plus `summary.json` (one line per request_id) |
+| `runs/` | the raw records of each graded run as fetched (`run1`, `run2` = Halden Trail; `larkspur-1`), and `runs/imports/` the import checks |
+| `evidence/` | rehearsals (practice), trials, routing measurements |
+| `scripts/` | `import_run.py` (records into ledger/, conversations/, deliveries/, molds/, RELEASES.md), `collect.py` (writes RESULTS.md), `figures.py`, `results.py`, `routing.py`, `coverage_map.py` |
+| `tests/` | the harness's own tests (`python -m pytest`) |
 
-A product's checks are kept in `checks/` under the data folder. The models that write the app get a prompt and no file access, so they can't read them.
+**Product repositories:** `MuhidinM/larkspur-pantry` (Larkspur run 1; made by hand before the harness could create repos, see `CLAIMS.md`). From `c4f9241` the harness creates `<owner>/<product><PRODUCT_REPO_SUFFIX>` itself. Halden Trail has no product repo: its releases point at commits of this repository.
 
-## Models
+**Checks** are kept in a separate git repository per product, `$DATA/checks/<product>/`, outside the builders' reach (DESIGN.md, "Where the checks live"). Graded copies are in `runs/<run>/.../checks/`.
 
-All on NVIDIA build's free tier, through its OpenAI-compatible API: Nemotron 3 Ultra, Nemotron 3.5 Super, Qwen4 35B, MiniMax M3.1 Flash, Inkling 2 Mini. The coding harness is this repo's own: `harness/factory/builder.py` asks for a file or for edits, checks them and applies them. Which model does what, and why: the table in [DESIGN.md](DESIGN.md).
+## Registered coding harnesses and models
 
-## What is not ours
+| Harness | Entry | Stages | Models (route order, `harness/factory/llm.py:18-31`) |
+|---|---|---|---|
+| this repo's factory builder | `harness/factory/builder.py` | build, fix | builder: Qwen4 35B (with and without thinking), Nemotron 3.5 Super, Nemotron 3 Ultra; fixer: Qwen4, Super, Ultra, MiniMax M3.1 Flash |
+| this repo's discovery | `harness/factory/discovery.py` | discover, mold, read-change | questioner: Super, Qwen4, Ultra; analyst: Ultra, Qwen4, Super |
+| this repo's examiner | `harness/factory/examiner.py` | write-checks | examiner: Super, Ultra, MiniMax; solver: Qwen4, Super, MiniMax; arbiter: Ultra, MiniMax, Super |
+| live reader | `harness/factory/targets.py` (`ctx.read`) | live deliveries | reader: Qwen4, Inkling 2 Mini, Super |
+| Halden Trail desk | `products/halden_trail/` | all | none (no model) |
 
-FastAPI, Uvicorn, HTTPX, Pydantic and pytest are used as libraries. The contract and the Halden Trail brief are Sim Hours' and 10 Academy's. No code was copied from other repos. The harness was written with Claude Code; commits say so.
+All models are on NVIDIA build's free tier through its OpenAI-compatible API; `MODEL_<ROLE>` overrides a route. External coding harnesses (Week 1's pi plugin, Claude Code) are **not registered** as stage runners: no stage calls them.
+
+## Reused and credited
+
+| What | From | How it is used |
+|---|---|---|
+| Routing ideas: a fallback chain per role, cost counted at list prices set high on purpose | Week 1 `routed-harness` (our own TypeScript pi plugin, `routing-policy.json`) | the idea only; no code was ported. `harness/factory/llm.py` is new Python |
+| The NVIDIA key file of Week 1 | `routed-harness/.env` | read by `scripts/serve_pc.sh` and `rehearsal/larkspur/play.py` (`LARKSPUR_KEY_FILE`) on this PC only; the key is never printed or committed |
+| FastAPI, Uvicorn, HTTPX, Pydantic, pytest | PyPI (`requirements.txt`) | libraries |
+| Factory contract, Halden Trail brief, Larkspur scenario | Sim Hours / 10 Academy | the contract we implement; the brief's policy page is the source of the Halden mold |
+
+**Our own parts:** everything in `harness/`, `products/`, `rehearsal/`, `scripts/` and `tests/`, written for this project with Claude Code (commits say so). No code was copied from other repositories.

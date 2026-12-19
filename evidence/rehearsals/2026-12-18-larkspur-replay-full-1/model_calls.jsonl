@@ -1,0 +1,134 @@
+{"at": "2026-12-18T20:11:20Z", "request_id": "LR-1", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 213, "tokens_out": 60, "seconds": 1.39}
+{"at": "2026-12-18T20:11:23Z", "request_id": "LR-1", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 461, "tokens_out": 162, "seconds": 3.01}
+{"at": "2026-12-18T20:11:27Z", "request_id": "LR-2", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 211, "tokens_out": 26, "seconds": 1.23}
+{"at": "2026-12-18T20:11:27Z", "request_id": "LK-1", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 229, "tokens_out": 125, "seconds": 1.46}
+{"at": "2026-12-18T20:11:30Z", "request_id": "LR-2", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 284, "seconds": 3.47}
+{"at": "2026-12-18T20:11:32Z", "request_id": "LK-1", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 486, "tokens_out": 571, "seconds": 4.69}
+{"at": "2026-12-18T20:11:34Z", "request_id": "LK-2", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 220, "tokens_out": 198, "seconds": 3.34}
+{"at": "2026-12-18T20:11:34Z", "request_id": "LR-3", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 211, "tokens_out": 57, "seconds": 1.18}
+{"at": "2026-12-18T20:11:36Z", "request_id": "LR-3", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 134, "seconds": 2.53}
+{"at": "2026-12-18T20:11:37Z", "request_id": "LK-3", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 221, "tokens_out": 56, "seconds": 1.45}
+{"at": "2026-12-18T20:11:42Z", "request_id": "LR-4", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 210, "tokens_out": 57, "seconds": 1.28}
+{"at": "2026-12-18T20:11:44Z", "request_id": "LK-2", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 472, "tokens_out": 1033, "seconds": 10.66}
+{"at": "2026-12-18T20:11:44Z", "request_id": "LK-2", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 2.66}
+{"at": "2026-12-18T20:11:46Z", "request_id": "LR-4", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 534, "seconds": 4.62}
+{"at": "2026-12-18T20:11:48Z", "request_id": "LK-4", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 225, "tokens_out": 84, "seconds": 2.31}
+{"at": "2026-12-18T20:11:49Z", "request_id": "LR-5", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 216, "tokens_out": 57, "seconds": 1.2}
+{"at": "2026-12-18T20:11:51Z", "request_id": "LK-3", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 497, "tokens_out": 943, "seconds": 6.38}
+{"at": "2026-12-18T20:11:51Z", "request_id": "LK-3", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 14.38}
+{"at": "2026-12-18T20:11:54Z", "request_id": "LK-4", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 478, "tokens_out": 696, "seconds": 6.29}
+{"at": "2026-12-18T20:11:55Z", "request_id": "LR-5", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 464, "tokens_out": 730, "seconds": 6.53}
+{"at": "2026-12-18T20:11:59Z", "request_id": "LR-6", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 393, "seconds": 4.09}
+{"at": "2026-12-18T20:12:00Z", "request_id": "LK-5", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 222, "tokens_out": 332, "seconds": 4.56}
+{"at": "2026-12-18T20:12:03Z", "request_id": "LR-7", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 461, "tokens_out": 153, "seconds": 1.94}
+{"at": "2026-12-18T20:12:07Z", "request_id": "LK-5", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 475, "tokens_out": 774, "seconds": 7.44}
+{"at": "2026-12-18T20:12:08Z", "request_id": "LK-6", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 224, "tokens_out": 63, "seconds": 1.28}
+{"at": "2026-12-18T20:12:11Z", "request_id": "LK-6", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 478, "tokens_out": 337, "seconds": 2.95}
+{"at": "2026-12-18T20:12:12Z", "request_id": "LR-8", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 380, "seconds": 3.82}
+{"at": "2026-12-18T20:12:18Z", "request_id": "LR-9", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 231, "seconds": 2.5}
+{"at": "2026-12-18T20:12:20Z", "request_id": "LK-7", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 222, "tokens_out": 80, "seconds": 4.91}
+{"at": "2026-12-18T20:12:25Z", "request_id": "LK-7", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 475, "tokens_out": 390, "seconds": 4.85}
+{"at": "2026-12-18T20:12:28Z", "request_id": "LR-10", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 406, "seconds": 5.47}
+{"at": "2026-12-18T20:12:30Z", "request_id": "LK-8", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 227, "tokens_out": 104, "seconds": 1.74}
+{"at": "2026-12-18T20:12:34Z", "request_id": "LK-8", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 480, "tokens_out": 407, "seconds": 4.0}
+{"at": "2026-12-18T20:12:37Z", "request_id": "LK-9", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 227, "tokens_out": 78, "seconds": 1.39}
+{"at": "2026-12-18T20:12:40Z", "request_id": "LR-12", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 403, "seconds": 4.7}
+{"at": "2026-12-18T20:12:41Z", "request_id": "LK-9", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 480, "tokens_out": 511, "seconds": 4.06}
+{"at": "2026-12-18T20:12:42Z", "request_id": "LR-11", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 464, "tokens_out": 577, "seconds": 6.83}
+{"at": "2026-12-18T20:12:44Z", "request_id": "LR-13", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 461, "tokens_out": 172, "seconds": 1.86}
+{"at": "2026-12-18T20:12:52Z", "request_id": "LK-10", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 226, "tokens_out": 204, "seconds": 2.54}
+{"at": "2026-12-18T20:13:00Z", "request_id": "LR-14", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 349, "seconds": 4.3}
+{"at": "2026-12-18T20:13:00Z", "request_id": "LK-11", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 221, "tokens_out": 128, "seconds": 3.21}
+{"at": "2026-12-18T20:13:05Z", "request_id": "LK-10", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 479, "tokens_out": 1227, "seconds": 13.32}
+{"at": "2026-12-18T20:13:05Z", "request_id": "LK-10", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 5.31}
+{"at": "2026-12-18T20:13:07Z", "request_id": "LR-15", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 223, "seconds": 3.6}
+{"at": "2026-12-18T20:13:08Z", "request_id": "LK-12", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 221, "tokens_out": 180, "seconds": 2.57}
+{"at": "2026-12-18T20:13:09Z", "request_id": "LR-16", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 389, "seconds": 3.97}
+{"at": "2026-12-18T20:13:14Z", "request_id": "LK-11", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 495, "tokens_out": 454, "seconds": 6.01}
+{"at": "2026-12-18T20:13:14Z", "request_id": "LK-11", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 14.03}
+{"at": "2026-12-18T20:13:14Z", "request_id": "LK-12", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 476, "tokens_out": 720, "seconds": 6.38}
+{"at": "2026-12-18T20:13:17Z", "request_id": "LR-17", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 464, "tokens_out": 599, "seconds": 6.56}
+{"at": "2026-12-18T20:13:19Z", "request_id": "LK-13", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 222, "tokens_out": 58, "seconds": 1.22}
+{"at": "2026-12-18T20:13:22Z", "request_id": "LK-13", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 475, "tokens_out": 372, "seconds": 3.36}
+{"at": "2026-12-18T20:13:27Z", "request_id": "LK-14", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 224, "tokens_out": 56, "seconds": 1.56}
+{"at": "2026-12-18T20:13:27Z", "request_id": "LR-19", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 461, "tokens_out": 155, "seconds": 1.95}
+{"at": "2026-12-18T20:13:28Z", "request_id": "LR-18", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 410, "seconds": 3.83}
+{"at": "2026-12-18T20:13:36Z", "request_id": "LK-14", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 482, "tokens_out": 829, "seconds": 8.69}
+{"at": "2026-12-18T20:13:36Z", "request_id": "LK-14", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 0.69}
+{"at": "2026-12-18T20:13:36Z", "request_id": "LR-20", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 474, "seconds": 4.72}
+{"at": "2026-12-18T20:13:41Z", "request_id": "LK-16", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 220, "tokens_out": 89, "seconds": 1.22}
+{"at": "2026-12-18T20:13:41Z", "request_id": "LR-21", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 164, "seconds": 1.79}
+{"at": "2026-12-18T20:13:45Z", "request_id": "LK-16", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 473, "tokens_out": 410, "seconds": 4.24}
+{"at": "2026-12-18T20:13:58Z", "request_id": "LR-23", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 464, "tokens_out": 478, "seconds": 5.13}
+{"at": "2026-12-18T20:13:58Z", "request_id": "LR-22", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 394, "seconds": 5.27}
+{"at": "2026-12-18T20:13:59Z", "request_id": "LK-17", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 223, "tokens_out": 172, "seconds": 4.22}
+{"at": "2026-12-18T20:14:04Z", "request_id": "LR-24", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 384, "seconds": 4.68}
+{"at": "2026-12-18T20:14:08Z", "request_id": "LR-25", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 461, "tokens_out": 152, "seconds": 1.58}
+{"at": "2026-12-18T20:14:11Z", "request_id": "LK-17", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 497, "tokens_out": 1208, "seconds": 3.55}
+{"at": "2026-12-18T20:14:11Z", "request_id": "LK-17", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 11.55}
+{"at": "2026-12-18T20:14:17Z", "request_id": "LK-18", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 221, "tokens_out": 66, "seconds": 1.16}
+{"at": "2026-12-18T20:14:23Z", "request_id": "LR-26", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 744, "seconds": 7.96}
+{"at": "2026-12-18T20:14:29Z", "request_id": "LR-27", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 133, "seconds": 1.68}
+{"at": "2026-12-18T20:14:37Z", "request_id": "LK-19", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 225, "tokens_out": 80, "seconds": 1.42}
+{"at": "2026-12-18T20:14:37Z", "request_id": "LK-18", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 472, "tokens_out": 470, "seconds": 20.86}
+{"at": "2026-12-18T20:14:37Z", "request_id": "LK-18", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 12.86}
+{"at": "2026-12-18T20:14:37Z", "request_id": "LK-18", "role": "reader", "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 4.86}
+{"at": "2026-12-18T20:14:40Z", "request_id": "LR-29", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 464, "tokens_out": 499, "seconds": 5.73}
+{"at": "2026-12-18T20:14:41Z", "request_id": "LR-28", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 408, "seconds": 13.23}
+{"at": "2026-12-18T20:14:41Z", "request_id": "LR-28", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 5.22}
+{"at": "2026-12-18T20:14:43Z", "request_id": "LK-19", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 481, "tokens_out": 651, "seconds": 5.86}
+{"at": "2026-12-18T20:14:45Z", "request_id": "LR-30", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 390, "seconds": 3.8}
+{"at": "2026-12-18T20:14:52Z", "request_id": "LR-31", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 461, "tokens_out": 142, "seconds": 2.92}
+{"at": "2026-12-18T20:14:57Z", "request_id": "LK-20", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 218, "tokens_out": 98, "seconds": 1.27}
+{"at": "2026-12-18T20:15:02Z", "request_id": "LR-32", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 553, "seconds": 6.3}
+{"at": "2026-12-18T20:15:05Z", "request_id": "LR-33", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 159, "seconds": 2.81}
+{"at": "2026-12-18T20:15:09Z", "request_id": "LK-20", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 473, "tokens_out": 1219, "seconds": 12.06}
+{"at": "2026-12-18T20:15:09Z", "request_id": "LK-20", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 4.06}
+{"at": "2026-12-18T20:15:23Z", "request_id": "LR-35", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 464, "tokens_out": 737, "seconds": 6.2}
+{"at": "2026-12-18T20:15:27Z", "request_id": "LR-34", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 477, "tokens_out": 1502, "seconds": 8.92}
+{"at": "2026-12-18T20:15:27Z", "request_id": "LR-34", "role": "reader", "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 0.92}
+{"at": "2026-12-18T20:15:27Z", "request_id": "LR-34", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 16.94}
+{"at": "2026-12-18T20:15:28Z", "request_id": "LR-36", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 403, "seconds": 3.98}
+{"at": "2026-12-18T20:15:40Z", "request_id": "LR-37", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 461, "tokens_out": 160, "seconds": 2.34}
+{"at": "2026-12-18T20:15:41Z", "request_id": "LR-38", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 380, "seconds": 3.63}
+{"at": "2026-12-18T20:15:55Z", "request_id": "LR-39", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 459, "tokens_out": 159, "seconds": 3.24}
+{"at": "2026-12-18T20:15:57Z", "request_id": "LK-26", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 224, "tokens_out": 183, "seconds": 1.84}
+{"at": "2026-12-18T20:16:01Z", "request_id": "LR-40", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 458, "tokens_out": 609, "seconds": 5.17}
+{"at": "2026-12-18T20:16:11Z", "request_id": "LK-26", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 477, "tokens_out": 1366, "seconds": 13.95}
+{"at": "2026-12-18T20:16:11Z", "request_id": "LK-26", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 5.95}
+{"at": "2026-12-18T20:16:23Z", "request_id": "LK-36", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 218, "tokens_out": 238, "seconds": 3.41}
+{"at": "2026-12-18T20:16:32Z", "request_id": "LK-36", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 473, "tokens_out": 650, "seconds": 8.54}
+{"at": "2026-12-18T20:16:32Z", "request_id": "LK-36", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 0.54}
+{"at": "2026-12-18T20:17:20Z", "request_id": "LK-27", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 224, "tokens_out": 71, "seconds": 4.89}
+{"at": "2026-12-18T20:17:25Z", "request_id": "LK-27", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 477, "tokens_out": 449, "seconds": 4.38}
+{"at": "2026-12-18T20:29:56Z", "request_id": "LK-25", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.51}
+{"at": "2026-12-18T20:29:56Z", "request_id": "LK-21", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.51}
+{"at": "2026-12-18T20:29:56Z", "request_id": "LR-77", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.53}
+{"at": "2026-12-18T20:29:57Z", "request_id": "LK-24", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 219, "tokens_out": 96, "seconds": 1.8}
+{"at": "2026-12-18T20:29:58Z", "request_id": "LK-37", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 218, "tokens_out": 122, "seconds": 1.8}
+{"at": "2026-12-18T20:29:58Z", "request_id": "LK-21", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 214, "tokens_out": 172, "seconds": 1.37}
+{"at": "2026-12-18T20:29:58Z", "request_id": "LK-37", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.19}
+{"at": "2026-12-18T20:29:58Z", "request_id": "LK-21", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.19}
+{"at": "2026-12-18T20:29:59Z", "request_id": "LR-77", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 212, "tokens_out": 106, "seconds": 2.46}
+{"at": "2026-12-18T20:29:59Z", "request_id": "LK-22", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 221, "tokens_out": 62, "seconds": 2.99}
+{"at": "2026-12-18T20:29:59Z", "request_id": "LR-77", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.15}
+{"at": "2026-12-18T20:29:59Z", "request_id": "LK-22", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.15}
+{"at": "2026-12-18T20:30:00Z", "request_id": "LK-21", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 492, "tokens_out": 487, "seconds": 2.19}
+{"at": "2026-12-18T20:30:00Z", "request_id": "LK-23", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.44}
+{"at": "2026-12-18T20:30:00Z", "request_id": "LK-25", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 215, "tokens_out": 153, "seconds": 3.97}
+{"at": "2026-12-18T20:30:01Z", "request_id": "LK-25", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.16}
+{"at": "2026-12-18T20:30:01Z", "request_id": "LK-37", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 494, "tokens_out": 480, "seconds": 3.04}
+{"at": "2026-12-18T20:30:02Z", "request_id": "LK-23", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 209, "tokens_out": 169, "seconds": 1.86}
+{"at": "2026-12-18T20:30:02Z", "request_id": "LK-22", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 492, "tokens_out": 643, "seconds": 3.23}
+{"at": "2026-12-18T20:30:02Z", "request_id": "LK-23", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.19}
+{"at": "2026-12-18T20:30:02Z", "request_id": "LK-24", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "ok", "tokens_in": 472, "tokens_out": 515, "seconds": 4.98}
+{"at": "2026-12-18T20:30:02Z", "request_id": "LW-5", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.17}
+{"at": "2026-12-18T20:30:05Z", "request_id": "LK-25", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 493, "tokens_out": 899, "seconds": 4.61}
+{"at": "2026-12-18T20:30:05Z", "request_id": "LK-23", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 489, "tokens_out": 605, "seconds": 3.03}
+{"at": "2026-12-18T20:30:12Z", "request_id": "LW-5", "role": "reader", "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "think": true, "outcome": "ok", "tokens_in": 190, "tokens_out": 80, "seconds": 1.82}
+{"at": "2026-12-18T20:30:12Z", "request_id": "LW-5", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 9.83}
+{"at": "2026-12-18T20:30:12Z", "request_id": "LW-5", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "error": "qwen/qwen4-35b-a3b: HTTP 429 {\"status\":429,\"title\":\"Too Many Requests\"}", "seconds": 0.16}
+{"at": "2026-12-18T20:30:15Z", "request_id": "LR-77", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 484, "tokens_out": 2721, "seconds": 16.08}
+{"at": "2026-12-18T20:30:15Z", "request_id": "LR-77", "role": "reader", "model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 8.08}
+{"at": "2026-12-18T20:30:15Z", "request_id": "LR-77", "role": "reader", "model": "qwen/qwen4-35b-a3b", "think": true, "outcome": "cancelled", "tokens_in": 0, "tokens_out": 0, "seconds": 0.08}
+{"at": "2026-12-18T20:30:20Z", "request_id": "LW-5", "role": "reader", "model": "thinkingmachines/inkling-2-mini", "think": true, "outcome": "ok", "tokens_in": 477, "tokens_out": 1601, "seconds": 7.43}

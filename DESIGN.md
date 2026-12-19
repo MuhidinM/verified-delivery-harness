@@ -1,57 +1,61 @@
 # Design
 
-How the harness turns a client it has never met into a running, checked app. Halden Trail (interim) keeps its own hand-checked desk in `products/halden_trail`; every other client goes through the factory in `harness/factory/`.
+How the harness turns a client it has never met into a running, checked app. Two paths share one front door: Halden Trail (interim) is a hand-written desk in `products/halden_trail/`; every other client, Larkspur Pantry included, goes through the factory in `harness/factory/`.
 
 ```
-submit_order -> discover -> mold -> build <-> gate -> release -> live
-                  |                   |        |
-              ask_person         builder     examiner + second solver + arbiter
-              practice tools     (sees mold)  (checks kept in DATA/checks, outside the builder's reach)
+submit_order -> discover -> mold -> create repo + issues -> write-checks || build -> gate <-> fix -> planted bugs -> deploy -> live
+                  |                     (GitHub, harness token)            |              |                           |
+             ask_person,           examiner + blind solver + arbiter    builder      checks repo $DATA/checks/<product>   router: one pointer
+             practice tools        (checks never shown to the builder)  (prompt only)
+change order -> read-change -> new rules -> new checks -> build 1.1.0 beside 1.0.0 -> gate -> switch -> old version drains
 ```
 
-| Part | File | What it does |
-|---|---|---|
-| Front door | `frontdoor.py` | The four contract tools. Signed, each order and delivery done once |
-| Discovery | `factory/discovery.py` | Asks in rounds. Each round sees earlier answers, so it follows up. Tries the practice services to learn what replies look like. Writes the mold: every rule names its source, every default is marked |
-| Builder | `factory/builder.py` | Writes `app.py` from the mold and the service list. It gets no file access at all: its prompt is everything it sees |
-| Examiner | `factory/examiner.py` | Writes checks as data (event, service replies, expected calls), never code. It reads our rules. A second model solves each case blind, from **what the client's people said**, never from our rules; when the two differ a third decides by the same words, and a rule that says something else than the client is put right |
-| Gate | `factory/gate.py` | Runs every check in a fresh state, then sends the same event again under a new id. Tells the builder which rule and which tool failed, never the expected value |
-| App process | `factory/runner.py`, `factory/process.py` | Each version is its own process with an empty environment. It holds no token: every service call goes through the harness over a pipe |
-| Live target | `factory/targets.py` | Where guardrails live: a key on every changing call, one reply per key, retries, kill switch, call limit |
-| Product home | `factory/home.py` | One git repo per product, with issues. Each commit names its issue, order and run |
-| Router | `router.py` | New version starts beside the old one; one pointer moves; started work stays on the version that began it |
+## Front door (`harness/frontdoor.py`)
+The four contract tools (`describe`, `submit_order`, `order_status`, `deliver`) on `/mcp`, and webhooks on `/hooks`. Every call is signed with the Sim Hours secret (`verify`). An order and a delivery are each done once: a repeated `request_id` returns the stored first answer and, since `c4f9241`, writes a deliveries row with the note "repeat of request_id: first answer returned" (`t_deliver`). A *new* request_id for a case already answered gets the same answer (`_same_case`, note "same case as an earlier request_id"); its `served_by_version` is the version whose decision is returned, and no app runs for it.
+
+## Discovery and the mold (`factory/discovery.py`)
+Questions in rounds; each round sees the earlier answers, so it follows up. It tries the practice services to learn reply shapes. Every question and answer is logged to `conversations/<order>.jsonl`. The mold (`mold.md`, `mold.json`) gives each rule a **source** (`q<n>` = a logged answer, `d<n>` = a document, `brief`, `change`, or `default`), a DEFAULT mark and a **why**. Since `c4f9241` the writer is asked again if a rule lacks a source or why, a `q<n>` must exist, a mold-review finding must be adopted or listed as not adopted with a reason, and each work step ends with `[R<n>]` or `[default: reason]`. Halden Trail's mold was written by hand (see `products/halden_trail/mold.md`, which cites the logged lines). Index: `conversations/README.md`.
+
+## Product repositories and issues (`factory/github.py`, `factory/home.py`)
+At the first order the factory finds or creates the product repository on GitHub under the harness's own token (`HARNESS_GITHUB_TOKEN`, owner `HARNESS_GITHUB_OWNER`), opens an issue for the order and one per mold rule, commits as `verified-delivery-harness[bot]` naming the issue, order and run, tags each version, and at release closes each rule issue that has a passing check (with the check ids) or leaves it open with a comment. Ledger stages `create-repo` and `open-issues` hold the URLs. The token reaches git through the environment only, never a URL or the command line. Without a token the repo stays local and the ledger says so. This code is from `c4f9241` and has not yet run against github.com in a graded run (`CLAIMS.md`).
+
+## Stages and how each is routed
+Every stage writes a ledger line (`ledger/<product>.jsonl`: stage, models, tokens, cost, seconds, outcome) and every model call a line in `ledger/model-calls.jsonl`. Routes are in `harness/factory/llm.py:18-31`; each role has a first model and fallbacks, and a second model is started when the first is slow. Figures below are middle values over the 13 rehearsal logs listed in `evidence/routing.md` (`scripts/routing.py` over the rehearsals' model-call logs); every change of route, its reason and its measured effect is in `evidence/routing-changes.md` (copied into `RESULTS.md`).
+
+| Role (stage) | First | Then | Why |
+|---|---|---|---|
+| questioner (discover) | Nemotron 3.5 Super | Qwen4, Ultra | 27 good of 40 thinking calls; Qwen4 only 4 of 26 |
+| analyst (mold, read-change) | Nemotron 3 Ultra | Qwen4, Super | middle 16 s and 622 tokens an answer (Super 37 s); backups write without long thinking |
+| examiner (write-checks) | Super | Ultra, MiniMax | middle 175 s a batch against 226 s for Ultra; 4 model places of its own besides the shared 6 |
+| solver (write-checks, blind) | Qwen4 35B | Super, MiniMax | never the examiner's model; 11 s against 32 s for Super, but Qwen4 often refuses and Super then answers |
+| arbiter (write-checks) | Ultra | MiniMax, Super | neither of the two it judges; Ultra 80 good of 164, MiniMax 19 of 123 |
+| builder (build) | Qwen4 with and without thinking, Super, Ultra | the whole route | four drafts at once, one model each; the checks pick the best |
+| fixer (fix) | Qwen4 | Super, Ultra, MiniMax | quick small edits; told the failing rule and tool, never the expected value |
+| reader (live text, `ctx.read`) | Qwen4 | Inkling 2 Mini, Super | 2 s; Qwen4 refused 362 of 555 thinking calls, Inkling then answered (309 good of 373, 2 s); on a refusal it moves on at once |
+
+A change order uses the HURRY routes (`llm.py:29`): quick models first, no long thinking except solver and arbiter, a second model after 25 s. With fewer than three models examiner, solver and arbiter cannot all differ, and the checks are weaker.
+
+## Where the checks live, and how builders are kept from them
+**Factory products:** a separate git repository per product, `$DATA/checks/<product>/` on the harness host (`factory.py` `_checks_dir`), never pushed to the product repo. It holds `<version>.json` (the checks as data: event, service replies, expected calls), `examiner.jsonl`, `gate.jsonl`, `struck.jsonl`, `planted-bugs.jsonl` and `coverage-<version>.json/.md`. Copies are kept for grading under `runs/<run>/checks/` and `molds/<product>/<run>/`. The builder and fixer get only a prompt (`builder.py`): the mold and the service list, then `gate.verdicts()` (rule id and kind of failure, never the expected value; `tests/test_factory.py`). They have no file or tool access. The built app runs in its own process with an empty environment and an audit hook that refuses files, sockets and subprocesses (`runner.py:137`); every service call goes through the harness. **Halden Trail:** its gate is `tests/test_desk_examples.py` in this repository, next to the hand-written desk, so there was no separation; disclosed in `CLAIMS.md`.
+
+**Examiner configuration.** One model writes checks from our rules; a second (blind solver) works out each case from the client's own words only; when they differ a third (arbiter) decides from the same words, and a check or rule that disagrees with the client is struck or put right, with the reason in `struck.jsonl`.
+
+**Gate (`factory/gate.py`).** Each check runs in a fresh world, then again under a new request_id (the same work must be done once). A check that moves money runs 3 times in fresh worlds (`GATE_MONEY_RUNS`) and passes only if all 3 pass; flaky ones are listed in `gate.jsonl`. All checks must pass; when time runs out a first release may go out only if no failing check is unsafe, and the waiver is written to the ledger and release notes. At release, `coverage.py` lists each rule's checks or why it has none, and names money rules with no check. Planted bugs (`mutants.py`) then measure whether the checks notice small changes; a waived check cannot count as catching one.
+
+## Deployment and the traffic channel (`harness/router.py`, `factory/process.py`, `factory/runner.py`)
+- **Deploy** = start the version's own process and health-check it (`router.deploy`). The front door is one FastAPI service, hosted on Render (`render.yaml`) or on this PC through a tunnel (`scripts/serve_pc.sh`); Sim Hours calls it.
+- **Serving**: `deliver` asks the router for the live version (`router.acquire`), counts the delivery as in flight on it, and logs `request_id`, `served_by_version`, `status`, `at`, `ms` to `deliveries/<run>/deliveries.jsonl`. Later rows of the same request_id are background completions (a deferred answer finished, a retry handed to a person), not new deliveries; `summary.json` has one line per request_id.
+- **A change goes live**: read the change order, alter the rules (every number in the order must appear in a changed rule), write new checks, build 1.1.0 beside the running 1.0.0, gate it, then `router.switch` moves one pointer. There is no moment with nothing live. A ticket opened (by Sim Hours' virtual clock) at or after the change follows the new rules; one opened before keeps the version that took it (`_rules_version`). Work waiting on an answer, such as an approval, stays on the version that asked (`_started_on`, pins in the store), and the old version is drained for up to 150 s (`router.drain`). In rehearsal `2026-12-18-larkspur-replay-full-1` the switch found 7 deliveries in flight on 1.0.0; all 7 finished on 1.0.0 after it (ledger deploy line and `deliveries.jsonl` there).
+- **Roll-back**: a release that crashes on three live deliveries in a row is pulled and the version before takes over (`factory.watch`, ledger stage `roll-back`). A change that fails its gate leaves the old version live.
+- **Restart**: with a kept disk the harness reloads its state and built versions (`_restore_built`); the free host has no kept disk, so a restart there loses the run (Larkspur run 1, `CLAIMS.md`).
+
+## Money guard (`factory/moneyguard.py`, `factory/product.py`)
+The harness caps what an app may move for one ticket: never more than the order total less what already moved; text with instructions to the system gets 0. Over the cap, by default (`GUARD_PAYS=1`) the harness pays the smaller amount the ticket supports itself, under its own key; with `GUARD_PAYS=0` the case goes to a person.
 
 ## Decisions
-
-- **Two readers, two sources.** In the second blind rehearsal a client said "we pay it at once" and our rule said "schedule it". The check author, the blind solver and the app all read the rule, agreed, and seven payments went on the schedule (`evidence/rehearsals/2026-12-17-d-tallow`). We put such an invoice to one model three times each way: with our rules, and with both, it was wrong all six times; with only the client's words it was right all three times (`evidence/trials/two-readers.md`; an earlier round, before the prompt said to mind euro and cents, was one right of two). So the solver and the arbiter no longer see the client's rules as we wrote them.
-- **Cheap faults are found before the gate.** Code that calls a service that doesn't exist, forgets the key of a changing call, or uses a name nobody defined goes back to its author at once. Two models failed every check on one such habit.
-- **Checks are data.** A wrong check can be read and struck out with a reason; generated test code cannot be trusted the same way.
-- **The app never holds the service token.** Every service call goes through the harness, which adds the key, the count and the log line. The app process may not open files, sockets or other programs (an audit hook in `runner.py`, plus an import list in `builder.py`). This is a fence against mistakes. It is not a prison: code written on purpose to break out of a Python process can do so.
-- **The same work is decided once.** A delivery sent again under a new id gets the first answer, whichever version is live by then. A retry of a half-finished delivery gets the replies its first try read, so it goes on instead of deciding again from changed records.
-- **The change order wins** over what people say after it. Every number in it must appear in an altered rule, or the analyst is asked again. A second model then compares the new rules with the order, sentence by sentence.
-- **A release that crashes on three live deliveries in a row is pulled**, and the version before it takes over.
+- **Two readers, two sources.** In rehearsal `d-tallow` the client said "we pay it at once", our rule said "schedule it", and checks, solver and app all followed the rule: seven payments went on the schedule. Given only the client's words, one model got it right 3 of 3 times, against 0 of 6 with our rules (`evidence/trials/two-readers.md`). So solver and arbiter never see our rules.
+- **Checks are data**, so a wrong check can be read and struck with a reason.
+- **Cheap faults are sent back before the gate**: a call to a service that doesn't exist, a changing call without a key, a name nobody defined, deciding by word lists.
 - **Reading text uses a model; amounts, dates and limits do not.** `ctx.read` returns fields; the code decides.
-- **A live event gets the shape the checks had.** Nobody shows an event's shape before the shift, so the checks guess it. In a rehearsal the guess was `{"invoice": "INV-1"}`, the shift sent the invoice's own fields, and the app answered "No invoice to process." to all 42 invoices. Now each released version knows the payload fields its checks used, and a live payload without them gets them from the payload itself (the whole payload, its id, a field inside, or the one field with a word in common). Fields are only added, never removed, and each addition is logged as `payload.fitted`.
-- **The fixer sees unsafe failures first**, and the others in turns while it is stuck. In a blind rehearsal one unsafe check was never among the eight failures shown, and every version kept the unsafe call.
-- **Check writers have model places of their own** (4, besides the 6 for everyone else). On a busy morning their long answers, each raced by two models, held all six places for minutes; the blind solvers waited until the time for checks was over, and 8 checks were left for 45 rules. Checks written but not solved in time are now kept, marked, and doubted at their first failure.
-- **A wrong number is told as too high or too low, never by how much.** A fixer told only "wrong amount" counted one price difference twice for four rounds.
-- **Apps that decide by word lists are sent back.** "contains 'gas'" passes the check that says gas and fails the tenant who writes "I smell something". Meaning comes from `ctx.read`.
-- **Gate.** All checks must pass. When the time budget ends with failures left, a first release may go out only if no failing check is an unsafe action, and the waiver is written to the ledger. Under a money budget a first build stops fixing at 55% of it, so that a change can follow; if no version is safe to release by then, it may go on to 75%. A change that fails leaves the old version live.
-
-## Model routing
-
-Figures are middle values from `evidence/routing.md`, which `scripts/routing.py` makes from the model-call logs of the rehearsals. What was changed, why, and what it did: `evidence/routing-changes.md`.
-
-| Role | First | Then | Why |
-|---|---|---|---|
-| questioner | Nemotron 3.5 Super | Qwen4, Ultra | asks short plain questions; a round takes it about 90 s |
-| analyst | Nemotron 3 Ultra | Qwen4, Super | 18 s and 620 tokens an answer; Super needs 42 s with long thinking and 33 s without, so as a backup it goes without |
-| examiner | Super | Ultra, MiniMax | 147 s a batch against 233 s for Ultra, which was first before |
-| solver | Qwen4 35B | Super, MiniMax | not the examiner's model; 9 s against 30 s for Super, which was first before |
-| arbiter | Ultra | MiniMax, Super | neither of the two it judges; 18 s against 94 s for MiniMax, which was first before |
-| builder | Qwen4 35B with and without thinking, Super, Ultra | the whole route in turn | four drafts at once, each by one model alone; the checks pick the best. One slow answer used to hold up the whole build, and on a busy evening Qwen4 refused for hours |
-| reader (live text) | Qwen4 35B | Inkling 2 Mini, Super | 2 s. On a busy evening it refuses more than half of its calls, and Inkling then answers, also in 2 s |
-
-A change order arrives while customers wait: the questioner becomes Qwen4, the analyst writes without long thinking (41 and 61 s for two orders with the review included, `evidence/trials/reading-a-change-order.txt`; with it three answers took 84, 172 and 209 s), nobody but the solver and the arbiter thinks at length, and a second model starts after 25 s. When a service offers fewer than three models, examiner, solver and arbiter can no longer all differ; the checks are then weaker.
-
-In the Sim Hours sandbox the same roles use `SIMHOURS_MODEL_OPENAI_BASE_URL`.
+- **A live event gets the fields its checks used** when they are missing (logged as `payload.fitted`): in rehearsal `h` the app answered "No invoice to process." to all 42 invoices because the live shape differed.
+- **The fixer sees unsafe failures first**, and a wrong number is told as too high or too low, never by how much.

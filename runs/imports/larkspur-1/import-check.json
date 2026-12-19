@@ -1,0 +1,24 @@
+{
+ "label": "larkspur-1",
+ "kind": "graded",
+ "run_ids": [
+  "01a2890a-71a4-7748-bc5b-f89f2a0698af"
+ ],
+ "releases": [
+  {
+   "time": "2026-12-18 13:41:05",
+   "product": "larkspur-pantry",
+   "version": "1.0.0",
+   "commit": "4220e5d2b4f9",
+   "in_ledger": true
+  }
+ ],
+ "problems": [],
+ "notes": [
+  "Sim Hours counted 313 answered calls; deliveries.jsonl holds 237 request_ids"
+ ],
+ "ledger_lines": {
+  "larkspur-pantry.jsonl": 39,
+  "model-calls.jsonl": 261
+ }
+}
