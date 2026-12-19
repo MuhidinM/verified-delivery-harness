@@ -61,7 +61,7 @@ python -m rehearsal.play tallow out     # a whole run for a made-up client with 
 | `scripts/` | `import_run.py` (records into ledger/, conversations/, deliveries/, molds/, RELEASES.md), `collect.py` (writes RESULTS.md), `figures.py`, `results.py`, `routing.py`, `coverage_map.py` |
 | `tests/` | the harness's own tests (`python -m pytest`) |
 
-**Product repositories:** `MuhidinM/larkspur-pantry` (Larkspur runs; made by hand before run 1, see `CLAIMS.md`). From `c4f9241` the harness can create `<owner>/<product><PRODUCT_REPO_SUFFIX>` and its issues itself, given `HARNESS_GITHUB_TOKEN`; `scripts/serve_pc.sh` sets none, so in the runs served from this PC issues are markdown files in the product repo (CLAIMS gap 1). Halden Trail has no product repo: its releases point at commits of this repository.
+**Product repositories:** `MuhidinM/larkspur-pantry` (made by hand on 2026-12-18 after Larkspur run 1, which pushed to no GitHub repo; runs 2 and 3 pushed to it; private, see `CLAIMS.md` gaps 1 and 22). From `c4f9241` the harness can create `<owner>/<product><PRODUCT_REPO_SUFFIX>` and its issues itself, given `HARNESS_GITHUB_TOKEN`; `scripts/serve_pc.sh` sets none, so in the runs served from this PC issues are markdown files in the product repo (CLAIMS gap 1). Halden Trail has no product repo: its releases point at commits of this repository.
 
 **Checks** are kept in a separate git repository per product, `$DATA/checks/<product>/`, outside the builders' reach (DESIGN.md, "Where the checks live"). Graded copies are in `runs/<run>/.../checks/`.
 

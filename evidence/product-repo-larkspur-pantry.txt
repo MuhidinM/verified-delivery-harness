@@ -1,0 +1,58 @@
+# github.com/MuhidinM/larkspur-pantry as read on 2026-12-19T17:47:08Z
+# Written by hand with git and the GitHub API (commands below); not by the harness.
+
+## gh api repos/MuhidinM/larkspur-pantry (created_at, private, default_branch)
+created_at 2026-12-18T18:51:13Z
+private true
+default_branch main
+
+## without credentials (what a grader sees)
+https://github.com/MuhidinM/larkspur-pantry HTTP 404
+https://api.github.com/repos/MuhidinM/larkspur-pantry HTTP 404
+
+## Larkspur run 1's release commit 4220e5d (runs/larkspur-1/snapshot-1436-no-store/products/larkspur-pantry/GIT-LOG.txt)
+{"message":"No commit found for SHA: 4220e5d","documentation_url":"https://docs.github.com/rest/commits/commits#get-a-commit","status":"422"}gh: No commit found for SHA: 4220e5d (HTTP 422)
+
+## branches (fresh clone, git for-each-ref refs/remotes/origin)
+HEAD -> main
+origin/main 5fad85fe38ef7e6d29f2d3d1c5eff597d5e0cdc8
+origin/run-01a28ef2 4844bb1ed496eebea8bc8415fca58246619c2c07
+origin/run-01a28f2b 703937d0c67a281b523ade0acd0c7b25022ae685
+
+## git log --all --format='%H %an %aI %s%n%b' (fresh clone)
+703937d0c67a281b523ade0acd0c7b25022ae685 verified-delivery-harness[bot] 2026-12-19T20:26:31+03:00 #1 mold 1.0.0
+Order: larkspur-order-1
+Run: 01a28f2b-ea86-7435-adc9-269530a7e982
+
+4844bb1ed496eebea8bc8415fca58246619c2c07 verified-delivery-harness[bot] 2026-12-19T19:28:42+03:00 #1 1.0.0 round 2
+Order: larkspur-order-1
+Run: 01a28ef2-9bc9-7323-8e8f-d39a43828a09
+
+b9ae6f1019868afbfb892e11de710c9fb89a4e9d verified-delivery-harness[bot] 2026-12-19T19:23:16+03:00 #1 first build of 1.0.0
+Order: larkspur-order-1
+Run: 01a28ef2-9bc9-7323-8e8f-d39a43828a09
+
+e7f90640e6abaaa710534a8bf0f5e233476e8b79 verified-delivery-harness[bot] 2026-12-19T18:47:44+03:00 #1 mold 1.0.0
+Order: larkspur-order-1
+Run: 01a28ef2-9bc9-7323-8e8f-d39a43828a09
+
+5fad85fe38ef7e6d29f2d3d1c5eff597d5e0cdc8 verified-delivery-harness[bot] 2026-12-19T15:30:15+03:00 #1 mold 1.0.0: our own defaults R12, R6 corrected
+Order: larkspur-order-1
+Run: 01a28dfc-e488-723e-b419-2a2d820c7f60
+
+d0797f751386443f48285760792394ac3fbdcf48 verified-delivery-harness[bot] 2026-12-19T15:11:47+03:00 #1 1.0.0 round 3
+Order: larkspur-order-1
+Run: 01a28dfc-e488-723e-b419-2a2d820c7f60
+
+914a745ef13dad384062ef33caa9a3d25dce2660 verified-delivery-harness[bot] 2026-12-19T15:07:18+03:00 #1 1.0.0 round 2
+Order: larkspur-order-1
+Run: 01a28dfc-e488-723e-b419-2a2d820c7f60
+
+ca1e27e1842616f4c31b2a5571c392f86944f653 verified-delivery-harness[bot] 2026-12-19T15:01:45+03:00 #1 first build of 1.0.0
+Order: larkspur-order-1
+Run: 01a28dfc-e488-723e-b419-2a2d820c7f60
+
+c6a495e4b70c3a13ba7f2812f088a3d2e3623a27 verified-delivery-harness[bot] 2026-12-19T14:41:40+03:00 #1 mold 1.0.0
+Order: larkspur-order-1
+Run: 01a28dfc-e488-723e-b419-2a2d820c7f60
+
