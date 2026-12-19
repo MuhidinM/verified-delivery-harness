@@ -52,7 +52,7 @@ python -m rehearsal.play tallow out     # a whole run for a made-up client with 
 | `harness/` | front door (`frontdoor.py`), orders, router, store; `harness/factory/` builds apps for new clients |
 | `harness/factory/github.py`, `home.py` | create the product repo and its issues on GitHub under the harness's token; commit and tag each version as `verified-delivery-harness[bot]` |
 | `products/halden_trail/` | the interim's refund desk, written by hand; its mold `mold.md` cites the logged answers |
-| `ledger/` | every stage of every graded run, per product, each line tagged `run_label`, `kind` (graded) and `run_id`; `model-calls.jsonl` has every model call |
+| `ledger/` | every recorded stage of every graded run (Larkspur run 1 only up to the 14:36 UTC snapshot, CLAIMS gap 20), per product, each line tagged `run_label`, `kind` (graded) and `run_id`; `model-calls.jsonl` has every model call |
 | `conversations/` | the question-and-answer logs, `<run>-<order>.jsonl`; index in `conversations/README.md` |
 | `molds/` | each product's mold per run, with its rule-to-check coverage |
 | `deliveries/<run_id>/` | every delivery served in each graded run, plus `summary.json` (one line per request_id) |
