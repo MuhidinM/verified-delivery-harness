@@ -32,6 +32,15 @@ HURRY = {"questioner": [QWEN, SUPER], "analyst": [ULTRA, SUPER, QWEN], "examiner
          "arbiter": [ULTRA, MINIMAX, SUPER]}
 
 
+# Larkspur run 2: with the free service slow (and its key shared with two rehearsals), minimax timed out at 120 s three times, a fix ran
+# 763 s, and every call still began with the same slow model. A model that timed out lately goes to the back of each route for SLOW_S,
+# its calls get at most SLOW_TIMEOUT_S, and the next model is started after HEDGE_SLOW_S instead of waiting the usual 30-150 s
+SLOW_S = float(os.environ.get("MODEL_SLOW_SECONDS", "600"))
+SLOW_TIMEOUT_S = float(os.environ.get("MODEL_SLOW_TIMEOUT_SECONDS", "150"))
+HEDGE_SLOW_S = float(os.environ.get("MODEL_HEDGE_SLOW_SECONDS", "20"))
+LEAST_S = 10.0  # a call with less than this left before LLM.until is not started
+
+
 class LLMError(Exception):
     pass
 
@@ -99,6 +108,20 @@ class LLM:
     # The order's own metered model service (submit_order "model_gateway", docs/brief.md:61, :79): when Sim Hours sends one, every
     # model call of that order goes through it, so Sim Hours can measure cost per delivery. Kept in memory only, never logged or stored.
     gateway: dict | None = None
+    until: float | None = None  # no call runs past this moment (Factory: a first build's deadline plus its repair); None: no limit
+    slow: dict | None = None  # model -> when it last timed out
+
+    def _slow(self, model) -> bool:
+        return time.time() - ((self.slow or {}).get(model) or 0) < SLOW_S
+
+    def _mark_slow(self, model, role, why):
+        if self.slow is None:
+            self.slow = {}
+        first = not self._slow(model)
+        self.slow[model] = time.time()
+        if first:
+            self.record({"role": role, "model": "none", "think": False, "outcome": "slow", "tokens_in": 0, "tokens_out": 0, "seconds": 0,
+                         "error": f"{model} is slow ({why}): last in every route for {int(SLOW_S)} s, at most {int(SLOW_TIMEOUT_S)} s a call"})
 
     def use_gateway(self, g) -> bool:
         """Take an order's model_gateway: {"base_url" | "openai_base_url" | "url", "api_key" | "token" | "key"}. None clears it."""
@@ -142,6 +165,8 @@ class LLM:
             # other names than ours: start each role on a different one, so that the examiner is not the builder
             at = {"examiner": 1, "solver": 2, "arbiter": -1}.get(role, 0) % max(len(offered), 1)
             models = [m for m in models if m in offered] or (offered[at:] + offered[:at])[:3] or models
+        if not want and len(models) > 1 and any(self._slow(m) for m in models):
+            models = [m for m in models if not self._slow(m)] + [m for m in models if self._slow(m)]
         return models
 
     async def _list(self) -> list[str]:
@@ -171,6 +196,13 @@ class LLM:
             raise BudgetSpent(f"model call limit {self.max_calls} reached")
         if not self.meter.left(self.share):
             raise BudgetSpent(f"{self.meter.usd:.2f} of {self.meter.budget} USD spent; the rest is kept")
+        if self._slow(model):
+            timeout = min(timeout, SLOW_TIMEOUT_S)
+        if self.until is not None:
+            left = self.until - time.time()
+            if left < LEAST_S:
+                raise LLMError(f"{model}: no time left before the deadline")
+            timeout = min(timeout, left)
         self.calls += 1
         t0, rec = time.time(), {"role": role, "model": model, "think": think, "outcome": "error", "tokens_in": 0, "tokens_out": 0}
         try:
@@ -194,10 +226,14 @@ class LLM:
             rec["outcome"] = "cancelled"  # another model answered first
             raise
         except asyncio.TimeoutError:
-            rec["error"] = f"not finished in {timeout} s"
+            rec["error"] = f"not finished in {round(timeout)} s"
+            if self.until is None or time.time() < self.until - 1:  # cut by the deadline is not the model's fault
+                self._mark_slow(model, role, rec["error"])
             raise LLMError(f"{model}: {rec['error']}")
         except httpx.HTTPError as e:
             rec["error"] = repr(e)[:200]
+            if isinstance(e, httpx.TimeoutException):
+                self._mark_slow(model, role, type(e).__name__)
             raise (Unreachable if isinstance(e, httpx.TransportError) else LLMError)(f"{model}: {e!r}") from e
         except LLMError as e:
             rec["error"] = str(e)[:200]
@@ -276,7 +312,7 @@ class LLM:
                 start %= len(route)
                 return await self._along(role, route[start:start + 1] if only else route[start:] + route[:start], ask, think, hedge_after, others_think)
             except Unreachable as e:  # no model at all could be reached: that passes, so the order waits
-                if only or not rest or time.time() + rest > patience:
+                if only or not rest or time.time() + rest > patience or self.until is not None and time.time() + rest > self.until - LEAST_S:
                     raise
                 self.record({"role": role, "model": "none", "think": think, "outcome": "error", "tokens_in": 0, "tokens_out": 0, "seconds": rest,
                              "error": f"nothing reachable, waiting {rest} s: {str(e)[:150]}"})
@@ -287,6 +323,8 @@ class LLM:
         errors, running, away = [], set(), True
         if self.hurry:
             hedge_after = min(hedge_after or 25, 25)
+        if route and self._slow(route[0]) and len(route) > 1:  # every model was slow lately: start the next one soon
+            hedge_after = min(hedge_after or HEDGE_SLOW_S, HEDGE_SLOW_S)
         try:
             while queue or running:
                 if queue:

@@ -218,7 +218,8 @@ def test_only_our_own_defaults_can_be_taken_back():
     from harness.factory.factory import Factory
     mold = {"rules": [{"id": "M1", "default": False, "text": "client"}, {"id": "M2", "default": True, "text": "ours"}, {"id": "M3", "default": True, "text": "fine"}]}
     g = {"started": True, "failed": [{"id": "C1", "rules": ["M2"]}, {"id": "C2", "rules": ["M1", "M2"]}, {"id": "C3", "rules": ["M1"]}]}
-    assert Factory._withdraw(mold, g) == {"rules": ["M2"], "checks": ["C1"]}
+    # C2 cites the withdrawn M2 beside the client's M1: it goes with M2 (Larkspur run 2, C006 on R8 + R2); C3 stays
+    assert Factory._withdraw(mold, g) == {"rules": ["M2"], "checks": ["C1", "C2"]}
     assert [r["id"] for r in mold["rules"]] == ["M1", "M3"] and mold["withdrawn"][0]["id"] == "M2"
     assert Factory._withdraw(mold, {"started": True, "failed": [{"id": "C3", "rules": ["M1"]}]}) is None
 
