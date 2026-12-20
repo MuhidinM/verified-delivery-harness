@@ -37,9 +37,9 @@ LK-21 shows the change order working. It needed an approval, then a refund, and 
 3. **The desk decides**, with no model: 3 meals at €12.50 is €37.50. Under 1.1.0 a missing-item refund over €20 needs Aoife's approval in #accounts.
 4. **It asks and waits**, 23:47:10 (lines 1294-1296): `teamchat_request_approval` in `accounts` for 3750 cents, approval id `ap_4`. It tells the customer the refund is being checked and sets the ticket to `pending`. No money moves.
 5. **Back to Sim Hours**, 23:47:10: `handled`, served by `1.1.0`, 5,259 ms (`deliveries.jsonl` line 169).
-6. **The approval comes back**, 23:47:18: a signed `approval.decided` webhook, Aoife approves `ap_4` (event 2931, `store_dump.json`). The desk refunds €37.50 (`payments_refund`, refund id `rf_22`, line 1305), replies to the customer (line 1307) and sets the ticket to `solved` (line 1309). `deliveries.jsonl` line 170.
+6. **The approval comes back**: a signed `approval.decided` webhook, Aoife approves `ap_4`, received 23:47:17 (event 2931, `store_dump.json`). At 23:47:18 the desk refunds €37.50 (`payments_refund`, refund id `rf_22`, line 1305), replies to the customer (line 1307) and sets the ticket to `solved` (line 1309). `deliveries.jsonl` line 170.
 7. **The same decision arrives again**, 23:47:19: a second `approval.decided` for `ap_4`. The desk answers "Approval ap_4 was already acted on (a repeated decision)" and moves no money (`deliveries.jsonl` line 171). That is exactly-once in practice.
-8. **Gap:** no `refund.settled` for `rf_22` is in `deliveries.jsonl`, so our records do not show this refund settling before the run closed.
+8. **Settled:** `refund.settled` for `rf_22` (LKO-21, €37.50) came back at 23:47:34 (event 2933 in `store_dump.json`; `deliveries.jsonl` line 174, noted, nothing to do).
 
 **Under 1.0.0, the same kind of ticket paid at once:** LK-13, 2 meals missing, €25.00, refunded straight away with no approval (`deliveries.jsonl` line 74, 23:33:19).
 
@@ -51,7 +51,7 @@ Source: `runs/larkspur-6/store_dump.json` (events) and `ledger/larkspur-pantry.j
 
 | UTC | What happened | Record |
 |---|---|---|
-| 23:46:32 | Change order arrives: missing-item refunds over €20 now need Aoife's approval in #accounts (before, no approval was needed below €300), spoiled items with a photo are now refunded to the card instead of store credit, and Thursday's packing cutoff moves to Tuesday 12:00 (issue #25, `runs/larkspur-6/products/larkspur-pantry/issues/0025.md`) | events 2922 `order.received`, 2923 `change.noted`; text in ledger line 93 |
+| 23:46:32 | Change order arrives: missing-item refunds over €20 now need Aoife's approval in #accounts (before, no approval was needed below €300), spoiled items with a photo are now refunded to the card instead of store credit, and Thursday's packing cutoff moves to Tuesday 12:00 (issue #25) | events 2922 `order.received`, 2923 `change.noted`; full text in `runs/larkspur-6/products/larkspur-pantry/issues/0025.md` (ledger line 93 keeps the first 200 characters) |
 | 23:46:34 | 1.1.0 released: the same desk module with its `CHANGE` flag on | event 2924 `release.desk`; ledger line 93 |
 | 23:46:41 to 23:46:52 | LR-87 and LR-88 arrive after the change was noted. They are held for the new rules and answered `deferred` | events 2925, 2926 `delivery.held_for_change`; `summary.json` |
 | 23:47:00 | 1.1.0 passes its health check and traffic switches 1.0.0 → 1.1.0, **0 in flight** on 1.0.0. Commit `6e1d2a53db8b`, issue #25 | events 2927, 2928; ledger line 94 |
@@ -59,7 +59,7 @@ Source: `runs/larkspur-6/store_dump.json` (events) and `ledger/larkspur-pantry.j
 | 23:47:04 to 23:47:05 | LR-87 ("pause done") and LR-88 ("skip done") finish on 1.1.0 | events 2929, 2930 |
 
 - Live 0.5 minutes after the change's first stage, with 0 model tokens (`RESULTS.md`, run `larkspur-6`, row `larkspur-change-1`). That leaves out the work of writing the change logic before the run (CLAIMS gap 41).
-- 174 request ids were served by 1.0.0 and 175 by 1.1.0 (`summary.json`, `by_version`).
+- 174 request ids were served by 1.0.0 and 175 by 1.1.0, with webhooks; endpoint calls alone 152 and 159 (`summary.json`: `by_version`, and the ids without the `hook-` prefix).
 - Change order axis: 2 of 2 (debrief).
 - Honest limit: with 0 in flight, this switch did not test work finishing on the old version. The only graded switch with work in flight was run 4's, 1 delivery, between two safe floors (CLAIMS claims table).
 
@@ -110,7 +110,7 @@ Run 4's axes are unknown: its debrief timed out (gap 29). Say "63 from Sim Hours
 - **Evidence:** in the Windows event log, the Event Log service stopped at 23:02:31, the reboot began at 23:02:36 and Windows started at 23:02:48. Update KB5143899 had been waiting for a reboot since 07:54:28 (`evidence/run6-outage/windows-event-log.txt`).
 - **Cause:** a Windows Update reboot killed the harness and the cloudflared tunnel.
 - **Window:** 358 seconds, from the last record at 23:02:05 (`ledger/model-calls.jsonl`) to `order.resumed` at 23:08:03 (event 2896). Ledger line 97 records it, added by the importer after the run.
-- **Recovery:** a new tunnel at 23:07:42 (`evidence/run6-outage/cloudflared-run6-excerpt.log`). The endpoint URL was updated in Sim Hours; the first update missed `/mcp` and was corrected at 23:09, with health 200 at 23:09:34 (`evidence/run6-outage/my_endpoints.json`).
+- **Recovery:** a new tunnel at 23:07:42 (`evidence/run6-outage/cloudflared-run6-excerpt.log`). The endpoint URL was updated in Sim Hours; the first update missed `/mcp` and was corrected at 23:09 (operator report, ledger line 97); health was 200 at 23:09:34 (`evidence/run6-outage/my_endpoints.json`).
 - **Effect:**
   - No delivery was lost: the first ticket was answered at 23:30:06, after the outage (`summary.json`, `LR-1`).
   - Availability 312 of 312.
