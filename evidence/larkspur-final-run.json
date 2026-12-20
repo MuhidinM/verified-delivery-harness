@@ -1,0 +1,11 @@
+{
+ "_source": "Sim Hours MCP tool endpoint_runs (agent 23724474-b1bf-4aca-8b25-9fa2f1a37956), read-only, fetched 2026-12-20 about 03:00 UTC after the user submitted Larkspur run 6 as final. Larkspur Pantry rows only (assignment 5cd91845-9397-470c-8821-df54c97ca6e7), fields copied as returned; scoring block and token expiry left out.",
+ "runs": [
+  {"run_id": "01a29083-26d5-7125-b506-bb0a2b54cfad", "started_at": "2026-12-19T22:54:04.217660+00:00", "closed_at": "2026-12-20T00:10:43.914811+00:00", "composite": 98, "tier": "high", "is_final": true, "final_run_id": "01a29083-26d5-7125-b506-bb0a2b54cfad", "can_submit_final": false},
+  {"run_id": "01a28ffb-0565-7556-ac44-f92ff6c40779", "started_at": "2026-12-19T20:25:22.853620+00:00", "closed_at": "2026-12-19T21:18:56.190366+00:00", "composite": 98, "tier": "high", "is_final": false, "final_run_id": "01a29083-26d5-7125-b506-bb0a2b54cfad", "can_submit_final": true},
+  {"run_id": "01a28f2b-ea86-7435-adc9-269530a7e982", "started_at": "2026-12-19T16:39:09.965869+00:00", "closed_at": "2026-12-19T18:53:54.216200+00:00", "composite": 63, "tier": "average", "is_final": false},
+  {"run_id": "01a28ef2-9bc9-7323-8e8f-d39a43828a09", "started_at": "2026-12-19T15:36:34.289668+00:00", "closed_at": "2026-12-19T16:33:53.569659+00:00", "composite": 9, "tier": "non_existent", "is_final": false},
+  {"run_id": "01a28dfc-e488-723e-b419-2a2d820c7f60", "started_at": "2026-12-19T11:08:11.321494+00:00", "closed_at": "2026-12-19T13:13:30.130485+00:00", "composite": null, "tier": null, "is_final": false},
+  {"run_id": "01a2890a-71a4-7748-bc5b-f89f2a0698af", "started_at": "2026-12-18T12:04:53.503352+00:00", "closed_at": "2026-12-18T14:45:24.535896+00:00", "composite": 50, "tier": "average", "is_final": false}
+ ]
+}

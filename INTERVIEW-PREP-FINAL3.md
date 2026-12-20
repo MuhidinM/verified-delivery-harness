@@ -221,6 +221,6 @@ Say ids digit by digit: run `0 1 a 2 8 f f b`, release commits `3 6 f 9 6 7 7` a
   - Cost of it: no question asked twice (4 before, 43 after, none the same); the practice calls ran again; 11,911 tokens of calls before the reboot have no stage line (gap 37). No ticket was due yet: the first was answered at 23:30:06. In time 312 of 312.
   - Lesson: a graded run on a home PC needs Windows Update paused for the run. Say it as what we do next, not as solved.
 - **Why discovery stayed 6 of 7:** the miss is "requirement 7", reason `not_disclosed`, in runs 1, 3, 5 and 6 (gap 40). Run 6 asked the 8 topics nobody had answered and still did not draw it, so it is not one of those topics. The debrief gives only the number, so we do not know what it is. Do not guess its content in the interview.
-- **Which run to submit:** we recommend run 6, for the machine-account repo; run 5 is the same score. The user decides.
+- **Which run is final:** run 6, submitted by the user, for the machine-account repo; run 5 is the same score (`evidence/larkspur-final-run.json`). Its repo was private during the run and was made public at about 02:55 UTC after it (CLAIMS gap 42).
 
 Say ids digit by digit: run `0 1 a 2 9 0 8 3`, release commits `3 4 b a b 8 7` and `6 e 1 d 2 a 5`, harness commit `3 b 3 9 b a e`.
