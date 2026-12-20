@@ -1,0 +1,14 @@
+# Windows event log entries around Larkspur run 6's outage, read on the harness PC on 2026-12-20 with Get-WinEvent
+# (System and Setup logs), times converted to UTC. Message text cut to its first sentence.
+
+Setup  2026-12-19T07:51:44Z id 1     Initiating changes for package KB5143899. Current state is Absent. Target state is Staged. Client id: UpdateAgentLCU.
+Setup  2026-12-19T07:52:35Z id 2     Package KB5143899 was successfully changed to the Staged state.
+Setup  2026-12-19T07:52:40Z id 1     Initiating changes for package KB5143899. Current state is Staged. Target state is Installed. Client id: UpdateAgentLCU.
+Setup  2026-12-19T07:54:28Z id 4     A reboot is necessary before package KB5143899 can be changed to the Installed state.
+System 2026-12-19T23:02:31Z id 6006  EventLog: The Event log service was stopped.
+System 2026-12-19T23:02:36Z id 109   Kernel-Power: The kernel power manager has initiated a shutdown transition. Action: Power Action Reboot  Event Code: 0x0  Reason: Kernel API
+System 2026-12-19T23:02:37Z id 13    Kernel-General: The operating system is shutting down at system time 2026-12-19T23:02:37.790235900Z.
+System 2026-12-19T23:02:48Z id 12    Kernel-General: The operating system started at system time 2026-12-19T23:02:48.500000000Z.
+System 2026-12-19T23:03:02Z id 6005  EventLog: The Event log service was started.
+Setup  2026-12-19T23:03:16Z id 2     Package KB5143899 was successfully changed to the Installed state.
+System 2026-12-19T23:05:31Z id 19    WindowsUpdateClient: Installation Successful: Windows successfully installed the following update: 2026-12 Update (KB5143899) (26300.10253)

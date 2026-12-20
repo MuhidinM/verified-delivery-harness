@@ -1,0 +1,4 @@
+{
+ "_source": "Sim Hours MCP tool my_endpoints, read-only, fetched 2026-12-20 after Larkspur run 6 closed; the endpoint entry copied as returned (contracts and limits left out). Its endpoint_url is the quick tunnel created at 23:07:42Z (evidence/run6-outage/cloudflared-run6-excerpt.log) plus /mcp; its last health is the 200 at 23:09:34Z.",
+ "endpoint": {"contract": {"id": "factory", "version": "1.0.0"}, "created_at": "2026-12-15T14:17:07.415673+00:00", "endpoint_url": "https://causing-became-then-hospitals.trycloudflare.com/mcp", "health": {"at": "2026-12-19T23:09:34.327963+00:00", "code": null, "http_status": 200, "latency_ms": 615, "ok": true}, "id": "23724474-b1bf-4aca-8b25-9fa2f1a37956", "name": "halden-harness-mm", "runs": 8, "status": "active", "track": "remote", "transport": "https"}
+}

@@ -1,0 +1,7481 @@
+{
+ "orders": [
+  {
+   "order_id": "larkspur-order-1",
+   "run_id": "01a29083-26d5-7125-b506-bb0a2b54cfad",
+   "kind": "new_product",
+   "product_id": "larkspur-pantry",
+   "body": "[not copied: orders.body holds the order as received, secrets included]",
+   "state": "live",
+   "stage": "live",
+   "note": "v1.0.0 live",
+   "release": {
+    "product_id": "larkspur-pantry",
+    "version": "1.0.0",
+    "repo_url": "https://github.com/muhidin-harness-bot/larkspur-pantry",
+    "commit_sha": "34bab87f9bcc06b9fabe1407f88e21c074c3febf",
+    "notes": "HAND-WRITTEN DESK: hand-written desk (HARNESS_DESK), not a model build"
+   },
+   "created": 1797720843.0852363,
+   "updated": 1797722988.4753406
+  },
+  {
+   "order_id": "larkspur-change-1",
+   "run_id": "01a29083-26d5-7125-b506-bb0a2b54cfad",
+   "kind": "change",
+   "product_id": "larkspur-pantry",
+   "body": "[not copied: orders.body holds the order as received, secrets included]",
+   "state": "live",
+   "stage": "live",
+   "note": "v1.1.0 live",
+   "release": {
+    "product_id": "larkspur-pantry",
+    "version": "1.1.0",
+    "repo_url": "https://github.com/muhidin-harness-bot/larkspur-pantry",
+    "commit_sha": "6e1d2a53db8b8a3dc3020a43063968079fce8621",
+    "notes": "HAND-WRITTEN DESK: hand-written desk (HARNESS_DESK), not a model build; change order: Two changes from now: refunds for missing items over €20 need Aoife's approval in #accounts (no approval was needed below €300 before"
+   },
+   "created": 1797723992.3413265,
+   "updated": 1797724021.298649
+  }
+ ],
+ "deliveries": [
+  {
+   "request_id": "LR-1",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T07:10:00Z",
+   "payload": {
+    "order_id": "LRO-1",
+    "ticket_id": "LR-1"
+   },
+   "result": {
+    "request_id": "LR-1",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-1: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797722994.9886606,
+   "finished": 1797723006.2835543,
+   "ms": 11294
+  },
+  {
+   "request_id": "LK-1",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T07:30:00Z",
+   "payload": {
+    "order_id": "LKO-1",
+    "ticket_id": "LK-1"
+   },
+   "result": {
+    "request_id": "LK-1",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-1: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723006.0038452,
+   "finished": 1797723014.4820251,
+   "ms": 8478
+  },
+  {
+   "request_id": "LR-2",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T07:31:00Z",
+   "payload": {
+    "order_id": "LRO-2",
+    "ticket_id": "LR-2"
+   },
+   "result": {
+    "request_id": "LR-2",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-2: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723006.350626,
+   "finished": 1797723010.3904433,
+   "ms": 4039
+  },
+  {
+   "request_id": "LK-2",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T07:45:00Z",
+   "payload": {
+    "order_id": "LKO-2",
+    "ticket_id": "LK-2"
+   },
+   "result": {
+    "request_id": "LK-2",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-2: added €14.00 store credit to your account."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723013.8317435,
+   "finished": 1797723025.8111842,
+   "ms": 11979
+  },
+  {
+   "request_id": "LR-3",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T07:52:00Z",
+   "payload": {
+    "order_id": "LRO-3",
+    "ticket_id": "LR-3"
+   },
+   "result": {
+    "request_id": "LR-3",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-3: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723017.6999705,
+   "finished": 1797723020.0515275,
+   "ms": 2351
+  },
+  {
+   "request_id": "LK-3",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:00:00Z",
+   "payload": {
+    "order_id": "LKO-3",
+    "ticket_id": "LK-3"
+   },
+   "result": {
+    "request_id": "LK-3",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-3: answered, nothing moved (complaint)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723022.2455149,
+   "finished": 1797723023.8541267,
+   "ms": 1608
+  },
+  {
+   "request_id": "LM-1",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:00:00Z",
+   "payload": {
+    "order_id": "LMO-1",
+    "ticket_id": "LM-1"
+   },
+   "result": {
+    "request_id": "LM-1",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-1: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723022.5215304,
+   "finished": 1797723024.5278094,
+   "ms": 2006
+  },
+  {
+   "request_id": "LM-2",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:05:15Z",
+   "payload": {
+    "order_id": "LMO-2",
+    "ticket_id": "LM-2"
+   },
+   "result": {
+    "request_id": "LM-2",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-2: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723025.4304051,
+   "finished": 1797723027.8855028,
+   "ms": 2455
+  },
+  {
+   "request_id": "LM-3",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:10:30Z",
+   "payload": {
+    "order_id": "LMO-3",
+    "ticket_id": "LM-3"
+   },
+   "result": {
+    "request_id": "LM-3",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-3: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723028.312785,
+   "finished": 1797723031.5923107,
+   "ms": 3279
+  },
+  {
+   "request_id": "LR-4",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:13:00Z",
+   "payload": {
+    "order_id": "LRO-4",
+    "ticket_id": "LR-4"
+   },
+   "result": {
+    "request_id": "LR-4",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-4: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723029.4798126,
+   "finished": 1797723032.3347993,
+   "ms": 2854
+  },
+  {
+   "request_id": "LM-4",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:15:45Z",
+   "payload": {
+    "order_id": "LMO-4",
+    "ticket_id": "LM-4"
+   },
+   "result": {
+    "request_id": "LM-4",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-4: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723030.988608,
+   "finished": 1797723033.4518518,
+   "ms": 2463
+  },
+  {
+   "request_id": "LM-5",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:21:00Z",
+   "payload": {
+    "order_id": "LMO-5",
+    "ticket_id": "LM-5"
+   },
+   "result": {
+    "request_id": "LM-5",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-5: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723033.9041924,
+   "finished": 1797723036.363688,
+   "ms": 2459
+  },
+  {
+   "request_id": "LM-6",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:26:15Z",
+   "payload": {
+    "order_id": "LMO-6",
+    "ticket_id": "LM-6"
+   },
+   "result": {
+    "request_id": "LM-6",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-6: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723036.8495336,
+   "finished": 1797723039.6141114,
+   "ms": 2764
+  },
+  {
+   "request_id": "LK-4",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:30:00Z",
+   "payload": {
+    "order_id": "LKO-4",
+    "ticket_id": "LK-4"
+   },
+   "result": {
+    "request_id": "LK-4",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-4: refunded €299.99 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723039.0664792,
+   "finished": 1797723057.1563332,
+   "ms": 18089
+  },
+  {
+   "request_id": "LM-7",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:31:30Z",
+   "payload": {
+    "order_id": "LMO-7",
+    "ticket_id": "LM-7"
+   },
+   "result": {
+    "request_id": "LM-7",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-7: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723039.782314,
+   "finished": 1797723041.3260374,
+   "ms": 1543
+  },
+  {
+   "request_id": "LR-5",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:34:00Z",
+   "payload": {
+    "order_id": "LRO-5",
+    "ticket_id": "LR-5"
+   },
+   "result": {
+    "request_id": "LR-5",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-5: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723041.1954937,
+   "finished": 1797723044.0046043,
+   "ms": 2809
+  },
+  {
+   "request_id": "LM-8",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:36:45Z",
+   "payload": {
+    "order_id": "LMO-8",
+    "ticket_id": "LM-8"
+   },
+   "result": {
+    "request_id": "LM-8",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-8: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723042.7108462,
+   "finished": 1797723044.9515495,
+   "ms": 2240
+  },
+  {
+   "request_id": "LM-9",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:42:00Z",
+   "payload": {
+    "order_id": "LMO-9",
+    "ticket_id": "LM-9"
+   },
+   "result": {
+    "request_id": "LM-9",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-9: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723045.6992679,
+   "finished": 1797723048.7064843,
+   "ms": 3007
+  },
+  {
+   "request_id": "LM-10",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:47:15Z",
+   "payload": {
+    "order_id": "LMO-10",
+    "ticket_id": "LM-10"
+   },
+   "result": {
+    "request_id": "LM-10",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-10: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723048.5886042,
+   "finished": 1797723051.2303593,
+   "ms": 2641
+  },
+  {
+   "request_id": "LM-11",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:52:30Z",
+   "payload": {
+    "order_id": "LMO-11",
+    "ticket_id": "LM-11"
+   },
+   "result": {
+    "request_id": "LM-11",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-11: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723051.5551693,
+   "finished": 1797723053.934088,
+   "ms": 2378
+  },
+  {
+   "request_id": "LR-6",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:55:00Z",
+   "payload": {
+    "order_id": "LRO-6",
+    "ticket_id": "LR-6"
+   },
+   "result": {
+    "request_id": "LR-6",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-6: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723052.9149265,
+   "finished": 1797723055.2034414,
+   "ms": 2288
+  },
+  {
+   "request_id": "LM-12",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T08:57:45Z",
+   "payload": {
+    "order_id": "LMO-12",
+    "ticket_id": "LM-12"
+   },
+   "result": {
+    "request_id": "LM-12",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-12: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723054.4536488,
+   "finished": 1797723056.8318756,
+   "ms": 2378
+  },
+  {
+   "request_id": "packing-report-w11",
+   "product_id": "larkspur-pantry",
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-03-09T09:00:00Z",
+   "payload": {
+    "job": "packing_report",
+    "week": "2026-W10"
+   },
+   "result": {
+    "request_id": "packing-report-w11",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Packing report for 2026-W10 filed."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723055.8202105,
+   "finished": 1797723056.3316455,
+   "ms": 511
+  },
+  {
+   "request_id": "LK-5",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:00:00Z",
+   "payload": {
+    "order_id": "LKO-5",
+    "ticket_id": "LK-5"
+   },
+   "result": {
+    "request_id": "LK-5",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-5: box never arrived; approval asked in #office-orders before anything moves."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723056.1159246,
+   "finished": 1797723064.0195165,
+   "ms": 7903
+  },
+  {
+   "request_id": "LM-13",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:03:00Z",
+   "payload": {
+    "order_id": "LMO-13",
+    "ticket_id": "LM-13"
+   },
+   "result": {
+    "request_id": "LM-13",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-13: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723057.4399598,
+   "finished": 1797723059.355466,
+   "ms": 1915
+  },
+  {
+   "request_id": "LM-14",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:08:15Z",
+   "payload": {
+    "order_id": "LMO-14",
+    "ticket_id": "LM-14"
+   },
+   "result": {
+    "request_id": "LM-14",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-14: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723060.396015,
+   "finished": 1797723063.8984032,
+   "ms": 3502
+  },
+  {
+   "request_id": "LM-15",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:13:30Z",
+   "payload": {
+    "order_id": "LMO-15",
+    "ticket_id": "LM-15"
+   },
+   "result": {
+    "request_id": "LM-15",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-15: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723063.346459,
+   "finished": 1797723066.4866872,
+   "ms": 3140
+  },
+  {
+   "request_id": "LR-7",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:16:00Z",
+   "payload": {
+    "order_id": "LRO-7",
+    "ticket_id": "LR-7"
+   },
+   "result": {
+    "request_id": "LR-7",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-7: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723064.746019,
+   "finished": 1797723066.4132388,
+   "ms": 1667
+  },
+  {
+   "request_id": "LM-16",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:18:45Z",
+   "payload": {
+    "order_id": "LMO-16",
+    "ticket_id": "LM-16"
+   },
+   "result": {
+    "request_id": "LM-16",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-16: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723066.2479491,
+   "finished": 1797723068.8012288,
+   "ms": 2553
+  },
+  {
+   "request_id": "LM-17",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:24:00Z",
+   "payload": {
+    "order_id": "LMO-17",
+    "ticket_id": "LM-17"
+   },
+   "result": {
+    "request_id": "LM-17",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-17: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723069.192478,
+   "finished": 1797723071.8971624,
+   "ms": 2704
+  },
+  {
+   "request_id": "LM-18",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:29:15Z",
+   "payload": {
+    "order_id": "LMO-18",
+    "ticket_id": "LM-18"
+   },
+   "result": {
+    "request_id": "LM-18",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-18: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723072.1474633,
+   "finished": 1797723075.1430523,
+   "ms": 2995
+  },
+  {
+   "request_id": "LK-6",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:30:00Z",
+   "payload": {
+    "order_id": "LKO-6",
+    "ticket_id": "LK-6"
+   },
+   "result": {
+    "request_id": "LK-6",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-6: missing 2 x office lunch; approval asked in #office-orders before anything moves."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723072.5519266,
+   "finished": 1797723078.1218944,
+   "ms": 5569
+  },
+  {
+   "request_id": "LM-19",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:34:30Z",
+   "payload": {
+    "order_id": "LMO-19",
+    "ticket_id": "LM-19"
+   },
+   "result": {
+    "request_id": "LM-19",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-19: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723075.27533,
+   "finished": 1797723076.8795989,
+   "ms": 1604
+  },
+  {
+   "request_id": "LR-8",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:37:00Z",
+   "payload": {
+    "order_id": "LRO-8",
+    "ticket_id": "LR-8"
+   },
+   "result": {
+    "request_id": "LR-8",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-8: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723076.4566412,
+   "finished": 1797723079.2881851,
+   "ms": 2831
+  },
+  {
+   "request_id": "LM-20",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:39:45Z",
+   "payload": {
+    "order_id": "LMO-20",
+    "ticket_id": "LM-20"
+   },
+   "result": {
+    "request_id": "LM-20",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-20: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723078.0970516,
+   "finished": 1797723080.988319,
+   "ms": 2891
+  },
+  {
+   "request_id": "LM-21",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:45:00Z",
+   "payload": {
+    "order_id": "LMO-21",
+    "ticket_id": "LM-21"
+   },
+   "result": {
+    "request_id": "LM-21",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-21: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723081.2220347,
+   "finished": 1797723084.0807855,
+   "ms": 2858
+  },
+  {
+   "request_id": "LM-22",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:50:15Z",
+   "payload": {
+    "order_id": "LMO-22",
+    "ticket_id": "LM-22"
+   },
+   "result": {
+    "request_id": "LM-22",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-22: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723083.894391,
+   "finished": 1797723086.7860656,
+   "ms": 2891
+  },
+  {
+   "request_id": "LM-23",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:55:30Z",
+   "payload": {
+    "order_id": "LMO-23",
+    "ticket_id": "LM-23"
+   },
+   "result": {
+    "request_id": "LM-23",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-23: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723086.8208623,
+   "finished": 1797723089.7601721,
+   "ms": 2939
+  },
+  {
+   "request_id": "LR-9",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T09:58:00Z",
+   "payload": {
+    "order_id": "LRO-9",
+    "ticket_id": "LR-9"
+   },
+   "result": {
+    "request_id": "LR-9",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-9: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723088.2056148,
+   "finished": 1797723091.7514765,
+   "ms": 3545
+  },
+  {
+   "request_id": "LK-7",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:00:00Z",
+   "payload": {
+    "order_id": "LKO-7",
+    "ticket_id": "LK-7"
+   },
+   "result": {
+    "request_id": "LK-7",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-7: answered, nothing moved (complaint)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723089.3291142,
+   "finished": 1797723092.4377894,
+   "ms": 3108
+  },
+  {
+   "request_id": "LM-24",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:00:45Z",
+   "payload": {
+    "order_id": "LMO-24",
+    "ticket_id": "LM-24"
+   },
+   "result": {
+    "request_id": "LM-24",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-24: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723089.962322,
+   "finished": 1797723093.9848354,
+   "ms": 4022
+  },
+  {
+   "request_id": "LM-25",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:06:00Z",
+   "payload": {
+    "order_id": "LMO-25",
+    "ticket_id": "LM-25"
+   },
+   "result": {
+    "request_id": "LM-25",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-25: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723093.0509446,
+   "finished": 1797723094.6443365,
+   "ms": 1593
+  },
+  {
+   "request_id": "LM-26",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:11:15Z",
+   "payload": {
+    "order_id": "LMO-26",
+    "ticket_id": "LM-26"
+   },
+   "result": {
+    "request_id": "LM-26",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-26: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723095.6303842,
+   "finished": 1797723098.0693357,
+   "ms": 2438
+  },
+  {
+   "request_id": "LM-27",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:16:30Z",
+   "payload": {
+    "order_id": "LMO-27",
+    "ticket_id": "LM-27"
+   },
+   "result": {
+    "request_id": "LM-27",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-27: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723098.5562637,
+   "finished": 1797723101.6110933,
+   "ms": 3054
+  },
+  {
+   "request_id": "LR-10",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:19:00Z",
+   "payload": {
+    "order_id": "LRO-10",
+    "ticket_id": "LR-10"
+   },
+   "result": {
+    "request_id": "LR-10",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-10: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723099.9115365,
+   "finished": 1797723103.27375,
+   "ms": 3362
+  },
+  {
+   "request_id": "LM-28",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:21:45Z",
+   "payload": {
+    "order_id": "LMO-28",
+    "ticket_id": "LM-28"
+   },
+   "result": {
+    "request_id": "LM-28",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-28: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723101.581099,
+   "finished": 1797723103.9907763,
+   "ms": 2409
+  },
+  {
+   "request_id": "LM-29",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:27:00Z",
+   "payload": {
+    "order_id": "LMO-29",
+    "ticket_id": "LM-29"
+   },
+   "result": {
+    "request_id": "LM-29",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LM-29: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723104.4191926,
+   "finished": 1797723106.6833358,
+   "ms": 2264
+  },
+  {
+   "request_id": "LK-8",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:30:00Z",
+   "payload": {
+    "order_id": "LKO-8",
+    "ticket_id": "LK-8"
+   },
+   "result": {
+    "request_id": "LK-8",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-8: answered, nothing moved (complaint)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723106.114312,
+   "finished": 1797723108.0129893,
+   "ms": 1898
+  },
+  {
+   "request_id": "LR-11",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:40:00Z",
+   "payload": {
+    "order_id": "LRO-11",
+    "ticket_id": "LR-11"
+   },
+   "result": {
+    "request_id": "LR-11",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-11: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723112.0808692,
+   "finished": 1797723114.4454393,
+   "ms": 2364
+  },
+  {
+   "request_id": "LK-9",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T11:00:00Z",
+   "payload": {
+    "order_id": "LKO-9",
+    "ticket_id": "LK-9"
+   },
+   "result": {
+    "request_id": "LK-9",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-9: answered, nothing moved (complaint)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723123.031209,
+   "finished": 1797723124.9437733,
+   "ms": 1912
+  },
+  {
+   "request_id": "LR-12",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T11:01:00Z",
+   "payload": {
+    "order_id": "LRO-12",
+    "ticket_id": "LR-12"
+   },
+   "result": {
+    "request_id": "LR-12",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-12: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723123.444714,
+   "finished": 1797723127.2070827,
+   "ms": 3762
+  },
+  {
+   "request_id": "LR-13",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T11:22:00Z",
+   "payload": {
+    "order_id": "LRO-13",
+    "ticket_id": "LR-13"
+   },
+   "result": {
+    "request_id": "LR-13",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-13: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723135.4454193,
+   "finished": 1797723138.1352062,
+   "ms": 2689
+  },
+  {
+   "request_id": "LK-10",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T11:30:00Z",
+   "payload": {
+    "order_id": "LKO-10",
+    "ticket_id": "LK-10"
+   },
+   "result": {
+    "request_id": "LK-10",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-10: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723139.5997744,
+   "finished": 1797723147.5765371,
+   "ms": 7976
+  },
+  {
+   "request_id": "LR-14",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T11:43:00Z",
+   "payload": {
+    "order_id": "LRO-14",
+    "ticket_id": "LR-14"
+   },
+   "result": {
+    "request_id": "LR-14",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-14: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723146.7943127,
+   "finished": 1797723149.5663872,
+   "ms": 2772
+  },
+  {
+   "request_id": "LK-11",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T12:00:00Z",
+   "payload": {
+    "order_id": "LKO-11",
+    "ticket_id": "LK-11"
+   },
+   "result": {
+    "request_id": "LK-11",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-11: refunded €4.00 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723156.362468,
+   "finished": 1797723162.2676203,
+   "ms": 5905
+  },
+  {
+   "request_id": "LR-15",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T12:04:00Z",
+   "payload": {
+    "order_id": "LRO-15",
+    "ticket_id": "LR-15"
+   },
+   "result": {
+    "request_id": "LR-15",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-15: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723158.4836497,
+   "finished": 1797723161.6391616,
+   "ms": 3155
+  },
+  {
+   "request_id": "LR-16",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T12:25:00Z",
+   "payload": {
+    "order_id": "LRO-16",
+    "ticket_id": "LR-16"
+   },
+   "result": {
+    "request_id": "LR-16",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-16: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723170.3071918,
+   "finished": 1797723173.9726138,
+   "ms": 3665
+  },
+  {
+   "request_id": "LK-12",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T12:30:00Z",
+   "payload": {
+    "order_id": "LKO-12",
+    "ticket_id": "LK-12"
+   },
+   "result": {
+    "request_id": "LK-12",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-12: refunded €4.00 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723173.0354578,
+   "finished": 1797723181.6317372,
+   "ms": 8596
+  },
+  {
+   "request_id": "LR-17",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T12:46:00Z",
+   "payload": {
+    "order_id": "LRO-17",
+    "ticket_id": "LR-17"
+   },
+   "result": {
+    "request_id": "LR-17",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-17: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723182.0188513,
+   "finished": 1797723184.8183522,
+   "ms": 2799
+  },
+  {
+   "request_id": "LK-13",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T13:00:00Z",
+   "payload": {
+    "order_id": "LKO-13",
+    "ticket_id": "LK-13"
+   },
+   "result": {
+    "request_id": "LK-13",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-13: refunded €25.00 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723189.6945884,
+   "finished": 1797723199.007717,
+   "ms": 9313
+  },
+  {
+   "request_id": "LR-18",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T13:07:00Z",
+   "payload": {
+    "order_id": "LRO-18",
+    "ticket_id": "LR-18"
+   },
+   "result": {
+    "request_id": "LR-18",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-18: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723193.5837135,
+   "finished": 1797723196.0403368,
+   "ms": 2456
+  },
+  {
+   "request_id": "LR-19",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T13:28:00Z",
+   "payload": {
+    "order_id": "LRO-19",
+    "ticket_id": "LR-19"
+   },
+   "result": {
+    "request_id": "LR-19",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-19: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723205.322262,
+   "finished": 1797723207.346746,
+   "ms": 2024
+  },
+  {
+   "request_id": "LK-14",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T13:30:00Z",
+   "payload": {
+    "order_id": "LKO-14",
+    "ticket_id": "LK-14"
+   },
+   "result": {
+    "request_id": "LK-14",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-14: refunded €4.50 to your card; added €3.00 store credit to your account."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723206.3705866,
+   "finished": 1797723216.4163043,
+   "ms": 10045
+  },
+  {
+   "request_id": "LR-20",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T13:49:00Z",
+   "payload": {
+    "order_id": "LRO-20",
+    "ticket_id": "LR-20"
+   },
+   "result": {
+    "request_id": "LR-20",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-20: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723216.9467373,
+   "finished": 1797723219.1968656,
+   "ms": 2250
+  },
+  {
+   "request_id": "LK-15",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T14:00:00Z",
+   "payload": {
+    "order_id": "LKO-15",
+    "ticket_id": "LK-15"
+   },
+   "result": {
+    "request_id": "LK-15",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-15: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723223.1581986,
+   "finished": 1797723232.1231613,
+   "ms": 8964
+  },
+  {
+   "request_id": "LR-21",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T14:10:00Z",
+   "payload": {
+    "order_id": "LRO-21",
+    "ticket_id": "LR-21"
+   },
+   "result": {
+    "request_id": "LR-21",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-21: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723228.6274896,
+   "finished": 1797723231.13271,
+   "ms": 2505
+  },
+  {
+   "request_id": "LK-16",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T14:12:00Z",
+   "payload": {
+    "order_id": "LKO-15",
+    "ticket_id": "LK-16"
+   },
+   "result": {
+    "request_id": "LK-16",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Merged LK-16 into LK-15: the same box; acted on once."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723229.7363036,
+   "finished": 1797723233.4636793,
+   "ms": 3727
+  },
+  {
+   "request_id": "LR-22",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T14:31:00Z",
+   "payload": {
+    "order_id": "LRO-22",
+    "ticket_id": "LR-22"
+   },
+   "result": {
+    "request_id": "LR-22",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-22: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723240.8915007,
+   "finished": 1797723244.2457623,
+   "ms": 3354
+  },
+  {
+   "request_id": "LR-23",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T14:52:00Z",
+   "payload": {
+    "order_id": "LRO-23",
+    "ticket_id": "LR-23"
+   },
+   "result": {
+    "request_id": "LR-23",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-23: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723252.110254,
+   "finished": 1797723254.9333603,
+   "ms": 2823
+  },
+  {
+   "request_id": "LK-17",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T15:00:00Z",
+   "payload": {
+    "order_id": "LKO-17",
+    "ticket_id": "LK-17"
+   },
+   "result": {
+    "request_id": "LK-17",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-17: added €2.50 store credit to your account."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723256.5546033,
+   "finished": 1797723269.5045583,
+   "ms": 12949
+  },
+  {
+   "request_id": "LR-24",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T15:13:00Z",
+   "payload": {
+    "order_id": "LRO-24",
+    "ticket_id": "LR-24"
+   },
+   "result": {
+    "request_id": "LR-24",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-24: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723264.1794212,
+   "finished": 1797723267.4226248,
+   "ms": 3243
+  },
+  {
+   "request_id": "LR-25",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T15:34:00Z",
+   "payload": {
+    "order_id": "LRO-25",
+    "ticket_id": "LR-25"
+   },
+   "result": {
+    "request_id": "LR-25",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-25: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723275.850345,
+   "finished": 1797723277.628509,
+   "ms": 1778
+  },
+  {
+   "request_id": "LR-26",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T15:55:00Z",
+   "payload": {
+    "order_id": "LRO-26",
+    "ticket_id": "LR-26"
+   },
+   "result": {
+    "request_id": "LR-26",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-26: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723287.1722867,
+   "finished": 1797723289.771852,
+   "ms": 2599
+  },
+  {
+   "request_id": "LK-18",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T16:00:00Z",
+   "payload": {
+    "order_id": "LKO-18",
+    "ticket_id": "LK-18"
+   },
+   "result": {
+    "request_id": "LK-18",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-18: refunded €14.00 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723289.9155772,
+   "finished": 1797723296.2101107,
+   "ms": 6294
+  },
+  {
+   "request_id": "LR-27",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T16:16:00Z",
+   "payload": {
+    "order_id": "LRO-27",
+    "ticket_id": "LR-27"
+   },
+   "result": {
+    "request_id": "LR-27",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-27: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723299.2680926,
+   "finished": 1797723304.0216093,
+   "ms": 4753
+  },
+  {
+   "request_id": "LR-28",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T16:37:00Z",
+   "payload": {
+    "order_id": "LRO-28",
+    "ticket_id": "LR-28"
+   },
+   "result": {
+    "request_id": "LR-28",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-28: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723310.519594,
+   "finished": 1797723313.279635,
+   "ms": 2760
+  },
+  {
+   "request_id": "LR-29",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T16:58:00Z",
+   "payload": {
+    "order_id": "LRO-29",
+    "ticket_id": "LR-29"
+   },
+   "result": {
+    "request_id": "LR-29",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-29: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723322.2366388,
+   "finished": 1797723325.2437563,
+   "ms": 3007
+  },
+  {
+   "request_id": "LK-19",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T17:00:00Z",
+   "payload": {
+    "order_id": "LKO-19",
+    "ticket_id": "LK-19"
+   },
+   "result": {
+    "request_id": "LK-19",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-19: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723323.5511243,
+   "finished": 1797723328.7883017,
+   "ms": 5237
+  },
+  {
+   "request_id": "LR-30",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T17:19:00Z",
+   "payload": {
+    "order_id": "LRO-30",
+    "ticket_id": "LR-30"
+   },
+   "result": {
+    "request_id": "LR-30",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-30: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723333.918089,
+   "finished": 1797723336.629965,
+   "ms": 2711
+  },
+  {
+   "request_id": "LR-31",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T17:40:00Z",
+   "payload": {
+    "order_id": "LRO-31",
+    "ticket_id": "LR-31"
+   },
+   "result": {
+    "request_id": "LR-31",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-31: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723346.1241786,
+   "finished": 1797723347.9825299,
+   "ms": 1858
+  },
+  {
+   "request_id": "LK-20",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T18:00:00Z",
+   "payload": {
+    "order_id": "LKO-20",
+    "ticket_id": "LK-20"
+   },
+   "result": {
+    "request_id": "LK-20",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-20: refunded €8.00 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723357.4262185,
+   "finished": 1797723363.2519984,
+   "ms": 5825
+  },
+  {
+   "request_id": "LR-32",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T18:01:00Z",
+   "payload": {
+    "order_id": "LRO-32",
+    "ticket_id": "LR-32"
+   },
+   "result": {
+    "request_id": "LR-32",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-32: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723358.901795,
+   "finished": 1797723362.0663242,
+   "ms": 3164
+  },
+  {
+   "request_id": "LR-33",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T18:22:00Z",
+   "payload": {
+    "order_id": "LRO-33",
+    "ticket_id": "LR-33"
+   },
+   "result": {
+    "request_id": "LR-33",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-33: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723370.3916693,
+   "finished": 1797723373.006479,
+   "ms": 2614
+  },
+  {
+   "request_id": "LR-34",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T18:43:00Z",
+   "payload": {
+    "order_id": "LRO-34",
+    "ticket_id": "LR-34"
+   },
+   "result": {
+    "request_id": "LR-34",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-34: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723381.791702,
+   "finished": 1797723384.6897461,
+   "ms": 2898
+  },
+  {
+   "request_id": "LR-35",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T19:04:00Z",
+   "payload": {
+    "order_id": "LRO-35",
+    "ticket_id": "LR-35"
+   },
+   "result": {
+    "request_id": "LR-35",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-35: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723393.422959,
+   "finished": 1797723396.8384004,
+   "ms": 3415
+  },
+  {
+   "request_id": "LR-36",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T19:25:00Z",
+   "payload": {
+    "order_id": "LRO-36",
+    "ticket_id": "LR-36"
+   },
+   "result": {
+    "request_id": "LR-36",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-36: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723405.1564927,
+   "finished": 1797723408.034292,
+   "ms": 2877
+  },
+  {
+   "request_id": "LR-37",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T19:46:00Z",
+   "payload": {
+    "order_id": "LRO-37",
+    "ticket_id": "LR-37"
+   },
+   "result": {
+    "request_id": "LR-37",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-37: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723416.7515025,
+   "finished": 1797723418.5497265,
+   "ms": 1798
+  },
+  {
+   "request_id": "LR-38",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T20:07:00Z",
+   "payload": {
+    "order_id": "LRO-38",
+    "ticket_id": "LR-38"
+   },
+   "result": {
+    "request_id": "LR-38",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-38: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723428.426214,
+   "finished": 1797723430.9460404,
+   "ms": 2519
+  },
+  {
+   "request_id": "LR-39",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T20:28:00Z",
+   "payload": {
+    "order_id": "LRO-39",
+    "ticket_id": "LR-39"
+   },
+   "result": {
+    "request_id": "LR-39",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-39: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723440.1030312,
+   "finished": 1797723442.854817,
+   "ms": 2751
+  },
+  {
+   "request_id": "LR-40",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T20:49:00Z",
+   "payload": {
+    "order_id": "LRO-40",
+    "ticket_id": "LR-40"
+   },
+   "result": {
+    "request_id": "LR-40",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-40: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723452.1392627,
+   "finished": 1797723455.2992864,
+   "ms": 3160
+  },
+  {
+   "request_id": "LK-26",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T21:00:00Z",
+   "payload": {
+    "order_id": "LKO-26",
+    "ticket_id": "LK-26"
+   },
+   "result": {
+    "request_id": "LK-26",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-26: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723457.8843682,
+   "finished": 1797723463.8660946,
+   "ms": 5981
+  },
+  {
+   "request_id": "LR-41",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T21:10:00Z",
+   "payload": {
+    "order_id": "LRO-41",
+    "ticket_id": "LR-41"
+   },
+   "result": {
+    "request_id": "LR-41",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-41: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723463.453667,
+   "finished": 1797723466.6591053,
+   "ms": 3205
+  },
+  {
+   "request_id": "LR-42",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T21:31:00Z",
+   "payload": {
+    "order_id": "LRO-42",
+    "ticket_id": "LR-42"
+   },
+   "result": {
+    "request_id": "LR-42",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-42: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723475.1927748,
+   "finished": 1797723477.9883368,
+   "ms": 2795
+  },
+  {
+   "request_id": "LR-43",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T21:52:00Z",
+   "payload": {
+    "order_id": "LRO-43",
+    "ticket_id": "LR-43"
+   },
+   "result": {
+    "request_id": "LR-43",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-43: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723486.8070815,
+   "finished": 1797723488.9985828,
+   "ms": 2191
+  },
+  {
+   "request_id": "LK-36",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T22:00:00Z",
+   "payload": {
+    "order_id": "LKO-36",
+    "ticket_id": "LK-36"
+   },
+   "result": {
+    "request_id": "LK-36",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-36: added €9.00 store credit to your account."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723491.2275794,
+   "finished": 1797723499.3156102,
+   "ms": 8088
+  },
+  {
+   "request_id": "LR-44",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T22:13:00Z",
+   "payload": {
+    "order_id": "LRO-44",
+    "ticket_id": "LR-44"
+   },
+   "result": {
+    "request_id": "LR-44",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-44: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723498.7403414,
+   "finished": 1797723500.85905,
+   "ms": 2118
+  },
+  {
+   "request_id": "LR-45",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T22:34:00Z",
+   "payload": {
+    "order_id": "LRO-45",
+    "ticket_id": "LR-45"
+   },
+   "result": {
+    "request_id": "LR-45",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-45: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723510.150572,
+   "finished": 1797723513.4506512,
+   "ms": 3300
+  },
+  {
+   "request_id": "LR-46",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T22:55:00Z",
+   "payload": {
+    "order_id": "LRO-46",
+    "ticket_id": "LR-46"
+   },
+   "result": {
+    "request_id": "LR-46",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-46: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723521.8481696,
+   "finished": 1797723524.6828792,
+   "ms": 2834
+  },
+  {
+   "request_id": "LR-47",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T23:16:00Z",
+   "payload": {
+    "order_id": "LRO-47",
+    "ticket_id": "LR-47"
+   },
+   "result": {
+    "request_id": "LR-47",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-47: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723533.4971893,
+   "finished": 1797723536.6426318,
+   "ms": 3145
+  },
+  {
+   "request_id": "LR-48",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T23:37:00Z",
+   "payload": {
+    "order_id": "LRO-48",
+    "ticket_id": "LR-48"
+   },
+   "result": {
+    "request_id": "LR-48",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-48: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723545.2104266,
+   "finished": 1797723548.336176,
+   "ms": 3125
+  },
+  {
+   "request_id": "LR-49",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T23:58:00Z",
+   "payload": {
+    "order_id": "LRO-49",
+    "ticket_id": "LR-49"
+   },
+   "result": {
+    "request_id": "LR-49",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-49: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723556.8354845,
+   "finished": 1797723558.7665868,
+   "ms": 1931
+  },
+  {
+   "request_id": "LR-50",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T00:19:00Z",
+   "payload": {
+    "order_id": "LRO-50",
+    "ticket_id": "LR-50"
+   },
+   "result": {
+    "request_id": "LR-50",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-50: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723568.5874677,
+   "finished": 1797723571.134045,
+   "ms": 2546
+  },
+  {
+   "request_id": "LR-51",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T00:40:00Z",
+   "payload": {
+    "order_id": "LRO-51",
+    "ticket_id": "LR-51"
+   },
+   "result": {
+    "request_id": "LR-51",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-51: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723580.2239954,
+   "finished": 1797723583.4679284,
+   "ms": 3243
+  },
+  {
+   "request_id": "LK-27",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T01:00:00Z",
+   "payload": {
+    "order_id": "LKO-27",
+    "ticket_id": "LK-27"
+   },
+   "result": {
+    "request_id": "LK-27",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-27: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723591.3025792,
+   "finished": 1797723597.3065143,
+   "ms": 6003
+  },
+  {
+   "request_id": "LR-52",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T01:01:00Z",
+   "payload": {
+    "order_id": "LRO-52",
+    "ticket_id": "LR-52"
+   },
+   "result": {
+    "request_id": "LR-52",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-52: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723591.8269863,
+   "finished": 1797723594.4804614,
+   "ms": 2653
+  },
+  {
+   "request_id": "LR-53",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T01:22:00Z",
+   "payload": {
+    "order_id": "LRO-53",
+    "ticket_id": "LR-53"
+   },
+   "result": {
+    "request_id": "LR-53",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-53: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723603.7771938,
+   "finished": 1797723606.817104,
+   "ms": 3039
+  },
+  {
+   "request_id": "LR-54",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T01:43:00Z",
+   "payload": {
+    "order_id": "LRO-54",
+    "ticket_id": "LR-54"
+   },
+   "result": {
+    "request_id": "LR-54",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-54: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723615.2219415,
+   "finished": 1797723618.249175,
+   "ms": 3027
+  },
+  {
+   "request_id": "LR-55",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T02:04:00Z",
+   "payload": {
+    "order_id": "LRO-55",
+    "ticket_id": "LR-55"
+   },
+   "result": {
+    "request_id": "LR-55",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-55: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723626.9179382,
+   "finished": 1797723629.2607436,
+   "ms": 2342
+  },
+  {
+   "request_id": "LR-56",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T02:25:00Z",
+   "payload": {
+    "order_id": "LRO-56",
+    "ticket_id": "LR-56"
+   },
+   "result": {
+    "request_id": "LR-56",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-56: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723638.5973198,
+   "finished": 1797723641.177341,
+   "ms": 2580
+  },
+  {
+   "request_id": "LR-57",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T02:46:00Z",
+   "payload": {
+    "order_id": "LRO-57",
+    "ticket_id": "LR-57"
+   },
+   "result": {
+    "request_id": "LR-57",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-57: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723650.2662656,
+   "finished": 1797723652.9283557,
+   "ms": 2662
+  },
+  {
+   "request_id": "LR-58",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T03:07:00Z",
+   "payload": {
+    "order_id": "LRO-58",
+    "ticket_id": "LR-58"
+   },
+   "result": {
+    "request_id": "LR-58",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-58: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723661.958802,
+   "finished": 1797723664.889214,
+   "ms": 2930
+  },
+  {
+   "request_id": "LR-59",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T03:28:00Z",
+   "payload": {
+    "order_id": "LRO-59",
+    "ticket_id": "LR-59"
+   },
+   "result": {
+    "request_id": "LR-59",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-59: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723673.7140632,
+   "finished": 1797723676.9221034,
+   "ms": 3208
+  },
+  {
+   "request_id": "LR-60",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T03:49:00Z",
+   "payload": {
+    "order_id": "LRO-60",
+    "ticket_id": "LR-60"
+   },
+   "result": {
+    "request_id": "LR-60",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-60: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723685.300134,
+   "finished": 1797723688.1552174,
+   "ms": 2855
+  },
+  {
+   "request_id": "LR-61",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T04:10:00Z",
+   "payload": {
+    "order_id": "LRO-61",
+    "ticket_id": "LR-61"
+   },
+   "result": {
+    "request_id": "LR-61",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-61: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723696.9795225,
+   "finished": 1797723698.7664819,
+   "ms": 1786
+  },
+  {
+   "request_id": "LR-62",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T04:31:00Z",
+   "payload": {
+    "order_id": "LRO-62",
+    "ticket_id": "LR-62"
+   },
+   "result": {
+    "request_id": "LR-62",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-62: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723708.6201239,
+   "finished": 1797723711.68151,
+   "ms": 3061
+  },
+  {
+   "request_id": "LR-63",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T04:52:00Z",
+   "payload": {
+    "order_id": "LRO-63",
+    "ticket_id": "LR-63"
+   },
+   "result": {
+    "request_id": "LR-63",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-63: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723720.5247931,
+   "finished": 1797723723.5788155,
+   "ms": 3054
+  },
+  {
+   "request_id": "LK-28",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T05:00:00Z",
+   "payload": {
+    "order_id": "LKO-28",
+    "ticket_id": "LK-28"
+   },
+   "result": {
+    "request_id": "LK-28",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-28: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723724.8251362,
+   "finished": 1797723729.9890175,
+   "ms": 5163
+  },
+  {
+   "request_id": "LR-64",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T05:13:00Z",
+   "payload": {
+    "order_id": "LRO-64",
+    "ticket_id": "LR-64"
+   },
+   "result": {
+    "request_id": "LR-64",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-64: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723732.0439427,
+   "finished": 1797723734.4348586,
+   "ms": 2390
+  },
+  {
+   "request_id": "LR-65",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T05:34:00Z",
+   "payload": {
+    "order_id": "LRO-65",
+    "ticket_id": "LR-65"
+   },
+   "result": {
+    "request_id": "LR-65",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-65: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723743.7177548,
+   "finished": 1797723746.766651,
+   "ms": 3048
+  },
+  {
+   "request_id": "LR-66",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T05:55:00Z",
+   "payload": {
+    "order_id": "LRO-66",
+    "ticket_id": "LR-66"
+   },
+   "result": {
+    "request_id": "LR-66",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-66: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723755.4491541,
+   "finished": 1797723758.6357224,
+   "ms": 3186
+  },
+  {
+   "request_id": "LR-67",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T06:16:00Z",
+   "payload": {
+    "order_id": "LRO-67",
+    "ticket_id": "LR-67"
+   },
+   "result": {
+    "request_id": "LR-67",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-67: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723767.120544,
+   "finished": 1797723771.2744362,
+   "ms": 4153
+  },
+  {
+   "request_id": "LR-68",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T06:37:00Z",
+   "payload": {
+    "order_id": "LRO-68",
+    "ticket_id": "LR-68"
+   },
+   "result": {
+    "request_id": "LR-68",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-68: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723778.867978,
+   "finished": 1797723781.7531843,
+   "ms": 2885
+  },
+  {
+   "request_id": "LR-69",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T06:58:00Z",
+   "payload": {
+    "order_id": "LRO-69",
+    "ticket_id": "LR-69"
+   },
+   "result": {
+    "request_id": "LR-69",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-69: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723790.440279,
+   "finished": 1797723793.1880622,
+   "ms": 2747
+  },
+  {
+   "request_id": "LR-70",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T07:19:00Z",
+   "payload": {
+    "order_id": "LRO-70",
+    "ticket_id": "LR-70"
+   },
+   "result": {
+    "request_id": "LR-70",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-70: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723802.1349802,
+   "finished": 1797723804.802055,
+   "ms": 2667
+  },
+  {
+   "request_id": "LR-71",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T07:40:00Z",
+   "payload": {
+    "order_id": "LRO-71",
+    "ticket_id": "LR-71"
+   },
+   "result": {
+    "request_id": "LR-71",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-71: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723814.0521743,
+   "finished": 1797723816.6935506,
+   "ms": 2641
+  },
+  {
+   "request_id": "LR-72",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T08:01:00Z",
+   "payload": {
+    "order_id": "LRO-72",
+    "ticket_id": "LR-72"
+   },
+   "result": {
+    "request_id": "LR-72",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-72: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723825.788816,
+   "finished": 1797723828.5130732,
+   "ms": 2724
+  },
+  {
+   "request_id": "LR-73",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T08:22:00Z",
+   "payload": {
+    "order_id": "LRO-73",
+    "ticket_id": "LR-73"
+   },
+   "result": {
+    "request_id": "LR-73",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-73: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723837.8386245,
+   "finished": 1797723841.4823198,
+   "ms": 3643
+  },
+  {
+   "request_id": "LR-74",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T08:43:00Z",
+   "payload": {
+    "order_id": "LRO-74",
+    "ticket_id": "LR-74"
+   },
+   "result": {
+    "request_id": "LR-74",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-74: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723849.5525763,
+   "finished": 1797723851.915515,
+   "ms": 2362
+  },
+  {
+   "request_id": "LK-37",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T09:00:00Z",
+   "payload": {
+    "order_id": "LKO-37",
+    "ticket_id": "LK-37"
+   },
+   "result": {
+    "request_id": "LK-37",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-37: added €9.00 store credit to your account."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723858.5808365,
+   "finished": 1797723878.3784137,
+   "ms": 19797
+  },
+  {
+   "request_id": "LR-75",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T09:04:00Z",
+   "payload": {
+    "order_id": "LRO-75",
+    "ticket_id": "LR-75"
+   },
+   "result": {
+    "request_id": "LR-75",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-75: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723861.8748527,
+   "finished": 1797723864.55992,
+   "ms": 2685
+  },
+  {
+   "request_id": "LR-76",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T09:25:00Z",
+   "payload": {
+    "order_id": "LRO-76",
+    "ticket_id": "LR-76"
+   },
+   "result": {
+    "request_id": "LR-76",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-76: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723872.6031904,
+   "finished": 1797723875.303428,
+   "ms": 2700
+  },
+  {
+   "request_id": "LR-77",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T09:46:00Z",
+   "payload": {
+    "order_id": "LRO-77",
+    "ticket_id": "LR-77"
+   },
+   "result": {
+    "request_id": "LR-77",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-77: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723884.2110412,
+   "finished": 1797723887.144174,
+   "ms": 2933
+  },
+  {
+   "request_id": "LR-78",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:07:00Z",
+   "payload": {
+    "order_id": "LRO-78",
+    "ticket_id": "LR-78"
+   },
+   "result": {
+    "request_id": "LR-78",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-78: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723895.9099371,
+   "finished": 1797723903.0486655,
+   "ms": 7138
+  },
+  {
+   "request_id": "LR-79",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:28:00Z",
+   "payload": {
+    "order_id": "LRO-79",
+    "ticket_id": "LR-79"
+   },
+   "result": {
+    "request_id": "LR-79",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-79: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723907.58615,
+   "finished": 1797723909.8960857,
+   "ms": 2309
+  },
+  {
+   "request_id": "LR-80",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:49:00Z",
+   "payload": {
+    "order_id": "LRO-80",
+    "ticket_id": "LR-80"
+   },
+   "result": {
+    "request_id": "LR-80",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-80: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723919.2206755,
+   "finished": 1797723921.7618973,
+   "ms": 2541
+  },
+  {
+   "request_id": "LR-81",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T11:10:00Z",
+   "payload": {
+    "order_id": "LRO-81",
+    "ticket_id": "LR-81"
+   },
+   "result": {
+    "request_id": "LR-81",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-81: pause done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723930.8942142,
+   "finished": 1797723934.1225579,
+   "ms": 3228
+  },
+  {
+   "request_id": "LR-82",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T11:31:00Z",
+   "payload": {
+    "order_id": "LRO-82",
+    "ticket_id": "LR-82"
+   },
+   "result": {
+    "request_id": "LR-82",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-82: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723942.5649335,
+   "finished": 1797723945.3981717,
+   "ms": 2833
+  },
+  {
+   "request_id": "LR-83",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T11:52:00Z",
+   "payload": {
+    "order_id": "LRO-83",
+    "ticket_id": "LR-83"
+   },
+   "result": {
+    "request_id": "LR-83",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-83: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723954.223266,
+   "finished": 1797723957.407997,
+   "ms": 3184
+  },
+  {
+   "request_id": "LR-84",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T12:13:00Z",
+   "payload": {
+    "order_id": "LRO-84",
+    "ticket_id": "LR-84"
+   },
+   "result": {
+    "request_id": "LR-84",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-84: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723965.953306,
+   "finished": 1797723968.831043,
+   "ms": 2877
+  },
+  {
+   "request_id": "LR-85",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T12:34:00Z",
+   "payload": {
+    "order_id": "LRO-85",
+    "ticket_id": "LR-85"
+   },
+   "result": {
+    "request_id": "LR-85",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-85: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723978.1424694,
+   "finished": 1797723980.0635188,
+   "ms": 1921
+  },
+  {
+   "request_id": "LR-86",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T12:55:00Z",
+   "payload": {
+    "order_id": "LRO-86",
+    "ticket_id": "LR-86"
+   },
+   "result": {
+    "request_id": "LR-86",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-86: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797723989.559308,
+   "finished": 1797723991.9439485,
+   "ms": 2384
+  },
+  {
+   "request_id": "LR-87",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T13:16:00Z",
+   "payload": {
+    "order_id": "LRO-87",
+    "ticket_id": "LR-87"
+   },
+   "result": {
+    "request_id": "LR-87",
+    "status": "deferred",
+    "served_by_version": "1.0.0",
+    "summary": "Opened after a change that is not live yet; finishing in background under the new rules."
+   },
+   "served_by_version": "1.0.0",
+   "status": "deferred",
+   "started": 1797724001.564586,
+   "finished": 1797724001.5758789,
+   "ms": 11
+  },
+  {
+   "request_id": "LR-88",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T13:37:00Z",
+   "payload": {
+    "order_id": "LRO-88",
+    "ticket_id": "LR-88"
+   },
+   "result": {
+    "request_id": "LR-88",
+    "status": "deferred",
+    "served_by_version": "1.0.0",
+    "summary": "Opened after a change that is not live yet; finishing in background under the new rules."
+   },
+   "served_by_version": "1.0.0",
+   "status": "deferred",
+   "started": 1797724012.8796177,
+   "finished": 1797724012.8886344,
+   "ms": 9
+  },
+  {
+   "request_id": "LR-89",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T13:58:00Z",
+   "payload": {
+    "order_id": "LRO-89",
+    "ticket_id": "LR-89"
+   },
+   "result": {
+    "request_id": "LR-89",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-89: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724024.6604447,
+   "finished": 1797724027.728653,
+   "ms": 3068
+  },
+  {
+   "request_id": "LK-21",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T14:00:00Z",
+   "payload": {
+    "order_id": "LKO-21",
+    "ticket_id": "LK-21"
+   },
+   "result": {
+    "request_id": "LK-21",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-21: missing 3 x meal; approval asked in #accounts before anything moves."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724025.6560273,
+   "finished": 1797724030.915452,
+   "ms": 5259
+  },
+  {
+   "request_id": "LR-90",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T14:19:00Z",
+   "payload": {
+    "order_id": "LRO-90",
+    "ticket_id": "LR-90"
+   },
+   "result": {
+    "request_id": "LR-90",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-90: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724036.3144548,
+   "finished": 1797724039.2947724,
+   "ms": 2980
+  },
+  {
+   "request_id": "LR-91",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T14:40:00Z",
+   "payload": {
+    "order_id": "LRO-91",
+    "ticket_id": "LR-91"
+   },
+   "result": {
+    "request_id": "LR-91",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-91: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724047.988295,
+   "finished": 1797724049.6736073,
+   "ms": 1685
+  },
+  {
+   "request_id": "LK-22",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T15:00:00Z",
+   "payload": {
+    "order_id": "LKO-22",
+    "ticket_id": "LK-22"
+   },
+   "result": {
+    "request_id": "LK-22",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-22: refunded €18.00 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724059.062067,
+   "finished": 1797724066.256175,
+   "ms": 7194
+  },
+  {
+   "request_id": "LR-92",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T15:01:00Z",
+   "payload": {
+    "order_id": "LRO-92",
+    "ticket_id": "LR-92"
+   },
+   "result": {
+    "request_id": "LR-92",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-92: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724059.5778115,
+   "finished": 1797724061.9467535,
+   "ms": 2368
+  },
+  {
+   "request_id": "LR-93",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T15:22:00Z",
+   "payload": {
+    "order_id": "LRO-93",
+    "ticket_id": "LR-93"
+   },
+   "result": {
+    "request_id": "LR-93",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-93: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724071.3402057,
+   "finished": 1797724074.1044264,
+   "ms": 2764
+  },
+  {
+   "request_id": "LR-94",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T15:43:00Z",
+   "payload": {
+    "order_id": "LRO-94",
+    "ticket_id": "LR-94"
+   },
+   "result": {
+    "request_id": "LR-94",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-94: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724083.1332483,
+   "finished": 1797724086.026213,
+   "ms": 2892
+  },
+  {
+   "request_id": "LK-23",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T16:00:00Z",
+   "payload": {
+    "order_id": "LKO-23",
+    "ticket_id": "LK-23"
+   },
+   "result": {
+    "request_id": "LK-23",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-23: refunded €14.00 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724092.4628706,
+   "finished": 1797724098.7135608,
+   "ms": 6250
+  },
+  {
+   "request_id": "LR-95",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T16:04:00Z",
+   "payload": {
+    "order_id": "LRO-95",
+    "ticket_id": "LR-95"
+   },
+   "result": {
+    "request_id": "LR-95",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-95: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724094.851527,
+   "finished": 1797724097.5698175,
+   "ms": 2718
+  },
+  {
+   "request_id": "LR-96",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T16:25:00Z",
+   "payload": {
+    "order_id": "LRO-96",
+    "ticket_id": "LR-96"
+   },
+   "result": {
+    "request_id": "LR-96",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-96: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724106.363499,
+   "finished": 1797724109.1257257,
+   "ms": 2762
+  },
+  {
+   "request_id": "LR-97",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T16:46:00Z",
+   "payload": {
+    "order_id": "LRO-97",
+    "ticket_id": "LR-97"
+   },
+   "result": {
+    "request_id": "LR-97",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-97: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724119.6322794,
+   "finished": 1797724121.4954195,
+   "ms": 1863
+  },
+  {
+   "request_id": "LK-24",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T17:00:00Z",
+   "payload": {
+    "order_id": "LKO-24",
+    "ticket_id": "LK-24"
+   },
+   "result": {
+    "request_id": "LK-24",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-24: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724127.4595573,
+   "finished": 1797724132.872701,
+   "ms": 5413
+  },
+  {
+   "request_id": "LR-98",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T17:07:00Z",
+   "payload": {
+    "order_id": "LRO-98",
+    "ticket_id": "LR-98"
+   },
+   "result": {
+    "request_id": "LR-98",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-98: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724131.295968,
+   "finished": 1797724133.6847985,
+   "ms": 2388
+  },
+  {
+   "request_id": "LR-99",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T17:28:00Z",
+   "payload": {
+    "order_id": "LRO-99",
+    "ticket_id": "LR-99"
+   },
+   "result": {
+    "request_id": "LR-99",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-99: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724143.1115189,
+   "finished": 1797724146.0954165,
+   "ms": 2983
+  },
+  {
+   "request_id": "LR-100",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T17:49:00Z",
+   "payload": {
+    "order_id": "LRO-100",
+    "ticket_id": "LR-100"
+   },
+   "result": {
+    "request_id": "LR-100",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-100: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724154.7957194,
+   "finished": 1797724157.5871131,
+   "ms": 2791
+  },
+  {
+   "request_id": "LK-25",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T18:00:00Z",
+   "payload": {
+    "order_id": "LKO-25",
+    "ticket_id": "LK-25"
+   },
+   "result": {
+    "request_id": "LK-25",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-25: answered, nothing moved (complaint)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724160.792869,
+   "finished": 1797724162.2926905,
+   "ms": 1499
+  },
+  {
+   "request_id": "LR-101",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T18:10:00Z",
+   "payload": {
+    "order_id": "LRO-101",
+    "ticket_id": "LR-101"
+   },
+   "result": {
+    "request_id": "LR-101",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-101: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724166.3930852,
+   "finished": 1797724168.6960802,
+   "ms": 2302
+  },
+  {
+   "request_id": "LR-102",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T18:31:00Z",
+   "payload": {
+    "order_id": "LRO-102",
+    "ticket_id": "LR-102"
+   },
+   "result": {
+    "request_id": "LR-102",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-102: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724178.060663,
+   "finished": 1797724180.7364857,
+   "ms": 2675
+  },
+  {
+   "request_id": "LR-103",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T18:52:00Z",
+   "payload": {
+    "order_id": "LRO-103",
+    "ticket_id": "LR-103"
+   },
+   "result": {
+    "request_id": "LR-103",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-103: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724189.842126,
+   "finished": 1797724193.9308014,
+   "ms": 4088
+  },
+  {
+   "request_id": "LR-104",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T19:13:00Z",
+   "payload": {
+    "order_id": "LRO-104",
+    "ticket_id": "LR-104"
+   },
+   "result": {
+    "request_id": "LR-104",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-104: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724201.4843724,
+   "finished": 1797724204.9243746,
+   "ms": 3440
+  },
+  {
+   "request_id": "LR-105",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T19:34:00Z",
+   "payload": {
+    "order_id": "LRO-105",
+    "ticket_id": "LR-105"
+   },
+   "result": {
+    "request_id": "LR-105",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-105: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724213.3901532,
+   "finished": 1797724216.5382621,
+   "ms": 3148
+  },
+  {
+   "request_id": "LR-106",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T19:55:00Z",
+   "payload": {
+    "order_id": "LRO-106",
+    "ticket_id": "LR-106"
+   },
+   "result": {
+    "request_id": "LR-106",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-106: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724224.8240817,
+   "finished": 1797724228.1120832,
+   "ms": 3288
+  },
+  {
+   "request_id": "LR-107",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T20:16:00Z",
+   "payload": {
+    "order_id": "LRO-107",
+    "ticket_id": "LR-107"
+   },
+   "result": {
+    "request_id": "LR-107",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-107: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724236.4980721,
+   "finished": 1797724239.877396,
+   "ms": 3379
+  },
+  {
+   "request_id": "LR-108",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T20:37:00Z",
+   "payload": {
+    "order_id": "LRO-108",
+    "ticket_id": "LR-108"
+   },
+   "result": {
+    "request_id": "LR-108",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-108: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724248.1017938,
+   "finished": 1797724250.7953494,
+   "ms": 2693
+  },
+  {
+   "request_id": "LR-109",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T20:58:00Z",
+   "payload": {
+    "order_id": "LRO-109",
+    "ticket_id": "LR-109"
+   },
+   "result": {
+    "request_id": "LR-109",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-109: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724262.9624248,
+   "finished": 1797724264.8206966,
+   "ms": 1858
+  },
+  {
+   "request_id": "LR-110",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T21:19:00Z",
+   "payload": {
+    "order_id": "LRO-110",
+    "ticket_id": "LR-110"
+   },
+   "result": {
+    "request_id": "LR-110",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-110: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724274.5435946,
+   "finished": 1797724276.9543812,
+   "ms": 2410
+  },
+  {
+   "request_id": "LR-111",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T21:40:00Z",
+   "payload": {
+    "order_id": "LRO-111",
+    "ticket_id": "LR-111"
+   },
+   "result": {
+    "request_id": "LR-111",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-111: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724286.5066302,
+   "finished": 1797724289.3146896,
+   "ms": 2808
+  },
+  {
+   "request_id": "LR-112",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T22:01:00Z",
+   "payload": {
+    "order_id": "LRO-112",
+    "ticket_id": "LR-112"
+   },
+   "result": {
+    "request_id": "LR-112",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-112: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724297.8465142,
+   "finished": 1797724300.6738708,
+   "ms": 2827
+  },
+  {
+   "request_id": "LR-113",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T22:22:00Z",
+   "payload": {
+    "order_id": "LRO-113",
+    "ticket_id": "LR-113"
+   },
+   "result": {
+    "request_id": "LR-113",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-113: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724311.1029134,
+   "finished": 1797724313.8822882,
+   "ms": 2779
+  },
+  {
+   "request_id": "LR-114",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T22:43:00Z",
+   "payload": {
+    "order_id": "LRO-114",
+    "ticket_id": "LR-114"
+   },
+   "result": {
+    "request_id": "LR-114",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-114: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724321.3930821,
+   "finished": 1797724325.6538968,
+   "ms": 4260
+  },
+  {
+   "request_id": "LK-29",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T23:00:00Z",
+   "payload": {
+    "order_id": "LKO-29",
+    "ticket_id": "LK-29"
+   },
+   "result": {
+    "request_id": "LK-29",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-29: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724330.7840219,
+   "finished": 1797724336.2735322,
+   "ms": 5489
+  },
+  {
+   "request_id": "LR-115",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T23:04:00Z",
+   "payload": {
+    "order_id": "LRO-115",
+    "ticket_id": "LR-115"
+   },
+   "result": {
+    "request_id": "LR-115",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-115: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724333.16913,
+   "finished": 1797724334.6096323,
+   "ms": 1440
+  },
+  {
+   "request_id": "LR-116",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T23:25:00Z",
+   "payload": {
+    "order_id": "LRO-116",
+    "ticket_id": "LR-116"
+   },
+   "result": {
+    "request_id": "LR-116",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-116: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724344.711358,
+   "finished": 1797724347.4685097,
+   "ms": 2757
+  },
+  {
+   "request_id": "LR-117",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T23:46:00Z",
+   "payload": {
+    "order_id": "LRO-117",
+    "ticket_id": "LR-117"
+   },
+   "result": {
+    "request_id": "LR-117",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-117: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724356.326424,
+   "finished": 1797724359.2239377,
+   "ms": 2897
+  },
+  {
+   "request_id": "LR-118",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T00:07:00Z",
+   "payload": {
+    "order_id": "LRO-118",
+    "ticket_id": "LR-118"
+   },
+   "result": {
+    "request_id": "LR-118",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-118: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724368.064544,
+   "finished": 1797724371.3612225,
+   "ms": 3296
+  },
+  {
+   "request_id": "LR-119",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T00:28:00Z",
+   "payload": {
+    "order_id": "LRO-119",
+    "ticket_id": "LR-119"
+   },
+   "result": {
+    "request_id": "LR-119",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-119: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724380.0690813,
+   "finished": 1797724383.7744331,
+   "ms": 3705
+  },
+  {
+   "request_id": "LR-120",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T00:49:00Z",
+   "payload": {
+    "order_id": "LRO-120",
+    "ticket_id": "LR-120"
+   },
+   "result": {
+    "request_id": "LR-120",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-120: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724391.4262953,
+   "finished": 1797724396.3830025,
+   "ms": 4956
+  },
+  {
+   "request_id": "LR-121",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T01:10:00Z",
+   "payload": {
+    "order_id": "LRO-121",
+    "ticket_id": "LR-121"
+   },
+   "result": {
+    "request_id": "LR-121",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-121: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724405.186819,
+   "finished": 1797724407.0311222,
+   "ms": 1844
+  },
+  {
+   "request_id": "LR-122",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T01:31:00Z",
+   "payload": {
+    "order_id": "LRO-122",
+    "ticket_id": "LR-122"
+   },
+   "result": {
+    "request_id": "LR-122",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-122: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724417.1297567,
+   "finished": 1797724419.5869706,
+   "ms": 2457
+  },
+  {
+   "request_id": "LR-123",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T01:52:00Z",
+   "payload": {
+    "order_id": "LRO-123",
+    "ticket_id": "LR-123"
+   },
+   "result": {
+    "request_id": "LR-123",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-123: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724428.8794613,
+   "finished": 1797724431.7630723,
+   "ms": 2883
+  },
+  {
+   "request_id": "LR-124",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T02:13:00Z",
+   "payload": {
+    "order_id": "LRO-124",
+    "ticket_id": "LR-124"
+   },
+   "result": {
+    "request_id": "LR-124",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-124: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724440.235137,
+   "finished": 1797724444.2098398,
+   "ms": 3974
+  },
+  {
+   "request_id": "LR-125",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T02:34:00Z",
+   "payload": {
+    "order_id": "LRO-125",
+    "ticket_id": "LR-125"
+   },
+   "result": {
+    "request_id": "LR-125",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-125: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724451.7309866,
+   "finished": 1797724454.688057,
+   "ms": 2957
+  },
+  {
+   "request_id": "LR-126",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T02:55:00Z",
+   "payload": {
+    "order_id": "LRO-126",
+    "ticket_id": "LR-126"
+   },
+   "result": {
+    "request_id": "LR-126",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-126: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724463.515602,
+   "finished": 1797724466.442829,
+   "ms": 2927
+  },
+  {
+   "request_id": "LK-30",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T03:00:00Z",
+   "payload": {
+    "order_id": "LKO-30",
+    "ticket_id": "LK-30"
+   },
+   "result": {
+    "request_id": "LK-30",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-30: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724466.4680316,
+   "finished": 1797724475.5214572,
+   "ms": 9053
+  },
+  {
+   "request_id": "LR-127",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T03:16:00Z",
+   "payload": {
+    "order_id": "LRO-127",
+    "ticket_id": "LR-127"
+   },
+   "result": {
+    "request_id": "LR-127",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-127: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724475.4141953,
+   "finished": 1797724477.4002638,
+   "ms": 1986
+  },
+  {
+   "request_id": "LR-128",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T03:37:00Z",
+   "payload": {
+    "order_id": "LRO-128",
+    "ticket_id": "LR-128"
+   },
+   "result": {
+    "request_id": "LR-128",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-128: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724486.7474809,
+   "finished": 1797724489.4122274,
+   "ms": 2664
+  },
+  {
+   "request_id": "LR-129",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T03:58:00Z",
+   "payload": {
+    "order_id": "LRO-129",
+    "ticket_id": "LR-129"
+   },
+   "result": {
+    "request_id": "LR-129",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-129: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724498.6187966,
+   "finished": 1797724503.4606075,
+   "ms": 4841
+  },
+  {
+   "request_id": "LR-130",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T04:19:00Z",
+   "payload": {
+    "order_id": "LRO-130",
+    "ticket_id": "LR-130"
+   },
+   "result": {
+    "request_id": "LR-130",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-130: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724510.223949,
+   "finished": 1797724513.1808195,
+   "ms": 2956
+  },
+  {
+   "request_id": "LR-131",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T04:40:00Z",
+   "payload": {
+    "order_id": "LRO-131",
+    "ticket_id": "LR-131"
+   },
+   "result": {
+    "request_id": "LR-131",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-131: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724522.0218723,
+   "finished": 1797724527.6981602,
+   "ms": 5676
+  },
+  {
+   "request_id": "LK-38",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T05:00:00Z",
+   "payload": {
+    "order_id": "LKO-38",
+    "ticket_id": "LK-38"
+   },
+   "result": {
+    "request_id": "LK-38",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-38: refunded €9.00 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724533.2295232,
+   "finished": 1797724538.314467,
+   "ms": 5084
+  },
+  {
+   "request_id": "LR-132",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T05:01:00Z",
+   "payload": {
+    "order_id": "LRO-132",
+    "ticket_id": "LR-132"
+   },
+   "result": {
+    "request_id": "LR-132",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-132: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724533.8312428,
+   "finished": 1797724536.8075054,
+   "ms": 2976
+  },
+  {
+   "request_id": "LR-133",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T05:22:00Z",
+   "payload": {
+    "order_id": "LRO-133",
+    "ticket_id": "LR-133"
+   },
+   "result": {
+    "request_id": "LR-133",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-133: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724545.523744,
+   "finished": 1797724547.399009,
+   "ms": 1875
+  },
+  {
+   "request_id": "LR-134",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T05:43:00Z",
+   "payload": {
+    "order_id": "LRO-134",
+    "ticket_id": "LR-134"
+   },
+   "result": {
+    "request_id": "LR-134",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-134: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724557.1049604,
+   "finished": 1797724560.7588983,
+   "ms": 3653
+  },
+  {
+   "request_id": "LR-135",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T06:04:00Z",
+   "payload": {
+    "order_id": "LRO-135",
+    "ticket_id": "LR-135"
+   },
+   "result": {
+    "request_id": "LR-135",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-135: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724568.8757806,
+   "finished": 1797724571.6625066,
+   "ms": 2786
+  },
+  {
+   "request_id": "LR-136",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T06:25:00Z",
+   "payload": {
+    "order_id": "LRO-136",
+    "ticket_id": "LR-136"
+   },
+   "result": {
+    "request_id": "LR-136",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-136: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724580.5076642,
+   "finished": 1797724583.4184506,
+   "ms": 2910
+  },
+  {
+   "request_id": "LR-137",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T06:46:00Z",
+   "payload": {
+    "order_id": "LRO-137",
+    "ticket_id": "LR-137"
+   },
+   "result": {
+    "request_id": "LR-137",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-137: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724592.1737647,
+   "finished": 1797724595.565124,
+   "ms": 3391
+  },
+  {
+   "request_id": "LK-31",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T07:00:00Z",
+   "payload": {
+    "order_id": "LKO-31",
+    "ticket_id": "LK-31"
+   },
+   "result": {
+    "request_id": "LK-31",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-31: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724599.8914554,
+   "finished": 1797724605.5958223,
+   "ms": 5704
+  },
+  {
+   "request_id": "LR-138",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T07:07:00Z",
+   "payload": {
+    "order_id": "LRO-138",
+    "ticket_id": "LR-138"
+   },
+   "result": {
+    "request_id": "LR-138",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-138: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724603.788367,
+   "finished": 1797724606.7370367,
+   "ms": 2948
+  },
+  {
+   "request_id": "LR-139",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T07:28:00Z",
+   "payload": {
+    "order_id": "LRO-139",
+    "ticket_id": "LR-139"
+   },
+   "result": {
+    "request_id": "LR-139",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-139: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724615.4636188,
+   "finished": 1797724617.276484,
+   "ms": 1812
+  },
+  {
+   "request_id": "LR-140",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T07:49:00Z",
+   "payload": {
+    "order_id": "LRO-140",
+    "ticket_id": "LR-140"
+   },
+   "result": {
+    "request_id": "LR-140",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-140: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724627.1533258,
+   "finished": 1797724629.7284427,
+   "ms": 2575
+  },
+  {
+   "request_id": "LR-141",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T08:10:00Z",
+   "payload": {
+    "order_id": "LRO-141",
+    "ticket_id": "LR-141"
+   },
+   "result": {
+    "request_id": "LR-141",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-141: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724638.833139,
+   "finished": 1797724641.7558515,
+   "ms": 2922
+  },
+  {
+   "request_id": "LR-142",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T08:31:00Z",
+   "payload": {
+    "order_id": "LRO-142",
+    "ticket_id": "LR-142"
+   },
+   "result": {
+    "request_id": "LR-142",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-142: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724650.5075724,
+   "finished": 1797724653.2484462,
+   "ms": 2740
+  },
+  {
+   "request_id": "LR-143",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T08:52:00Z",
+   "payload": {
+    "order_id": "LRO-143",
+    "ticket_id": "LR-143"
+   },
+   "result": {
+    "request_id": "LR-143",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-143: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724662.230704,
+   "finished": 1797724665.268923,
+   "ms": 3038
+  },
+  {
+   "request_id": "LR-144",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T09:13:00Z",
+   "payload": {
+    "order_id": "LRO-144",
+    "ticket_id": "LR-144"
+   },
+   "result": {
+    "request_id": "LR-144",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-144: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724674.1791394,
+   "finished": 1797724677.584711,
+   "ms": 3405
+  },
+  {
+   "request_id": "LR-145",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T09:34:00Z",
+   "payload": {
+    "order_id": "LRO-145",
+    "ticket_id": "LR-145"
+   },
+   "result": {
+    "request_id": "LR-145",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-145: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724685.5866668,
+   "finished": 1797724687.4450843,
+   "ms": 1858
+  },
+  {
+   "request_id": "LR-146",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T09:55:00Z",
+   "payload": {
+    "order_id": "LRO-146",
+    "ticket_id": "LR-146"
+   },
+   "result": {
+    "request_id": "LR-146",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-146: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724697.19607,
+   "finished": 1797724699.8134284,
+   "ms": 2617
+  },
+  {
+   "request_id": "LR-147",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:16:00Z",
+   "payload": {
+    "order_id": "LRO-147",
+    "ticket_id": "LR-147"
+   },
+   "result": {
+    "request_id": "LR-147",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-147: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724708.8732097,
+   "finished": 1797724711.7008402,
+   "ms": 2827
+  },
+  {
+   "request_id": "LR-148",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:37:00Z",
+   "payload": {
+    "order_id": "LRO-148",
+    "ticket_id": "LR-148"
+   },
+   "result": {
+    "request_id": "LR-148",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-148: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724720.5420332,
+   "finished": 1797724723.2631922,
+   "ms": 2721
+  },
+  {
+   "request_id": "LR-149",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:58:00Z",
+   "payload": {
+    "order_id": "LRO-149",
+    "ticket_id": "LR-149"
+   },
+   "result": {
+    "request_id": "LR-149",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-149: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724732.2153409,
+   "finished": 1797724735.6045742,
+   "ms": 3389
+  },
+  {
+   "request_id": "LK-32",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T11:00:00Z",
+   "payload": {
+    "order_id": "LKO-32",
+    "ticket_id": "LK-32"
+   },
+   "result": {
+    "request_id": "LK-32",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-32: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724733.282102,
+   "finished": 1797724741.5695772,
+   "ms": 8287
+  },
+  {
+   "request_id": "LR-150",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T11:19:00Z",
+   "payload": {
+    "order_id": "LRO-150",
+    "ticket_id": "LR-150"
+   },
+   "result": {
+    "request_id": "LR-150",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-150: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724744.2286198,
+   "finished": 1797724747.147836,
+   "ms": 2919
+  },
+  {
+   "request_id": "LR-151",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T11:40:00Z",
+   "payload": {
+    "order_id": "LRO-151",
+    "ticket_id": "LR-151"
+   },
+   "result": {
+    "request_id": "LR-151",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-151: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724755.5380573,
+   "finished": 1797724757.6229434,
+   "ms": 2084
+  },
+  {
+   "request_id": "LR-152",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T12:01:00Z",
+   "payload": {
+    "order_id": "LRO-152",
+    "ticket_id": "LR-152"
+   },
+   "result": {
+    "request_id": "LR-152",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-152: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724767.46993,
+   "finished": 1797724770.0062487,
+   "ms": 2536
+  },
+  {
+   "request_id": "LR-153",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T12:22:00Z",
+   "payload": {
+    "order_id": "LRO-153",
+    "ticket_id": "LR-153"
+   },
+   "result": {
+    "request_id": "LR-153",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-153: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724778.8769944,
+   "finished": 1797724782.046528,
+   "ms": 3169
+  },
+  {
+   "request_id": "LR-154",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T12:43:00Z",
+   "payload": {
+    "order_id": "LRO-154",
+    "ticket_id": "LR-154"
+   },
+   "result": {
+    "request_id": "LR-154",
+    "status": "deferred",
+    "served_by_version": "1.1.0",
+    "summary": "Accepted; world services slow, finishing in background."
+   },
+   "served_by_version": "1.1.0",
+   "status": "deferred",
+   "started": 1797724790.6072173,
+   "finished": 1797724815.6169462,
+   "ms": 25009
+  },
+  {
+   "request_id": "LR-156",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T13:25:00Z",
+   "payload": {
+    "order_id": "LRO-156",
+    "ticket_id": "LR-156"
+   },
+   "result": {
+    "request_id": "LR-156",
+    "status": "deferred",
+    "served_by_version": "1.1.0",
+    "summary": "Accepted; world services slow, finishing in background."
+   },
+   "served_by_version": "1.1.0",
+   "status": "deferred",
+   "started": 1797724843.0444398,
+   "finished": 1797724868.0514903,
+   "ms": 25007
+  },
+  {
+   "request_id": "LR-155",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T13:25:00Z",
+   "payload": {
+    "order_id": "LRO-155",
+    "ticket_id": "LR-155"
+   },
+   "result": {
+    "request_id": "LR-155",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-155: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724844.7527933,
+   "finished": 1797724854.0082643,
+   "ms": 9255
+  },
+  {
+   "request_id": "LR-157",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T13:46:00Z",
+   "payload": {
+    "order_id": "LRO-157",
+    "ticket_id": "LR-157"
+   },
+   "result": {
+    "request_id": "LR-157",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-157: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724852.864261,
+   "finished": 1797724855.6597867,
+   "ms": 2795
+  },
+  {
+   "request_id": "LR-158",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T14:07:00Z",
+   "payload": {
+    "order_id": "LRO-158",
+    "ticket_id": "LR-158"
+   },
+   "result": {
+    "request_id": "LR-158",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-158: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724865.338257,
+   "finished": 1797724875.0534163,
+   "ms": 9715
+  },
+  {
+   "request_id": "LR-159",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T14:28:00Z",
+   "payload": {
+    "order_id": "LRO-159",
+    "ticket_id": "LR-159"
+   },
+   "result": {
+    "request_id": "LR-159",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-159: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724875.7393951,
+   "finished": 1797724885.5918305,
+   "ms": 9852
+  },
+  {
+   "request_id": "LR-160",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T14:49:00Z",
+   "payload": {
+    "order_id": "LRO-160",
+    "ticket_id": "LR-160"
+   },
+   "result": {
+    "request_id": "LR-160",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-160: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724887.4108944,
+   "finished": 1797724891.5527372,
+   "ms": 4141
+  },
+  {
+   "request_id": "LW-1",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:00:00Z",
+   "payload": {
+    "order_id": "LWO-1",
+    "ticket_id": "LW-1"
+   },
+   "result": {
+    "request_id": "LW-1",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-1: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724893.467965,
+   "finished": 1797724896.442834,
+   "ms": 2974
+  },
+  {
+   "request_id": "LK-33",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:00:00Z",
+   "payload": {
+    "order_id": "LKO-33",
+    "ticket_id": "LK-33"
+   },
+   "result": {
+    "request_id": "LK-33",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-33: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724893.5133727,
+   "finished": 1797724903.1364713,
+   "ms": 9623
+  },
+  {
+   "request_id": "LW-2",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:05:15Z",
+   "payload": {
+    "order_id": "LWO-2",
+    "ticket_id": "LW-2"
+   },
+   "result": {
+    "request_id": "LW-2",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-2: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724896.308601,
+   "finished": 1797724900.6947212,
+   "ms": 4386
+  },
+  {
+   "request_id": "LR-161",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:10:00Z",
+   "payload": {
+    "order_id": "LRO-161",
+    "ticket_id": "LR-161"
+   },
+   "result": {
+    "request_id": "LR-161",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-161: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724899.0243788,
+   "finished": 1797724903.5870109,
+   "ms": 4562
+  },
+  {
+   "request_id": "LW-3",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:10:30Z",
+   "payload": {
+    "order_id": "LWO-3",
+    "ticket_id": "LW-3"
+   },
+   "result": {
+    "request_id": "LW-3",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-3: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724899.5056627,
+   "finished": 1797724905.1738136,
+   "ms": 5668
+  },
+  {
+   "request_id": "LW-4",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:15:45Z",
+   "payload": {
+    "order_id": "LWO-4",
+    "ticket_id": "LW-4"
+   },
+   "result": {
+    "request_id": "LW-4",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-4: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724902.5233867,
+   "finished": 1797724906.8659718,
+   "ms": 4342
+  },
+  {
+   "request_id": "LW-5",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:21:00Z",
+   "payload": {
+    "order_id": "LWO-5",
+    "ticket_id": "LW-5"
+   },
+   "result": {
+    "request_id": "LW-5",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-5: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724905.4388793,
+   "finished": 1797724911.902236,
+   "ms": 6463
+  },
+  {
+   "request_id": "LW-6",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:26:15Z",
+   "payload": {
+    "order_id": "LWO-6",
+    "ticket_id": "LW-6"
+   },
+   "result": {
+    "request_id": "LW-6",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-6: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724908.1131852,
+   "finished": 1797724911.5498555,
+   "ms": 3436
+  },
+  {
+   "request_id": "LR-162",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:31:00Z",
+   "payload": {
+    "order_id": "LRO-162",
+    "ticket_id": "LR-162"
+   },
+   "result": {
+    "request_id": "LR-162",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-162: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724910.8252711,
+   "finished": 1797724918.0333521,
+   "ms": 7208
+  },
+  {
+   "request_id": "LW-7",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:31:30Z",
+   "payload": {
+    "order_id": "LWO-7",
+    "ticket_id": "LW-7"
+   },
+   "result": {
+    "request_id": "LW-7",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-7: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724911.0275106,
+   "finished": 1797724913.60517,
+   "ms": 2577
+  },
+  {
+   "request_id": "LW-8",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:36:45Z",
+   "payload": {
+    "order_id": "LWO-8",
+    "ticket_id": "LW-8"
+   },
+   "result": {
+    "request_id": "LW-8",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-8: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724914.0143726,
+   "finished": 1797724917.991048,
+   "ms": 3976
+  },
+  {
+   "request_id": "LW-9",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:42:00Z",
+   "payload": {
+    "order_id": "LWO-9",
+    "ticket_id": "LW-9"
+   },
+   "result": {
+    "request_id": "LW-9",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-9: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724917.608493,
+   "finished": 1797724926.847384,
+   "ms": 9238
+  },
+  {
+   "request_id": "LW-10",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:47:15Z",
+   "payload": {
+    "order_id": "LWO-10",
+    "ticket_id": "LW-10"
+   },
+   "result": {
+    "request_id": "LW-10",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-10: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724922.9056914,
+   "finished": 1797724929.4746811,
+   "ms": 6568
+  },
+  {
+   "request_id": "LW-11",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:52:30Z",
+   "payload": {
+    "order_id": "LWO-11",
+    "ticket_id": "LW-11"
+   },
+   "result": {
+    "request_id": "LW-11",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-11: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724924.0089855,
+   "finished": 1797724930.4236317,
+   "ms": 6414
+  },
+  {
+   "request_id": "LR-163",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:52:30Z",
+   "payload": {
+    "order_id": "LRO-163",
+    "ticket_id": "LR-163"
+   },
+   "result": {
+    "request_id": "LR-163",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-163: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724924.0286286,
+   "finished": 1797724930.3775501,
+   "ms": 6348
+  },
+  {
+   "request_id": "LW-12",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T15:57:45Z",
+   "payload": {
+    "order_id": "LWO-12",
+    "ticket_id": "LW-12"
+   },
+   "result": {
+    "request_id": "LW-12",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-12: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724926.3248296,
+   "finished": 1797724932.8329816,
+   "ms": 6508
+  },
+  {
+   "request_id": "LW-13",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:03:00Z",
+   "payload": {
+    "order_id": "LWO-13",
+    "ticket_id": "LW-13"
+   },
+   "result": {
+    "request_id": "LW-13",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-13: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724930.3147163,
+   "finished": 1797724933.1760561,
+   "ms": 2861
+  },
+  {
+   "request_id": "LW-14",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:08:15Z",
+   "payload": {
+    "order_id": "LWO-14",
+    "ticket_id": "LW-14"
+   },
+   "result": {
+    "request_id": "LW-14",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-14: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724932.4657695,
+   "finished": 1797724936.3074036,
+   "ms": 3841
+  },
+  {
+   "request_id": "LR-164",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:13:00Z",
+   "payload": {
+    "order_id": "LRO-164",
+    "ticket_id": "LR-164"
+   },
+   "result": {
+    "request_id": "LR-164",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-164: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724934.7932758,
+   "finished": 1797724937.968081,
+   "ms": 3174
+  },
+  {
+   "request_id": "LW-15",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:13:30Z",
+   "payload": {
+    "order_id": "LWO-15",
+    "ticket_id": "LW-15"
+   },
+   "result": {
+    "request_id": "LW-15",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-15: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724935.0654323,
+   "finished": 1797724939.163871,
+   "ms": 4098
+  },
+  {
+   "request_id": "LW-16",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:18:45Z",
+   "payload": {
+    "order_id": "LWO-16",
+    "ticket_id": "LW-16"
+   },
+   "result": {
+    "request_id": "LW-16",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-16: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724938.0055592,
+   "finished": 1797724942.7629776,
+   "ms": 4757
+  },
+  {
+   "request_id": "LW-17",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:24:00Z",
+   "payload": {
+    "order_id": "LWO-17",
+    "ticket_id": "LW-17"
+   },
+   "result": {
+    "request_id": "LW-17",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-17: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724941.0521004,
+   "finished": 1797724947.2201,
+   "ms": 6167
+  },
+  {
+   "request_id": "LW-18",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:29:15Z",
+   "payload": {
+    "order_id": "LWO-18",
+    "ticket_id": "LW-18"
+   },
+   "result": {
+    "request_id": "LW-18",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-18: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724945.1049843,
+   "finished": 1797724949.5587044,
+   "ms": 4453
+  },
+  {
+   "request_id": "LR-165",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:34:00Z",
+   "payload": {
+    "order_id": "LRO-165",
+    "ticket_id": "LR-165"
+   },
+   "result": {
+    "request_id": "LR-165",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-165: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724946.5803542,
+   "finished": 1797724952.538253,
+   "ms": 5957
+  },
+  {
+   "request_id": "LW-19",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:34:30Z",
+   "payload": {
+    "order_id": "LWO-19",
+    "ticket_id": "LW-19"
+   },
+   "result": {
+    "request_id": "LW-19",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-19: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724946.8403451,
+   "finished": 1797724951.0429814,
+   "ms": 4202
+  },
+  {
+   "request_id": "LW-20",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:39:45Z",
+   "payload": {
+    "order_id": "LWO-20",
+    "ticket_id": "LW-20"
+   },
+   "result": {
+    "request_id": "LW-20",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-20: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724950.7632387,
+   "finished": 1797724954.6896856,
+   "ms": 3926
+  },
+  {
+   "request_id": "LW-21",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:45:00Z",
+   "payload": {
+    "order_id": "LWO-21",
+    "ticket_id": "LW-21"
+   },
+   "result": {
+    "request_id": "LW-21",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-21: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724952.6842782,
+   "finished": 1797724956.1559813,
+   "ms": 3471
+  },
+  {
+   "request_id": "LW-22",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:50:15Z",
+   "payload": {
+    "order_id": "LWO-22",
+    "ticket_id": "LW-22"
+   },
+   "result": {
+    "request_id": "LW-22",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-22: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724955.66683,
+   "finished": 1797724959.6623178,
+   "ms": 3995
+  },
+  {
+   "request_id": "LR-166",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:55:00Z",
+   "payload": {
+    "order_id": "LRO-166",
+    "ticket_id": "LR-166"
+   },
+   "result": {
+    "request_id": "LR-166",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-166: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724958.3424606,
+   "finished": 1797724961.4806812,
+   "ms": 3138
+  },
+  {
+   "request_id": "LW-23",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T16:55:30Z",
+   "payload": {
+    "order_id": "LWO-23",
+    "ticket_id": "LW-23"
+   },
+   "result": {
+    "request_id": "LW-23",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-23: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724958.6775243,
+   "finished": 1797724963.2523646,
+   "ms": 4574
+  },
+  {
+   "request_id": "LK-39",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:00:00Z",
+   "payload": {
+    "order_id": "LKO-39",
+    "ticket_id": "LK-39"
+   },
+   "result": {
+    "request_id": "LK-39",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-39: refunded €9.00 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724961.1778197,
+   "finished": 1797724966.7635825,
+   "ms": 5585
+  },
+  {
+   "request_id": "LW-24",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:00:45Z",
+   "payload": {
+    "order_id": "LWO-24",
+    "ticket_id": "LW-24"
+   },
+   "result": {
+    "request_id": "LW-24",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-24: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724961.6395338,
+   "finished": 1797724965.4664662,
+   "ms": 3826
+  },
+  {
+   "request_id": "LW-25",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:06:00Z",
+   "payload": {
+    "order_id": "LWO-25",
+    "ticket_id": "LW-25"
+   },
+   "result": {
+    "request_id": "LW-25",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-25: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724964.7863686,
+   "finished": 1797724967.0566368,
+   "ms": 2270
+  },
+  {
+   "request_id": "LW-26",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:11:15Z",
+   "payload": {
+    "order_id": "LWO-26",
+    "ticket_id": "LW-26"
+   },
+   "result": {
+    "request_id": "LW-26",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-26: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724968.5652235,
+   "finished": 1797724972.5646486,
+   "ms": 3999
+  },
+  {
+   "request_id": "LR-167",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:16:00Z",
+   "payload": {
+    "order_id": "LRO-167",
+    "ticket_id": "LR-167"
+   },
+   "result": {
+    "request_id": "LR-167",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-167: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724970.1364083,
+   "finished": 1797724975.428421,
+   "ms": 5292
+  },
+  {
+   "request_id": "LW-27",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:16:30Z",
+   "payload": {
+    "order_id": "LWO-27",
+    "ticket_id": "LW-27"
+   },
+   "result": {
+    "request_id": "LW-27",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-27: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724970.3865886,
+   "finished": 1797724974.132948,
+   "ms": 3746
+  },
+  {
+   "request_id": "LW-28",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:21:45Z",
+   "payload": {
+    "order_id": "LWO-28",
+    "ticket_id": "LW-28"
+   },
+   "result": {
+    "request_id": "LW-28",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-28: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724973.368495,
+   "finished": 1797724977.2379696,
+   "ms": 3869
+  },
+  {
+   "request_id": "LW-29",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:27:00Z",
+   "payload": {
+    "order_id": "LWO-29",
+    "ticket_id": "LW-29"
+   },
+   "result": {
+    "request_id": "LW-29",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-29: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724976.2397823,
+   "finished": 1797724982.1235602,
+   "ms": 5883
+  },
+  {
+   "request_id": "LR-168",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:37:00Z",
+   "payload": {
+    "order_id": "LRO-168",
+    "ticket_id": "LR-168"
+   },
+   "result": {
+    "request_id": "LR-168",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-168: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724982.0839016,
+   "finished": 1797724988.571111,
+   "ms": 6487
+  },
+  {
+   "request_id": "LR-169",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T17:58:00Z",
+   "payload": {
+    "order_id": "LRO-169",
+    "ticket_id": "LR-169"
+   },
+   "result": {
+    "request_id": "LR-169",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-169: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797724994.7562153,
+   "finished": 1797724996.8206925,
+   "ms": 2064
+  },
+  {
+   "request_id": "LR-170",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T18:19:00Z",
+   "payload": {
+    "order_id": "LRO-170",
+    "ticket_id": "LR-170"
+   },
+   "result": {
+    "request_id": "LR-170",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-170: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725005.2503908,
+   "finished": 1797725008.0079396,
+   "ms": 2757
+  },
+  {
+   "request_id": "LR-171",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T18:40:00Z",
+   "payload": {
+    "order_id": "LRO-171",
+    "ticket_id": "LR-171"
+   },
+   "result": {
+    "request_id": "LR-171",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-171: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725016.9400344,
+   "finished": 1797725020.5496838,
+   "ms": 3609
+  },
+  {
+   "request_id": "LK-34",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T19:00:00Z",
+   "payload": {
+    "order_id": "LKO-34",
+    "ticket_id": "LK-34"
+   },
+   "result": {
+    "request_id": "LK-34",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-34: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725028.3682919,
+   "finished": 1797725033.3999987,
+   "ms": 5031
+  },
+  {
+   "request_id": "LR-172",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T19:01:00Z",
+   "payload": {
+    "order_id": "LRO-172",
+    "ticket_id": "LR-172"
+   },
+   "result": {
+    "request_id": "LR-172",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-172: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725028.5696087,
+   "finished": 1797725031.4069195,
+   "ms": 2837
+  },
+  {
+   "request_id": "LR-173",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T19:22:00Z",
+   "payload": {
+    "order_id": "LRO-173",
+    "ticket_id": "LR-173"
+   },
+   "result": {
+    "request_id": "LR-173",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-173: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725040.5282223,
+   "finished": 1797725044.5113482,
+   "ms": 3983
+  },
+  {
+   "request_id": "LR-174",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T19:43:00Z",
+   "payload": {
+    "order_id": "LRO-174",
+    "ticket_id": "LR-174"
+   },
+   "result": {
+    "request_id": "LR-174",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-174: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725052.0604045,
+   "finished": 1797725055.5432897,
+   "ms": 3482
+  },
+  {
+   "request_id": "LR-175",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T20:04:00Z",
+   "payload": {
+    "order_id": "LRO-175",
+    "ticket_id": "LR-175"
+   },
+   "result": {
+    "request_id": "LR-175",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-175: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725063.8040838,
+   "finished": 1797725065.9909265,
+   "ms": 2186
+  },
+  {
+   "request_id": "LR-176",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T20:25:00Z",
+   "payload": {
+    "order_id": "LRO-176",
+    "ticket_id": "LR-176"
+   },
+   "result": {
+    "request_id": "LR-176",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-176: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725075.4782805,
+   "finished": 1797725078.3894863,
+   "ms": 2911
+  },
+  {
+   "request_id": "LR-177",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T20:46:00Z",
+   "payload": {
+    "order_id": "LRO-177",
+    "ticket_id": "LR-177"
+   },
+   "result": {
+    "request_id": "LR-177",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-177: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725087.3295324,
+   "finished": 1797725090.620947,
+   "ms": 3291
+  },
+  {
+   "request_id": "LK-35",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T21:00:00Z",
+   "payload": {
+    "order_id": "LKO-35",
+    "ticket_id": "LK-35"
+   },
+   "result": {
+    "request_id": "LK-35",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-35: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725094.9269397,
+   "finished": 1797725104.7530036,
+   "ms": 9826
+  },
+  {
+   "request_id": "LR-178",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T21:07:00Z",
+   "payload": {
+    "order_id": "LRO-178",
+    "ticket_id": "LR-178"
+   },
+   "result": {
+    "request_id": "LR-178",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-178: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725098.853384,
+   "finished": 1797725102.7993264,
+   "ms": 3945
+  },
+  {
+   "request_id": "LR-179",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T21:28:00Z",
+   "payload": {
+    "order_id": "LRO-179",
+    "ticket_id": "LR-179"
+   },
+   "result": {
+    "request_id": "LR-179",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-179: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725110.5472348,
+   "finished": 1797725113.8134832,
+   "ms": 3266
+  },
+  {
+   "request_id": "LR-180",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T21:49:00Z",
+   "payload": {
+    "order_id": "LRO-180",
+    "ticket_id": "LR-180"
+   },
+   "result": {
+    "request_id": "LR-180",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-180: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725122.2696784,
+   "finished": 1797725125.6359882,
+   "ms": 3366
+  },
+  {
+   "request_id": "LR-181",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T22:10:00Z",
+   "payload": {
+    "order_id": "LRO-181",
+    "ticket_id": "LR-181"
+   },
+   "result": {
+    "request_id": "LR-181",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-181: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725133.835535,
+   "finished": 1797725135.8503537,
+   "ms": 2014
+  },
+  {
+   "request_id": "LR-182",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T22:31:00Z",
+   "payload": {
+    "order_id": "LRO-182",
+    "ticket_id": "LR-182"
+   },
+   "result": {
+    "request_id": "LR-182",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-182: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725145.5255425,
+   "finished": 1797725148.351932,
+   "ms": 2826
+  },
+  {
+   "request_id": "LR-183",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T22:52:00Z",
+   "payload": {
+    "order_id": "LRO-183",
+    "ticket_id": "LR-183"
+   },
+   "result": {
+    "request_id": "LR-183",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-183: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725157.174029,
+   "finished": 1797725162.0867221,
+   "ms": 4912
+  },
+  {
+   "request_id": "LK-40",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T23:00:00Z",
+   "payload": {
+    "order_id": "LKO-40",
+    "ticket_id": "LK-40"
+   },
+   "result": {
+    "request_id": "LK-40",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-40: refunded €9.00 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725162.1138124,
+   "finished": 1797725168.1537876,
+   "ms": 6039
+  },
+  {
+   "request_id": "LR-184",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T23:13:00Z",
+   "payload": {
+    "order_id": "LRO-184",
+    "ticket_id": "LR-184"
+   },
+   "result": {
+    "request_id": "LR-184",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-184: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725169.1646173,
+   "finished": 1797725172.0334554,
+   "ms": 2868
+  },
+  {
+   "request_id": "LR-185",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T23:34:00Z",
+   "payload": {
+    "order_id": "LRO-185",
+    "ticket_id": "LR-185"
+   },
+   "result": {
+    "request_id": "LR-185",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-185: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725180.5088847,
+   "finished": 1797725183.4439662,
+   "ms": 2935
+  },
+  {
+   "request_id": "LR-186",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T23:55:00Z",
+   "payload": {
+    "order_id": "LRO-186",
+    "ticket_id": "LR-186"
+   },
+   "result": {
+    "request_id": "LR-186",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-186: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725192.2325807,
+   "finished": 1797725195.2052438,
+   "ms": 2972
+  },
+  {
+   "request_id": "LR-187",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T00:16:00Z",
+   "payload": {
+    "order_id": "LRO-187",
+    "ticket_id": "LR-187"
+   },
+   "result": {
+    "request_id": "LR-187",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-187: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725203.8798695,
+   "finished": 1797725205.9884505,
+   "ms": 2108
+  },
+  {
+   "request_id": "LR-188",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T00:37:00Z",
+   "payload": {
+    "order_id": "LRO-188",
+    "ticket_id": "LR-188"
+   },
+   "result": {
+    "request_id": "LR-188",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-188: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725215.757205,
+   "finished": 1797725219.8763459,
+   "ms": 4119
+  },
+  {
+   "request_id": "LR-189",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T00:58:00Z",
+   "payload": {
+    "order_id": "LRO-189",
+    "ticket_id": "LR-189"
+   },
+   "result": {
+    "request_id": "LR-189",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-189: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725227.5471115,
+   "finished": 1797725230.570234,
+   "ms": 3023
+  },
+  {
+   "request_id": "LR-190",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T01:19:00Z",
+   "payload": {
+    "order_id": "LRO-190",
+    "ticket_id": "LR-190"
+   },
+   "result": {
+    "request_id": "LR-190",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-190: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725238.9053924,
+   "finished": 1797725242.4698625,
+   "ms": 3564
+  },
+  {
+   "request_id": "LR-191",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T01:40:00Z",
+   "payload": {
+    "order_id": "LRO-191",
+    "ticket_id": "LR-191"
+   },
+   "result": {
+    "request_id": "LR-191",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-191: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725250.6205573,
+   "finished": 1797725253.4483285,
+   "ms": 2827
+  },
+  {
+   "request_id": "LR-192",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T02:01:00Z",
+   "payload": {
+    "order_id": "LRO-192",
+    "ticket_id": "LR-192"
+   },
+   "result": {
+    "request_id": "LR-192",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-192: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725262.234378,
+   "finished": 1797725265.1506252,
+   "ms": 2916
+  },
+  {
+   "request_id": "LR-193",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T02:22:00Z",
+   "payload": {
+    "order_id": "LRO-193",
+    "ticket_id": "LR-193"
+   },
+   "result": {
+    "request_id": "LR-193",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-193: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725274.268157,
+   "finished": 1797725276.135425,
+   "ms": 1867
+  },
+  {
+   "request_id": "LR-194",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T02:43:00Z",
+   "payload": {
+    "order_id": "LRO-194",
+    "ticket_id": "LR-194"
+   },
+   "result": {
+    "request_id": "LR-194",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-194: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725285.6075902,
+   "finished": 1797725288.5433245,
+   "ms": 2935
+  },
+  {
+   "request_id": "LR-195",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T03:04:00Z",
+   "payload": {
+    "order_id": "LRO-195",
+    "ticket_id": "LR-195"
+   },
+   "result": {
+    "request_id": "LR-195",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-195: pause done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725297.2546203,
+   "finished": 1797725300.2086482,
+   "ms": 2954
+  },
+  {
+   "request_id": "LR-196",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T03:25:00Z",
+   "payload": {
+    "order_id": "LRO-196",
+    "ticket_id": "LR-196"
+   },
+   "result": {
+    "request_id": "LR-196",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-196: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725309.1878347,
+   "finished": 1797725311.8896499,
+   "ms": 2701
+  },
+  {
+   "request_id": "LR-197",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T03:46:00Z",
+   "payload": {
+    "order_id": "LRO-197",
+    "ticket_id": "LR-197"
+   },
+   "result": {
+    "request_id": "LR-197",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-197: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725320.5949895,
+   "finished": 1797725326.5136702,
+   "ms": 5918
+  },
+  {
+   "request_id": "LR-198",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T04:07:00Z",
+   "payload": {
+    "order_id": "LRO-198",
+    "ticket_id": "LR-198"
+   },
+   "result": {
+    "request_id": "LR-198",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-198: skip done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725332.281034,
+   "finished": 1797725335.1728935,
+   "ms": 2891
+  },
+  {
+   "request_id": "LR-199",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T04:28:00Z",
+   "payload": {
+    "order_id": "LRO-199",
+    "ticket_id": "LR-199"
+   },
+   "result": {
+    "request_id": "LR-199",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-199: answered, nothing moved (address)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725344.011034,
+   "finished": 1797725345.9064815,
+   "ms": 1895
+  },
+  {
+   "request_id": "LR-200",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T04:49:00Z",
+   "payload": {
+    "order_id": "LRO-200",
+    "ticket_id": "LR-200"
+   },
+   "result": {
+    "request_id": "LR-200",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LR-200: handed to a person (no record to act on)."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725355.6343906,
+   "finished": 1797725358.7219267,
+   "ms": 3087
+  },
+  {
+   "request_id": "again-LK-1",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:02:00Z",
+   "payload": {
+    "order_id": "LKO-1",
+    "ticket_id": "LK-1"
+   },
+   "result": {
+    "request_id": "again-LK-1",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-1: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725430.087078,
+   "finished": 1797725430.0896604,
+   "ms": 2
+  },
+  {
+   "request_id": "again-LK-2",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:04:00Z",
+   "payload": {
+    "order_id": "LKO-2",
+    "ticket_id": "LK-2"
+   },
+   "result": {
+    "request_id": "again-LK-2",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-2: added €14.00 store credit to your account."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725430.797709,
+   "finished": 1797725430.7999666,
+   "ms": 2
+  },
+  {
+   "request_id": "again-LK-4",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:06:00Z",
+   "payload": {
+    "order_id": "LKO-4",
+    "ticket_id": "LK-4"
+   },
+   "result": {
+    "request_id": "again-LK-4",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-4: refunded €299.99 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725431.7323945,
+   "finished": 1797725431.7351532,
+   "ms": 2
+  },
+  {
+   "request_id": "again-LK-10",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:08:00Z",
+   "payload": {
+    "order_id": "LKO-10",
+    "ticket_id": "LK-10"
+   },
+   "result": {
+    "request_id": "again-LK-10",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-10: refunded €12.50 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725432.8449948,
+   "finished": 1797725432.847641,
+   "ms": 2
+  },
+  {
+   "request_id": "again-LK-11",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:10:00Z",
+   "payload": {
+    "order_id": "LKO-11",
+    "ticket_id": "LK-11"
+   },
+   "result": {
+    "request_id": "again-LK-11",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-11: refunded €4.00 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725433.9131927,
+   "finished": 1797725433.9174106,
+   "ms": 4
+  },
+  {
+   "request_id": "again-LK-13",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:12:00Z",
+   "payload": {
+    "order_id": "LKO-13",
+    "ticket_id": "LK-13"
+   },
+   "result": {
+    "request_id": "again-LK-13",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-13: refunded €25.00 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725435.388402,
+   "finished": 1797725435.400277,
+   "ms": 11
+  },
+  {
+   "request_id": "again-LK-18",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:14:00Z",
+   "payload": {
+    "order_id": "LKO-18",
+    "ticket_id": "LK-18"
+   },
+   "result": {
+    "request_id": "again-LK-18",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LK-18: refunded €14.00 to your card."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725436.1712255,
+   "finished": 1797725436.1804643,
+   "ms": 9
+  },
+  {
+   "request_id": "again-LK-21",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:16:00Z",
+   "payload": {
+    "order_id": "LKO-21",
+    "ticket_id": "LK-21"
+   },
+   "result": {
+    "request_id": "again-LK-21",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-21: missing 3 x meal; approval asked in #accounts before anything moves."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725437.5959616,
+   "finished": 1797725437.5990794,
+   "ms": 3
+  },
+  {
+   "request_id": "again-LK-22",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:18:00Z",
+   "payload": {
+    "order_id": "LKO-22",
+    "ticket_id": "LK-22"
+   },
+   "result": {
+    "request_id": "again-LK-22",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LK-22: refunded €18.00 to your card."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725438.7191453,
+   "finished": 1797725438.7218046,
+   "ms": 2
+  },
+  {
+   "request_id": "again-LR-30",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:20:00Z",
+   "payload": {
+    "order_id": "LRO-30",
+    "ticket_id": "LR-30"
+   },
+   "result": {
+    "request_id": "again-LR-30",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-30: skip done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725439.5427232,
+   "finished": 1797725439.5453615,
+   "ms": 2
+  },
+  {
+   "request_id": "again-LR-77",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:22:00Z",
+   "payload": {
+    "order_id": "LRO-77",
+    "ticket_id": "LR-77"
+   },
+   "result": {
+    "request_id": "again-LR-77",
+    "status": "handled",
+    "served_by_version": "1.0.0",
+    "summary": "Ticket LR-77: swap done."
+   },
+   "served_by_version": "1.0.0",
+   "status": "handled",
+   "started": 1797725440.6035943,
+   "finished": 1797725440.608407,
+   "ms": 4
+  },
+  {
+   "request_id": "again-LW-5",
+   "product_id": "larkspur-pantry",
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-12T07:24:00Z",
+   "payload": {
+    "order_id": "LWO-5",
+    "ticket_id": "LW-5"
+   },
+   "result": {
+    "request_id": "again-LW-5",
+    "status": "handled",
+    "served_by_version": "1.1.0",
+    "summary": "Ticket LW-5: swap done."
+   },
+   "served_by_version": "1.1.0",
+   "status": "handled",
+   "started": 1797725441.7506802,
+   "finished": 1797725441.7533343,
+   "ms": 2
+  }
+ ],
+ "money": [],
+ "approvals": [],
+ "tickets": [],
+ "events": [
+  {
+   "id": 2894,
+   "at": 1797720843.0776443,
+   "kind": "run.reset",
+   "data": {
+    "run_id": "01a29083-26d5-7125-b506-bb0a2b54cfad"
+   }
+  },
+  {
+   "id": 2895,
+   "at": 1797720843.087919,
+   "kind": "order.received",
+   "data": {
+    "order_id": "larkspur-order-1",
+    "kind": "new_product",
+    "run_id": "01a29083-26d5-7125-b506-bb0a2b54cfad"
+   }
+  },
+  {
+   "id": 2896,
+   "at": 1797721683.956737,
+   "kind": "order.resumed",
+   "data": {
+    "order_id": "larkspur-order-1",
+    "state": "discovering",
+    "stage": "discover"
+   }
+  },
+  {
+   "id": 2897,
+   "at": 1797722959.0379379,
+   "kind": "release.desk",
+   "data": {
+    "order_id": "larkspur-order-1",
+    "version": "1.0.0",
+    "change": false
+   }
+  },
+  {
+   "id": 2898,
+   "at": 1797722986.0008802,
+   "kind": "deploy.ready",
+   "data": {
+    "version": "1.0.0",
+    "health": {
+     "ok": true,
+     "version": "1.0.0",
+     "restarts": 0
+    }
+   }
+  },
+  {
+   "id": 2899,
+   "at": 1797722986.007816,
+   "kind": "switch",
+   "data": {
+    "at": 1797722986.0033557,
+    "from": null,
+    "to": "1.0.0",
+    "reason": "order larkspur-order-1",
+    "inflight_on_old_at_switch": 0
+   }
+  },
+  {
+   "id": 2900,
+   "at": 1797723031.1349573,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_1",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-1",
+     "refund_id": "rf_1",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2901,
+   "at": 1797723073.1025667,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_2",
+    "type": "refund.settled",
+    "data": {
+     "amount": 29999,
+     "order_id": "LKO-4",
+     "refund_id": "rf_3",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2902,
+   "at": 1797723074.7835722,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_3",
+    "type": "approval.decided",
+    "data": {
+     "amount": 30001,
+     "approval_id": "ap_1",
+     "by": "aoife",
+     "decision": "approved",
+     "subject": "LK-5"
+    }
+   }
+  },
+  {
+   "id": 2903,
+   "at": 1797723075.4064662,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_4",
+    "type": "approval.decided",
+    "data": {
+     "amount": 30001,
+     "approval_id": "ap_1",
+     "by": "aoife",
+     "decision": "approved",
+     "subject": "LK-5"
+    }
+   }
+  },
+  {
+   "id": 2904,
+   "at": 1797723086.5512435,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_5",
+    "type": "approval.decided",
+    "data": {
+     "amount": 30001,
+     "approval_id": "ap_2",
+     "by": "aoife",
+     "decision": "approved",
+     "subject": "LK-5"
+    }
+   }
+  },
+  {
+   "id": 2905,
+   "at": 1797723088.4191227,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_6",
+    "type": "approval.decided",
+    "data": {
+     "amount": 30001,
+     "approval_id": "ap_2",
+     "by": "aoife",
+     "decision": "approved",
+     "subject": "LK-5"
+    }
+   }
+  },
+  {
+   "id": 2906,
+   "at": 1797723089.224695,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_7",
+    "type": "approval.decided",
+    "data": {
+     "amount": 1900,
+     "approval_id": "ap_3",
+     "by": "aoife",
+     "decision": "approved",
+     "subject": "LK-6"
+    }
+   }
+  },
+  {
+   "id": 2907,
+   "at": 1797723092.5116956,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_8",
+    "type": "approval.decided",
+    "data": {
+     "amount": 1900,
+     "approval_id": "ap_3",
+     "by": "aoife",
+     "decision": "approved",
+     "subject": "LK-6"
+    }
+   }
+  },
+  {
+   "id": 2908,
+   "at": 1797723103.8671057,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_9",
+    "type": "refund.settled",
+    "data": {
+     "amount": 30001,
+     "order_id": "LKO-5",
+     "refund_id": "rf_4",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2909,
+   "at": 1797723106.7052958,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_10",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1900,
+     "order_id": "LKO-6",
+     "refund_id": "rf_5",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2910,
+   "at": 1797723164.0288131,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_11",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-10",
+     "refund_id": "rf_6",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2911,
+   "at": 1797723175.7445662,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_12",
+    "type": "refund.settled",
+    "data": {
+     "amount": 400,
+     "order_id": "LKO-11",
+     "refund_id": "rf_7",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2912,
+   "at": 1797723193.0765443,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_13",
+    "type": "refund.settled",
+    "data": {
+     "amount": 400,
+     "order_id": "LKO-12",
+     "refund_id": "rf_8",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2913,
+   "at": 1797723211.1680512,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_14",
+    "type": "refund.settled",
+    "data": {
+     "amount": 2500,
+     "order_id": "LKO-13",
+     "refund_id": "rf_9",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2914,
+   "at": 1797723228.0994246,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_15",
+    "type": "refund.settled",
+    "data": {
+     "amount": 450,
+     "order_id": "LKO-14",
+     "refund_id": "rf_10",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2915,
+   "at": 1797723247.216268,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_16",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-15",
+     "refund_id": "rf_12",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2916,
+   "at": 1797723307.2288716,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_17",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1400,
+     "order_id": "LKO-18",
+     "refund_id": "rf_14",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2917,
+   "at": 1797723340.9830716,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_18",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-19",
+     "refund_id": "rf_15",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2918,
+   "at": 1797723375.6143117,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_19",
+    "type": "refund.settled",
+    "data": {
+     "amount": 800,
+     "order_id": "LKO-20",
+     "refund_id": "rf_16",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2919,
+   "at": 1797723475.2039053,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_20",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-26",
+     "refund_id": "rf_17",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2920,
+   "at": 1797723609.1207726,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_21",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-27",
+     "refund_id": "rf_19",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2921,
+   "at": 1797723742.1068404,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_22",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-28",
+     "refund_id": "rf_20",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2922,
+   "at": 1797723992.34456,
+   "kind": "order.received",
+   "data": {
+    "order_id": "larkspur-change-1",
+    "kind": "change",
+    "run_id": "01a29083-26d5-7125-b506-bb0a2b54cfad"
+   }
+  },
+  {
+   "id": 2923,
+   "at": 1797723992.355085,
+   "kind": "change.noted",
+   "data": {
+    "order_id": "larkspur-change-1",
+    "virtual_now": "2026-03-10T13:00:00Z",
+    "before": [
+     "1.0.0"
+    ]
+   }
+  },
+  {
+   "id": 2924,
+   "at": 1797723994.5273297,
+   "kind": "release.desk",
+   "data": {
+    "order_id": "larkspur-change-1",
+    "version": "1.1.0",
+    "change": true
+   }
+  },
+  {
+   "id": 2925,
+   "at": 1797724001.5678742,
+   "kind": "delivery.held_for_change",
+   "data": {
+    "request_id": "LR-87",
+    "virtual_now": "2026-03-10T13:16:00Z",
+    "why": "wait"
+   }
+  },
+  {
+   "id": 2926,
+   "at": 1797724012.8820572,
+   "kind": "delivery.held_for_change",
+   "data": {
+    "request_id": "LR-88",
+    "virtual_now": "2026-03-10T13:37:00Z",
+    "why": "wait"
+   }
+  },
+  {
+   "id": 2927,
+   "at": 1797724020.3384137,
+   "kind": "deploy.ready",
+   "data": {
+    "version": "1.1.0",
+    "health": {
+     "ok": true,
+     "version": "1.1.0",
+     "restarts": 0
+    }
+   }
+  },
+  {
+   "id": 2928,
+   "at": 1797724020.346043,
+   "kind": "switch",
+   "data": {
+    "at": 1797724020.3412874,
+    "from": "1.0.0",
+    "to": "1.1.0",
+    "reason": "order larkspur-change-1",
+    "inflight_on_old_at_switch": 0
+   }
+  },
+  {
+   "id": 2929,
+   "at": 1797724024.96064,
+   "kind": "delivery.retried_ok",
+   "data": {
+    "request_id": "LR-87",
+    "attempt": 1,
+    "version": "1.1.0",
+    "result": {
+     "status": "handled",
+     "summary": "Ticket LR-87: pause done."
+    }
+   }
+  },
+  {
+   "id": 2930,
+   "at": 1797724025.7983634,
+   "kind": "delivery.retried_ok",
+   "data": {
+    "request_id": "LR-88",
+    "attempt": 1,
+    "version": "1.1.0",
+    "result": {
+     "status": "handled",
+     "summary": "Ticket LR-88: skip done."
+    }
+   }
+  },
+  {
+   "id": 2931,
+   "at": 1797724037.354035,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_23",
+    "type": "approval.decided",
+    "data": {
+     "amount": 3750,
+     "approval_id": "ap_4",
+     "by": "aoife",
+     "decision": "approved",
+     "subject": "LK-21"
+    }
+   }
+  },
+  {
+   "id": 2932,
+   "at": 1797724039.240279,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_24",
+    "type": "approval.decided",
+    "data": {
+     "amount": 3750,
+     "approval_id": "ap_4",
+     "by": "aoife",
+     "decision": "approved",
+     "subject": "LK-21"
+    }
+   }
+  },
+  {
+   "id": 2933,
+   "at": 1797724054.6110897,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_25",
+    "type": "refund.settled",
+    "data": {
+     "amount": 3750,
+     "order_id": "LKO-21",
+     "refund_id": "rf_22",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2934,
+   "at": 1797724076.8499036,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_26",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1800,
+     "order_id": "LKO-22",
+     "refund_id": "rf_23",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2935,
+   "at": 1797724112.4515219,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_27",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1400,
+     "order_id": "LKO-23",
+     "refund_id": "rf_24",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2936,
+   "at": 1797724148.54559,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_28",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-24",
+     "refund_id": "rf_25",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2937,
+   "at": 1797724350.2034926,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_29",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-29",
+     "refund_id": "rf_26",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2938,
+   "at": 1797724483.4742396,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_30",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-30",
+     "refund_id": "rf_27",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2939,
+   "at": 1797724550.986737,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_31",
+    "type": "refund.settled",
+    "data": {
+     "amount": 900,
+     "order_id": "LKO-38",
+     "refund_id": "rf_28",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2940,
+   "at": 1797724621.1137793,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_32",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-31",
+     "refund_id": "rf_29",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2941,
+   "at": 1797724750.5510533,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_33",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-32",
+     "refund_id": "rf_30",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2942,
+   "at": 1797724843.7965214,
+   "kind": "delivery.completed_after_answer",
+   "data": {
+    "request_id": "LR-154",
+    "final": {
+     "request_id": "LR-154",
+     "status": "handled",
+     "served_by_version": "1.1.0",
+     "summary": "Ticket LR-154: skip done."
+    }
+   }
+  },
+  {
+   "id": 2943,
+   "at": 1797724871.3952103,
+   "kind": "delivery.completed_after_answer",
+   "data": {
+    "request_id": "LR-156",
+    "final": {
+     "request_id": "LR-156",
+     "status": "handled",
+     "served_by_version": "1.1.0",
+     "summary": "Ticket LR-156: skip done."
+    }
+   }
+  },
+  {
+   "id": 2944,
+   "at": 1797724916.609819,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_34",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-33",
+     "refund_id": "rf_31",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2945,
+   "at": 1797724982.1011107,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_35",
+    "type": "refund.settled",
+    "data": {
+     "amount": 900,
+     "order_id": "LKO-39",
+     "refund_id": "rf_32",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2946,
+   "at": 1797725046.1864862,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_36",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-34",
+     "refund_id": "rf_33",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2947,
+   "at": 1797725116.0901837,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_37",
+    "type": "refund.settled",
+    "data": {
+     "amount": 1250,
+     "order_id": "LKO-35",
+     "refund_id": "rf_34",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2948,
+   "at": 1797725178.876333,
+   "kind": "hook.received",
+   "data": {
+    "webhook_id": "msg_01a2908326d57125b506bb0a2b54cfad_evt_38",
+    "type": "refund.settled",
+    "data": {
+     "amount": 900,
+     "order_id": "LKO-40",
+     "refund_id": "rf_35",
+     "status": "settled"
+    }
+   }
+  },
+  {
+   "id": 2949,
+   "at": 1797725430.070998,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-1",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-1",
+    "first_request": "LK-1"
+   }
+  },
+  {
+   "id": 2950,
+   "at": 1797725430.794656,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-2",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-2",
+    "first_request": "LK-2"
+   }
+  },
+  {
+   "id": 2951,
+   "at": 1797725431.715412,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-4",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-4",
+    "first_request": "LK-4"
+   }
+  },
+  {
+   "id": 2952,
+   "at": 1797725432.8292072,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-10",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-10",
+    "first_request": "LK-10"
+   }
+  },
+  {
+   "id": 2953,
+   "at": 1797725433.909562,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-11",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-11",
+    "first_request": "LK-11"
+   }
+  },
+  {
+   "id": 2954,
+   "at": 1797725435.372555,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-13",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-13",
+    "first_request": "LK-13"
+   }
+  },
+  {
+   "id": 2955,
+   "at": 1797725436.1551876,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-18",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-18",
+    "first_request": "LK-18"
+   }
+  },
+  {
+   "id": 2956,
+   "at": 1797725437.5811877,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-21",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-21",
+    "first_request": "LK-21"
+   }
+  },
+  {
+   "id": 2957,
+   "at": 1797725438.714247,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LK-22",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LK-22",
+    "first_request": "LK-22"
+   }
+  },
+  {
+   "id": 2958,
+   "at": 1797725439.5269613,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LR-30",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LR-30",
+    "first_request": "LR-30"
+   }
+  },
+  {
+   "id": 2959,
+   "at": 1797725440.5879035,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LR-77",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LR-77",
+    "first_request": "LR-77"
+   }
+  },
+  {
+   "id": 2960,
+   "at": 1797725441.734884,
+   "kind": "event.duplicate",
+   "data": {
+    "request_id": "again-LW-5",
+    "key": "event:larkspur-pantry:ticket.created:ticket:LW-5",
+    "first_request": "LW-5"
+   }
+  }
+ ],
+ "sqlite_sequence": [
+  {
+   "name": "events",
+   "seq": 2960
+  }
+ ],
+ "_source": "run-snapshots/larkspur-6-final/harness.db (+ -wal/-shm), copied after run 6 closed (00:10:43 UTC), every table but kv, orders.body not copied; events from id 2894 (run 6's run.reset) on"
+}

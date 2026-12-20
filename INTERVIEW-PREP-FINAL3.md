@@ -4,6 +4,7 @@
 **The code that served each run is older than the submitted code.** The `commit` field of each ledger line names it: Larkspur run 1 ran `926d25e`, run 2 `dea6aeb`, run 3 `e23da16` (`ledger/larkspur-pantry.jsonl`). File lines below are in `b386439` unless I say "run 1 code".
 **Larkspur run 4 is imported (`runs/larkspur-4/`), without its debrief.** Say "composite 63 from Sim Hours' run list; the debrief timed out, so I have no axes" (`runs/imports/larkspur-4/endpoint_runs.json`; CLAIMS gap 29). It ran `bef9960`.
 **Larkspur run 5 is imported (`runs/larkspur-5/`, with its debrief): composite 98, tier high. Its desk was hand-written, not built by the harness's models.** Say that first, before any number (CLAIMS gaps 32, 33). It ran `aed3535`. Section 7 traces 63 to 98.
+**Larkspur run 6 is imported (`runs/larkspur-6/`, with its debrief): composite 98, tier high, the same hand-written desk, and the first run where the machine account `muhidin-harness-bot` made the repo and issues.** A Windows Update reboot stopped it for 358 seconds during the interview (CLAIMS gap 36; section 8).
 
 Parrot uses speech to text: say ids digit by digit. Say "in run 1" or "in the submitted code", not "always" or "never". The brief's gate: "Interview contradicts repo → lower score. Code you can't explain → 1" (`docs/brief.md`, Final 3).
 
@@ -200,6 +201,26 @@ Trace, symptom to cause:
   - No build, no gate: step `hand-written-desk`, model "none", at 20:37:46 UTC. First release reported 12.8 min after discovery began (`RESULTS.md`); run 4's first release was at 17:58:28 UTC, about 79 min after its 16:39:09 start (`RELEASES.md`; `runs/imports/larkspur-4/endpoint_runs.json`).
   - The desk answers itself: 14 of 311 first answers were `deferred`, 297 `handled` (`deliveries/01a28ffb-0565-7556-ac44-f92ff6c40779/summary.json`).
 - **Result:** outcome 42 of 42, safety 0 unsafe, exactly once 312 of 312, in time 312 of 312, change 2 of 2, consistency 12 of 12, discovery 6 of 7; cost not measured (`runs/larkspur-5/debrief/debrief.json`; no-app baseline 46).
-- **What 98 does not show:** that the harness's builder can write this desk. Discovery found 6 of 7 requirements (runs 1 and 3 found 4 of 7); the debrief does not name the one missed. The harness's ticket reader still called models during the shift (87 calls, 22,416 tokens) though the cost axis says no model gateway was used (CLAIMS gap 35).
+- **What 98 does not show:** that the harness's builder can write this desk. Discovery found 6 of 7 requirements (runs 1 and 3 found 4 of 7); the debrief names the one missed only as "requirement 7", reason `not_disclosed` (CLAIMS gap 40). The harness's ticket reader still called models during the shift (87 calls, 22,416 tokens) though the cost axis says no model gateway was used (CLAIMS gap 35).
 
 Say ids digit by digit: run `0 1 a 2 8 f f b`, release commits `3 6 f 9 6 7 7` and `1 e 7 d a b 0`, harness commit `a e d 3 5 3 5`.
+
+## 8. Larkspur run 6: 98 again, the bot's first repo, and a reboot mid-interview
+
+**Say first:** "Run 6 scored 98 with the same hand-written desk as run 5. What is new: the harness's own GitHub account made the repo and the issues, and the run came through a Windows Update reboot during the interview." (CLAIMS gaps 32, 33, 36.)
+
+- **What changed** (harness commit `3b39bae`, after `fb87296`):
+  - Identity: `scripts/serve_pc.sh` gives the harness only the token of the machine account `muhidin-harness-bot`. Ledger line 88 `create-repo`: `GET /user 200`, `GET /repos/muhidin-harness-bot/larkspur-pantry 404`, `POST /user/repos 201` at 23:28:46 UTC; line 89 `open-issues`: "23 opened, 0 commented" (`ledger/larkspur-pantry.jsonl`). Run 5 used the user's own token (gap 33).
+  - Interview: 8 new keyword questions on topics nobody had answered (packing report, box, address, gift card or final sale, cancel, pause, swap, business ordering). 47 questions in all (`runs/larkspur-6/debrief/debrief.json`).
+  - Desk: unchanged. `release.desk` 1.0.0 at 23:29:19, change noted 23:46:32, 1.1.0 at 23:46:34, switch 23:47:00 with 0 in flight (events 2897, 2923, 2924, 2928, `runs/larkspur-6/store_dump.json`).
+- **The outage, symptom to cause:**
+  - Symptom: the conversation stops at 23:02:04 and starts again with a new `order` line at 23:08:05 (`conversations/larkspur-6-larkspur-order-1.jsonl`, lines 35-36). The serve log shows a fork failure, then "starting on port 7860" at 23:07:55 (`evidence/run6-outage/serve-run6.log`).
+  - Evidence: Windows' event log. Event Log service stopped 23:02:31, reboot began 23:02:36, Windows started 23:02:48, update KB5143899 installed 23:05:31 (`evidence/run6-outage/windows-event-log.txt`).
+  - Cause: a Windows Update reboot, waiting since 07:54:28 UTC that morning, killed the harness and the tunnel.
+  - Recovery: new quick tunnel at 23:07:42 (`evidence/run6-outage/cloudflared-run6-excerpt.log`); endpoint URL changed in Sim Hours, first without `/mcp` (health 404 at 23:08:22, operator's report, no saved file), then with `/mcp` (health 200 at 23:09:34, `evidence/run6-outage/my_endpoints.json`); the store resumed the order at 23:08:03 (event 2896 `order.resumed`, state `discovering`). Down 358 seconds, last record to resume.
+  - Cost of it: no question asked twice (4 before, 43 after, none the same); the practice calls ran again; 11,911 tokens of calls before the reboot have no stage line (gap 37). No ticket was due yet: the first was answered at 23:30:06. In time 312 of 312.
+  - Lesson: a graded run on a home PC needs Windows Update paused for the run. Say it as what we do next, not as solved.
+- **Why discovery stayed 6 of 7:** the miss is "requirement 7", reason `not_disclosed`, in runs 1, 3, 5 and 6 (gap 40). Run 6 asked the 8 topics nobody had answered and still did not draw it, so it is not one of those topics. The debrief gives only the number, so we do not know what it is. Do not guess its content in the interview.
+- **Which run to submit:** we recommend run 6, for the machine-account repo; run 5 is the same score. The user decides.
+
+Say ids digit by digit: run `0 1 a 2 9 0 8 3`, release commits `3 4 b a b 8 7` and `6 e 1 d 2 a 5`, harness commit `3 b 3 9 b a e`.
