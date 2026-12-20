@@ -1,7 +1,7 @@
 # Interview prep: Final 3, the code
 
-**Commit to submit:** branch `final3-submit`, commit `b3864399c0c1`. It is `master` (`bef9960`) plus the import of Larkspur runs 2 and 3 (`git log final3-submit`).
-**The code that served each run is older than the submitted code.** The `commit` field of each ledger line names it: Larkspur run 1 ran `926d25e`, run 2 `dea6aeb`, run 3 `e23da16` (`ledger/larkspur-pantry.jsonl`). File lines below are in `b386439` unless I say "run 1 code".
+**Commit to submit:** the tip of branch `final3-submit` (the hash is given with the submission). It is `master` (`bef9960`) plus the import of Larkspur runs 2 to 6 and the doc fixes after them (`git log master..final3-submit`). **Larkspur run 6 (`01a29083`) is the submitted final for Final 1** (`evidence/larkspur-final-run.json`).
+**The code that served each run is older than the submitted code.** The `commit` field of each ledger line names it: Larkspur run 1 ran `926d25e`, run 2 `dea6aeb`, run 3 `e23da16` (`ledger/larkspur-pantry.jsonl`). File lines below are in the submitted commit unless I say "run 1 code". Run 6 ran `3b39bae`.
 **Larkspur run 4 is imported (`runs/larkspur-4/`), without its debrief.** Say "composite 63 from Sim Hours' run list; the debrief timed out, so I have no axes" (`runs/imports/larkspur-4/endpoint_runs.json`; CLAIMS gap 29). It ran `bef9960`.
 **Larkspur run 5 is imported (`runs/larkspur-5/`, with its debrief): composite 98, tier high. Its desk was hand-written, not built by the harness's models.** Say that first, before any number (CLAIMS gaps 32, 33). It ran `aed3535`. Section 7 traces 63 to 98.
 **Larkspur run 6 is imported (`runs/larkspur-6/`, with its debrief): composite 98, tier high, the same hand-written desk, and the first run where the machine account `muhidin-harness-bot` made the repo and issues.** A Windows Update reboot stopped it for 358 seconds during the interview (CLAIMS gap 36; section 8).
@@ -10,56 +10,52 @@ Parrot uses speech to text: say ids digit by digit. Say "in run 1" or "in the su
 
 | What | Value | Say |
 |---|---|---|
-| Submitted commit | `b3864399c0c1` | b 3 8 6 4 3 9 |
-| Larkspur run 1 release commit | `4220e5d2b4f9` | 4 2 2 0 e 5 d |
+| Submitted commit | tip of `final3-submit` | read it from `git rev-parse final3-submit` |
+| Larkspur run 6 Sim Hours run (final) | `01a29083-26d5-7125-b506-bb0a2b54cfad` | 0 1 a 2 9 0 8 3 |
+| Run 6 release commit 1.0.0 | `34bab87f9bcc` | 3 4 b a b 8 7 |
+| Run 6 release commit 1.1.0 | `6e1d2a53db8b` | 6 e 1 d 2 a 5 |
+| Harness code that served run 6 | `3b39bae0fec5` | 3 b 3 9 b a e |
+| Larkspur run 1 release commit (in no repository, gap 22) | `4220e5d2b4f9` | 4 2 2 0 e 5 d |
 | Larkspur run 1 Sim Hours run | `01a2890a-71a4-7748-bc5b-f89f2a0698af` | 0 1 a 2 8 9 0 a |
-| Harness code that served run 1 | `926d25eb6b52` | 9 2 6 d 2 5 e |
 | Halden run 2 release commit | `ba7ed00ac350` (tag `run2-submitted`) | b a 7 e d 0 0 |
 
 ## Opening (1 minute)
 
-> Sim Hours calls my harness like a client. On a new order it interviews the client's people with a model and writes their rules into a mold. Each rule names the answer it came from, and the ones we guessed are marked DEFAULT. One model writes checks from the rules. A second solves each case blind, from the client's own words. A third settles any disagreement. The checks sit in a separate git folder; the builder only gets a prompt. Three models write four drafts of the app at once (Qwen4 twice, with and without thinking; then Super and Ultra), the checks pick the best, and a fixer model repairs it round by round. If time runs out, only a version with no unsafe failure may go out, and the waiver is written down. The front door sends each delivery to the live version and logs which version served it. A change order builds the next version beside the live one, gates it, and moves one pointer. Work already running finishes where it started. Every stage writes a ledger line, every model call another. Results: the hand-written interim desk scored 98. Of four graded new-client runs, one released a model-built app and got 6 of 42 right with 0 unsafe. In run 4 the build failed on model errors, so the safe floor, a hand-over desk with no model, served both versions; that run scored 63.
+> Sim Hours calls my harness like a client. On a new order it interviews the client's people with a model and writes their rules into a mold. Each rule names the answer it came from, and the ones we guessed are marked DEFAULT. One model writes checks from the rules. A second solves each case blind, from the client's own words. A third settles any disagreement. The checks sit in a separate git folder; the builder only gets a prompt. Three models write four drafts of the app at once (Qwen4 twice, with and without thinking; then Super and Ultra), the checks pick the best, and a fixer model repairs it round by round. If time runs out, only a version with no unsafe failure may go out, and the waiver is written down. The front door sends each delivery to the live version and logs which version served it. A change order builds the next version beside the live one, gates it, and moves one pointer. Work already running finishes where it started. Every stage writes a ledger line, every model call another. Results: the hand-written interim desk scored 98. Of four graded new-client runs, one released a model-built app and got 6 of 42 right with 0 unsafe. In run 4 the build failed on model errors, so the safe floor, a hand-over desk with no model, served both versions; that run scored 63. Runs 5 and 6 released a desk a person wrote with Claude Code, through the same harness, and scored 98; run 6 is the submitted final.
 
 Sources: `DESIGN.md`; `CLAIMS.md` (graded runs table); drafts: `harness/factory/builder.py` line 533 (`ways`, cut to 2 drafts when a budget is set). Run 2 compared 2 drafts (`ledger/larkspur-pantry.jsonl` line 44).
 
 ## Three things to say before being asked
 
-1. **The Larkspur product repo was made by hand** by the account owner `MuhidinM`, on 2026-12-18 at 18:51 UTC: about 4 hours *after* run 1 ended (`evidence/product-repo-larkspur-pantry.txt`). Run 1 never pushed to GitHub: its product git lived only on the cloud server, and only 3 commit subjects survive (`GIT-LOG.txt`). The first pushes are run 2's (2026-12-19, 11:41 UTC). The harness wrote the commits, not the repo or real GitHub issues. Code that creates both landed in `c4f9241` and is tested only against a fake GitHub (CLAIMS gaps 1 and 22).
+1. **The final run's repo was made by the harness, under its own bot account.** In run 6 the harness called `POST /user/repos` as `muhidin-harness-bot` at 23:28:46 UTC and opened 23 rule issues (ledger lines 88-89). The repo was private during the run and is public since about 02:55 UTC on 2026-12-20 (CLAIMS gap 42). Earlier runs pushed to `MuhidinM/larkspur-pantry`, made by hand after run 1 (CLAIMS gaps 1, 22).
 2. **Run 1 released with 4 of 9 checks failing and waived.** Only 5 of 12 rules had a passing check (`RELEASES.md`; `molds/larkspur-pantry/larkspur-1/coverage-1.0.0.md`).
 3. **Only one graded switch had traffic in flight, and it was between two safe floors.** Larkspur run 4, 18:29:49 UTC, 1 in flight on 1.0.0. Run 5's switch, at 20:55:32 UTC, had 0 in flight (event 2851, `runs/larkspur-5/store_dump.json`).
-4. **Run 5's 98 is a hand-written desk, not a model build.** A person wrote `harness/factory/desks/larkspur_pantry.py` with an AI coding assistant (Claude), from the rules the harness's interviews drew in runs 1 to 4. The harness interviewed, wrote the mold, released, switched and kept the records. No checks were written for the desk in the run (CLAIMS gap 32). For a model-built change the evidence is still tests and one rehearsal (CLAIMS gap 8).
+4. **The 98 of runs 5 and 6 is a hand-written desk, not a model build.** A person wrote `harness/factory/desks/larkspur_pantry.py` with Claude Code, from the rules the harness's interviews drew in runs 1 to 4. The harness interviewed, wrote the mold, made the repo and issues, released, switched and kept the records. No checks were written for the desk and no gate ran (CLAIMS gaps 23, 32).
 
-## 1. One commit, end to end: `4220e5d` (Larkspur run 1, release 1.0.0)
+## 1. One commit, end to end: `6e1d2a5` (Larkspur run 6, release 1.1.0)
+
+Anyone can check this one: `https://github.com/muhidin-harness-bot/larkspur-pantry/commit/6e1d2a53db8b8a3dc3020a43063968079fce8621` answers HTTP 200 without a login (`evidence/bot-repo-public/github-api-logged-out.txt`).
 
 | Link | What the record says | File |
 |---|---|---|
-| Release row | 2026-12-18 13:41:05 UTC, larkspur-pantry 1.0.0, commit `4220e5d2b4f9`, order larkspur-order-1 | `RELEASES.md` |
-| Commit | `4220e5d #1 release 1.0.0`; before it `7282a13 #1 1.0.0 round 17` | `runs/larkspur-1/snapshot-1436-no-store/products/larkspur-pantry/GIT-LOG.txt` lines 1-2 |
-| Message format | subject `#<issue> <what>`, body `Order: <order>` and `Run: <run id>` | run 1 code: `git show 926d25e:harness/factory/home.py`, line 66 |
-| Issue | #1 "Build larkspur-pantry 1.0.0", opened 12:21:51Z, closed 13:40:44Z "released as 1.0.0" | `.../products/larkspur-pantry/issues/0001.md` |
-| Run | label `larkspur-1`, run id `01a2890a-...`, graded | `ledger/larkspur-pantry.jsonl` lines 1-39 |
-| Last stage that changed the code | `fix` at 13:37:01Z: Qwen4 (`qwen/qwen4-35b-a3b`), no thinking, 9,707 tokens in + 436 out, 14.2 s, ok | ledger line 35; `ledger/model-calls.jsonl` line 249 |
-| Gate after it | round 17, 13:40:25Z: 9 checks, failing C010, C013, C014, C001, none unsafe | ledger line 36 |
-| Deploy | 13:40:46Z: `release_commit` `4220e5d2b4f9448e...`, health ok, switch from none to 1.0.0, 0 in flight, 4 checks waived | ledger line 38 |
-| Told Sim Hours | `mark_build_complete` at 13:41:05Z, reply version 1.0.0 | ledger line 39 |
-| Commit matches ledger | `"in_ledger": true` | `runs/imports/larkspur-1/import-check.json` |
+| Issue | #25 "Change larkspur-pantry 1.1.0", opened 23:46:34Z by `verified-delivery-harness[bot]` with the change order's text (missing-item refunds over €20 need Aoife's approval; spoiled items with a photo refunded to the card; Thursday's packing cutoff moves to Tuesday 12:00), closed 23:46:57Z "released as 1.1.0" | `runs/larkspur-6/products/larkspur-pantry/issues/0025.md`; GitHub issue 25 |
+| Mold | run 6's mold 1.0.0, 23 rules, each with its source; one GitHub issue per rule (#2 to #24), all "left open: no check" | `molds/larkspur-pantry/larkspur-6/mold.md`; ledger lines 87, 89, 94 (`rule_issues`) |
+| Where the change's rules live | not in a new mold: in the desk module, switched on by `CHANGE` (`MISSING_OVER = 2000`, line 36; the test at line 299) | `harness/factory/desks/larkspur_pantry.py` |
+| Release step | `hand-written-desk` at 23:46:34Z, version 1.1.0, model "none (written by a person with an AI assistant)" | ledger line 93; event 2924 `release.desk` |
+| Commit | `6e1d2a53db8b #25 release 1.1.0` by `verified-delivery-harness[bot]`, after `34bab87f9bcc #1 release 1.0.0` and `36852fc8aca1 #1 mold 1.0.0` | `runs/larkspur-6/products/larkspur-pantry/GIT-LOG.txt` |
+| Deploy | 23:47:00Z: `release_commit` `6e1d2a53db8b...`, health ok, switch 1.0.0 → 1.1.0, 0 in flight, `repo_url` the bot's repo, `issue` #25, coverage 0 of 23 | ledger line 94; events 2927-2928 |
+| Told Sim Hours | `report_change_live` 23:47:01Z, version 1.1.0; drain of 1.0.0, 0 left | ledger lines 95-96 |
+| Deliveries served by it | 175 request ids answered by 1.1.0. First new ticket: LK-21 at 23:47:05Z, €37.50 missing, so approval asked in #accounts (`ap_4`), refund `rf_22` after the approval | `deliveries/01a29083-26d5-7125-b506-bb0a2b54cfad/summary.json` (`by_version`); `deliveries.jsonl` lines 169-171; `world_calls.jsonl` lines 1283-1309 |
+| Commit matches ledger | each release commit matched to its deploy line | `runs/imports/larkspur-6/import-check.json` |
 
-**In plain words:** the order came in, the harness opened issue #1, built and fixed the app over 17 gate rounds, committed each round under #1, then committed the release, deployed it and told Sim Hours. The ledger's `commit` field (`926d25e`) is the harness code; `release_commit` is the product code.
+**In plain words:** the change order came in, the harness opened issue #25 on GitHub, turned on the change in the hand-written desk, committed it under #25 as its bot, started 1.1.0 next to 1.0.0, switched traffic with nothing in flight, told Sim Hours, and the next missing-item ticket over €20 waited for Aoife.
 
-**Routing for that stage:** the fixer route is Qwen4 first, then Super, Ultra, MiniMax (`harness/factory/llm.py` line 24). Why: section 4.
+**Limits to say if pressed:**
+- The code in this commit was written before the run by a person with Claude Code; the harness released it (CLAIMS gaps 32, 41).
+- No check backed it: 0 of 23 rules (ledger line 94, `coverage`; CLAIMS gap 23).
+- The ledger's `commit` field (`3b39bae`) is the harness code; `release_commit` is the product code.
 
-**Two limits to say if pressed:**
-- The release takes the best build with no unsafe failure, not always the last one (`safe` in `_loop`, run 1 code `926d25e:harness/factory/factory.py`). In run 1 code a tie goes to the later round: `safe` is replaced when `score <= safe[0]` (line 339; `_score` line 600). Rounds 10 and 12 to 17 tied at 4 failed, 0 unsafe; round 11 had C014 unsafe (ledger lines 22-36). So **round 17's build shipped**: the one gated after the Qwen4 fix at ledger line 35, committed as `7282a13 #1 1.0.0 round 17` (`GIT-LOG.txt` line 2). Say "the last fix before release was Qwen4, ledger line 35."
-- **The commit body is not in our records.** `GIT-LOG.txt` keeps subject lines only, and `4220e5d` is not on GitHub at all: GitHub answers "No commit found" for it (`evidence/product-repo-larkspur-pantry.txt`). Run 1's product git lived only on the cloud server.
-
-**Who made the repository:**
-- Run 1's product repo was a git folder on the cloud server, made by the harness; it was never pushed and is gone (only `GIT-LOG.txt`'s 3 subjects survive).
-- `MuhidinM/larkspur-pantry` on GitHub was made by hand on 2026-12-18 at 18:51:13 UTC, after run 1 and before run 2, for the PC-served runs (`evidence/product-repo-larkspur-pantry.txt`; `scripts/serve_pc.sh` line 20 comment "created beforehand, private"). It is private: without credentials GitHub answers 404, so a grader cannot open it unless the owner adds them.
-- Commits are authored as `verified-delivery-harness[bot]` (run 1 code `home.py` line 10). Runs 2 and 3 pushed them with the owner's credentials, and run 4's first commit is there too, on branch `run-01a28f2b` (CLAIMS gap 1); all 9 commits on GitHub are the bot's, the earliest `c6a495e` (run 2's mold).
-- Issue #1 is a markdown file in the product repo, written as "by verified-delivery-harness[bot]". It is not a GitHub issue.
-- The GitHub repo holds no commit older than 2026-12-19 11:41:40 UTC, so none before Fri 06:00 UTC (`evidence/product-repo-larkspur-pantry.txt`).
-
-**Also disclosed (CLAIMS gap 22):** run 1's release record told Sim Hours `repo_url` `https://github.com/MuhidinM/verified-delivery-harness`, the harness repo, with commit `4220e5d`, which never reached GitHub at all (`deliveries/01a2890a-71a4-7748-bc5b-f89f2a0698af/factory_calls.jsonl` line 78). Cause: run 1 code falls back to the harness URL when `PRODUCT_REPO_URL` is unset (`926d25e:harness/factory/factory.py` line 103). `scripts/serve_pc.sh` line 22 now sets it. If asked: "In run 1 the release named the wrong repo, and its product commits never left the cloud server. From run 2 on, the release names larkspur-pantry and the commits are pushed there."
+**Honest weakness, one line:** Larkspur run 1's release commit `4220e5d` is in no repository: its product git lived on a free cloud host that restarted and lost it (CLAIMS gap 22).
 
 **If they pick Halden:** 1.0.0 of run 2 is commit `ba7ed00ac350` of this repo, authored by the human, tag `run2-submitted`. No issue, no product repo, no model. Ledger `ledger/halden-trail-refund-desk.jsonl` line 13 (deploy 07:14:42Z) and 14 (`mark_build_complete`). 1.1.0 shares the commit (lines 17-18). CLAIMS gap 2.
 
@@ -210,8 +206,8 @@ Say ids digit by digit: run `0 1 a 2 8 f f b`, release commits `3 6 f 9 6 7 7` a
 **Say first:** "Run 6 scored 98 with the same hand-written desk as run 5. What is new: the harness's own GitHub account made the repo and the issues, and the run came through a Windows Update reboot during the interview." (CLAIMS gaps 32, 33, 36.)
 
 - **What changed** (harness commit `3b39bae`, after `fb87296`):
-  - Identity: `scripts/serve_pc.sh` gives the harness only the token of the machine account `muhidin-harness-bot`. Ledger line 88 `create-repo`: `GET /user 200`, `GET /repos/muhidin-harness-bot/larkspur-pantry 404`, `POST /user/repos 201` at 23:28:46 UTC; line 89 `open-issues`: "23 opened, 0 commented" (`ledger/larkspur-pantry.jsonl`). Run 5 used the user's own token (gap 33).
-  - Interview: 8 new keyword questions on topics nobody had answered (packing report, box, address, gift card or final sale, cancel, pause, swap, business ordering). 47 questions in all (`runs/larkspur-6/debrief/debrief.json`).
+  - Identity: `scripts/serve_pc.sh` gives the harness the token of the machine account `muhidin-harness-bot` (the user's token stays in the script as a fallback remote, unused when the harness has a token; CLAIMS gap 33). Ledger line 88 `create-repo`: `GET /user 200`, `GET /repos/muhidin-harness-bot/larkspur-pantry 404`, `POST /user/repos 201` at 23:28:46 UTC; line 89 `open-issues`: "23 opened, 0 commented" (`ledger/larkspur-pantry.jsonl`). Run 5 used the user's own token (gap 33).
+  - Interview: 8 new keyword questions added on topics nobody had answered (packing report, box, address, gift card or final sale, cancel, pause, swap, business ordering); only 3 were asked, the address, gift card and cancel ones (`conversations/larkspur-6-larkspur-order-1.jsonl` lines 109-114). 47 questions in all (`runs/larkspur-6/debrief/debrief.json`).
   - Desk: unchanged. `release.desk` 1.0.0 at 23:29:19, change noted 23:46:32, 1.1.0 at 23:46:34, switch 23:47:00 with 0 in flight (events 2897, 2923, 2924, 2928, `runs/larkspur-6/store_dump.json`).
 - **The outage, symptom to cause:**
   - Symptom: the conversation stops at 23:02:04 and starts again with a new `order` line at 23:08:05 (`conversations/larkspur-6-larkspur-order-1.jsonl`, lines 35-36). The serve log shows a fork failure, then "starting on port 7860" at 23:07:55 (`evidence/run6-outage/serve-run6.log`).
@@ -220,7 +216,7 @@ Say ids digit by digit: run `0 1 a 2 8 f f b`, release commits `3 6 f 9 6 7 7` a
   - Recovery: new quick tunnel at 23:07:42 (`evidence/run6-outage/cloudflared-run6-excerpt.log`); endpoint URL changed in Sim Hours; the first update missed `/mcp` and was corrected at 23:09 (health 200 at 23:09:34, `evidence/run6-outage/my_endpoints.json`); the store resumed the order at 23:08:03 (event 2896 `order.resumed`, state `discovering`). Down 358 seconds, last record to resume.
   - Cost of it: no question asked twice (4 before, 43 after, none the same); the practice calls ran again; 11,911 tokens of calls before the reboot have no stage line (gap 37). No ticket was due yet: the first was answered at 23:30:06. In time 312 of 312.
   - Lesson: a graded run on a home PC needs Windows Update paused for the run. Say it as what we do next, not as solved.
-- **Why discovery stayed 6 of 7:** the miss is "requirement 7", reason `not_disclosed`, in runs 1, 3, 5 and 6 (gap 40). Run 6 asked the 8 topics nobody had answered and still did not draw it, so it is not one of those topics. The debrief gives only the number, so we do not know what it is. Do not guess its content in the interview.
+- **Why discovery stayed 6 of 7:** the miss is "requirement 7", reason `not_disclosed`, in runs 1, 3, 5 and 6 (gap 40). Run 6 added 8 topics but asked only 3 of them (the code skips a topic the material does not raise or an answer already used, `harness/factory/discovery.py` lines 370-371), so the other 5 are untested. The debrief gives only the number, so we do not know what it is. Do not guess its content in the interview.
 - **Which run is final:** run 6, submitted by the user, for the machine-account repo; run 5 is the same score (`evidence/larkspur-final-run.json`). Its repo was private during the run and was made public at about 02:55 UTC after it (CLAIMS gap 42).
 
 Say ids digit by digit: run `0 1 a 2 9 0 8 3`, release commits `3 4 b a b 8 7` and `6 e 1 d 2 a 5`, harness commit `3 b 3 9 b a e`.
