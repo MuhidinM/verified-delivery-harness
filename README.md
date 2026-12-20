@@ -58,12 +58,12 @@ python -m rehearsal.play tallow out     # a whole run for a made-up client with 
 | `conversations/` | the question-and-answer logs, `<run>-<order>.jsonl`; index in `conversations/README.md` |
 | `molds/` | each product's mold per run, with its rule-to-check coverage |
 | `deliveries/<run_id>/` | every delivery served in each graded run, plus `summary.json` (one line per request_id) |
-| `runs/` | the raw records of each graded run as fetched (`run1`, `run2` = Halden Trail; `larkspur-1`, `larkspur-2`, `larkspur-3`; larkspur-2 and -3 are partial, CLAIMS gap 25), and `runs/imports/` the import checks |
+| `runs/` | the raw records of each graded run as fetched (`run1`, `run2` = Halden Trail; `larkspur-1` to `larkspur-6`; larkspur-2 and -3 are partial, CLAIMS gap 25; larkspur-4 has no debrief, gap 29), and `runs/imports/` the import checks |
 | `evidence/` | rehearsals (practice), trials, routing measurements |
 | `scripts/` | `import_run.py` (records into ledger/, conversations/, deliveries/, molds/, RELEASES.md), `collect.py` (writes RESULTS.md), `figures.py`, `results.py`, `routing.py`, `coverage_map.py` |
 | `tests/` | the harness's own tests (`python -m pytest`) |
 
-**Product repositories:** `MuhidinM/larkspur-pantry` (made by hand on 2026-12-18 after Larkspur run 1, which pushed to no GitHub repo; runs 2 and 3 pushed to it; private, see `CLAIMS.md` gaps 1 and 22). From `c4f9241` the harness can create `<owner>/<product><PRODUCT_REPO_SUFFIX>` and its issues itself, given `HARNESS_GITHUB_TOKEN`; `scripts/serve_pc.sh` sets none, so in the runs served from this PC issues are markdown files in the product repo (CLAIMS gap 1). Halden Trail has no product repo: its releases point at commits of this repository.
+**Product repositories:** `MuhidinM/larkspur-pantry` (made by hand on 2026-12-18 after Larkspur run 1, which pushed to no GitHub repo; runs 2 and 3 pushed to it; private, see `CLAIMS.md` gaps 1 and 22). From `c4f9241` the harness can create `<owner>/<product><PRODUCT_REPO_SUFFIX>` and its issues itself, given `HARNESS_GITHUB_TOKEN`. Larkspur runs 1-4 had none, so their issues are markdown files in the product repo (CLAIMS gap 1). Run 5 used the user's token and the existing `MuhidinM/larkspur-pantry`; from run 6 `scripts/serve_pc.sh` sets the machine account's token, and run 6 created `muhidin-harness-bot/larkspur-pantry` (private, CLAIMS gaps 33 and 42). Halden Trail has no product repo: its releases point at commits of this repository.
 
 **Checks** are kept in a separate git repository per product, `$DATA/checks/<product>/`, outside the builders' reach (DESIGN.md, "Where the checks live"). Graded copies are in `runs/<run>/.../checks/`.
 
@@ -76,8 +76,9 @@ python -m rehearsal.play tallow out     # a whole run for a made-up client with 
 | this repo's examiner | `harness/factory/examiner.py` | write-checks | examiner: Super, Ultra, MiniMax; solver: Qwen4, Super, MiniMax; arbiter: Ultra, MiniMax, Super |
 | live reader | `harness/factory/targets.py` (`ctx.read`) | live deliveries | reader: Qwen4, Inkling 2 Mini, Super |
 | Halden Trail desk | `products/halden_trail/` | all | none (no model) |
+| Larkspur desk (hand-written) | `harness/factory/desks/larkspur_pantry.py`, released when `HARNESS_DESK` names it (`factory.py:400`) | build and change order in Larkspur runs 5 and 6 | none at run time; written before the runs by a person with Claude Code (CLAIMS gaps 32, 41) |
 
-All models are on NVIDIA build's free tier through its OpenAI-compatible API; `MODEL_<ROLE>` overrides a route. External coding harnesses (Week 1's pi plugin, Claude Code) are **not registered** as stage runners: no stage calls them.
+All models are on NVIDIA build's free tier through its OpenAI-compatible API; `MODEL_<ROLE>` overrides a route. External coding harnesses (Week 1's pi plugin, Claude Code) are **not registered** as stage runners: no stage calls them. Claude Code wrote the Larkspur desk before runs 5 and 6, outside the harness and outside any ledger.
 
 ## Reused and credited
 
